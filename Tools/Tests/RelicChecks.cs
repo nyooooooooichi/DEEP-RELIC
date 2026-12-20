@@ -115,7 +115,11 @@ public class RelicChecks : IRelicInk
     private static void Progression()
     {
         Expedition g = Start(10080);
-        Verify(g.page == Expedition.Offline && g.idleMinutes == 1440 && g.idleRank == 2, "offline cap and SR max");
+        g.SyncIdle(1800000000, 20000);
+        Verify(g.page == Expedition.Home && g.idleMinutes == 1440 && g.idleRank == 2, "offline cap and SR max");
+        Tap(g, 217, 121);
+        Verify(g.page == Expedition.Offline && g.save.gold == 0, "preview is not an automatic payout");
+        Tap(g, 217, 541);
         Draw(g);
         Verify(g.save.stock[1] == 96 && g.save.gold == 4320 && g.save.copies[0] == 4, "offline payout");
         Verify(Start(4).save.gold == 0, "no payout on immediate reload");
@@ -136,7 +140,8 @@ public class RelicChecks : IRelicInk
         g.Forge(2);
         Verify(g.save.rings == 1 && g.save.stock[16] == 0 && g.save.stock[1] == 88, "boss-only material");
         g.save.keys = 1;
-        Tap(g, 212, 734);
+        Tap(g, 212, 549);
+        Tap(g, 41, 39);
         Tap(g, 129, 760);
         Tap(g, 345, 631);
         Verify(g.save.keys == 0, "key used once");
@@ -398,8 +403,12 @@ public class RelicChecks : IRelicInk
         g.FinishLoading(true);
         Step(g, 120);
         Draw(g);
-        Verify(!g.launching && g.page == Expedition.Offline && g.save.gold == 4320, "restore once after startup");
-        Tap(g, 220, 730);
+        g.SyncIdle(1800000000, 20000);
+        Verify(!g.launching && g.page == Expedition.Home && g.save.gold == 0, "no automatic reward on startup");
+        Tap(g, 212, 122);
+        Tap(g, 213, 539);
+        Tap(g, 216, 550);
+        Tap(g, 39, 38);
         Tap(g, 392, 32);
         Tap(g, 315, 740);
         Verify(g.page == Expedition.Guide, "hints accessible from settings");
@@ -677,6 +686,91 @@ public class RelicChecks : IRelicInk
         Verify(p.hpBars == 0 && p.weaponBars == 0, "modal hides combat meters");
     }
 
+    private static void IdleRewards()
+    {
+        const long stamp = 1800000000;
+        Expedition g = Start();
+        g.SyncIdle(stamp, 20833);
+        Verify(g.save.energy == 30 && g.save.quickUsed == 0, "daily allowance");
+        Tap(g, 208, 120);
+        g.SyncIdle(stamp + 299, 20833);
+        Tap(g, 216, 537);
+        Verify(g.save.gold == 0 && g.idleMinutes == 4 && g.idleView == 0, "five minute minimum");
+        g.SyncIdle(stamp + 300, 20833);
+        Tap(g, 216, 537);
+        Verify(g.save.gold == 15 && g.idleView == 3 && g.idleMinutes == 0, "claim only once");
+        Tap(g, 210, 550);
+        Tap(g, 215, 536);
+        Verify(g.save.gold == 15, "no double claim");
+        g.SyncIdle(stamp + 3911, 20833);
+        Tap(g, 216, 690);
+        Tap(g, 116, 550);
+        Verify(g.save.energy == 30 && g.save.quickUsed == 0, "confirmation canceled");
+        int seed = g.seed;
+        for (int i = 1; i <= 2; i++)
+        {
+            Tap(g, 214, 690);
+            Tap(g, 266, 548);
+            Verify(g.save.energy == 30 - i * 15 && g.save.quickUsed == i && g.save.gold == 15 + i * 360, "15 energy per quick reward");
+            Tap(g, 214, 554);
+        }
+        g.save.savedAt = stamp + 3911;
+        Expedition resumed = new Expedition();
+        resumed.Init(g.save, 10021, 0);
+        resumed.SyncIdle(stamp + 3920, 20833);
+        g = resumed;
+        Verify(g.page == Expedition.Home && g.idleMinutes == 60 && g.save.energy == 0 && g.save.quickUsed == 2, "reload and quick do not reset pending rewards");
+        Tap(g, 207, 114);
+        Tap(g, 207, 698);
+        Tap(g, 260, 545);
+        g.idlePaused = true;
+        Step(g, 600);
+        Verify(g.idleView == 2 && g.save.quickUsed == 2, "background time does not qualify");
+        g.idlePaused = false;
+        Step(g, 240);
+        Tap(g, 211, 757);
+        Verify(g.idleView == 0 && g.save.quickUsed == 2 && g.save.gold == 735, "ad cancellation no charge or payout");
+        for (int i = 3; i <= 4; i++)
+        {
+            Tap(g, 210, 689);
+            Tap(g, 258, 552);
+            Step(g, 478);
+            Draw(g);
+            Verify(g.idleView == 2 && g.save.quickUsed == i - 1, "one full ad required");
+            Step(g, 5);
+            Verify(g.idleView == 3 && g.save.quickUsed == i && g.save.energy == 0 && g.save.gold == 15 + 360 * i, "one viewing one reward");
+            Tap(g, 205, 550);
+        }
+        Tap(g, 212, 685);
+        Verify(g.idleView == 0 && g.save.quickUsed == 4 && g.seed == seed && g.save.stock[1] == 32, "four per day and no game RNG");
+        g.SyncIdle(stamp + 4500, 20834);
+        Verify(g.save.quickUsed == 0 && g.save.energy == 30 && g.idleMinutes == 70, "JST reset preserves idle stash");
+        g.SyncIdle(stamp + 3911, 20833);
+        Verify(g.save.quickDay == 20834, "clock rollback cannot refill");
+        g.SyncIdle(stamp + 4501, 20834);
+        Tap(g, 219, 682);
+        g.save.energy = 14;
+        Tap(g, 261, 550);
+        Verify(g.idleView == 1 && g.save.energy == 14 && g.save.quickUsed == 0, "insufficient energy");
+        g.Back();
+        g.save.quickUsed = 2;
+        Tap(g, 216, 687);
+        Tap(g, 262, 551);
+        g.SyncIdle(stamp + 90500, 20835);
+        Step(g, 510);
+        Verify(g.idleView == 0 && g.save.quickUsed == 0 && g.save.energy == 30 && g.save.gold == 1455, "midnight during ad cancels stale entitlement");
+        g.Back();
+        g.save.depth = 7; g.floor = 3;
+        Draw(g);
+        g.Down(11, 216, 566); g.Drag(11, 132, 569); g.Drag(11, 60, 567); g.Up(11);
+        Verify(g.floor == 4 && g.page == Expedition.Home, "swipe once per gesture");
+        g.Down(12, 220, 565); g.Drag(12, 280, 565); g.Up(12);
+        Verify(g.floor == 3, "reverse swipe");
+        Tap(g, 386, 250);
+        Tap(g, 217, 766);
+        Verify(g.page == Expedition.Home, "shortcut hints return home");
+    }
+
     public static void Main()
     {
         Startup();
@@ -690,6 +784,7 @@ public class RelicChecks : IRelicInk
         Runs();
         SoundEvents();
         HeroMeters();
+        IdleRewards();
         Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Characters.Length <= 630, "font atlas");
         Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
     }

@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-20
+Updated 2026-12-21
 
 ## Project identity
 
@@ -11,6 +11,8 @@ Updated 2026-12-20
 ## Playtest
 
 The Unity project is present. The configured build scene is `Assets/Scenes/MainGame.unity`. The new runtime entry point assembles the UI and game on Play without editing the imported scenes. See [the Japanese playtest guide](PLAYTEST.md) for controls, tuning assumptions and verification boundaries.
+
+Home now opens a manual idle-reward screen. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
 
 The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 

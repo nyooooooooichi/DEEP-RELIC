@@ -102,18 +102,21 @@ namespace DeepRelic
             // Only fixed-step simulation state drives the pose. Rendering, pause and card
             // selection cannot advance animation, consume random numbers or change hitboxes.
             bool lobby = lobbyScale > 0;
-            float impact = lobby ? 0 : Mathf.Clamp(hurt * 5, 0, 1);
-            float tuck = lobby ? 0 : Mathf.Sin(Mathf.PI * Mathf.Clamp(evadeTime / 0.24f, 0, 1));
-            float pace = lobby ? 0 : strideWeight * (1 - tuck);
-            float action = lobby ? 0 : Mathf.Clamp(strike / 0.15f, 0, 1);
+            bool demo = idleScale > 0;
+            bool display = lobby || demo;
+            bool digging = demo ? idleDigging : !lobby && mining >= 0;
+            float impact = display ? 0 : Mathf.Clamp(hurt * 5, 0, 1);
+            float tuck = display ? 0 : Mathf.Sin(Mathf.PI * Mathf.Clamp(evadeTime / 0.24f, 0, 1));
+            float pace = demo ? (digging ? 0 : 1) : lobby ? 0 : strideWeight * (1 - tuck);
+            float action = display ? 0 : Mathf.Clamp(strike / 0.15f, 0, 1);
             float aim = action * action * (3 - 2 * action);
-            int side = lobby ? 1 : VisualSide();
-            float breath = Mathf.Sin((lobby ? time : boardTime) * 3.4f);
-            float phase = walk;
+            int side = demo ? idleSide : lobby ? 1 : VisualSide();
+            float breath = Mathf.Sin((display ? time : boardTime) * 3.4f);
+            float phase = demo ? idleAge * 13 : walk;
             float stride = Mathf.Cos(phase) * pace;
             float lift = Mathf.Sin(phase);
             float rootY = 0.9f * breath * (1 - pace) - lift * lift * pace * 3.5f + tuck * 3.2f + impact * 2;
-            float lean = forwardLean * side * 0.17f + tuck * 0.43f + aim * 0.1f - impact * 0.26f;
+            float lean = (demo ? (digging ? 0.25f : 0.85f) : forwardLean * side) * 0.17f + tuck * 0.43f + aim * 0.1f - impact * 0.26f;
             float rootX = 10 * lean;
             float neckX = rootX + 7 * lean;
             int front = impact > 0.52f ? 0xffa29d : 0xffffff;
@@ -122,9 +125,9 @@ namespace DeepRelic
             Tile(34, px, py + 24, 50 - pace * 5, 15, Dark, 0.65f);
             Tile(36, px, py + 23, 57, 19, Aqua, 0.78f);
             Tile(35, px, py, 96, 96, 0x22fafa, 0.39f);
-            if (!lobby && safe > 0) Tile(36, px, py, 72, 72, Aqua, 0.42f);
+            if (!display && safe > 0) Tile(36, px, py, 72, 72, Aqua, 0.42f);
 
-            float flutter = (lobby ? time : boardTime) * 6.5f + Mathf.Sin(walk) * 0.42f;
+            float flutter = (display ? time : boardTime) * 6.5f + Mathf.Sin(phase) * 0.42f;
             float stream = pace * 0.57f + tuck * 0.81f;
             Scarf(8, side, neckX - 6, rootY + 1, 28, -0.64f + stream + 0.14f * Mathf.Sin(flutter - 1.4f), back);
             Scarf(3, side, neckX - 5, rootY, 27, -0.31f + stream * 0.77f + 0.15f * Mathf.Sin(flutter), front);
@@ -133,18 +136,18 @@ namespace DeepRelic
             Leg(side, -1, phase + Mathf.PI, pace, rootY, tuck, front);
             Part(1, side, rootX, rootY + 7, 24, 23.5f, lean, front);
 
-            float toolPhase = !lobby && mining >= 0 ? progress * Cycle * 3 : 0;
-            float tool = !lobby && mining >= 0 ? 1 : 0;
+            float toolPhase = demo ? idleSwing : digging ? progress * Cycle * 3 : 0;
+            float tool = digging ? 1 : 0;
             float pitch = Mathf.Atan2(Mathf.Sin(tilt), Mathf.Abs(Mathf.Cos(tilt)));
             float angle = -0.43f + 0.14f * stride + breath * 0.04f;
             angle += (pitch - angle) * aim;
             angle += 0.53f * tuck;
-            if (!lobby && mining >= 0) angle = -0.52f + 0.78f * Mathf.Cos(toolPhase);
+            if (digging) angle = -0.52f + 0.78f * Mathf.Cos(toolPhase);
             float handX = rootX + 18.2f + stride * 1.6f + 3.2f * aim - 2 * tuck;
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);
 
-            Attach(!lobby && mining >= 0 ? 3 : save.weapon, side, handX, handY, angle);
+            Attach(digging ? 3 : save.weapon, side, handX, handY, angle);
             Part(5, side, handX, handY, 11.7f, 10.4f, angle + 0.24f, front);
 
             Part(2, side, neckX + 1, rootY - 0.8f, 25.5f, 13.6f, lean * 0.5f, front);
@@ -158,7 +161,7 @@ namespace DeepRelic
             Limb(4, side, rootX - 7.3f, rootY + 2.4f, elbowX, elbowY, 10.3f, front);
             Part(5, side, elbowX + 0.8f + 4.2f * stride, elbowY + 3.3f - 2.7f * pace,
                 11.7f, 10.8f, 0.87f - stride * 0.75f - aim * 0.5f, front);
-            if (lobby) return;
+            if (display) return;
             AttackEffects();
         }
 

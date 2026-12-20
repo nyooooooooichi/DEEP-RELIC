@@ -111,7 +111,7 @@ namespace DeepRelic
                 Arrow(NextHint, 385, 659, 1, true);
                 GlowText("探索のヒント    " + (hintIndex + 1) + " / " + entryHints.Length, 216, 659, 18, Gold);
                 Label(entryHints[hintIndex], 216, 704, 15, White, 0, 383);
-                Button(OpenSettings, "設定に戻る", 100, 742, 232, 59, 2);
+                Button(OpenSettings, hintsFromHome ? "ホームへ" : "設定に戻る", 100, 742, 232, 59, 2);
                 return;
             }
             if (launchFailed)

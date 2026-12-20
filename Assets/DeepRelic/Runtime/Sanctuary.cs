@@ -36,7 +36,7 @@ namespace DeepRelic
             else if (page == Home) Front();
             else
             {
-                Rect(0, 0, 432, 820, Dark, 0.58f + 0.28f * EaseOut(uiAge / 0.21f));
+                Rect(0, 0, 432, 820, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.21f));
                 FloatIn();
                 if (page == Gear) Outfit();
                 if (page == Workshop) Smith();
@@ -112,7 +112,7 @@ namespace DeepRelic
                 Tile(34, x + 22, y - 21, 18, 18, 0xdc3626);
                 Label("!", x + 22, y - 22, 12, White);
             }
-            Zone(action, x - 36, y - 34, 72, 76);
+            Zone(action, x - 41, y - 40, 82, 86);
         }
 
         private void Front()
@@ -133,6 +133,7 @@ namespace DeepRelic
             }
             Zone(OpenSettings, 370, 10, 50, 54);
             Pollen(24, Gold);
+            IdleShortcut();
             Shortcut(OpenForge, 15, "宝箱", 47, 154, save.keys > 0);
             Shortcut(Catalog, 10, "図鑑", 47, 254, false);
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 154, false);
@@ -142,16 +143,19 @@ namespace DeepRelic
             lobbyScale = 2.76f - 0.32f * lift;
             Hero();
             lobbyScale = 0;
-            Zone(OpenGear, 120, 273, 200, 201);
+            Zone(OpenGear, 101, 238, 230, 240);
             Tile(33, 216, 551, 432, 197, Dark);
             Rect(0, 649, 432, 171, Dark);
             Rounded(106, 486, 220, 40, 19, Dark, 0.88f);
             Tile(icons[save.weapon], 132, 505, 35, 35);
             Label(parts[save.weapon], 198, 505, 15, White, 0, 91);
             Label("攻撃 " + Attack(), 280, 505, 14, Gold, 0, 76);
-            Zone(OpenGear, 106, 482, 220, 48);
-            Arrow(Previous, 53, 578, -1, floor > 1);
-            Arrow(Next, 379, 578, 1, floor < save.depth);
+            Zone(OpenGear, 94, 480, 244, 52);
+            if (save.depth > 1)
+            {
+                Arrow(Previous, 53, 578, -1, floor > 1);
+                Arrow(Next, 379, 578, 1, floor < save.depth);
+            }
             Ornament(552, 77);
             GlowText((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 552, 18, Gold);
             GlowText(ZoneName() + (floor % 5 == 0 ? "  ・  守護者" : ""), 216, 588, 26, White);
@@ -319,17 +323,5 @@ namespace DeepRelic
             Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);
         }
 
-        private void Earnings()
-        {
-            Tile(35, 216, 200, 364, 316, 0xffbd47, 0.5f);
-            Tile(15, 216, 199, 162, 162);
-            Label("放置報酬", 216, 322, 29, Gold);
-            Label(Mathf.FloorToInt(idleMinutes / 60f) + "時間" + idleMinutes % 60 + "分   ・   最大24時間", 216, 368, 15, Mist);
-            Panel(38, 419, 356, 205);
-            Label("ゴールド +" + idleGold + "    強化本 +" + idleBooks, 216, 464, 18, Gold);
-            Label("ダイヤ +" + idleGems + "    鉄鉱石 +" + Mathf.FloorToInt(idleMinutes / 15f), 216, 519, 18, Aqua);
-            Label(idleRank >= 0 ? weapons[save.weapon] + "  " + rarity[idleRank] + "相当の素材" : "1時間以上で装備素材を獲得", 216, 576, 16, White);
-            Button(GoHome, "ホームへ", 75, 693, 282, 77);
-        }
     }
 }

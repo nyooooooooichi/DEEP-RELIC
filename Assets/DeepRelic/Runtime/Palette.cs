@@ -172,10 +172,12 @@ namespace DeepRelic
         private void Arrow(int action, float x, float y, int dir, bool enabled)
         {
             int color = enabled ? Gold : Rim;
-            Tile(34, x, y, 38, 38, Navy, 0.84f);
+            float size = page == Home ? 52 : 38;
+            Tile(34, x, y, size, size, Navy, enabled ? 0.94f : 0.64f);
             Line(x - dir * 3, y - 7, x + dir * 4, y, 2.6f, color);
             Line(x - dir * 3, y + 7, x + dir * 4, y, 2.6f, color);
-            if (enabled) Zone(action, x - 23, y - 23, 46, 46);
+            if (enabled && page == Home) Zone(action, x - 34, y - 34, 68, 68);
+            else if (enabled) Zone(action, x - 23, y - 23, 46, 46);
         }
 
         private string Timer(float sec)

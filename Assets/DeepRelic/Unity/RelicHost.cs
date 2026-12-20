@@ -133,6 +133,7 @@ namespace DeepRelic
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             int away = data.savedAt <= 0 ? 0 : (int)Math.Max(0L, Math.Min(1440L, (now - data.savedAt) / 60));
             model.Init(data, (int)(DateTime.UtcNow.Ticks % 2147483646L) + 1, away);
+            SyncClock();
             ready = true;
             if (model.changed || data.savedAt == 0) Save();
             model.FinishLoading(true);
@@ -195,6 +196,7 @@ namespace DeepRelic
         {
             bool showArtwork = model.launching || model.page == Expedition.Guide;
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
+                : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
             backdrop.enabled = next != null;
             backdrop.texture = next;
@@ -208,10 +210,17 @@ namespace DeepRelic
             surface.SetVerticesDirty();
         }
 
+        private void SyncClock()
+        {
+            long stamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            model.SyncIdle(stamp, (int)((stamp + 32400L) / 86400L));
+        }
+
         private void Update()
         {
             Layout();
             if (sheetMissing) return;
+            if (ready) SyncClock();
             InputFrame();
             if (model.retryLaunch) StartCoroutine(LoadGame());
             accumulator += Mathf.Min(Time.unscaledDeltaTime, 0.12f);
@@ -228,6 +237,7 @@ namespace DeepRelic
 
         private void OnApplicationPause(bool paused)
         {
+            model.idlePaused = paused || !Application.isFocused;
             if (!ready || !paused) return;
             model.PauseGame();
             Save();
@@ -235,6 +245,7 @@ namespace DeepRelic
 
         private void OnApplicationFocus(bool focus)
         {
+            model.idlePaused = !focus;
             if (ready && !focus) model.PauseGame();
         }
 

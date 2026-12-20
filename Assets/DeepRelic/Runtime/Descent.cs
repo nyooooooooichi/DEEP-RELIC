@@ -192,6 +192,7 @@ namespace DeepRelic
             reveal = Mathf.Max(0, reveal - dt * 4);
             time += dt;
             MotionStep(dt);
+            if (page == Offline) IdleStep(dt);
             pressTime -= dt;
             if (pressTime <= 0) contact = -1;
             mergeTime = Mathf.Max(0, mergeTime - dt);

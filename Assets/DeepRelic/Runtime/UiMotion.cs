@@ -69,7 +69,14 @@ namespace DeepRelic
         private void UiQuad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
             float angle, int rgb, float alpha)
         {
-            if (lobbyScale > 0)
+            if (idleScale > 0)
+            {
+                cx = idleX + (cx - px) * idleScale;
+                cy = idleY + (cy - py) * idleScale;
+                w *= idleScale;
+                h *= idleScale;
+            }
+            else if (lobbyScale > 0)
             {
                 cx = 207 + (cx - px) * lobbyScale;
                 cy = 406 + (cy - py - 24) * lobbyScale;

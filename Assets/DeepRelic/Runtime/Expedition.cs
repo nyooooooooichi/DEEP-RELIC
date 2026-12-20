@@ -29,6 +29,8 @@ namespace DeepRelic
         public bool prologuePending = false;
         public int introStep = 0;
         public long savedAt = 0;
+        public long idleSince = 0;
+        public int quickDay = 0, quickUsed = 0, energy = 0;
 
         public bool Valid()
         {
@@ -40,7 +42,8 @@ namespace DeepRelic
             }
             if (stock == null || stock.Length != 20 || playerLv < 1 || playerLv > 100 || playerXP < 0) return false;
             for (int i = 0; i < stock.Length; i++) if (stock[i] < 0) return false;
-            return gold >= 0 && books >= 0 && keys >= 0 && gems >= 0;
+            return gold >= 0 && books >= 0 && keys >= 0 && gems >= 0 && idleSince >= 0 &&
+                quickDay >= 0 && quickUsed >= 0 && quickUsed <= 4 && energy >= 0;
         }
     }
 
@@ -123,22 +126,9 @@ namespace DeepRelic
             for (int i = 0; i < enemies.Length; i++) enemies[i] = new Enemy();
             for (int i = 0; i < shots.Length; i++) shots[i] = new Shot();
             for (int i = 0; i < effects.Length; i++) effects[i] = new Effect();
-            // Single-player preview ledger. No real purchases or premium account balances.
-            idleMinutes = firstVisit ? 0 : Mathf.Clamp(away, 0, 1440);
-            if (idleMinutes >= 5)
-            {
-                idleGold = idleMinutes * (2 + Mathf.Min(save.depth, 100));
-                idleBooks = 1 + Mathf.FloorToInt(idleMinutes / 30f);
-                idleGems = Mathf.FloorToInt(idleMinutes / 240f);
-                idleRank = idleMinutes < 60 ? -1 : (idleMinutes < 360 ? 0 : (idleMinutes < 720 ? 1 : 2));
-                save.gold += idleGold;
-                save.books += idleBooks;
-                save.gems += idleGems;
-                save.stock[1] += Mathf.FloorToInt(idleMinutes / 15f);
-                if (idleRank >= 0) save.copies[save.weapon] += 1 << idleRank;
-                page = Offline;
-                changed = true;
-            }
+            // The first real-time sync migrates older saves using their last timestamp.
+            initialAway = firstVisit ? 0 : Mathf.Clamp(away, 0, 1440);
+            UpdateIdle(initialAway * 60);
         }
 
         private int Roll(int n)

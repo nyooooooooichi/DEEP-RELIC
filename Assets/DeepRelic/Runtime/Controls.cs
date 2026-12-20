@@ -11,12 +11,23 @@ namespace DeepRelic
             Stop = 160, Resume = 161, GiveUp = 162, Leave = 163, Continue = 164,
             Visit = 165, RollAway = 166, PrevItem = 167, NextItem = 168, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
         public int holding = -1;
+        private int floorPointer = -1;
+        private float floorStartX = 0, floorStartY = 0;
+        private bool swipingFloor = false, hintsFromHome = false;
 
         // Gestures are owned by one pointer. A second finger can dodge without stealing it.
         public void Down(int pointer, float x, float y)
         {
             if (launching) { LoadingTap(x, y); return; }
             if (page != layoutPage || x < 0 || y < 0 || x > 432 || y > 820) return;
+            if (page == Home && save.depth > 1 && x >= 90 && x <= 342 && y >= 534 && y < 615)
+            {
+                floorPointer = pointer;
+                floorStartX = x;
+                floorStartY = y;
+                swipingFloor = true;
+                return;
+            }
             for (int i = hitCount - 1; i >= 0; i--)
             {
                 if (x < hotX[i] || y < hotY[i] || x > hotX[i] + hotW[i] || y > hotY[i] + hotH[i]) continue;
@@ -50,6 +61,16 @@ namespace DeepRelic
 
         public void Drag(int pointer, float x, float y)
         {
+            if (swipingFloor && pointer == floorPointer)
+            {
+                if (page != Home || Mathf.Abs(y - floorStartY) > 36) { swipingFloor = false; return; }
+                if (Mathf.Abs(x - floorStartX) < 36) return;
+                swipingFloor = false;
+                int previousFloor = floor;
+                Act(x < floorStartX ? Next : Previous);
+                if (previousFloor != floor) Sound(3);
+                return;
+            }
             if (!stick || page != Field || pointer != holding) return;
             float dx = x - stickX, dy = y - stickY;
             float d = Mathf.Max(44, Dist(0, 0, dx, dy));
@@ -64,6 +85,7 @@ namespace DeepRelic
 
         public void Up(int pointer)
         {
+            if (pointer == floorPointer) swipingFloor = false;
             if (pointer != holding) return;
             holding = -1;
             stick = false;
@@ -73,9 +95,10 @@ namespace DeepRelic
         public void Back()
         {
             if (launching) return;
+            if (page == Offline && idleView != 0) { CloseIdleOverlay(); return; }
             if (page == Story) { TurnPage(storyIndex - 1); return; }
             if (openingLesson) { Act(GoHome); return; }
-            if (page == Guide) page = Options;
+            if (page == Guide) page = hintsFromHome ? Home : Options;
             else if (page == Field) PauseGame();
             else if (page == Pause || page == Retreat) page = Field;
             else if (page != Choice && page != Home) Act(GoHome);
@@ -83,7 +106,10 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if (action == OpenIdle) { page = Offline; idleView = 0; idleAge = 0; return; }
+            if (page == Offline && action != GoHome) { IdleAction(action); return; }
             if (page == Story) { StoryInput(action); return; }
+            if (page == Guide && action == OpenSettings && hintsFromHome) { page = Home; return; }
             if (action == ReadStory) { OpenStory(true); return; }
             if (action == GoHome)
             {
@@ -105,7 +131,7 @@ namespace DeepRelic
             if (action == OpenForge) page = Workshop;
             if (action == OpenRecord) page = Records;
             if (action == OpenSettings) page = Options;
-            if (action == BrowseHints) { hintIndex = firstHint; page = Guide; }
+            if (action == BrowseHints) { hintsFromHome = page == Home; hintIndex = firstHint; page = Guide; }
             if (action == PrevHint) hintIndex = (hintIndex + entryHints.Length - 1) % entryHints.Length;
             if (action == NextHint) hintIndex = (hintIndex + 1) % entryHints.Length;
             if (action == OpenModes) page = Modes;
