@@ -92,4 +92,4 @@ if ((Read-Host 'After reviewing the files, type PUBLISH to upload the branch') -
 Invoke-Git -Arguments @('-C', $destination, 'commit', '-m', 'Import existing Unity project')
 Invoke-Git -Arguments @('-C', $destination, 'push', '-u', 'origin', $branch)
 Write-Host 'Branch uploaded. Open a pull request to main after reviewing it.'
-Write-Host "https://github.com/nyooooooooichi/DEEP-RELIC/compare/main...$branch?expand=1"
+Write-Host "https://github.com/nyooooooooichi/DEEP-RELIC/compare/main...$($branch)?expand=1"
