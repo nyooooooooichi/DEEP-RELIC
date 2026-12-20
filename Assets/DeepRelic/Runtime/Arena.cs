@@ -110,30 +110,6 @@ namespace DeepRelic
             if (e.wind > 0) GlowText("!", e.x, y - size * 0.59f, 22, Coral);
         }
 
-        private void Hero()
-        {
-            float lift = moving ? Mathf.Abs(Mathf.Sin(walk)) * 5 : 1 + Mathf.Sin(boardTime * 3);
-            int sprite = mining >= 0 ? 2 : save.weapon == 1 ? 3 : save.weapon == 2 || (moving && strike <= 0) ? 1 : 0;
-            float angle = mining >= 0 ? 0.23f * Mathf.Sin(boardTime * 16) : moving ? Mathf.Sin(walk) * 0.07f : 0;
-            float x = px, y = py - lift;
-            Tile(34, x, py + 22, 55, 18, Dark, 0.7f);
-            Tile(36, x, py + 21, 59, 20, Aqua, 0.8f);
-            Tile(35, x, py, 99, 99, 0x22fafa, 0.45f);
-            if (safe > 0) Tile(36, x, py, 72, 72, Aqua, 0.42f);
-            Tile(sprite, x, y, face * 70, 70, hurt > 0 ? 0xff9896 : 0xffffff, 1, face * angle);
-            if (save.weapon == 2 && mining < 0)
-                Tile(14, x + face * (23 - strike * 12), y + 7, 41 * face, 41, White, 1, 0.31f * face);
-            if (slash > 0)
-            {
-                float t = 1 - slash / 0.19f;
-                Tile(39, x, py, 194, 189, 0x3ddcfe, 1 - t, tilt - 0.74f + t * 1.65f);
-                Tile(39, x, py, 171, 164, 0xf7fff6, 1 - t, tilt - 0.49f + t * 1.41f);
-            }
-            if (strike > 0 && save.weapon > 0)
-                Tile(37, x + 31 * Mathf.Cos(tilt), y + 31 * Mathf.Sin(tilt), 40, 40, Gold, strike * 6);
-            Meter(x - 24, py + 36, 48, 8, hp / maximum, hp > maximum * 0.25f ? 0x5ce39c : Coral);
-        }
-
         private void Particles(Effect f)
         {
             float a = f.left / f.duration;

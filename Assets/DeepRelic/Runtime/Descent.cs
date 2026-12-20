@@ -213,7 +213,9 @@ namespace DeepRelic
             float distance = Dist(0, 0, axisX, axisY);
             float speed = (171 + abilities[10] * 17) * (mining < 0 ? 1 : 0.54f);
             moving = distance > 0.09f;
-            if (dash > 0)
+            float beforeX = px, beforeY = py;
+            bool evading = dash > 0;
+            if (evading)
             {
                 dash -= dt;
                 Fx(1, px, py, 0, 0, 12, 0x69eeff, 0.19f);
@@ -225,10 +227,10 @@ namespace DeepRelic
                 px += axisX * dt * speed / Mathf.Max(1, distance);
                 py += axisY * dt * speed / Mathf.Max(1, distance);
                 if (Mathf.Abs(axisX) > 0.05f) face = axisX > 0 ? 1 : -1;
-                walk += dt * 12;
             }
             px = Mathf.Clamp(px, 34, 398);
             py = Mathf.Clamp(py, 149, 696);
+            Travel(px - beforeX, py - beforeY, dt, evading);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);
             if (page != Field) return;

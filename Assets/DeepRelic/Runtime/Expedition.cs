@@ -224,6 +224,7 @@ namespace DeepRelic
             for (int i = 0; i < enemies.Length; i++) enemies[i].hp = 0;
             for (int i = 0; i < shots.Length; i++) shots[i].age = 0;
             for (int i = 0; i < effects.Length; i++) effects[i].left = 0;
+            ResetMotion();
             mining = -1;
             progress = 0;
             slash = 0;

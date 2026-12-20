@@ -260,8 +260,116 @@ public class RelicChecks : IRelicInk
         Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] >= 2, "hard rewards");
     }
 
+    // Capture the actual quads that go to the renderer. Body geometry must not depend on the item.
+    private sealed class Pose : IRelicInk
+    {
+        public readonly System.Collections.Generic.List<float> body = new System.Collections.Generic.List<float>();
+        public float itemX, itemY, handX, handY;
+        public int hands, item = -1;
+        private readonly float[] u = { 0.277f, 0.360f, 0.215f, 0.335f };
+        private readonly float[] v = { 0.746f, 0.457f, 0.592f, 0.700f };
+
+        public void Quad(float sx, float sy, float sw, float sh, float x, float y, float w,
+            float h, float radians, int color, float alpha)
+        {
+            if (sy == 923)
+            {
+                body.Add(sx);
+                body.Add(x);
+                body.Add(y);
+                body.Add(w);
+                body.Add(h);
+                body.Add(radians);
+                if (sx == 1628 && hands++ == 0) { handX = x; handY = y; }
+            }
+            if (sw != 190 || sh != 190) return;
+            int art = (int)(sy / 192) * 8 + (int)(sx / 192);
+            if ((art < 12 || art > 14) && art != 21) return;
+            item = art == 21 ? 3 : art - 12;
+            float dx = (u[item] - 0.5f) * w;
+            float dy = (v[item] - 0.5f) * h;
+            itemX = x + dx * Calc.Cos(radians) - dy * Calc.Sin(radians);
+            itemY = y + dx * Calc.Sin(radians) + dy * Calc.Cos(radians);
+        }
+
+        public bool Matches(Pose other)
+        {
+            if (body.Count != other.body.Count || body.Count == 0) return false;
+            for (int i = 0; i < body.Count; i++) if (body[i] != other.body[i]) return false;
+            return true;
+        }
+
+        public bool Holds(int expected)
+        {
+            return hands == 2 && item == expected && Calc.Abs(handX - itemX) < 0.001f && Calc.Abs(handY - itemY) < 0.001f;
+        }
+    }
+
+    private static void Character()
+    {
+        Expedition g = Start();
+        g.Begin(Expedition.Practice, 1, false);
+        foreach (Enemy e in g.enemies) e.hp = 0;
+        g.spawn = 60;
+        g.collapse = 60;
+        Pose idle = new Pose();
+        g.Paint(idle);
+        Step(g, 22);
+        Pose breathing = new Pose();
+        g.Paint(breathing);
+        Verify(!idle.Matches(breathing) && g.walk == 0, "breathing without skating");
+        bool sameBody = true, attached = true;
+        for (int t = 0; t < 240; t++)
+        {
+            g.axisX = t < 60 ? 1 : t < 180 ? -1 : 0.65f;
+            if (t == 87) g.Dodge();
+            if (t == 201) g.hurt = 0.25f;
+            Step(g, 1);
+            if (t == 20 || t == 120) { g.tilt = t == 20 ? 0.38f : -2.8f; g.strike = 0.15f; }
+            Pose first = null;
+            for (int weapon = 0; weapon < 3; weapon++)
+            {
+                g.save.weapon = weapon;
+                Pose next = new Pose();
+                g.Paint(next);
+                attached &= next.Holds(weapon);
+                if (weapon == 0) first = next;
+                else sameBody &= next.Matches(first);
+            }
+        }
+        Verify(attached, "all three grips stay on the hand in both directions");
+        Verify(sameBody, "shared animation across 720 weapon samples");
+        g.px = 398;
+        g.axisX = 1;
+        float atWall = g.walk;
+        Step(g, 16);
+        Verify(g.walk == atWall && g.strideWeight == 0, "do not run against wall");
+        g.axisX = -1;
+        Step(g, 12);
+        float beforeDash = g.walk;
+        g.Dodge();
+        Step(g, 4);
+        Verify(g.evadeTime > 0 && g.walk == beforeDash, "dodge tucks without extra steps");
+        Pose dodge = new Pose();
+        g.Paint(dodge);
+        g.PauseGame();
+        Step(g, 120);
+        Pose frozen = new Pose();
+        g.Paint(frozen);
+        Verify(dodge.Matches(frozen), "pause freezes whole body");
+        g.Begin(Expedition.Mine, 1, false);
+        Verify(g.walk == 0 && g.evadeTime == 0 && g.strideWeight == 0, "no stale motion after transition");
+        g.py = 352;
+        Step(g, 20);
+        Pose tool = new Pose();
+        g.Paint(tool);
+        Verify(tool.Holds(3), "pick uses same hand socket");
+    }
+
+
     public static void Main()
     {
+        Character();
         Controls();
         Progression();
         Mining();

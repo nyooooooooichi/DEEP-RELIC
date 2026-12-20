@@ -173,6 +173,7 @@ namespace DeepRelic
             dashX = d < 0.15f ? face : axisX / d;
             dashY = d < 0.15f ? 0 : axisY / d;
             dash = 0.15f;
+            evadeTime = 0.24f;
             cool = 2.4f;
             safe = Mathf.Max(safe, 0.32f);
             cue = 7;
@@ -213,6 +214,7 @@ namespace DeepRelic
                 for (int j = -2; j <= 2; j++) Fire(px, py, tilt + j * 0.16f, 525, power * 0.72f, 0.43f, false, 0);
                 quake = 2.4f;
             }
+            if (mining < 0) aimTime = Mathf.Min(0.5f, reload + 0.05f);
             if (cue == 0) cue = weapon == 0 ? 1 : (weapon == 1 ? 2 : 8);
         }
 
