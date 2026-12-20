@@ -56,7 +56,7 @@ namespace DeepRelic
 
         private void Encyclopedia()
         {
-            Header("鉱石図鑑");
+            Header("鉱石図鑑", catalogFromRecords ? OpenRecord : GoHome);
             Label("鉱石と専用素材", 25, 111, 16, Mist, -1);
             Currency(22, save.gold, 225, 110, 183);
             for (int i = 0; i < 20; i++)

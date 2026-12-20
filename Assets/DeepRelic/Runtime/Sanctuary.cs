@@ -42,6 +42,8 @@ namespace DeepRelic
                 if (page == Workshop) Smith();
                 if (page == Modes) Challenges();
                 if (page == Options) Settings();
+                if (page == Profile) ProfileScreen();
+                if (page == Shop) Market();
                 if (page == Records) Log();
                 if (page == Offline) Earnings();
                 if (page == Collection) Encyclopedia();
@@ -49,7 +51,7 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : 721;
+                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -120,10 +122,10 @@ namespace DeepRelic
             Tile(33, 216, 68, 432, -136, Dark);
             Rounded(9, 10, 414, 56, 19, Dark, 0.88f);
             Tile(34, 39, 38, 50, 50, 0x284669);
-            Tile(0, 39, 37, 48, 48);
+            Tile(save.portrait, 39, 37, 48, 48);
             Label("Lv." + save.playerLv, 93, 31, 15, Gold);
             Meter(67, 44, 54, 8, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
-            Zone(OpenRecord, 9, 9, 115, 58);
+            Zone(OpenProfile, 9, 9, 115, 58);
             Currency(22, save.gold, 133, 38, 126);
             Currency(57, save.gems, 267, 38, 98);
             for (int i = 0; i < 3; i++)
@@ -168,7 +170,7 @@ namespace DeepRelic
         {
             Rect(0, 728, 432, 92, 0x10223e);
             Line(0, 728, 432, 728, 2, 0xcba269);
-            float tabX = current == 0 ? 1 : 173;
+            float tabX = 1 + current * 86;
             Rounded(tabX, 716, 86, 118, 16, Gold);
             Rounded(tabX + 2, 718, 82, 117, 15, 0x175c78);
             for (int i = 0; i < 5; i++)
@@ -179,16 +181,17 @@ namespace DeepRelic
                 float size = (active ? 63 : 48) * (0.76f + 0.24f * t);
                 float y = (active ? 749 : 759) + 10 * (1 - t);
                 Tile(35, x, y, 90, 80, active ? Aqua : 0x3276b6, 0.57f);
-                Tile(badges[i], x, y, size, size);
+                if (i == 4) ShopSign(x, y, size);
+                else Tile(badges[i], x, y, size, size);
                 Label(bottom[i], x, 797, 15, active ? Gold : White);
-                if (!active) Zone(i == 2 ? GoHome : OpenGear + (i > 2 ? i - 1 : i), x - 43, 732, 86, 88);
+                if (!active) Zone(i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i, x - 43, 732, 86, 88);
             }
         }
 
-        private void Header(string title)
+        private void Header(string title, int backAction = GoHome)
         {
-            Arrow(GoHome, 39, 40, -1, true);
-            Ornament(40, 72);
+            Arrow(backAction, 39, 40, -1, true);
+            Ornament(40, page == Profile ? 111 : 72);
             Label(title, 216, 40, 24, Gold);
             Line(22, 77, 410, 77, 1, 0x617b95);
         }
@@ -247,9 +250,9 @@ namespace DeepRelic
 
         private void Log()
         {
-            Header("探索記録");
+            Header("探索記録", OpenSettings);
             Tile(35, 216, 179, 218, 196, 0xffd37a, 0.32f);
-            Tile(0, 216, 174, 149, 149);
+            Tile(save.portrait, 216, 174, 149, 149);
             Label("プレイヤー  Lv." + save.playerLv + "     " + save.playerXP + " / " + RequiredXP() + " XP", 216, 270, 17, Gold);
             Meter(80, 289, 272, 9, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
             Panel(27, 314, 378, 406);
@@ -275,14 +278,16 @@ namespace DeepRelic
                 Label(i == 0 ? "効果音" : "画面の揺れ", 54, y + 41, 18, White, -1);
                 Button(i == 0 ? ChangeSound : ChangeShake, on ? "ON" : "OFF", 264, y + 16, 121, 54, on ? 1 : 2);
             }
-            Panel(29, 349, 374, 333);
-            Label("遊び方", 216, 393, 23, Gold);
-            Ornament(393, 63);
-            Label("画面をドラッグして移動。攻撃は自動。", 216, 459, 16, White, 0, 331);
-            Label("赤い攻撃予告から回避で抜け出そう。", 216, 505, 16, White, 0, 331);
-            Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 551, 16, White, 0, 331);
-            Label("技は対応する能力と組み合わせて進化。", 216, 597, 16, White, 0, 331);
-            Label("5階ごとに守護者が待ち受ける。", 216, 643, 16, Aqua);
+            MenuRow(OpenProfile, save.portrait, "プロフィール設定", 317);
+            MenuRow(OpenRecord, 30, "探索記録", 401);
+            Panel(29, 493, 374, 196);
+            Label("遊び方", 216, 519, 18, Gold);
+            Ornament(519, 51);
+            Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
+            Label("赤い攻撃予告から回避で抜け出そう。", 216, 580, 15, White);
+            Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
+            Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
+            Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);
             Button(ReadStory, "序章を読む", 23, 707, 188, 60, 0, 17);
             Button(BrowseHints, "探索のヒント", 219, 707, 191, 60, 1, 17);
             Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);

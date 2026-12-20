@@ -16,6 +16,8 @@ Home now opens a manual idle-reward screen. The first two daily quick claims cos
 
 Menus confirm on release and allow drag-out cancellation. The armory shows equipped slots and a filtered inventory. Weapon changes require confirmation after a stat preview. Combat gestures remain immediate.
 
+The bottom-right shop uses playtest diamonds for normal keys and the existing ore sale rates. The settings menu lists exploration records under profile settings. A local portrait choice is saved with the journal.
+
 The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints

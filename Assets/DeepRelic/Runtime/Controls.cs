@@ -150,6 +150,9 @@ namespace DeepRelic
         {
             CancelPress();
             if (launching) return;
+            if (page == Shop && buyingKey) { buyingKey = false; return; }
+            if (page == Collection && catalogFromRecords) { page = Records; return; }
+            if (page == Records || page == Profile) { page = page == Profile && profileFromHome ? Home : Options; return; }
             if (page == Gear && gearDetail) { ShowRack(); return; }
             if (page == Offline && idleView != 0) { CloseIdleOverlay(); return; }
             if (page == Story) { TurnPage(storyIndex - 1); return; }
@@ -185,6 +188,27 @@ namespace DeepRelic
             if (action == StartRun) Begin(Normal, floor, false);
             if (action == OpenGear) { page = Gear; gearFilter = 0; ShowRack(); }
             if (action == OpenForge) page = Workshop;
+            if (action == OpenShop) { OpenMarket(); return; }
+            if (action == OpenProfile)
+            {
+                profileFromHome = page == Home;
+                portraitChoice = save.portrait;
+                page = Profile;
+                return;
+            }
+            if (page == Profile && action >= ChoosePortrait && action < ChoosePortrait + 8)
+            {
+                portraitChoice = action - ChoosePortrait;
+                return;
+            }
+            if (page == Profile && action == SavePortrait)
+            {
+                save.portrait = portraitChoice;
+                changed = true;
+                page = profileFromHome ? Home : Options;
+                return;
+            }
+            if (page == Shop && KeyOrder(action)) return;
             if (action == OpenRecord) page = Records;
             if (action == OpenSettings) page = Options;
             if (action == BrowseHints) { hintsFromHome = page == Home; hintIndex = firstHint; page = Guide; }
@@ -210,7 +234,7 @@ namespace DeepRelic
                 else if (portal > 0) EnterCave(1);
             }
             if (action == RollAway) Dodge();
-            if (action == Catalog) page = Collection;
+            if (action == Catalog) { catalogFromRecords = page == Records; page = Collection; }
             if (action >= Inspect && action < Inspect + 20) specimen = action - Inspect;
             if (action == Trade) Exchange();
             if (action == OpenChest)

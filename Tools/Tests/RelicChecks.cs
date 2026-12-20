@@ -97,7 +97,14 @@ public class RelicChecks : IRelicInk
         Verify(!g.save.shake, "toggle shake");
         Tap(g, 39, 40);
         Tap(g, 375, 775);
-        Verify(g.page == Expedition.Records, "record");
+        Verify(g.page == Expedition.Shop, "bottom right opens shop");
+        Tap(g, 216, 760);
+        Tap(g, 395, 39);
+        Tap(g, 153, 434);
+        Verify(g.page == Expedition.Records, "record beneath profile in settings");
+        g.Back();
+        Verify(g.page == Expedition.Options, "records return to settings");
+        Tap(g, 212, 437);
         Tap(g, 217, 776);
         Verify(g.page == Expedition.Collection, "collection");
         Tap(g, 54, 180);
@@ -826,8 +833,62 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Home, "home from gear detail");
     }
 
+    private static void ShopAndProfile()
+    {
+        Expedition g = Start();
+        g.save.stock[0] = 1;
+        g.save.gems = 80;
+        g.specimen = 18;
+        Tap(g, 395, 40);
+        Tap(g, 213, 353);
+        Verify(g.page == Expedition.Profile, "profile in settings");
+        Tap(g, 156, 576);
+        g.Back();
+        Verify(g.page == Expedition.Options && g.save.portrait == 0, "back drops draft");
+        Tap(g, 214, 352);
+        Tap(g, 156, 576);
+        Tap(g, 216, 721);
+        Verify(g.page == Expedition.Options && g.save.portrait == 5 && g.changed, "save icon");
+        Tap(g, 155, 440);
+        Tap(g, 216, 778);
+        g.Back();
+        Verify(g.page == Expedition.Records, "catalog from records");
+        Tap(g, 39, 40);
+        Tap(g, 39, 40);
+        Tap(g, 39, 39);
+        Verify(g.page == Expedition.Profile, "home profile shortcut");
+        Tap(g, 39, 40);
+        Verify(g.page == Expedition.Home, "shortcut return");
+        Tap(g, 388, 765);
+        Verify(g.page == Expedition.Shop && g.specimen == 0, "merchant only selects sellable ore");
+        Tap(g, 330, 228);
+        Draw(g);
+        Verify(g.hitCount == 2 && g.save.gems == 80, "only confirmation controls active");
+        Tap(g, 318, 641);
+        Verify(g.save.stock[0] == 1, "modal blocks sale");
+        g.Back();
+        Verify(g.page == Expedition.Shop && g.save.keys == 0, "cancel order");
+        Tap(g, 337, 226);
+        Tap(g, 295, 516);
+        Verify(g.save.gems == 0 && g.save.keys == 1, "spend exactly 80 diamonds");
+        Tap(g, 338, 230);
+        Tap(g, 294, 517);
+        Verify(g.save.gems == 0 && g.save.keys == 1, "cannot overdraw");
+        Tap(g, 59, 366);
+        Tap(g, 309, 641);
+        Tap(g, 309, 641);
+        Verify(g.save.gold == 1000 && g.save.stock[0] == 0, "buyback once");
+        Tap(g, 39, 766);
+        Verify(g.page == Expedition.Gear, "shop to armory");
+        Tap(g, 390, 764);
+        Verify(g.page == Expedition.Shop, "armory to shop");
+        Tap(g, 215, 765);
+        Verify(g.page == Expedition.Home, "return via center");
+    }
+
     public static void Main()
     {
+        ShopAndProfile();
         GearAndTouch();
         Startup();
         StoryFlow();

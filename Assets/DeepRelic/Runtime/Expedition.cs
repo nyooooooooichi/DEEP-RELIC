@@ -9,6 +9,7 @@ namespace DeepRelic
         public int version = 1;
         public int depth = 1;
         public int weapon = 0;
+        public int portrait = 0;
         public int gold = 0;
         public int books = 0;
         public int[] stock = new int[20];
@@ -34,6 +35,7 @@ namespace DeepRelic
 
         public bool Valid()
         {
+            if (portrait < 0 || portrait > 7) portrait = 0;
             if (version != 1 || depth < 1 || depth > 1000000 || weapon < 0 || weapon > 2 || rings < 0 || rings > 3) return false;
             if (ranks == null || copies == null || levels == null || ranks.Length != 8 || copies.Length != 8 || levels.Length != 8) return false;
             for (int i = 0; i < 8; i++)
