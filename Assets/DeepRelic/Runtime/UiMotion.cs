@@ -5,6 +5,7 @@ namespace DeepRelic
     public sealed partial class Expedition
     {
         // Effects have their own clock. They never consume combat RNG or trigger rewards.
+        private float lobbyScale = 0;
         private int shownPage = -1;
         public float uiAge = 0;
         private float uiSlide = 0, uiAlpha = 1;
@@ -68,6 +69,13 @@ namespace DeepRelic
         private void UiQuad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
             float angle, int rgb, float alpha)
         {
+            if (lobbyScale > 0)
+            {
+                cx = 207 + (cx - px) * lobbyScale;
+                cy = 406 + (cy - py - 24) * lobbyScale;
+                w *= lobbyScale;
+                h *= lobbyScale;
+            }
             ink.Quad(sx, sy, sw, sh, cx, cy + uiSlide, w, h, angle, rgb, alpha * uiAlpha);
         }
 

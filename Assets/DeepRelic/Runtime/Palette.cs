@@ -16,8 +16,8 @@ namespace DeepRelic
         private int[] swatch = new int[] { 0xc0d3e4, 0x71e6b0, 0x8fcaff, 0xd6a1ff, 0xffc264, 0xffa456, 0xff764d, 0xff524d };
         private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
         private int[] icons = new int[] { 12, 13, 14, 16, 17, 18, 19, 20 };
-        private int[] badges = new int[] { 17, 21, 9, 30 };
-        private string[] bottom = new string[] { "装備", "鍛冶", "挑戦", "記録" };
+        private int[] badges = new int[] { 17, 21, 0, 9, 30 };
+        private string[] bottom = new string[] { "装備", "鍛冶", "ホーム", "挑戦", "記録" };
         private string[] bgNames = new string[] { "", "蒼晶洞窟", "守護者の宝窟", "静寂の鉱床" };
         private string[] stats = new string[] { "最深到達階", "討伐数", "最大連続撃破", "採掘数", "所持ゴールド", "強化本" };
         private string[] style = new string[] { "近距離・範囲斬り", "遠距離・貫通矢", "中距離・5発散弾" };

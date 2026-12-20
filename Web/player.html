@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DEEP RELIC ｜ NOVA studios</title>
+<style>
+*{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:#030b1b;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+canvas{cursor:pointer;display:block}
+strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
+</style>
+<body>
+<strong>DEEP RELIC</strong>
+<canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
+<script>
+/* MODEL */
+const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
+const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
+const storyArt=[new Image(),new Image(),new Image()];
+rail.src="FILERailway.jpg";atlas.src="FILERelics.png";
+let initialized=false;
+let scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
+const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
+function layout(){
+ let st=getComputedStyle(document.body);
+ const ratio=Math.max(0.01,Math.min((document.body.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight))/432,(document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom))/820));
+ canvas.style.width=ratio*432+'px';canvas.style.height=ratio*820+'px';
+ scale=Math.min(2.5,ratio*Math.max(1,devicePixelRatio)); canvas.width=Math.round(432*scale);canvas.height=Math.round(820*scale);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+}
+function save(){
+ if(!initialized)return;
+ game.save.savedAt=now();try{localStorage.setItem(idSave,JSON.stringify(game.save))}catch(e){}
+ game.changed=false;
+}
+function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
+const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
+ if(!w||!h||a<=0)return;
+ let co=Math.cos(angle)*scale,si=Math.sin(angle)*scale;
+ ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,cy*scale);ctx.globalAlpha=Math.min(1,a);
+ w=Math.abs(w);h=Math.abs(h);
+ if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
+ let img=atlas;
+ if(rgb!==16777215){
+  let k=(sy*4096+sx)*16777216+rgb;img=cache.get(k);
+  if(!img){
+   if(cache.size>2000)cache.clear();
+   img=document.createElement("canvas");img.width=sw;img.height=sh;
+   let g=img.getContext("2d");g.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh);
+   g.globalCompositeOperation=sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
+   g.fillStyle=color(rgb);g.fillRect(0,0,sw,sh);
+   if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh)}
+   cache.set(k,img);
+  }
+  sx=sy=0;
+ }
+ ctx.drawImage(img,sx,sy,sw,sh,-w*.5,-h*.5,w,h);
+}};
+function paint(){
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+ let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.IsBoard()?(game.cave>0?mine:field):home;
+ if(bg.complete && bg.naturalWidth)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+ else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ let alpha=game.PreviousOpacity();
+ if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
+ game.Paint(ink);
+}
+function enableSound(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+const fx=[];
+function play(n){
+ if(!audio||!n||!game.save.sound)return;
+ if(!fx[n]){
+  let length=n===6?8600:n===3?1750:4150,b=audio.createBuffer(1,length,22050),ch=b.getChannelData(0),phase=0,filtered=0;
+  for(let i=0;i<length;i++){
+   let t=i/length,decay=(1-t)**2,hz=[0,470,670,805,125,880,1200,270,109,1570][n],bright=n===5||n===6||n===9;
+   let air=bright?.07:n===2||n===3?.22:n===4?.48:.82;
+   filtered+=(.19+decay*.5)*(Math.random()*2-1-filtered);
+   phase+=6.283185*hz/22050*(bright?1+t*.21:.35+decay);
+   ch[i]=Math.min(1,i/55)*decay*(air*filtered+(1-air)*(.62*Math.sin(phase)+.28*Math.sin(phase*2.08)))*(n===3?.24:.43);
+  }
+  fx[n]=b;
+ }
+ let s=audio.createBufferSource();s.buffer=fx[n];s.connect(audio.destination);s.start();
+}
+function frame(t){
+ if(game.retryLaunch)prepare();
+ acc+=Math.min(.12,(t-last)/1000);last=t;
+ if(game.page===1&&!game.stick){
+  game.axisX=+(!!keys.KeyD||!!keys.ArrowRight)-+(!!keys.KeyA||!!keys.ArrowLeft);
+  game.axisY=+(!!keys.KeyS||!!keys.ArrowDown)-+(!!keys.KeyW||!!keys.ArrowUp);
+ }
+ while(acc>=1/60){game.Tick(1/60);acc-=1/60}
+ if(game.changed)save();
+ play(game.cue);game.cue=0;paint();
+ requestAnimationFrame(frame);
+}
+function pointer(e){
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*820/r.height;
+ if(e.type==='pointerdown'){enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
+ else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);else game.Up(e.pointerId);
+}
+for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};game.PauseGame();save()}});
+addEventListener('pagehide',save);
+function loadImageData(image,src){image.src=src;return image.decode()}
+async function prepare(){
+ game.StartLoading(Math.floor(Math.random()*6));
+ const textures=[home,field,mine,...storyArt];
+ for(let i=0;i<textures.length;i++){
+  try{await loadImageData(textures[i],sources[i])}
+  catch(e){game.FinishLoading(false);return}
+  game.ReportLoad(i+1,0);
+ }
+ try{
+  let d=Object.assign(new Journal(),JSON.parse(localStorage.getItem(idSave)));
+  if(d.Valid())data=d
+ }catch(e){}
+ game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
+ initialized=true;save();game.FinishLoading(true);
+}
+async function boot(){
+ let fallback=document.querySelector('strong');
+ layout();
+ try{
+  await Promise.all([atlas.decode(),rail.decode().catch(()=>{})]);
+ }catch(e){
+  fallback.textContent='読み込みに失敗しました。タップで再試行';
+  fallback.onclick=()=>location.reload();
+  return;
+ }
+ fallback.remove();
+ last=performance.now();
+ prepare();paint();requestAnimationFrame(frame);
+}
+boot();
+</script></body></html>

@@ -96,51 +96,80 @@ namespace DeepRelic
             return zones[Mathf.FloorToInt((floor - 1) / 5f) % 6];
         }
 
+        private void Shortcut(int action, int icon, string title, float x, float y, bool ready)
+        {
+            Tile(34, x, y, 62, 62, Dark, 0.89f);
+            Tile(36, x, y, 60, 60, 0xd59e50);
+            Tile(35, x, y, 70, 70, 0x1571ac, 0.61f);
+            Tile(icon, x, y - 3 + Mathf.Sin(time * 2 + y), 48, 48);
+            Rounded(x - 32, y + 16, 64, 23, 9, Dark, 0.95f);
+            Label(title, x, y + 27, 14, White);
+            if (ready)
+            {
+                Tile(34, x + 22, y - 21, 21, 21, Gold);
+                Tile(34, x + 22, y - 21, 18, 18, 0xdc3626);
+                Label("!", x + 22, y - 22, 12, White);
+            }
+            Zone(action, x - 36, y - 34, 72, 76);
+        }
+
         private void Front()
         {
-            Tile(33, 216, 76, 432, -152, Dark, 0.88f);
-            Currency(22, save.gold, 18, 34, 132);
-            Currency(57, save.gems, 162, 34, 103);
-            Currency(23, save.keys, 277, 34, 82);
-            Zone(OpenForge, 274, 10, 90, 50);
-            Tile(34, 394, 34, 40, 40, Dark, 0.8f);
+            Tile(33, 216, 68, 432, -136, Dark);
+            Rounded(9, 10, 414, 56, 19, Dark, 0.88f);
+            Tile(34, 39, 38, 50, 50, 0x284669);
+            Tile(0, 39, 37, 48, 48);
+            Label("Lv." + save.playerLv, 93, 31, 15, Gold);
+            Meter(67, 44, 54, 8, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
+            Zone(OpenRecord, 9, 9, 115, 58);
+            Currency(22, save.gold, 133, 38, 126);
+            Currency(57, save.gems, 267, 38, 98);
             for (int i = 0; i < 3; i++)
             {
-                Line(383, 26 + i * 8, 405, 26 + i * 8, 2, Gold);
-                Tile(34, i == 1 ? 399 : 389, 26 + i * 8, 6, 6, Gold);
+                Line(382, 29 + i * 9, 404, 29 + i * 9, 2, Gold);
+                Tile(34, i == 1 ? 398 : 388, 29 + i * 9, 6, 6, Gold);
             }
-            Zone(OpenSettings, 370, 10, 50, 50);
-            Tile(35, 216, 150, 355, 188, 0x3078cc, 0.35f);
-            float logoY = 134 + 2 * Mathf.Sin(time * 1.95f) - 18 * (1 - EaseOut(uiAge / 0.38f));
-            Tile(43, 216, logoY, 382, 91);
-            Tile(37, 215, logoY - 27, 21, 24, White, 0.42f + 0.39f * Mathf.Sin(time * 3.1f), time * 0.43f);
-            Ornament(201, 90);
-            Label("ディープレリック", 216, 201, 16, 0xffebba);
-            Pollen(38, 0xffed9e);
-            Tile(33, 216, 576, 432, 204, Dark);
-            Rect(0, 677, 432, 143, Dark);
-            Arrow(Previous, 77, 597, -1, floor > 1);
-            Arrow(Next, 355, 597, 1, floor < save.depth);
-            GlowText((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 586, 24, White);
-            GlowText(ZoneName() + (floor % 5 == 0 ? "  ・  守護者" : ""), 216, 612, 14, Gold);
-            Panel(39, 637, 68, 68, 0xc69b55, 0x152b43, 13);
-            Tile(icons[save.weapon], 72, 670, 56, 56);
-            Medal(99, 696, 10, Gold);
-            Label("+", 99, 695, 13, Dark);
-            Zone(OpenGear, 35, 634, 76, 74);
-            Button(StartRun, "探索開始", 116, 631, 282, 82, 0, 26);
-            Line(12, 728, 420, 728, 1, 0xad884a, 0.84f);
-            Medal(216, 728, 7, Gold);
-            for (int i = 0; i < 4; i++)
+            Zone(OpenSettings, 370, 10, 50, 54);
+            Pollen(24, Gold);
+            Shortcut(OpenForge, 15, "宝箱", 47, 154, save.keys > 0);
+            Shortcut(Catalog, 10, "図鑑", 47, 254, false);
+            Shortcut(PlayMode + Mine, 21, "採掘", 385, 154, false);
+            Shortcut(BrowseHints, 30, "ヒント", 385, 254, false);
+
+            float lift = 1 - EaseOut(uiAge / 0.35f);
+            lobbyScale = 2.76f - 0.32f * lift;
+            Hero();
+            lobbyScale = 0;
+            Zone(OpenGear, 120, 273, 200, 201);
+            Tile(33, 216, 551, 432, 197, Dark);
+            Rect(0, 649, 432, 171, Dark);
+            Rounded(106, 486, 220, 40, 19, Dark, 0.88f);
+            Tile(icons[save.weapon], 132, 505, 35, 35);
+            Label(parts[save.weapon], 198, 505, 15, White, 0, 91);
+            Label("攻撃 " + Attack(), 280, 505, 14, Gold, 0, 76);
+            Zone(OpenGear, 106, 482, 220, 48);
+            Arrow(Previous, 53, 578, -1, floor > 1);
+            Arrow(Next, 379, 578, 1, floor < save.depth);
+            Ornament(552, 77);
+            GlowText((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 552, 18, Gold);
+            GlowText(ZoneName() + (floor % 5 == 0 ? "  ・  守護者" : ""), 216, 588, 26, White);
+            Button(StartRun, "探索開始", 57, 620, 318, 94, 0, 27);
+
+            Rect(0, 728, 432, 92, 0x10223e);
+            Line(0, 728, 432, 728, 2, 0xcba269);
+            Rounded(173, 716, 86, 118, 16, Gold);
+            Rounded(175, 718, 82, 117, 15, 0x175c78);
+            for (int i = 0; i < 5; i++)
             {
-                float x = 54 + 108 * i;
-                Tile(35, x, 764, 96, 74, 0x235491, 0.58f);
-                float t = EaseOut((uiAge - i * 0.045f) / 0.27f);
-                float size = 39 + 10 * t + 6 * Mathf.Sin(t * Mathf.PI);
-                Tile(badges[i], x, 761 + 11 * (1 - t), size, size, White, 0.28f + t * 0.72f);
-                Label(bottom[i], x, 799, 15, White);
-                if (i > 0) Line(x - 54, 746, x - 54, 804, 1, Rim, 0.6f);
-                Zone(OpenGear + i, x - 54, 731, 108, 89);
+                float x = 44 + 86 * i;
+                bool active = i == 2;
+                float t = EaseOut((uiAge - i * 0.035f) / 0.24f);
+                float size = (active ? 63 : 48) * (0.76f + 0.24f * t);
+                float y = (active ? 749 : 759) + 10 * (1 - t);
+                Tile(35, x, y, 90, 80, active ? Aqua : 0x3276b6, 0.57f);
+                Tile(badges[i], x, y, size, size);
+                Label(bottom[i], x, 797, 15, active ? Gold : White);
+                if (!active) Zone(OpenGear + (i > 2 ? i - 1 : i), x - 43, 732, 86, 88);
             }
         }
 

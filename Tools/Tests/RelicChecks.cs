@@ -106,7 +106,7 @@ public class RelicChecks : IRelicInk
         Tap(g, 220, 777);
         Verify(g.page == Expedition.Workshop, "collection to workshop");
         Tap(g, 40, 40);
-        Tap(g, 269, 760);
+        Tap(g, 302, 760);
         Verify(g.page == Expedition.Modes, "challenges");
         Tap(g, 215, 200);
         Verify(g.mode == Expedition.Mine && g.cave == 3, "mining mode");
@@ -137,7 +137,7 @@ public class RelicChecks : IRelicInk
         Verify(g.save.rings == 1 && g.save.stock[16] == 0 && g.save.stock[1] == 88, "boss-only material");
         g.save.keys = 1;
         Tap(g, 212, 734);
-        Tap(g, 161, 760);
+        Tap(g, 129, 760);
         Tap(g, 345, 631);
         Verify(g.save.keys == 0, "key used once");
         g.save.ranks[1] = 8;

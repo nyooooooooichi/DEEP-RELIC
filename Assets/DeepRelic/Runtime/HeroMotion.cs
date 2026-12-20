@@ -51,7 +51,7 @@ namespace DeepRelic
 
         private void Part(int id, int side, float x, float y, float w, float h, float angle, int color)
         {
-            ink.Quad(partLeft[id], 923, partWidth[id], partHeight[id],
+            UiQuad(partLeft[id], 923, partWidth[id], partHeight[id],
                 px + offsetX + side * x, py + offsetY + y, side * w, h, side * angle, color, 1);
         }
 
@@ -101,13 +101,14 @@ namespace DeepRelic
         {
             // Only fixed-step simulation state drives the pose. Rendering, pause and card
             // selection cannot advance animation, consume random numbers or change hitboxes.
-            float impact = Mathf.Clamp(hurt * 5, 0, 1);
-            float tuck = Mathf.Sin(Mathf.PI * Mathf.Clamp(evadeTime / 0.24f, 0, 1));
-            float pace = strideWeight * (1 - tuck);
-            float action = Mathf.Clamp(strike / 0.15f, 0, 1);
+            bool lobby = lobbyScale > 0;
+            float impact = lobby ? 0 : Mathf.Clamp(hurt * 5, 0, 1);
+            float tuck = lobby ? 0 : Mathf.Sin(Mathf.PI * Mathf.Clamp(evadeTime / 0.24f, 0, 1));
+            float pace = lobby ? 0 : strideWeight * (1 - tuck);
+            float action = lobby ? 0 : Mathf.Clamp(strike / 0.15f, 0, 1);
             float aim = action * action * (3 - 2 * action);
-            int side = VisualSide();
-            float breath = Mathf.Sin(boardTime * 3.4f);
+            int side = lobby ? 1 : VisualSide();
+            float breath = Mathf.Sin((lobby ? time : boardTime) * 3.4f);
             float phase = walk;
             float stride = Mathf.Cos(phase) * pace;
             float lift = Mathf.Sin(phase);
@@ -121,9 +122,9 @@ namespace DeepRelic
             Tile(34, px, py + 24, 50 - pace * 5, 15, Dark, 0.65f);
             Tile(36, px, py + 23, 57, 19, Aqua, 0.78f);
             Tile(35, px, py, 96, 96, 0x22fafa, 0.39f);
-            if (safe > 0) Tile(36, px, py, 72, 72, Aqua, 0.42f);
+            if (!lobby && safe > 0) Tile(36, px, py, 72, 72, Aqua, 0.42f);
 
-            float flutter = boardTime * 6.5f + Mathf.Sin(walk) * 0.42f;
+            float flutter = (lobby ? time : boardTime) * 6.5f + Mathf.Sin(walk) * 0.42f;
             float stream = pace * 0.57f + tuck * 0.81f;
             Scarf(8, side, neckX - 6, rootY + 1, 28, -0.64f + stream + 0.14f * Mathf.Sin(flutter - 1.4f), back);
             Scarf(3, side, neckX - 5, rootY, 27, -0.31f + stream * 0.77f + 0.15f * Mathf.Sin(flutter), front);
@@ -132,18 +133,18 @@ namespace DeepRelic
             Leg(side, -1, phase + Mathf.PI, pace, rootY, tuck, front);
             Part(1, side, rootX, rootY + 7, 24, 23.5f, lean, front);
 
-            float toolPhase = mining >= 0 ? progress * Cycle * 3 : 0;
-            float tool = mining >= 0 ? 1 : 0;
+            float toolPhase = !lobby && mining >= 0 ? progress * Cycle * 3 : 0;
+            float tool = !lobby && mining >= 0 ? 1 : 0;
             float pitch = Mathf.Atan2(Mathf.Sin(tilt), Mathf.Abs(Mathf.Cos(tilt)));
             float angle = -0.43f + 0.14f * stride + breath * 0.04f;
             angle += (pitch - angle) * aim;
             angle += 0.53f * tuck;
-            if (mining >= 0) angle = -0.52f + 0.78f * Mathf.Cos(toolPhase);
+            if (!lobby && mining >= 0) angle = -0.52f + 0.78f * Mathf.Cos(toolPhase);
             float handX = rootX + 18.2f + stride * 1.6f + 3.2f * aim - 2 * tuck;
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);
 
-            Attach(mining >= 0 ? 3 : save.weapon, side, handX, handY, angle);
+            Attach(!lobby && mining >= 0 ? 3 : save.weapon, side, handX, handY, angle);
             Part(5, side, handX, handY, 11.7f, 10.4f, angle + 0.24f, front);
 
             Part(2, side, neckX + 1, rootY - 0.8f, 25.5f, 13.6f, lean * 0.5f, front);
@@ -157,6 +158,7 @@ namespace DeepRelic
             Limb(4, side, rootX - 7.3f, rootY + 2.4f, elbowX, elbowY, 10.3f, front);
             Part(5, side, elbowX + 0.8f + 4.2f * stride, elbowY + 3.3f - 2.7f * pace,
                 11.7f, 10.8f, 0.87f - stride * 0.75f - aim * 0.5f, front);
+            if (lobby) return;
             AttackEffects();
             Meter(px - 24, py + 36, 48, 8, hp / maximum, hp > maximum * 0.25f ? 0x5ce39c : Coral);
         }
