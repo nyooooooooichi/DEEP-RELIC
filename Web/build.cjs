@@ -34,4 +34,8 @@ for (let file of ['Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics
   fs.copyFileSync(dir+file,'public/'+file);
   s=s.replace('FILE'+file,file);
 }
+const bank=dir+'FX/Bank.wav';
+s=s.replace('/* SOUND CATALOG */null',()=>fs.readFileSync(dir+'FX/Catalog.json','utf8').trim());
+fs.copyFileSync(bank,'public/SfxBank.wav');
+s=s.replace('FILESfxBank.wav','SfxBank.wav');
 fs.writeFileSync('public/index.html',s);

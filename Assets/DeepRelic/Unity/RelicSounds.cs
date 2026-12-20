@@ -1,19 +1,43 @@
+using System;
 using UnityEngine;
 
 namespace DeepRelic
 {
-    // Stock effects are original short sounds. Music is silent unless supplied by the project owner.
+    // Original foley bank. Music remains silent unless supplied by the owner.
     public sealed class RelicSounds : MonoBehaviour
     {
-        private readonly AudioClip[] clips = new AudioClip[10];
-        private readonly bool[] generated = new bool[10];
-        private AudioSource source;
+        [Serializable] private sealed class Take { public int start, length; }
+        [Serializable] private sealed class Entry
+        {
+            public int id, priority;
+            public float gain, gap, pitch;
+            public Take[] takes;
+        }
+        [Serializable] private sealed class Catalog { public int sampleRate; public Entry[] sounds; }
+        private sealed class Voice
+        {
+            public AudioSource source;
+            public int priority;
+            public float started;
+        }
+        private const int MaxSounds = 37;
+        private readonly AudioClip[][] clips = new AudioClip[MaxSounds][];
+        private readonly Entry[] entries = new Entry[MaxSounds];
+        private readonly int[] lastTake = new int[MaxSounds];
+        private readonly float[] next = new float[MaxSounds];
+        private readonly Voice[] voices = new Voice[10];
+        private readonly System.Random random = new System.Random();
+        private readonly System.Collections.Generic.List<AudioClip> generated = new System.Collections.Generic.List<AudioClip>();
 
         private void Awake()
         {
-            source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0;
+            for (int i = 0; i < voices.Length; i++)
+            {
+                AudioSource source = gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.spatialBlend = 0;
+                voices[i] = new Voice { source = source };
+            }
             AudioClip supplied = Resources.Load<AudioClip>("DeepRelic/Music/Theme");
             if (supplied)
             {
@@ -23,49 +47,92 @@ namespace DeepRelic
                 music.volume = 0.4f;
                 music.Play();
             }
-            for (int i = 1; i < clips.Length; i++)
+            TextAsset json = Resources.Load<TextAsset>("DeepRelic/FX/Catalog");
+            AudioClip bank = Resources.Load<AudioClip>("DeepRelic/FX/Bank");
+            if (!json || !bank) { Debug.LogWarning("DEEP RELIC: SFX bank unavailable"); return; }
+            Catalog catalog = JsonUtility.FromJson<Catalog>(json.text);
+            if (catalog == null || catalog.sounds == null || bank.channels != 1 || bank.frequency != catalog.sampleRate)
+            { Debug.LogWarning("DEEP RELIC: SFX bank format mismatch"); return; }
+            foreach (Entry entry in catalog.sounds)
             {
-                clips[i] = Resources.Load<AudioClip>("DeepRelic/FX/" + i);
-                if (clips[i]) continue;
-                generated[i] = true;
-                clips[i] = CreateEffect(i);
+                int id = entry.id;
+                if (id <= 0 || id >= MaxSounds || entry.takes == null || entry.takes.Length == 0) continue;
+                entries[id] = entry;
+                lastTake[id] = -1;
+                AudioClip replacement = Resources.Load<AudioClip>("DeepRelic/FX/" + id);
+                if (replacement) { clips[id] = new[] { replacement }; continue; }
+                clips[id] = new AudioClip[entry.takes.Length];
+                for (int k = 0; k < entry.takes.Length; k++)
+                {
+                    Take take = entry.takes[k];
+                    if (take.start < 0 || take.length < 1 || take.start > bank.samples - take.length) continue;
+                    var samples = new float[take.length];
+                    if (!bank.GetData(samples, take.start)) continue;
+                    AudioClip clip = AudioClip.Create("Relic FX " + id + "." + k, take.length, 1, bank.frequency, false);
+                    clip.SetData(samples, 0);
+                    clips[id][k] = clip;
+                    generated.Add(clip);
+                }
             }
+        }
+
+        public void Drain(Expedition model)
+        {
+            if (!model.save.sound)
+            {
+                foreach (Voice voice in voices) if (voice.source.isPlaying) voice.source.Stop();
+            }
+            else
+            {
+                // Important feedback gets a voice before repetitive contact sounds.
+                for (int priority = 7; priority >= 1; priority--)
+                    for (int i = 0; i < model.soundCount; i++)
+                    {
+                        int id = model.soundQueue[i];
+                        if (id > 0 && id < MaxSounds && entries[id] != null && entries[id].priority == priority) Play(id);
+                    }
+            }
+            model.ClearSounds();
         }
 
         public void Play(int id)
         {
-            if (id > 0 && id < clips.Length) source.PlayOneShot(clips[id], id == 3 ? 0.24f : 0.43f);
-        }
-
-        private static AudioClip CreateEffect(int id)
-        {
-            const int rate = 22050;
-            int length = id == 6 ? 8600 : id == 3 ? 1750 : 4150;
-            float[] samples = new float[length];
-            float phase = 0, filtered = 0;
-            System.Random random = new System.Random(id);
-            for (int i = 0; i < length; i++)
+            if (id <= 0 || id >= MaxSounds || entries[id] == null || clips[id] == null) return;
+            Entry entry = entries[id];
+            float now = Time.realtimeSinceStartup;
+            if (now < next[id]) return;
+            Voice chosen = null;
+            int active = 0;
+            foreach (Voice voice in voices)
             {
-                float t = i / (float)length;
-                float decay = (1 - t) * (1 - t);
-                float attack = Mathf.Min(1, i / 55f);
-                float hz = id == 1 ? 470 : id == 2 ? 670 : id == 3 ? 805 : id == 4 ? 125 :
-                    id == 5 ? 880 : id == 6 ? 1200 : id == 7 ? 270 : id == 8 ? 109 : 1570;
-                bool bright = id == 5 || id == 6 || id == 9;
-                float air = bright ? 0.07f : id == 2 || id == 3 ? 0.22f : id == 4 ? 0.48f : 0.82f;
-                filtered += (0.19f + decay * 0.5f) * ((float)random.NextDouble() * 2 - 1 - filtered);
-                phase += 6.283185f * hz / rate * (bright ? 1 + t * 0.21f : 0.35f + decay);
-                float core = 0.62f * Mathf.Sin(phase) + 0.28f * Mathf.Sin(phase * 2.08f);
-                samples[i] = attack * decay * (air * filtered + (1 - air) * core);
+                if (!voice.source.isPlaying) { if (chosen == null || chosen.source.isPlaying) chosen = voice; continue; }
+                active++;
+                if (voice.priority >= entry.priority) continue;
+                if (chosen == null || (chosen.source.isPlaying && (voice.priority < chosen.priority ||
+                    (voice.priority == chosen.priority && voice.started < chosen.started)))) chosen = voice;
             }
-            AudioClip clip = AudioClip.Create("Relic FX " + id, length, 1, rate, false);
-            clip.SetData(samples, 0);
-            return clip;
+            if (chosen == null) return;
+            if (active >= 6 && entry.priority <= 1) return;
+            int n = clips[id].Length;
+            int k = random.Next(n);
+            if (n > 1 && k == lastTake[id]) k = (k + 1) % n;
+            AudioClip effect = clips[id][k];
+            if (!effect) return;
+            lastTake[id] = k;
+            next[id] = now + entry.gap;
+            chosen.source.Stop();
+            chosen.source.clip = effect;
+            chosen.source.pitch = 1 + ((float)random.NextDouble() * 2 - 1) * entry.pitch;
+            chosen.source.volume = entry.gain * 0.73f / Mathf.Sqrt(1 + active * 0.30f);
+            chosen.source.panStereo = entry.priority <= 3 ? ((float)random.NextDouble() * 2 - 1) * 0.13f : 0;
+            chosen.priority = entry.priority;
+            chosen.started = now;
+            chosen.source.Play();
         }
 
         private void OnDestroy()
         {
-            for (int i = 1; i < clips.Length; i++) if (generated[i]) Destroy(clips[i]);
+            foreach (AudioClip clip in generated) Destroy(clip);
         }
     }
 }

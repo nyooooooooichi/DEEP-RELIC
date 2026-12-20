@@ -26,8 +26,10 @@ namespace DeepRelic
                 touchX = x;
                 touchY = y;
                 touchAge = 0;
-                cue = 3;
+                int beforeSound = cue;
+                int beforeCount = soundCount;
                 Act(contact);
+                if (soundCount == beforeCount && cue == beforeSound) Sound(page != layoutPage ? 14 : 3);
                 if (page != layoutPage)
                 {
                     layoutPage = -1;
@@ -108,7 +110,7 @@ namespace DeepRelic
             if (action == NextHint) hintIndex = (hintIndex + 1) % entryHints.Length;
             if (action == OpenModes) page = Modes;
             if (action == ChangeShake) { save.shake = !save.shake; changed = true; }
-            if (action == ChangeSound) { save.sound = !save.sound; changed = true; }
+            if (action == ChangeSound) { save.sound = !save.sound; ClearSounds(); changed = true; }
             if (action >= Slot && action < Slot + 8)
             {
                 selected = action - Slot;
@@ -148,7 +150,7 @@ namespace DeepRelic
                 save.copies[item]++;
                 Tell("宝箱から " + parts[item] + "  +1");
                 changed = true;
-                cue = 6;
+                Sound(22);
             }
         }
     }

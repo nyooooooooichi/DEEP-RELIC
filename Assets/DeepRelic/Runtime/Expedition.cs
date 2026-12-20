@@ -73,6 +73,8 @@ namespace DeepRelic
         public const int Normal = 0, Mine = 1, Rush = 2, Practice = 3, Hard = 4;
         public Journal save = new Journal();
         public int page = Home, mode = Normal, floor = 1, selected = 0;
+        public int[] soundQueue = new int[40];
+        public int soundCount = 0;
         public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 3;
         public int cave = 0, down = 0, floorKills = 0, quota = 0, phase = 0, target = -1;
         public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
@@ -164,6 +166,21 @@ namespace DeepRelic
             return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10;
         }
 
+        // One of each sound per drain, so area hits never pile up identical waves.
+        public void Sound(int id)
+        {
+            if (!save.sound) return;
+            cue = id;
+            for (int i = 0; i < soundCount; i++) if (soundQueue[i] == id) return;
+            if (soundCount < soundQueue.Length) soundQueue[soundCount++] = id;
+        }
+
+        public void ClearSounds()
+        {
+            cue = 0;
+            soundCount = 0;
+        }
+
         public void Tell(string s)
         {
             notice = s;
@@ -179,7 +196,7 @@ namespace DeepRelic
             save.books -= books;
             save.levels[selected]++;
             changed = true;
-            cue = 5;
+            Sound(5);
             Tell(parts[selected] + "  Lv." + (save.levels[selected] + 1));
         }
 
@@ -191,7 +208,7 @@ namespace DeepRelic
             save.copies[selected] -= cost;
             save.ranks[selected]++;
             changed = true;
-            cue = 6;
+            Sound(6);
             Tell("合成成功   " + rarity[save.ranks[selected]] + "   " + parts[selected]);
         }
 
@@ -223,7 +240,7 @@ namespace DeepRelic
                 Tell("指輪完成   攻撃力 +12");
             }
             changed = true;
-            cue = 5;
+            Sound(21);
         }
 
         private void ClearField()
@@ -290,7 +307,7 @@ namespace DeepRelic
             if (mode == Mine) { EnterCave(3); intro = 0; }
             else if (mode == Rush) Spawn(true);
             else for (int i = 0; i < 5; i++) Spawn(false);
-            cue = 3;
+            if (mode != Mine && mode != Rush) Sound(33);
             ResetMeters();
         }
 
@@ -313,6 +330,7 @@ namespace DeepRelic
                 if (i == 6 && kind == 2) rock[i] = 15 + (Mathf.FloorToInt(floor / 5f) - 1) % 5;
                 respawn[i] = 0;
             }
+            Sound(18);
             Tell("鉱石に近づくと自動で採掘");
         }
 
@@ -323,6 +341,7 @@ namespace DeepRelic
             ClearField();
             px = returnX;
             py = returnY;
+            Sound(19);
             Tell("探索に復帰");
         }
 
@@ -334,6 +353,7 @@ namespace DeepRelic
             stick = false;
             toast = 0;
             pendingFloor = floor;
+            Sound(won ? 16 : 17);
             if (mode == Practice) { runGold = runIron = runOther = runBooks = runCores = 0; return; }
             if (won && mode != Mine)
             {
@@ -363,7 +383,6 @@ namespace DeepRelic
             save.mined += runOther + runIron + runCores;
             save.streak = Mathf.Max(save.streak, record);
             changed = true;
-            cue = won ? 6 : 4;
         }
 
         public void PauseGame()

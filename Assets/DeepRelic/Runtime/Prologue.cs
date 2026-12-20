@@ -59,7 +59,7 @@ namespace DeepRelic
             storyIndex = next;
             if (!replay) { save.introStep = next; changed = true; }
             storyAge = reading = 0;
-            cue = 3;
+            Sound(14);
         }
 
         private void CloseStory()
@@ -105,7 +105,7 @@ namespace DeepRelic
                 for (int i = 0; i < 3; i++)
                 {
                     float when = 1.55f + i * 0.78f;
-                    if (storyAge >= when && storyAge - dt < when) cue = 9;
+                    if (storyAge >= when && storyAge - dt < when) Sound(9);
                 }
             }
             if (!automatic) return;

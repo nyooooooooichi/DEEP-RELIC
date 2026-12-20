@@ -33,7 +33,7 @@ namespace DeepRelic
                 cards[i] = draft[p];
                 draft[p] = draft[--count];
             }
-            cue = 5;
+            Sound(11);
             page = Choice;
             choiceLock = 0.26f;
             stick = false;
@@ -59,7 +59,7 @@ namespace DeepRelic
             rewardAge = 0;
             page = Field;
             safe = Mathf.Max(safe, 0.6f);
-            cue = 3;
+            Sound(15);
             Fx(2, px, py, 0, 0, 85, 0xffdd66, 0.4f);
         }
 
@@ -79,7 +79,9 @@ namespace DeepRelic
             if (found < 0) return;
             face = px < veinsX[found] ? 1 : -1;
             int kind = rock[found];
+            float previousProgress = progress;
             progress += dt * (kind >= 15 ? 0.5f : 0.84f);
+            if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1) Sound(24);
             if (progress < 1) return;
             bag[kind]++;
             if (kind == 1) runIron++;
@@ -88,7 +90,7 @@ namespace DeepRelic
             respawn[found] = cave == 3 ? 7 : 12;
             runGold += (12 + floor) * (1 + Mathf.FloorToInt(kind / 3f));
             LootTrail(veinsX[found], veinsY[found], false);
-            cue = 9;
+            Sound(kind >= 15 ? 23 : 13);
             int color = kind >= 15 ? Coral : kind == 1 ? White : Gold;
             Burst(veinsX[found], veinsY[found], color, 14);
             Fx(0, Mathf.Clamp(px, 100, 332), py - 32, 0, -53, 17, color, 1, oreNames[kind] + " +1");
@@ -105,6 +107,7 @@ namespace DeepRelic
                 danger -= dt;
                 if (danger > 0) return;
                 if (Dist(dangerX, dangerY, px, py) < 57) Hurt(215);
+                Sound(35);
                 Burst(dangerX, dangerY, 0xff9673, 14);
                 Nova(dangerX, dangerY, 57, Attack() * 2, 80, 0xff7e57);
                 quake = Mathf.Max(quake, 3);
@@ -164,6 +167,7 @@ namespace DeepRelic
                         if (floor == 1 || Roll(100) < 56)
                         {
                             portal = 14;
+                            Sound(36);
                             Tell(trainingRun ? "青い灯の先に洞窟がある。採掘しよう！" : "洞窟を発見！ 採掘に行けます");
                         }
                     }

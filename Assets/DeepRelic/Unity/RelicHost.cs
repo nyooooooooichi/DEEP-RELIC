@@ -221,8 +221,8 @@ namespace DeepRelic
                 accumulator -= 1f / 60;
             }
             if (model.changed) Save();
-            if (ready && model.cue > 0 && model.save.sound) sounds.Play(model.cue);
-            model.cue = 0;
+            if (ready) sounds.Drain(model);
+            else model.ClearSounds();
             Draw();
         }
 

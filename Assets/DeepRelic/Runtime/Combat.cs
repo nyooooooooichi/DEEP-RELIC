@@ -82,6 +82,7 @@ namespace DeepRelic
                 if (boss)
                 {
                     bossOut = true;
+                    Sound(20);
                     safe = Mathf.Max(1, safe);
                     Tell(bossNames[e.pattern] + "が現れた");
                 }
@@ -121,7 +122,7 @@ namespace DeepRelic
             safe = 0.62f;
             quake = 5;
             hurt = 0.25f;
-            cue = 4;
+            Sound(4);
             chain = 0;
             Fx(0, px, py - 30, 0, -54, 19, 0xff796f, 0.7f, "-" + amount);
         }
@@ -142,7 +143,8 @@ namespace DeepRelic
                 e.dx += push * (e.x - px) / l;
                 e.dy += push * (e.y - py) / l;
             }
-            if (e.hp > 0) return;
+            if (e.hp > 0) { Sound(critical ? 34 : 10); return; }
+            Sound(e.boss ? 32 : 12);
             Burst(e.x, e.y, 0x4cf8f0, e.boss ? 18 : 6);
             down++;
             combo = chain > 0 ? combo + 1 : 1;
@@ -177,7 +179,7 @@ namespace DeepRelic
             evadeTime = 0.24f;
             cool = 2.4f;
             safe = Mathf.Max(safe, 0.32f);
-            cue = 7;
+            Sound(7);
         }
 
         private void Swing(float power)
@@ -185,6 +187,7 @@ namespace DeepRelic
             int weapon = save.weapon;
             int t = Closest(px, py, weapon == 0 ? 90 : weapon == 1 ? 430 : 198);
             if (t < 0) return;
+            Sound(weapon == 0 ? 1 : (weapon == 1 ? 2 : 8));
             Enemy aim = enemies[t];
             if (mining < 0) face = aim.x > px ? 1 : -1;
             tilt = Mathf.Atan2(aim.y - py, aim.x - px);
@@ -216,11 +219,11 @@ namespace DeepRelic
                 quake = 2.4f;
             }
             if (mining < 0) aimTime = Mathf.Min(0.5f, reload + 0.05f);
-            if (cue == 0) cue = weapon == 0 ? 1 : (weapon == 1 ? 2 : 8);
         }
 
         private void Cast(int id, int rank, float power, int nearest)
         {
+            Sound(25 + id);
             Enemy e = enemies[nearest];
             float n = rank == 5 ? 8 : rank;
             float value = power * (0.54f + n * 0.25f);

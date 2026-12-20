@@ -50,7 +50,7 @@ namespace DeepRelic
             save.stock[specimen]--;
             save.gold += value;
             changed = true;
-            cue = 9;
+            Sound(31);
             Tell(oreNames[specimen] + "を売却    +" + value + " G");
         }
 

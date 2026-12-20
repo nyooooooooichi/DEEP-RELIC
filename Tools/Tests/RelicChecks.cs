@@ -564,6 +564,54 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Home && !g.openingLesson, "system back skips the lesson");
     }
 
+    private static bool Heard(Expedition g, int id)
+    {
+        for (int i = 0; i < g.soundCount; i++) if (g.soundQueue[i] == id) return true;
+        return false;
+    }
+
+    private static void SoundEvents()
+    {
+        Expedition g = Start();
+        int seed = g.seed;
+        g.Sound(3); g.Sound(3); g.Sound(11);
+        Verify(g.soundCount == 2 && Heard(g, 3) && Heard(g, 11) && g.seed == seed, "SFX coalesce without changing RNG");
+        g.ClearSounds();
+        Verify(g.soundCount == 0 && g.cue == 0, "drain clears SFX");
+        g.save.sound = false;
+        g.Sound(8);
+        Verify(g.soundCount == 0, "mute prevents sound");
+        for (int w = 0; w < 3; w++)
+        {
+            g = Start();
+            g.save.weapon = w;
+            g.Begin(Expedition.Normal, 1, false);
+            Verify(Heard(g, 33), "descent sound");
+            g.ClearSounds();
+            foreach (Enemy e in g.enemies) e.hp = 0;
+            Enemy a = g.enemies[0];
+            a.hp = a.maxHp = 1000; a.x = g.px + 40; a.y = g.py; a.speed = 0;
+            Step(g, 1);
+            Verify(Heard(g, w == 0 ? 1 : w == 1 ? 2 : 8), "weapon specific SFX");
+            Step(g, 10);
+            Verify(Heard(g, 10) || Heard(g, 34), "independent impact SFX");
+            g.ClearSounds(); g.Dodge();
+            Verify(Heard(g, 7), "dodge sound");
+            g.ClearSounds(); g.EnterCave(1);
+            Verify(Heard(g, 18), "cave entry sound");
+            g.ClearSounds(); g.px = g.veinsX[0]; g.py = g.veinsY[0];
+            Step(g, 80);
+            Verify(Heard(g, 24) && Heard(g, 13), "mining strike plus collection");
+            g.ClearSounds(); g.LeaveCave();
+            Verify(Heard(g, 19), "leave cave");
+            g.ClearSounds(); g.Finish(true);
+            Verify(Heard(g, 16), "finish sound");
+        }
+        g = Start(); g.save.gold = 1000; g.save.books = 3; g.save.copies[g.selected] = 5;
+        g.Enhance(); g.Fuse();
+        Verify(Heard(g, 5) && Heard(g, 6), "upgrade and merge distinct");
+    }
+
     public static void Main()
     {
         Startup();
@@ -575,6 +623,7 @@ public class RelicChecks : IRelicInk
         Progression();
         Mining();
         Runs();
+        SoundEvents();
         Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Characters.Length <= 630, "font atlas");
         Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
     }

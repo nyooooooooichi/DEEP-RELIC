@@ -66,22 +66,83 @@ function paint(){
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
  game.Paint(ink);
 }
-function enableSound(){try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
-const fx=[];
-function play(n){
- if(!audio||!n||!game.save.sound)return;
- if(!fx[n]){
-  let length=n===6?8600:n===3?1750:4150,b=audio.createBuffer(1,length,22050),ch=b.getChannelData(0),phase=0,filtered=0;
-  for(let i=0;i<length;i++){
-   let t=i/length,decay=(1-t)**2,hz=[0,470,670,805,125,880,1200,270,109,1570][n],bright=n===5||n===6||n===9;
-   let air=bright?.07:n===2||n===3?.22:n===4?.48:.82;
-   filtered+=(.19+decay*.5)*(Math.random()*2-1-filtered);
-   phase+=6.283185*hz/22050*(bright?1+t*.21:.35+decay);
-   ch[i]=Math.min(1,i/55)*decay*(air*filtered+(1-air)*(.62*Math.sin(phase)+.28*Math.sin(phase*2.08)))*(n===3?.24:.43);
+const soundCatalog=/* SOUND CATALOG */null;
+const bankUrl="FILESfxBank.wav";
+const soundEntries=new Map((soundCatalog?.sounds||[]).map(s=>[s.id,s]));
+const activeVoices=[],soundClips=new Map(),lastTake=new Map(),nextSound=new Map();
+let pcm=null,mixer=null,bankPromise=null;
+function loadBank(){
+ if(bankPromise)return bankPromise;
+ bankPromise=(async()=>{
+  let ab;
+  if(bankUrl.startsWith('data:')){
+   const raw=atob(bankUrl.split(',')[1]);ab=Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer;
+  }else{
+   const r=await fetch(bankUrl);if(!r.ok)throw Error('SFX download '+r.status);ab=await r.arrayBuffer();
   }
-  fx[n]=b;
+  const v=new DataView(ab);
+  if(v.byteLength<44||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||v.getUint16(20,true)!==1||
+     v.getUint16(22,true)!==1||v.getUint32(24,true)!==soundCatalog.sampleRate||v.getUint16(34,true)!==16||
+     v.getUint32(36)!==0x64617461||v.getUint32(40,true)!==v.byteLength-44)throw Error('Invalid SFX bank');
+  pcm=new Float32Array((v.byteLength-44)/2);
+  for(let i=0;i<pcm.length;i++)pcm[i]=v.getInt16(44+i*2,true)/32768;
+  for(const e of soundCatalog.sounds)for(const take of e.takes)
+   if(take.start<0||take.length<1||take.start+take.length>pcm.length)throw Error('Invalid SFX slice');
+ })().catch(e=>{pcm=null;bankPromise=null;console.warn('DEEP RELIC audio unavailable',e.message)});
+ return bankPromise;
+}
+function enableSound(){
+ if(!pcm)loadBank();
+ try{
+  if(!audio){
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   mixer=audio.createDynamicsCompressor();mixer.threshold.value=-17;mixer.knee.value=18;mixer.ratio.value=4;
+   mixer.attack.value=.003;mixer.release.value=.10;
+   const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
+  }
+  if(audio.state!=='running')audio.resume().catch(()=>{});
+ }catch(e){}
+}
+function stopVoice(v){
+ const i=activeVoices.indexOf(v);if(i>=0)activeVoices.splice(i,1);
+ try{v.source.stop()}catch(e){}
+}
+function silence(){for(const v of [...activeVoices])stopVoice(v)}
+function play(id){
+ if(!audio||audio.state!=='running'||!pcm||!game.save.sound||document.hidden)return;
+ const e=soundEntries.get(id),now=audio.currentTime;if(!e||now<(nextSound.get(id)||0))return;
+ for(const v of [...activeVoices])if(v.end<=now)stopVoice(v);
+ if(activeVoices.length>=6&&e.priority<=1)return;
+ if(activeVoices.length>=10){
+  const low=activeVoices.filter(v=>v.priority<e.priority).sort((a,b)=>a.priority-b.priority||a.start-b.start)[0];
+  if(!low)return;stopVoice(low);
  }
- let s=audio.createBufferSource();s.buffer=fx[n];s.connect(audio.destination);s.start();
+ let k=Math.floor(Math.random()*e.takes.length);
+ if(e.takes.length>1&&lastTake.get(id)===k)k=(k+1)%e.takes.length;
+ const key=id+':'+k;
+ let buffer=soundClips.get(key);
+ if(!buffer){
+  const take=e.takes[k];buffer=audio.createBuffer(1,take.length,soundCatalog.sampleRate);
+  buffer.getChannelData(0).set(pcm.subarray(take.start,take.start+take.length));soundClips.set(key,buffer);
+ }
+ const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;
+ source.playbackRate.value=1+(Math.random()*2-1)*e.pitch;
+ gain.gain.value=e.gain*.78/Math.sqrt(1+activeVoices.length*.30);
+ source.connect(gain);
+ let pan=null;
+ if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(mixer)}
+ else gain.connect(mixer);
+ const voice={source,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
+ activeVoices.push(voice);source.onended=()=>{const i=activeVoices.indexOf(voice);if(i>=0)activeVoices.splice(i,1);source.disconnect();gain.disconnect();if(pan)pan.disconnect()};
+ lastTake.set(id,k);nextSound.set(id,now+e.gap);source.start();
+}
+function drainSounds(){
+ if(game.save.sound){
+  const pending=game.soundQueue.slice(0,game.soundCount);
+  pending.sort((a,b)=>(soundEntries.get(b)?.priority||0)-(soundEntries.get(a)?.priority||0));
+  for(const id of pending)play(id);
+ }else if(activeVoices.length)silence();
+ game.ClearSounds();
 }
 function frame(t){
  if(game.retryLaunch)prepare();
@@ -92,7 +153,7 @@ function frame(t){
  }
  while(acc>=1/60){game.Tick(1/60);acc-=1/60}
  if(game.changed)save();
- play(game.cue);game.cue=0;paint();
+ drainSounds();paint();
  requestAnimationFrame(frame);
 }
 function pointer(e){
@@ -101,14 +162,15 @@ function pointer(e){
  else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);else game.Up(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('resize',layout);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};game.PauseGame();save()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){silence();keys={};game.PauseGame();save()}});
 addEventListener('pagehide',save);
 function loadImageData(image,src){image.src=src;return image.decode()}
 async function prepare(){
  game.StartLoading(Math.floor(Math.random()*6));
+ const soundReady=loadBank();
  const textures=[home,field,mine,...storyArt];
  for(let i=0;i<textures.length;i++){
   try{await loadImageData(textures[i],sources[i])}
@@ -120,6 +182,7 @@ async function prepare(){
   if(d.Valid())data=d
  }catch(e){}
  game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
+ await soundReady;
  initialized=true;save();game.FinishLoading(true);
 }
 async function boot(){
