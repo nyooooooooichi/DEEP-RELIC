@@ -15,6 +15,7 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 <script>
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const armory=new Image();armory.src="FILEArmory.jpg";
 const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
 const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
 const storyArt=[new Image(),new Image(),new Image()];
@@ -60,7 +61,8 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
 function paint(){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
- if(bg.complete && bg.naturalWidth)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+ if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,0,canvas.width,canvas.width)}
+ else if(bg.complete && bg.naturalWidth)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
  else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let alpha=game.PreviousOpacity();
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
@@ -165,7 +167,9 @@ function frame(t){
 function pointer(e){
  let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*820/r.height;
  if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
- else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);else game.Up(e.pointerId);
+ else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
+ else if(e.type==='pointerup'){game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
+ else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});

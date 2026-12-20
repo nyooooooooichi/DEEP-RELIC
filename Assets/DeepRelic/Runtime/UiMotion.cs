@@ -78,8 +78,8 @@ namespace DeepRelic
             }
             else if (lobbyScale > 0)
             {
-                cx = 207 + (cx - px) * lobbyScale;
-                cy = 406 + (cy - py - 24) * lobbyScale;
+                cx = (page == Gear ? 206 : 207) + (cx - px) * lobbyScale;
+                cy = (page == Gear ? 280 : 406) + (cy - py - 24) * lobbyScale;
                 w *= lobbyScale;
                 h *= lobbyScale;
             }
@@ -88,9 +88,9 @@ namespace DeepRelic
 
         private void FloatIn()
         {
-            float t = EaseOut(uiAge / 0.24f);
+            float t = 1 - Mathf.Pow(1 - Mathf.Clamp(uiAge / 0.42f, 0, 1), 2);
             uiAlpha = 0.18f + 0.82f * t;
-            uiSlide = 15 * (1 - t);
+            uiSlide = 14 * (1 - t);
         }
 
         private void EndFloat()
@@ -101,11 +101,11 @@ namespace DeepRelic
 
         private void TouchLight()
         {
-            if (touchAge >= 0.32f) return;
-            float t = touchAge / 0.32f;
-            float d = 18 + 64 * EaseOut(t);
-            Tile(36, touchX, touchY, d, d, Gold, 0.78f * (1 - t));
-            Tile(35, touchX, touchY, 90, 90, Aqua, 0.42f * (1 - t));
+            if (touchAge >= 0.49f) return;
+            float t = touchAge / 0.49f;
+            float d = 16 + 57 * EaseOut(t);
+            Tile(36, touchX, touchY, d, d, Gold, 0.52f * (1 - t));
+            Tile(35, touchX, touchY, 90, 90, Aqua, 0.28f * (1 - t));
             for (int i = 0; i < 5; i++)
             {
                 float a = 0.54f + i * 1.25664f + t * 0.28f;
@@ -116,8 +116,8 @@ namespace DeepRelic
 
         private void StarBurst(float x, float y, float age, int color)
         {
-            if (age < 0 || age >= 0.79f) return;
-            float t = age / 0.79f;
+            if (age < 0 || age >= 1.12f) return;
+            float t = age / 1.12f;
             for (int i = 0; i < 16; i++)
             {
                 float angle = i * 0.3927f;

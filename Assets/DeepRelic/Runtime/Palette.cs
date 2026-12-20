@@ -148,12 +148,12 @@ namespace DeepRelic
         private void Button(int action, string text, float x, float y, float w, float h, int theme = 0, float size = 18)
         {
             bool held = contact == action;
-            float push = held ? Mathf.Sin(Mathf.PI * Mathf.Clamp(pressTime / 0.115f, 0, 1)) : 0;
+            float push = held ? (menuAction >= 0 ? 0.45f + 0.55f * Smooth(touchAge / 0.12f) : Smooth(pressTime / ReleaseTime)) : 0;
             float cy = y + h / 2 + 2 * push;
             float k = 1 - 0.052f * push;
             if (action == StartRun || action == Continue || action == AdvanceStory)
             {
-                float pulse = (1 + Mathf.Sin(3.2f * time)) * 0.5f;
+                float pulse = (1 + Mathf.Sin(2.1f * time)) * 0.5f;
                 Tile(35, x + w / 2, cy, w * 1.45f, h * 1.72f, theme == 0 ? Gold : Aqua, 0.22f + pulse * 0.22f);
                 k += 0.014f * pulse;
             }
@@ -161,7 +161,7 @@ namespace DeepRelic
             Label(text, x + w / 2, cy - 1, size * k, theme == 0 ? 0x42250c : White, 0, w * 0.79f);
             if (theme == 0 && w > 210)
             {
-                float glint = (time * 0.33f) % 1;
+                float glint = (time * 0.21f) % 1;
                 if (glint < 0.32f)
                     Tile(37, x + w * (0.13f + 2.32f * glint), cy - h * 0.34f, 29, 23, White,
                         Mathf.Sin(glint * 9.8175f), glint * 2);

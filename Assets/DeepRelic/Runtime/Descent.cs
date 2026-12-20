@@ -193,8 +193,9 @@ namespace DeepRelic
             time += dt;
             MotionStep(dt);
             if (page == Offline) IdleStep(dt);
+            if (page == Gear) gearAge += dt;
             pressTime -= dt;
-            if (pressTime <= 0) contact = -1;
+            if (pressTime <= 0 && menuAction < 0) contact = -1;
             mergeTime = Mathf.Max(0, mergeTime - dt);
             toast = Mathf.Max(0, toast - dt);
             choiceLock -= dt;

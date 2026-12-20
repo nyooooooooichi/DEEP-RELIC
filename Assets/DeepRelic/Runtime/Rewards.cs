@@ -9,7 +9,7 @@ namespace DeepRelic
             Pollen(24, Gold);
             StarBurst(216, 89, uiAge, Gold);
             Ornament(91, 117);
-            float flare = EaseOut(uiAge / 0.32f);
+            float flare = EaseOut(uiAge / 0.52f);
             GlowText("LEVEL UP", 216, 89, 26 + 9 * flare + 9 * Mathf.Sin(flare * Mathf.PI), Gold);
             Label("Lv." + level + "    強化を1つ選択", 216, 141, 18, White);
             for (int i = 0; i < 3; i++)
@@ -19,7 +19,7 @@ namespace DeepRelic
                 bool fallback = id >= 12;
                 int n = fallback ? 1 : abilities[id] + 1;
                 int color = n == 5 ? 0xff4b50 : ability ? elements[id] : Aqua;
-                float t = EaseOut((uiAge - i * 0.055f) / 0.23f);
+                float t = EaseOut((uiAge - i * 0.085f) / 0.37f);
                 float y = 194 + 162 * i + 31 * (1 - t);
                 float opacity = uiAlpha;
                 uiAlpha *= 0.08f + t * 0.92f;
@@ -70,7 +70,7 @@ namespace DeepRelic
             bool cleared = success && (mode == Normal || mode == Hard);
             Pollen(25, Gold);
             Tile(35, 216, 183, 321, 261, success ? 0xffab37 : 0x4c7db7, 0.51f);
-            float pop = EaseOut(uiAge / 0.48f);
+            float pop = EaseOut(uiAge / 0.78f);
             float chest = 70 + 78 * pop + 45 * Mathf.Sin(pop * Mathf.PI);
             if (success) StarBurst(216, 177, uiAge - 0.08f, Gold);
             Tile(success ? 15 : 1, 216, 179, chest, chest, White, 1, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
@@ -83,7 +83,7 @@ namespace DeepRelic
             for (int i = 0; i < 4; i++)
             {
                 float x = 83 + i * 89;
-                float t = EaseOut((uiAge - 0.12f - 0.07f * i) / 0.32f);
+                float t = EaseOut((uiAge - 0.16f - 0.11f * i) / 0.57f);
                 float iconSize = 23 + 31 * t + 20 * Mathf.Sin(t * Mathf.PI);
                 Tile(i == 0 ? 22 : i == 1 ? 56 : i == 2 ? 59 : 30, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
                 Label(i == 0 ? "ゴールド" : i == 1 ? "鉄鉱石" : i == 2 ? "他の鉱石" : "強化本", x, 440, 13, Mist);

@@ -15,6 +15,41 @@ namespace DeepRelic
         private float floorStartX = 0, floorStartY = 0;
         private bool swipingFloor = false, hintsFromHome = false;
 
+        private int menuPointer = -1, menuPage = -1, menuAction = -1;
+        private float menuLeft = 0, menuTop = 0, menuRight = 0, menuBottom = 0;
+        private const float ReleaseTime = 0.22f;
+
+        private void Perform(int action)
+        {
+            int beforeSound = cue;
+            int beforeCount = soundCount;
+            int previousPage = page;
+            Act(action);
+            if (soundCount == beforeCount && cue == beforeSound) Sound(page != previousPage ? 14 : 3);
+            if (page != previousPage)
+            {
+                layoutPage = -1;
+                toast = page == Field ? toast : 0;
+                holding = -1;
+                stick = false;
+                axisX = axisY = 0;
+            }
+        }
+
+        public void CancelPress()
+        {
+            menuAction = menuPage = -1;
+            contact = -1;
+            pressTime = 0;
+            swipingFloor = false;
+        }
+
+        public void CancelPointer(int pointer)
+        {
+            if (menuAction >= 0 && pointer == menuPointer) CancelPress();
+            if (pointer == holding || pointer == floorPointer) Up(pointer);
+        }
+
         // Gestures are owned by one pointer. A second finger can dodge without stealing it.
         public void Down(int pointer, float x, float y)
         {
@@ -31,24 +66,25 @@ namespace DeepRelic
             for (int i = hitCount - 1; i >= 0; i--)
             {
                 if (x < hotX[i] || y < hotY[i] || x > hotX[i] + hotW[i] || y > hotY[i] + hotH[i]) continue;
-                if (page != Field && pressTime > 0) return;
+                if (page != Field && (menuAction >= 0 || pressTime > 0.08f)) return;
                 contact = actions[i];
-                pressTime = 0.115f;
                 touchX = x;
                 touchY = y;
                 touchAge = 0;
-                int beforeSound = cue;
-                int beforeCount = soundCount;
-                Act(contact);
-                if (soundCount == beforeCount && cue == beforeSound) Sound(page != layoutPage ? 14 : 3);
-                if (page != layoutPage)
+                if (page == Field)
                 {
-                    layoutPage = -1;
-                    toast = page == Field ? toast : 0;
-                    holding = -1;
-                    stick = false;
-                    axisX = axisY = 0;
+                    pressTime = ReleaseTime;
+                    Perform(contact);
+                    return;
                 }
+                // Menus commit on release. A finger can slide clear to cancel.
+                menuPointer = pointer;
+                menuAction = contact;
+                menuPage = page;
+                menuLeft = hotX[i] - 5;
+                menuRight = hotX[i] + hotW[i] + 5;
+                menuTop = hotY[i] - 5;
+                menuBottom = hotY[i] + hotH[i] + 5;
                 return;
             }
             if (page != Field || stick) return;
@@ -61,6 +97,11 @@ namespace DeepRelic
 
         public void Drag(int pointer, float x, float y)
         {
+            if (menuAction >= 0 && pointer == menuPointer)
+            {
+                if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom) CancelPress();
+                return;
+            }
             if (swipingFloor && pointer == floorPointer)
             {
                 if (page != Home || Mathf.Abs(y - floorStartY) > 36) { swipingFloor = false; return; }
@@ -85,6 +126,19 @@ namespace DeepRelic
 
         public void Up(int pointer)
         {
+            if (menuAction >= 0 && pointer == menuPointer)
+            {
+                int action = menuAction;
+                bool valid = menuPage == page && layoutPage == page;
+                menuAction = menuPage = -1;
+                if (valid)
+                {
+                    pressTime = ReleaseTime;
+                    Perform(action);
+                }
+                else CancelPress();
+                return;
+            }
             if (pointer == floorPointer) swipingFloor = false;
             if (pointer != holding) return;
             holding = -1;
@@ -94,7 +148,9 @@ namespace DeepRelic
 
         public void Back()
         {
+            CancelPress();
             if (launching) return;
+            if (page == Gear && gearDetail) { ShowRack(); return; }
             if (page == Offline && idleView != 0) { CloseIdleOverlay(); return; }
             if (page == Story) { TurnPage(storyIndex - 1); return; }
             if (openingLesson) { Act(GoHome); return; }
@@ -127,7 +183,7 @@ namespace DeepRelic
             if (action == Previous) floor = Mathf.Max(1, floor - 1);
             if (action == Next) floor = Mathf.Min(save.depth, floor + 1);
             if (action == StartRun) Begin(Normal, floor, false);
-            if (action == OpenGear) { selected = save.weapon; page = Gear; }
+            if (action == OpenGear) { page = Gear; gearFilter = 0; ShowRack(); }
             if (action == OpenForge) page = Workshop;
             if (action == OpenRecord) page = Records;
             if (action == OpenSettings) page = Options;
@@ -137,18 +193,7 @@ namespace DeepRelic
             if (action == OpenModes) page = Modes;
             if (action == ChangeShake) { save.shake = !save.shake; changed = true; }
             if (action == ChangeSound) { save.sound = !save.sound; ClearSounds(); changed = true; }
-            if (action >= Slot && action < Slot + 8)
-            {
-                selected = action - Slot;
-                if (selected < 3) { save.weapon = selected; changed = true; }
-            }
-            if (action == Upgrade) Enhance();
-            if (action == Merge)
-            {
-                int before = save.ranks[selected];
-                Fuse();
-                if (before != save.ranks[selected]) mergeTime = 0.85f;
-            }
+            if (page == Gear && GearAction(action)) return;
             if (action == PrevItem) selected = (selected + 7) % 8;
             if (action == NextItem) selected = (selected + 1) % 8;
             if (action >= Craft && action < Craft + 3) Forge(action - Craft);

@@ -64,7 +64,9 @@ public class RelicChecks : IRelicInk
         Verify(g.save.Valid() && g.Attack() == 100 && g.Health() == 1000, "starting stats");
         Tap(g, 50, 760);
         Verify(g.page == Expedition.Gear, "home to gear");
-        Tap(g, 162, 225);
+        Tap(g, 166, 530);
+        Verify(g.gearDetail && g.selected == 1 && g.save.weapon == 0, "inspect without changing weapon");
+        Tap(g, 312, 681);
         Verify(g.save.weapon == 1, "bow equipped");
         Tap(g, 40, 40);
         Tap(g, 213, 668);
@@ -516,7 +518,7 @@ public class RelicChecks : IRelicInk
         Step(g, 5);
         Draw(g);
         float mid = g.hotY[0];
-        Step(g, 15);
+        Step(g, 23);
         Draw(g);
         Verify(start > mid && mid > g.hotY[0] && g.hotY[0] == 17, "menu and touch target ease into position");
         g.Back();
@@ -526,7 +528,7 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Field && g.cool > 0, "dodge animation keeps combat active");
         for (int t = 0; t < 1800 && g.page == Expedition.Field; t++) Step(g, 1);
         Verify(g.page == Expedition.Choice, "real kills lead to cards");
-        for (int i = 0; i < 24; i++) { Step(g, 1); Draw(g); }
+        for (int i = 0; i < 36; i++) { Step(g, 1); Draw(g); }
         Verify(g.hitCount == 3 && g.hotY[0] == 194 && g.hotY[2] == 518, "staggered cards and hit zones settle together");
         int id = g.cards[1];
         Tap(g, 215, 425);
@@ -771,8 +773,62 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Home, "shortcut hints return home");
     }
 
+    private static void GearAndTouch()
+    {
+        Expedition g = Start();
+        g.save.gold = 500;
+        g.save.books = 3;
+        g.save.copies[1] = 1;
+        Step(g, 60);
+        Draw(g);
+        g.Down(1, 47, 760);
+        Step(g, 120);
+        Draw(g);
+        g.Down(2, 390, 760);
+        g.Up(2);
+        Verify(g.page == Expedition.Home, "hold and unrelated release keep menu open");
+        g.Drag(1, 185, 600);
+        g.Up(1);
+        Verify(g.page == Expedition.Home, "slide clear cancels menu tap");
+        g.Down(1, 47, 760);
+        g.CancelPointer(1);
+        g.Up(1);
+        Verify(g.page == Expedition.Home, "canceled touch cannot commit");
+        Tap(g, 47, 760);
+        Verify(g.page == Expedition.Gear && !g.gearDetail, "released navigation opens rack");
+        Tap(g, 370, 442);
+        Tap(g, 60, 530);
+        Verify(g.gearFilter == 2 && g.gearDetail && g.selected == 3, "armor filter remaps first tile");
+        g.Back();
+        Verify(!g.gearDetail && g.gearFilter == 2 && g.page == Expedition.Gear, "back keeps inventory filter");
+        Tap(g, 275, 442);
+        Tap(g, 164, 530);
+        Verify(g.gearFilter == 1 && g.selected == 1 && g.save.weapon == 0, "preview leaves active gear unchanged");
+        Step(g, 30);
+        Draw(g);
+        g.Down(7, 112, 619);
+        Step(g, 60);
+        Draw(g);
+        Verify(g.save.gold == 500 && g.save.books == 3, "no spending while held");
+        g.Up(7);
+        g.Up(7);
+        g.Down(8, 112, 619);
+        g.Up(8);
+        Verify(g.save.gold == 400 && g.save.books == 2 && g.save.levels[1] == 1, "one debit per press");
+        Tap(g, 316, 618);
+        Tap(g, 316, 618);
+        Verify(g.save.copies[1] == 0 && g.save.ranks[1] == 1 && g.Attack() == 100, "fuse only with enough material");
+        Tap(g, 314, 680);
+        Verify(g.save.weapon == 1 && g.Attack() == 107, "equipment stats applied on confirmation");
+        Tap(g, 376, 117);
+        Verify(g.gearDetail && g.selected == 3, "equipped armor quick inspect");
+        Tap(g, 216, 770);
+        Verify(g.page == Expedition.Home, "home from gear detail");
+    }
+
     public static void Main()
     {
+        GearAndTouch();
         Startup();
         StoryFlow();
         InterfaceMotion();

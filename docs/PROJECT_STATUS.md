@@ -14,6 +14,8 @@ The Unity project is present. The configured build scene is `Assets/Scenes/MainG
 
 Home now opens a manual idle-reward screen. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
 
+Menus confirm on release and allow drag-out cancellation. The armory shows equipped slots and a filtered inventory. Weapon changes require confirmation after a stat preview. Combat gestures remain immediate.
+
 The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints

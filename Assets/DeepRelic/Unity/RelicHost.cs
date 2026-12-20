@@ -14,7 +14,7 @@ namespace DeepRelic
         private RelicBoard surface;
         private RawImage backdrop, previous;
         private readonly Texture[] storyArt = new Texture[3];
-        private Texture arena, home, mine;
+        private Texture arena, home, mine, armory;
         private RelicSounds sounds;
         private float scale, accumulator;
         private Vector2 topLeft;
@@ -127,6 +127,9 @@ namespace DeepRelic
                 model.ReportLoad(i + 1, 0);
             }
 
+            ResourceRequest gearArt = Resources.LoadAsync<Texture2D>("DeepRelic/Armory");
+            yield return gearArt;
+            armory = gearArt.asset as Texture2D;
             // Do not touch the save until all required assets have been loaded.
             if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
@@ -163,7 +166,7 @@ namespace DeepRelic
             float x = (pos.x - topLeft.x) / scale;
             float y = (topLeft.y - pos.y) / scale;
             if (first) model.Down(id, x, y);
-            else if (last) model.Up(id);
+            else if (last) { model.Drag(id, x, y); model.Up(id); }
             else model.Drag(id, x, y);
         }
 
@@ -175,6 +178,7 @@ namespace DeepRelic
                 for (int i = 0; i < Input.touchCount; i++)
                 {
                     Touch t = Input.GetTouch(i);
+                    if (t.phase == TouchPhase.Canceled) { model.CancelPointer(t.fingerId); continue; }
                     Pointer(t.fingerId, t.position, t.phase == TouchPhase.Began,
                         t.phase == TouchPhase.Ended || t.phase == TouchPhase.Canceled);
                 }
@@ -198,6 +202,9 @@ namespace DeepRelic
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
                 : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            bool dressing = !model.launching && model.page == Expedition.Gear && armory != null;
+            if (dressing) next = armory;
+            backdrop.rectTransform.offsetMin = new Vector2(0, dressing ? 388 : 0);
             backdrop.enabled = next != null;
             backdrop.texture = next;
             float alpha = model.PreviousOpacity();

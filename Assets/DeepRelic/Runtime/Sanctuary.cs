@@ -25,7 +25,7 @@ namespace DeepRelic
                 if (page != Field)
                 {
                     hitCount = 0;
-                    Rect(0, 0, 432, 820, Dark, (page == Choice ? 0.80f : 0.86f) * (0.25f + EaseOut(uiAge / 0.22f) * 0.75f));
+                    Rect(0, 0, 432, 820, Dark, (page == Choice ? 0.80f : 0.86f) * (0.25f + EaseOut(uiAge / 0.36f) * 0.75f));
                     FloatIn();
                     if (page == Choice) Cards();
                     if (page == Pause || page == Retreat) Paused();
@@ -34,11 +34,11 @@ namespace DeepRelic
                 }
             }
             else if (page == Home) Front();
+            else if (page == Gear) Outfit();
             else
             {
-                Rect(0, 0, 432, 820, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.21f));
+                Rect(0, 0, 432, 820, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
                 FloatIn();
-                if (page == Gear) Outfit();
                 if (page == Workshop) Smith();
                 if (page == Modes) Challenges();
                 if (page == Options) Settings();
@@ -49,8 +49,8 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : 721;
-                float fade = EaseOut(Mathf.Min(2.1f - toast, toast) / 0.22f);
+                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : 721;
+                float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
                 Label(notice, 216, y, 15, Gold, 0, 312, fade);
@@ -139,7 +139,7 @@ namespace DeepRelic
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 154, false);
             Shortcut(BrowseHints, 30, "ヒント", 385, 254, false);
 
-            float lift = 1 - EaseOut(uiAge / 0.35f);
+            float lift = 1 - EaseOut(uiAge / 0.6f);
             lobbyScale = 2.76f - 0.32f * lift;
             Hero();
             lobbyScale = 0;
@@ -161,21 +161,27 @@ namespace DeepRelic
             GlowText(ZoneName() + (floor % 5 == 0 ? "  ・  守護者" : ""), 216, 588, 26, White);
             Button(StartRun, "探索開始", 57, 620, 318, 94, 0, 27);
 
+            Navigation(2);
+        }
+
+        private void Navigation(int current)
+        {
             Rect(0, 728, 432, 92, 0x10223e);
             Line(0, 728, 432, 728, 2, 0xcba269);
-            Rounded(173, 716, 86, 118, 16, Gold);
-            Rounded(175, 718, 82, 117, 15, 0x175c78);
+            float tabX = current == 0 ? 1 : 173;
+            Rounded(tabX, 716, 86, 118, 16, Gold);
+            Rounded(tabX + 2, 718, 82, 117, 15, 0x175c78);
             for (int i = 0; i < 5; i++)
             {
                 float x = 44 + 86 * i;
-                bool active = i == 2;
-                float t = EaseOut((uiAge - i * 0.035f) / 0.24f);
+                bool active = i == current;
+                float t = EaseOut((uiAge - i * 0.045f) / 0.40f);
                 float size = (active ? 63 : 48) * (0.76f + 0.24f * t);
                 float y = (active ? 749 : 759) + 10 * (1 - t);
                 Tile(35, x, y, 90, 80, active ? Aqua : 0x3276b6, 0.57f);
                 Tile(badges[i], x, y, size, size);
                 Label(bottom[i], x, 797, 15, active ? Gold : White);
-                if (!active) Zone(OpenGear + (i > 2 ? i - 1 : i), x - 43, 732, 86, 88);
+                if (!active) Zone(i == 2 ? GoHome : OpenGear + (i > 2 ? i - 1 : i), x - 43, 732, 86, 88);
             }
         }
 
@@ -185,47 +191,6 @@ namespace DeepRelic
             Ornament(40, 72);
             Label(title, 216, 40, 24, Gold);
             Line(22, 77, 410, 77, 1, 0x617b95);
-        }
-
-        private void Outfit()
-        {
-            Header("装備");
-            Currency(22, save.gold, 22, 109, 159);
-            Currency(30, save.books, 194, 109, 110);
-            Currency(23, save.keys, 317, 109, 89);
-            Label("攻撃力  " + Attack(), 110, 154, 18, Gold);
-            Label("最大HP  " + Health(), 316, 154, 18, Aqua);
-            for (int i = 0; i < 8; i++)
-            {
-                float x = 32 + i % 4 * 95;
-                float y = 184 + Mathf.FloorToInt(i / 4f) * 97;
-                bool chosen = selected == i;
-                int tint = swatch[save.ranks[i]];
-                if (chosen) Rounded(x - 3, y - 3, 89, 91, 13, Gold);
-                Panel(x, y, 83, 85, chosen ? Gold : tint, chosen ? 0x47321e : 0x112d4b, 10);
-                Tile(icons[i], x + 42, y + 42, 58, 58);
-                Label(rarity[save.ranks[i]], x + 8, y + 11, 12, tint, -1);
-                Label("Lv." + (save.levels[i] + 1), x + 74, y + 73, 12, White, 1);
-                if (i == save.weapon) Medal(x + 71, y + 12, 8, Aqua);
-                Zone(Slot + i, x, y, 83, 85);
-            }
-            Label("武器をタップで装備  ・  防具は常に有効", 216, 395, 14, Mist);
-            Panel(22, 420, 388, 262);
-            float scale = 1 + 0.26f * mergeTime * Mathf.Sin(mergeTime * 15);
-            Tile(35, 85, 479, 138, 122, swatch[save.ranks[selected]], 0.45f + mergeTime * 0.5f);
-            Tile(icons[selected], 85, 479, 82 * scale, 82 * scale);
-            if (mergeTime > 0) Tile(36, 85, 479, 148 - mergeTime * 145, 148 - mergeTime * 145, Gold, mergeTime);
-            Label(rarity[save.ranks[selected]] + "   " + parts[selected], 145, 455, 21, Gold, -1, 244);
-            bool attack = selected < 3 || selected == 5 || selected == 6;
-            Label(selected < 3 ? style[selected] : "装備中", 145, 486, 15, Mist, -1);
-            Label(attack ? "攻撃力  +" + Bonus(selected) : "最大HP  +" + Bonus(selected) * 10, 145, 511, 16, Aqua, -1);
-            Line(44, 541, 388, 541, 1, Rim);
-            int rank = save.ranks[selected];
-            Label("強化本 " + (1 + Mathf.FloorToInt(save.levels[selected] / 10f)) + "  ・  " + (100 + 50 * save.levels[selected]) + " G", 125, 568, 14, Gold, 0, 162);
-            Label(rank == 7 ? "最高レアリティ" : "素材  " + save.copies[selected] + " / " + (1 << rank), 305, 568, 14, Mist);
-            Button(Upgrade, "強化", 43, 588, 165, 62);
-            Button(Merge, rank == 7 ? "LR" : "合成  " + rarity[rank + 1], 224, 588, 165, 62, 1);
-            Button(OpenForge, "鍛冶へ", 101, 747, 230, 57, 2);
         }
 
         private void Smith()

@@ -175,7 +175,7 @@ namespace DeepRelic
         public void Tell(string s)
         {
             notice = s;
-            toast = 2.1f;
+            toast = 2.8f;
         }
 
         public void Enhance()
@@ -378,6 +378,7 @@ namespace DeepRelic
 
         public void PauseGame()
         {
+            CancelPress();
             if (openingLesson) { Up(holding); return; }
             if (page == Field) { page = Pause; stick = false; axisX = axisY = 0; }
         }
