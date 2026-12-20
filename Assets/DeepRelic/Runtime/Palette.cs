@@ -42,16 +42,16 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (id < 32)
-                ink.Quad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id <= 39)
-                ink.Quad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 52)
-                ink.Quad((id - 52) * 240 + 1, 1809, 238, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad((id - 52) * 240 + 1, 1809, 238, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 44)
-                ink.Quad(1017 + (id - 44) * 128, 784, 126, 126, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad(1017 + (id - 44) * 128, 784, 126, 126, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id == 43)
-                ink.Quad(2, 773, 1000, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
-            else ink.Quad(1536, 260 + 157 * (id - 40), 512, 142, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad(2, 773, 1000, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else UiQuad(1536, 260 + 157 * (id - 40), 512, 142, x + offsetX, y + offsetY, w, h, angle, color, a);
         }
 
         private void Rect(float x, float y, float w, float h, int color, float a = 1)
@@ -84,7 +84,7 @@ namespace DeepRelic
                     float sx = ix == 0 ? 1796 : ix == 1 ? 1821 : 1892;
                     float dx = ix == 0 ? x : ix == 1 ? x + r : x + w - r;
                     float dw = ix == 1 ? w - 2 * r : r;
-                    if (dw > 0 && dh > 0) ink.Quad(sx, sy, ix == 1 ? 70 : 24, iy == 1 ? 70 : 24,
+                    if (dw > 0 && dh > 0) UiQuad(sx, sy, ix == 1 ? 70 : 24, iy == 1 ? 70 : 24,
                         dx + dw / 2 + offsetX, dy + dh / 2 + offsetY, dw, dh, 0, c, a);
                 }
             }
@@ -115,7 +115,7 @@ namespace DeepRelic
                 int ix = Glyphs.Characters.IndexOf(s[i]);
                 if (ix < 0) ix = 0;
                 float adv = Glyphs.Advance[ix] * 0.01f * size;
-                if (ix != 0) ink.Quad(ix % 42 * 48 + 0.5f, 1060.5f + Mathf.FloorToInt(ix / 42f) * 48,
+                if (ix != 0) UiQuad(ix % 42 * 48 + 0.5f, 1060.5f + Mathf.FloorToInt(ix / 42f) * 48,
                     47, 47, x + offsetX + adv / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
                 x += adv;
             }
@@ -139,18 +139,33 @@ namespace DeepRelic
         {
             int i = hitCount++;
             hotX[i] = x;
-            hotY[i] = y;
+            hotY[i] = y + uiSlide;
             hotW[i] = w;
-            hotH[i] = h;
+            hotH[i] = Mathf.Min(h, 820 - hotY[i]);
             actions[i] = action;
         }
 
         private void Button(int action, string text, float x, float y, float w, float h, int theme = 0, float size = 18)
         {
             bool held = contact == action;
-            float cy = y + h / 2 + (held ? 2 : 0);
-            Tile(theme + 40, x + w / 2, cy, w, h, held ? 0xcfdfed : 0xffffff);
-            Label(text, x + w / 2, cy - 1, size, theme == 0 ? 0x42250c : White, 0, w * 0.79f);
+            float push = held ? Mathf.Sin(Mathf.PI * Mathf.Clamp(pressTime / 0.115f, 0, 1)) : 0;
+            float cy = y + h / 2 + 2 * push;
+            float k = 1 - 0.052f * push;
+            if (action == StartRun || action == Continue || action == AdvanceStory)
+            {
+                float pulse = (1 + Mathf.Sin(3.2f * time)) * 0.5f;
+                Tile(35, x + w / 2, cy, w * 1.45f, h * 1.72f, theme == 0 ? Gold : Aqua, 0.22f + pulse * 0.22f);
+                k += 0.014f * pulse;
+            }
+            Tile(theme + 40, x + w / 2, cy, w * k, h * k, held ? 0xcfdfed : 0xffffff);
+            Label(text, x + w / 2, cy - 1, size * k, theme == 0 ? 0x42250c : White, 0, w * 0.79f);
+            if (theme == 0 && w > 210)
+            {
+                float glint = (time * 0.33f) % 1;
+                if (glint < 0.32f)
+                    Tile(37, x + w * (0.13f + 2.32f * glint), cy - h * 0.34f, 29, 23, White,
+                        Mathf.Sin(glint * 9.8175f), glint * 2);
+            }
             Zone(action, x, y, w, h);
         }
 

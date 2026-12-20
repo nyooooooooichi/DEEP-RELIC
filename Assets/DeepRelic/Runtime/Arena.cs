@@ -60,14 +60,20 @@ namespace DeepRelic
                 Tile(34, b.x, b.y, b.radius * 2.3f, b.radius * 2.3f, c);
                 Tile(34, b.x, b.y, b.radius * 1.3f, b.radius * 1.3f, White);
             }
-            for (int i = 0; i < effects.Length; i++) if (effects[i].left > 0) Particles(effects[i]);
+            for (int i = 0; i < effects.Length; i++)
+                if (effects[i].left > 0 && effects[i].type < 4) Particles(effects[i]);
             offsetX = offsetY = 0;
             if (hurt > 0)
             {
                 Tile(33, 216, 116, 432, -235, 0xff2b18, hurt * 2);
                 Tile(33, 216, 704, 432, 235, 0xff2b18, hurt * 2);
             }
+            // Leave the frozen arena behind modal pages without a second layer of instructions.
+            if (page != Field) return;
             Hud(boss);
+            for (int i = 0; i < effects.Length; i++)
+                if (effects[i].left > 0 && effects[i].type >= 4) DrawLoot(effects[i]);
+            EquipEffect();
         }
 
         private void Deposits()
@@ -144,11 +150,11 @@ namespace DeepRelic
             Tile(0, 49, 49, 61, 61);
             Label("Lv." + level, 89, 31, 15, Gold, -1);
             Label(cave > 0 ? bgNames[cave] : mode == Normal && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], 205, 31, 15, White, 0, 121);
-            Tile(22, 288, 30, 22, 22);
-            Label("" + runGold, 356, 31, 14, Gold, 1, 52);
-            Meter(88, 46, 269, 19, hp / maximum, hp > maximum * 0.25f ? 0x19b884 : 0xd63738);
-            GlowText(Mathf.CeilToInt(hp) + " / " + Mathf.CeilToInt(maximum), 222, 55, 12, White);
-            Meter(88, 68, 269, 9, 1f * xp / needed, 0x5aaeff);
+            float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
+            Tile(35, 288, 30, 58, 53, Gold, bounce * 0.7f);
+            Tile(22, 288, 30, 22 + bounce * 6, 22 + bounce * 6);
+            Label("" + runGold, 356, 31, 14 + 2 * bounce, Gold, 1, 52);
+            Vitality();
             if (openingLesson) { MovementLesson(); return; }
             Tile(34, 389, 51, 40, 40, 0x28435a);
             Rect(381, 43, 5, 16, Gold);
@@ -165,6 +171,7 @@ namespace DeepRelic
             else
             {
                 string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) :
+                    trainingRun && level == 1 ? "敵を倒してレベルアップ    " + floorKills + " / 3" :
                     mode == Practice ? "討伐  " + down : ZoneName() + "   ・   討伐  " + floorKills + " / " + quota;
                 Rounded(84, 96, 264, 28, 14, Dark, 0.76f);
                 Label(task, 216, 110, 14, White, 0, 245);
@@ -197,15 +204,26 @@ namespace DeepRelic
                     }
                     Label("回避", 368, 779, 12, Aqua);
                 }
-                else Label("" + Mathf.CeilToInt(cool), 368, 759, 23, Mist);
+                else
+                {
+                    DodgeRing();
+                    Label("" + Mathf.CeilToInt(cool), 368, 759, 23, Mist);
+                }
                 Zone(RollAway, 317, 710, 103, 103);
+            }
+            if (trainingRun && portal > 0 && cave == 0)
+            {
+                float hint = 712 + 5 * Mathf.Sin(5 * boardTime);
+                Tile(35, 216, hint, 79, 63, Aqua, 0.62f);
+                Line(207, hint - 5, 216, hint + 4, 3, Aqua);
+                Line(225, hint - 5, 216, hint + 4, 3, Aqua);
             }
             if (portal > 0 || cave > 0)
                 Button(Visit, cave == 1 ? "探索に戻る" : cave > 0 ? "帰還する" : "洞窟へ  " + Mathf.CeilToInt(portal), 126, 731, 180, 58, 0, 17);
             else if (elapsed < 6 || (danger > 0 && floor == 1))
             {
                 GlowText(danger > 0 ? "赤い円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
-                GlowText("攻撃は自動", 216, 772, 13, Mist);
+                GlowText(danger > 0 ? "右のボタンで回避" : "攻撃は自動", 216, 772, 13, Mist);
             }
             else
             {

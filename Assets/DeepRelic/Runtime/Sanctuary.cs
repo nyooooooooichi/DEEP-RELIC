@@ -16,23 +16,28 @@ namespace DeepRelic
                 ink = null;
                 return;
             }
-            if (page == Guide) LaunchScreen();
+            SyncPage();
+            if (page == Story) StoryBook();
+            else if (page == Guide) LaunchScreen();
             else if (IsBoard())
             {
                 Arena();
                 if (page != Field)
                 {
                     hitCount = 0;
-                    Rect(0, 0, 432, 820, Dark, page == Choice ? 0.80f : 0.86f);
+                    Rect(0, 0, 432, 820, Dark, (page == Choice ? 0.80f : 0.86f) * (0.25f + EaseOut(uiAge / 0.22f) * 0.75f));
+                    FloatIn();
                     if (page == Choice) Cards();
                     if (page == Pause || page == Retreat) Paused();
                     if (page == Result) Summary();
+                    EndFloat();
                 }
             }
             else if (page == Home) Front();
             else
             {
-                Rect(0, 0, 432, 820, Dark, 0.86f);
+                Rect(0, 0, 432, 820, Dark, 0.58f + 0.28f * EaseOut(uiAge / 0.21f));
+                FloatIn();
                 if (page == Gear) Outfit();
                 if (page == Workshop) Smith();
                 if (page == Modes) Challenges();
@@ -40,13 +45,17 @@ namespace DeepRelic
                 if (page == Records) Log();
                 if (page == Offline) Earnings();
                 if (page == Collection) Encyclopedia();
+                EndFloat();
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
                 float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : 721;
-                Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f);
-                Label(notice, 216, y, 15, Gold, 0, 312);
+                float fade = EaseOut(Mathf.Min(2.1f - toast, toast) / 0.22f);
+                y += (1 - fade) * (toast < 1 ? -9 : 9);
+                Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
+                Label(notice, 216, y, 15, Gold, 0, 312, fade);
             }
+            TouchLight();
             if (reveal > 0) Rect(0, 0, 432, 820, Dark, reveal * reveal);
             ink = null;
         }
@@ -102,7 +111,9 @@ namespace DeepRelic
             }
             Zone(OpenSettings, 370, 10, 50, 50);
             Tile(35, 216, 150, 355, 188, 0x3078cc, 0.35f);
-            Tile(43, 216, 134, 382, 91);
+            float logoY = 134 + 2 * Mathf.Sin(time * 1.95f) - 18 * (1 - EaseOut(uiAge / 0.38f));
+            Tile(43, 216, logoY, 382, 91);
+            Tile(37, 215, logoY - 27, 21, 24, White, 0.42f + 0.39f * Mathf.Sin(time * 3.1f), time * 0.43f);
             Ornament(201, 90);
             Label("ディープレリック", 216, 201, 16, 0xffebba);
             Pollen(38, 0xffed9e);
@@ -124,7 +135,9 @@ namespace DeepRelic
             {
                 float x = 54 + 108 * i;
                 Tile(35, x, 764, 96, 74, 0x235491, 0.58f);
-                Tile(badges[i], x, 761, 49, 49);
+                float t = EaseOut((uiAge - i * 0.045f) / 0.27f);
+                float size = 39 + 10 * t + 6 * Mathf.Sin(t * Mathf.PI);
+                Tile(badges[i], x, 761 + 11 * (1 - t), size, size, White, 0.28f + t * 0.72f);
                 Label(bottom[i], x, 799, 15, White);
                 if (i > 0) Line(x - 54, 746, x - 54, 804, 1, Rim, 0.6f);
                 Zone(OpenGear + i, x - 54, 731, 108, 89);
@@ -270,7 +283,8 @@ namespace DeepRelic
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 551, 16, White, 0, 331);
             Label("技は対応する能力と組み合わせて進化。", 216, 597, 16, White, 0, 331);
             Label("5階ごとに守護者が待ち受ける。", 216, 643, 16, Aqua);
-            Button(BrowseHints, "探索のヒント", 100, 710, 232, 57, 1);
+            Button(ReadStory, "序章を読む", 23, 707, 188, 60, 0, 17);
+            Button(BrowseHints, "探索のヒント", 219, 707, 191, 60, 1, 17);
             Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);
         }
 

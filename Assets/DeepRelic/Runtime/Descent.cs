@@ -54,6 +54,9 @@ namespace DeepRelic
             if (c == 13) runGold += 50;
             if (c == 14) runBooks += 2;
             if (c < 6) recharge[c] = 0;
+            rewardIcon = c < 6 ? 24 + c : c < 12 ? 16 + c - 6 : c == 12 ? 31 : c == 13 ? 22 : 30;
+            rewardY = 265 + index * 162;
+            rewardAge = 0;
             page = Field;
             safe = Mathf.Max(safe, 0.6f);
             cue = 3;
@@ -84,6 +87,7 @@ namespace DeepRelic
             else runOther++;
             respawn[found] = cave == 3 ? 7 : 12;
             runGold += (12 + floor) * (1 + Mathf.FloorToInt(kind / 3f));
+            LootTrail(veinsX[found], veinsY[found], false);
             cue = 9;
             int color = kind >= 15 ? Coral : kind == 1 ? White : Gold;
             Burst(veinsX[found], veinsY[found], color, 14);
@@ -160,7 +164,7 @@ namespace DeepRelic
                         if (floor == 1 || Roll(100) < 56)
                         {
                             portal = 14;
-                            Tell("洞窟を発見！ 採掘に行けます");
+                            Tell(trainingRun ? "青い灯の先に洞窟がある。採掘しよう！" : "洞窟を発見！ 採掘に行けます");
                         }
                     }
                     portal = Mathf.Max(0, portal - dt);
@@ -183,16 +187,20 @@ namespace DeepRelic
             if (launching) { LoadingStep(dt); return; }
             reveal = Mathf.Max(0, reveal - dt * 4);
             time += dt;
+            MotionStep(dt);
             pressTime -= dt;
             if (pressTime <= 0) contact = -1;
             mergeTime = Mathf.Max(0, mergeTime - dt);
             toast = Mathf.Max(0, toast - dt);
             choiceLock -= dt;
+            if (page == Story) { StoryStep(dt); return; }
             if (page != Field) return;
             if (openingLesson)
             {
                 if (Dist(0, 0, axisX, axisY) <= 0.09f) return;
                 openingLesson = false;
+                save.prologuePending = false;
+                changed = true;
                 hitCount = 0;
                 layoutPage = -1;
             }

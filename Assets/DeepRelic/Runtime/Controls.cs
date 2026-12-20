@@ -23,6 +23,9 @@ namespace DeepRelic
                 if (page != Field && pressTime > 0) return;
                 contact = actions[i];
                 pressTime = 0.115f;
+                touchX = x;
+                touchY = y;
+                touchAge = 0;
                 cue = 3;
                 Act(contact);
                 if (page != layoutPage)
@@ -68,6 +71,7 @@ namespace DeepRelic
         public void Back()
         {
             if (launching) return;
+            if (page == Story) { TurnPage(storyIndex - 1); return; }
             if (openingLesson) { Act(GoHome); return; }
             if (page == Guide) page = Options;
             else if (page == Field) PauseGame();
@@ -77,9 +81,16 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if (page == Story) { StoryInput(action); return; }
+            if (action == ReadStory) { OpenStory(true); return; }
             if (action == GoHome)
             {
-                if (openingLesson) Up(holding);
+                if (openingLesson)
+                {
+                    Up(holding);
+                    save.prologuePending = false;
+                    changed = true;
+                }
                 openingLesson = trainingRun = false;
                 if (page == Result) floor = pendingFloor;
                 page = Home;

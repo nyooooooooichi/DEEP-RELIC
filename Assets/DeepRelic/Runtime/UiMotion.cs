@@ -1,0 +1,197 @@
+using Mathf = DeepRelic.Calc;
+
+namespace DeepRelic
+{
+    public sealed partial class Expedition
+    {
+        // Effects have their own clock. They never consume combat RNG or trigger rewards.
+        private int shownPage = -1;
+        public float uiAge = 0;
+        private float uiSlide = 0, uiAlpha = 1;
+        private float touchX = 0, touchY = 0, touchAge = 1;
+        private float trail = 1, xpFill = 0, moneyPulse = 0, xpPulse = 0;
+        private int lastGold = 0, lastXp = 0, lastLevel = 1;
+        private int rewardIcon = 0;
+        private float rewardAge = 1, rewardY = 0;
+
+        private float EaseOut(float t)
+        {
+            float q = 1 - Mathf.Clamp(t, 0, 1);
+            return 1 - q * q * q;
+        }
+
+        private float Smooth(float t)
+        {
+            t = Mathf.Clamp(t, 0, 1);
+            return t * t * (3 - 2 * t);
+        }
+
+        private void SyncPage()
+        {
+            if (shownPage == page) return;
+            shownPage = page;
+            uiAge = 0;
+        }
+
+        private void ResetMeters()
+        {
+            lastGold = runGold;
+            lastXp = xp;
+            lastLevel = level;
+            xpFill = 1f * xp / needed;
+            trail = hp / maximum;
+            moneyPulse = xpPulse = 0;
+            rewardAge = 1;
+        }
+
+        private void MotionStep(float dt)
+        {
+            SyncPage();
+            uiAge += dt;
+            touchAge += dt;
+            if (page != Field || maximum <= 0) return;
+            rewardAge += dt;
+            float life = hp / maximum;
+            trail = Mathf.Max(life, trail - dt * 0.36f);
+            if (lastGold != runGold) moneyPulse = 0.34f;
+            if (lastLevel != level) xpFill = 0;
+            if (lastXp != xp) xpPulse = 0.42f;
+            lastGold = runGold;
+            lastLevel = level;
+            lastXp = xp;
+            xpFill += (1f * xp / needed - xpFill) * Mathf.Min(1, dt * 14);
+            moneyPulse = Mathf.Max(0, moneyPulse - dt);
+            xpPulse = Mathf.Max(0, xpPulse - dt);
+        }
+
+        // All quads in a moving menu, including type, share the same translation as the hit areas.
+        private void UiQuad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
+            float angle, int rgb, float alpha)
+        {
+            ink.Quad(sx, sy, sw, sh, cx, cy + uiSlide, w, h, angle, rgb, alpha * uiAlpha);
+        }
+
+        private void FloatIn()
+        {
+            float t = EaseOut(uiAge / 0.24f);
+            uiAlpha = 0.18f + 0.82f * t;
+            uiSlide = 15 * (1 - t);
+        }
+
+        private void EndFloat()
+        {
+            uiAlpha = 1;
+            uiSlide = 0;
+        }
+
+        private void TouchLight()
+        {
+            if (touchAge >= 0.32f) return;
+            float t = touchAge / 0.32f;
+            float d = 18 + 64 * EaseOut(t);
+            Tile(36, touchX, touchY, d, d, Gold, 0.78f * (1 - t));
+            Tile(35, touchX, touchY, 90, 90, Aqua, 0.42f * (1 - t));
+            for (int i = 0; i < 5; i++)
+            {
+                float a = 0.54f + i * 1.25664f + t * 0.28f;
+                Tile(37, touchX + 0.6f * d * Mathf.Cos(a), touchY + 0.6f * d * Mathf.Sin(a),
+                    8, 10, White, 1 - t, a);
+            }
+        }
+
+        private void StarBurst(float x, float y, float age, int color)
+        {
+            if (age < 0 || age >= 0.79f) return;
+            float t = age / 0.79f;
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * 0.3927f;
+                float r = (58 + i * 31 % 94) * EaseOut(t);
+                float s = 7 + i * 17 % 13;
+                float dx = r * Mathf.Cos(angle), dy = r * Mathf.Sin(angle) + t * t * 25;
+                Tile(37, x + dx, y + dy, s, s, color, Mathf.Sin(t * Mathf.PI), 2 * t + angle);
+            }
+        }
+
+        private void EquipEffect()
+        {
+            if (rewardAge >= 0.85f) return;
+            float t = Smooth(rewardAge / 0.4f);
+            if (t < 1)
+            {
+                float x = 80 + (px - 80) * t + 136 * t * (1 - t);
+                float y = rewardY + (py - rewardY) * t - 195 * t * (1 - t);
+                float size = 84 - 65 * t;
+                Tile(35, x, y, 1.8f * size, 1.8f * size, Gold, 0.79f);
+                Tile(rewardIcon, x, y, size, size, White, 1 - t * t, 0.13f * Mathf.Sin(t * Mathf.PI));
+            }
+            float p = Mathf.Clamp((rewardAge - 0.34f) / 0.51f, 0, 1);
+            if (p <= 0) return;
+            float ring = 48 + EaseOut(p) * 101;
+            Tile(36, px, py, ring, ring, Gold, (1 - p) * 0.62f);
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i * Mathf.PI / 4 + p;
+                Tile(37, px + ring * 0.41f * Mathf.Cos(a), py + ring * 0.41f * Mathf.Sin(a),
+                    16, 22, i % 2 == 0 ? Gold : Aqua, Mathf.Sin(p * Mathf.PI), a);
+            }
+        }
+
+        // These are visual pickups. The existing kill/mining logic owns the actual award.
+        private void LootTrail(float x, float y, bool experience)
+        {
+            Fx(4, x, y, 0, 0, 18, Gold, 0.55f);
+            if (experience) Fx(5, x, y, 0, 0, 8, Aqua, 0.45f);
+        }
+
+        private void DrawLoot(Effect f)
+        {
+            bool coin = f.type == 4;
+            float t = Mathf.Clamp(1 - f.left / f.duration, 0, 1);
+            float goalX = coin ? 288 : 90 + 265 * Mathf.Clamp(xpFill, 0, 1);
+            float goalY = coin ? 30 : 72;
+            float a = Mathf.Min(1, t * 14);
+            for (int j = 2; j >= 0; j--)
+            {
+                float p = Mathf.Max(0, t - 0.035f * j);
+                float arc = 4 * p * (1 - p);
+                float x = f.x + (goalX - f.x) * Smooth(p) + arc * (coin ? 37 : -37);
+                float y = f.y + (goalY - f.y) * p * p - 78 * arc;
+                if (j != 0) { Medal(x, y, 6 - j, f.color, a * 0.45f); continue; }
+                Tile(35, x, y, 48, 48, f.color, a * 0.66f);
+                if (coin) Tile(22, x, y, f.size * (0.65f + 0.35f * Mathf.Cos(12 * t)), f.size, White, a);
+                else Tile(37, x, y, f.size * 2, f.size * 2, White, a, t);
+            }
+        }
+
+        private void Vitality()
+        {
+            float life = Mathf.Clamp(hp / maximum, 0, 1);
+            Meter(88, 46, 269, 19, trail, 0xf7b264);
+            Rounded(90, 48, 265 * life, 15, 7.5f, life > 0.25f ? 0x19b884 : 0xd63738);
+            if (life > 0.04f) Rect(96, 49, 254 * life, 1, White, 0.45f);
+            GlowText(Mathf.CeilToInt(hp) + " / " + Mathf.CeilToInt(maximum), 222, 55, 12, White);
+            Meter(88, 68, 269, 9, xpFill, 0x5aaeff);
+            if (xpPulse > 0)
+            {
+                float x = 90 + 265 * Mathf.Clamp(xpFill, 0, 1);
+                Tile(35, x, 72, 39, 30, Aqua, xpPulse * 2);
+                Tile(37, x, 72, 16, 16, White, xpPulse * 2);
+            }
+        }
+
+        private void DodgeRing()
+        {
+            float f = Mathf.Clamp(1 - cool / 2.4f, 0, 1);
+            float angle = -Mathf.PI / 2;
+            for (int j = 0; j < 40 && j < f * 40; j++)
+            {
+                float next = Mathf.Min((j + 1) / 40f, f) * 2 * Mathf.PI - Mathf.PI / 2;
+                Line(368 + 36 * Mathf.Cos(angle), 759 + 36 * Mathf.Sin(angle),
+                    368 + 36 * Mathf.Cos(next), 759 + 36 * Mathf.Sin(next), 3, Aqua);
+                angle = next;
+            }
+            Tile(37, 368 + 36 * Mathf.Cos(angle), 759 + 36 * Mathf.Sin(angle), 16, 16, White);
+        }
+    }
+}

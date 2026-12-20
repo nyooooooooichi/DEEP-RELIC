@@ -150,6 +150,7 @@ namespace DeepRelic
             record = Mathf.Max(record, combo);
             xp += e.boss ? 6 : (e.elite ? 3 : 1);
             runGold += e.boss ? 220 : e.elite ? 30 : 6 + Mathf.Min(30, floor);
+            LootTrail(e.x, e.y, true);
             if (e.elite || down % 12 == 0) runBooks++;
             if (down % 12 == 0) hp = Mathf.Min(maximum, hp + maximum * 0.05f);
             if (cave == 0 && !e.boss) floorKills++;

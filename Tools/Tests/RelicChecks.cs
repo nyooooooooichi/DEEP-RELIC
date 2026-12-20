@@ -16,6 +16,7 @@ public class RelicChecks : IRelicInk
             throw new Exception("UV outside atlas");
         if (float.IsNaN(x + y + w + h + radians + alpha) || float.IsInfinity(x + y + w + h + radians + alpha))
             throw new Exception("Non-finite geometry");
+        if (alpha < -0.0001f || alpha > 1.0001f) throw new Exception("Opacity " + alpha + " at " + x + "," + y);
         quads++;
     }
 
@@ -376,9 +377,9 @@ public class RelicChecks : IRelicInk
         Verify(g.launching && g.loadShown == 0 && g.hitCount == 0, "no progress from elapsed time");
         g.ReportLoad(1, 0.5f);
         Step(g, 80);
-        Verify(g.loadShown == 0.375f, "loading follows work completed");
+        Verify(g.loadShown == 1.5f / 7, "loading follows work completed");
         g.ReportLoad(0, 0.2f);
-        Verify(g.loadTarget == 0.375f, "progress cannot go backwards");
+        Verify(g.loadTarget == 1.5f / 7, "progress cannot go backwards");
         Tap(g, 220, 665);
         Verify(g.launching && g.elapsed == 0, "no click through");
         g.FinishLoading(false);
@@ -390,7 +391,7 @@ public class RelicChecks : IRelicInk
         Verify(g.retryLaunch, "explicit retry");
         g.StartLoading(1);
         Verify(!g.launchFailed && !g.retryLaunch && g.loadShown == 0, "clean restart");
-        g.ReportLoad(3, 1);
+        g.ReportLoad(6, 1);
         Step(g, 360);
         Verify(g.loadShown < 1 && g.launching, "only the host can declare ready");
         g.Init(new Journal(), 17, 1440);
@@ -400,7 +401,7 @@ public class RelicChecks : IRelicInk
         Verify(!g.launching && g.page == Expedition.Offline && g.save.gold == 4320, "restore once after startup");
         Tap(g, 220, 730);
         Tap(g, 392, 32);
-        Tap(g, 208, 740);
+        Tap(g, 315, 740);
         Verify(g.page == Expedition.Guide, "hints accessible from settings");
         for (int i = 0; i < 7; i++) Tap(g, 382, 659);
         Tap(g, 45, 659);
@@ -418,16 +419,114 @@ public class RelicChecks : IRelicInk
         Verify(g.intro > 0 && g.elapsed > 0, "arrival is non-blocking");
     }
 
-    private static Expedition FirstTrip()
+    private static Expedition Boot(Journal data, int away = 0)
     {
         Expedition g = new Expedition();
         g.StartLoading(0);
-        g.Init(new Journal(), 10021, 0);
+        g.Init(data, 10021, away);
         g.save.savedAt = 1;
         g.FinishLoading(true);
         Step(g, 100);
         Draw(g);
         return g;
+    }
+
+    private static Expedition FirstTrip()
+    {
+        Expedition g = Boot(new Journal());
+        Tap(g, 365, 40);
+        Step(g, 18);
+        Draw(g);
+        return g;
+    }
+
+    private static void StoryFlow()
+    {
+        Expedition g = Boot(new Journal());
+        Verify(g.page == Expedition.Story && g.storyIndex == 0 && g.automatic, "story follows loading");
+        int seed = g.seed, pulses = 0;
+        for (int i = 0; i < 1080 && g.page == Expedition.Story; i++)
+        {
+            g.cue = 0;
+            Step(g, 1);
+            if (g.cue == 9) pulses++;
+            if (i % 5 == 0) Draw(g);
+            if (g.page == Expedition.Story && (g.elapsed > 0 || g.seed != seed || g.openingLesson))
+                throw new Exception("simulation advanced behind story");
+        }
+        Verify(pulses == 3, "lantern signals exactly three times");
+        Verify(g.openingLesson && g.page == Expedition.Field && g.elapsed == 0 && g.floor == 1, "autoplay leads to tutorial");
+        g = Boot(new Journal());
+        Tap(g, 58, 41);
+        Step(g, 520);
+        Verify(!g.automatic && g.storyIndex == 0, "manual reading does not time out");
+        Tap(g, 213, 760);
+        Verify(g.storyIndex == 1 && g.PreviousOpacity() == 1 && g.previousArt == 0, "art starts as preceding plate");
+        Step(g, 13);
+        Verify(g.PreviousOpacity() > 0 && g.PreviousOpacity() < 1, "art dissolves");
+        Step(g, 17);
+        Verify(g.PreviousOpacity() == 0, "no extra layer after blend");
+        Tap(g, 48, 766);
+        Verify(g.storyIndex == 0, "go back one story page");
+        Step(g, 16);
+        Tap(g, 222, 421);
+        g = Boot(g.save, 600);
+        Verify(g.page == Expedition.Story && g.storyIndex == 1 && g.save.gold == 0, "resume unfinished story without a reward");
+        Tap(g, 222, 759);
+        Verify(g.storyIndex == 2, "last story page");
+        Step(g, 20);
+        Tap(g, 217, 760);
+        Verify(g.openingLesson && !g.stick && g.trainingRun, "final tap cannot start combat");
+        g = Boot(g.save);
+        Verify(g.openingLesson && g.page == Expedition.Field, "resume at the first drag");
+        Tap(g, 217, 760);
+        Verify(g.page == Expedition.Home && !g.save.prologuePending, "leaving the tutorial finishes the introduction");
+        g = Boot(g.save);
+        Verify(g.page == Expedition.Home, "returning players see the home screen");
+        g.save.gold = 521;
+        g.save.depth = g.floor = 12;
+        g.changed = false;
+        seed = g.seed;
+        Tap(g, 394, 36);
+        Tap(g, 116, 738);
+        Verify(g.page == Expedition.Story && g.replay && g.storyIndex == 0, "replay from settings");
+        Step(g, 1050);
+        Verify(g.page == Expedition.Options && g.save.gold == 521 && g.seed == seed && g.floor == 12
+            && !g.changed && g.save.introStep == 3, "replay cannot change progress, equipment or random rolls");
+        Tap(g, 118, 737);
+        Tap(g, 364, 40);
+        Verify(g.page == Expedition.Options && !g.trainingRun, "close replay without starting combat");
+    }
+
+    private static void InterfaceMotion()
+    {
+        Expedition g = Start();
+        Tap(g, 391, 33);
+        Draw(g);
+        float start = g.hotY[0];
+        Step(g, 5);
+        Draw(g);
+        float mid = g.hotY[0];
+        Step(g, 15);
+        Draw(g);
+        Verify(start > mid && mid > g.hotY[0] && g.hotY[0] == 17, "menu and touch target ease into position");
+        g.Back();
+        Tap(g, 207, 667);
+        g.Dodge();
+        for (int i = 0; i < 42; i++) { Step(g, 1); Draw(g); }
+        Verify(g.page == Expedition.Field && g.cool > 0, "dodge animation keeps combat active");
+        for (int t = 0; t < 1800 && g.page == Expedition.Field; t++) Step(g, 1);
+        Verify(g.page == Expedition.Choice, "real kills lead to cards");
+        for (int i = 0; i < 24; i++) { Step(g, 1); Draw(g); }
+        Verify(g.hitCount == 3 && g.hotY[0] == 194 && g.hotY[2] == 518, "staggered cards and hit zones settle together");
+        int id = g.cards[1];
+        Tap(g, 215, 425);
+        for (int i = 0; i < 54; i++) { Step(g, 1); Draw(g); }
+        Verify(g.abilities[id] == 1, "one grant during the flight from card to character");
+        g.Finish(true);
+        int earned = g.save.gold, seed = g.seed;
+        for (int i = 0; i < 68; i++) { Step(g, 1); Draw(g); }
+        Verify(g.save.gold == earned && g.save.keys == 1 && g.seed == seed, "counting rewards is purely cosmetic");
     }
 
     private static void FirstLaunch()
@@ -468,6 +567,8 @@ public class RelicChecks : IRelicInk
     public static void Main()
     {
         Startup();
+        StoryFlow();
+        InterfaceMotion();
         FirstLaunch();
         Character();
         Controls();

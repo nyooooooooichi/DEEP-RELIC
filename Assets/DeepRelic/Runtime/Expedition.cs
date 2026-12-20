@@ -25,6 +25,9 @@ namespace DeepRelic
         public int[] levels = new int[8];
         public bool sound = true;
         public bool shake = true;
+        // Old saves omit this flag, so existing explorers keep their regular home screen.
+        public bool prologuePending = false;
+        public int introStep = 0;
         public long savedAt = 0;
 
         public bool Valid()
@@ -108,7 +111,9 @@ namespace DeepRelic
         {
             save = data;
             // The host stamps savedAt before the curtain lifts. Capture the first visit here.
-            firstVisit = launching && save.savedAt == 0 && save.depth == 1 && save.kills == 0 && away == 0;
+            if (launching && save.savedAt == 0 && save.depth == 1 && save.kills == 0 && away == 0)
+                save.prologuePending = true;
+            firstVisit = launching && save.prologuePending;
             seed = Mathf.Clamp(randomSeed, 1, 2147483646);
             floor = save.depth;
             selected = save.weapon;
@@ -116,7 +121,7 @@ namespace DeepRelic
             for (int i = 0; i < shots.Length; i++) shots[i] = new Shot();
             for (int i = 0; i < effects.Length; i++) effects[i] = new Effect();
             // Single-player preview ledger. No real purchases or premium account balances.
-            idleMinutes = Mathf.Clamp(away, 0, 1440);
+            idleMinutes = firstVisit ? 0 : Mathf.Clamp(away, 0, 1440);
             if (idleMinutes >= 5)
             {
                 idleGold = idleMinutes * (2 + Mathf.Min(save.depth, 100));
@@ -286,6 +291,7 @@ namespace DeepRelic
             else if (mode == Rush) Spawn(true);
             else for (int i = 0; i < 5; i++) Spawn(false);
             cue = 3;
+            ResetMeters();
         }
 
         public void EnterCave(int kind)

@@ -4,7 +4,7 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        // The first three tasks are location textures. The fourth prepares local state and sound.
+        // Three locations, three story plates and one last step for local state and sound.
         // The host owns I/O. Animation can catch up with the host but never run ahead of it.
         private string[] entryHints = new string[] {
             "ドラッグで移動。近くの敵には自動で攻撃。",
@@ -38,7 +38,7 @@ namespace DeepRelic
         public void ReportLoad(int completed, float fraction)
         {
             if (!launching || launchFailed) return;
-            float next = (Mathf.Clamp(completed, 0, 3) + Mathf.Clamp(fraction, 0, 1)) / 4;
+            float next = (Mathf.Clamp(completed, 0, 6) + Mathf.Clamp(fraction, 0, 1)) / 7;
             loadTarget = Mathf.Max(loadTarget, Mathf.Min(0.99f, next));
         }
 
@@ -52,11 +52,7 @@ namespace DeepRelic
         private void ShowDestination(bool fade)
         {
             launching = false;
-            if (firstVisit && page == Home)
-            {
-                Begin(Normal, 1, false);
-                openingLesson = trainingRun = true;
-            }
+            if (firstVisit && page == Home) OpenStory(false);
             reveal = fade ? 1 : 0;
             hitCount = 0;
             layoutPage = -1;
@@ -151,11 +147,13 @@ namespace DeepRelic
             float sweep = 0.5f - 0.5f * Mathf.Cos(time * 3.9f);
             float x = 155 + 122 * sweep;
             Tile(33, 216, 745, 432, 184, Dark);
-            Rounded(137, 98, 158, 32, 16, Dark, 0.86f);
-            Label("地下 1 階   ・   初探索", 216, 114, 14, Gold);
-            Rounded(47, 235, 338, 105, 18, Dark, 0.9f);
-            GlowText("画面をドラッグして移動", 216, 268, 22, Gold);
-            Label("近くの敵には自動で攻撃します", 216, 309, 16, White);
+            float appear = EaseOut(uiAge / 0.46f);
+            Rounded(82, 102, 268, 39, 16, Dark, 0.91f);
+            Label("地下1階   ・   チュートリアル", 216, 121, 16, Gold);
+            Rounded(47, 228, 338, 126, 18, Dark, 0.92f * appear);
+            GlowText("画面をドラッグして移動", 216, 264 + 10 * (1 - appear), 22, Gold, appear);
+            Label("敵に近づくと自動で攻撃します", 216, 303, 16, White, 0, 319, appear);
+            Label("まずは3体倒してレベルアップ！", 216, 329, 14, Aqua, 0, 319, appear);
             Rounded(114, 513, 204, 64, 32, Dark, 0.79f);
             Line(149, 545, 283, 545, 2, Aqua, 0.5f);
             for (int i = -1; i <= 1; i += 2)
@@ -182,7 +180,7 @@ namespace DeepRelic
                 Medal(x, 114, 6, Gold, a);
                 Line(x, 114, x - side * 18, 114, 1, Gold, a * 0.72f);
             }
-            string title = mode == Practice ? modes[mode] : (floor > 30 ? "無限 " : "地下 ") + floor + " 階   ・   " + ZoneName();
+            string title = trainingRun ? "地下1階   ・   チュートリアル" : mode == Practice ? modes[mode] : (floor > 30 ? "無限 " : "地下 ") + floor + " 階   ・   " + ZoneName();
             Label(title, 216, 114, 17, Gold, 0, width - 82, a);
         }
     }

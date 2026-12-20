@@ -12,7 +12,8 @@ namespace DeepRelic
         private readonly Expedition model = new Expedition();
         private RectTransform playArea;
         private RelicBoard surface;
-        private RawImage backdrop;
+        private RawImage backdrop, previous;
+        private readonly Texture[] storyArt = new Texture[3];
         private Texture arena, home, mine;
         private RelicSounds sounds;
         private float scale, accumulator;
@@ -76,6 +77,9 @@ namespace DeepRelic
             playArea.gameObject.AddComponent<RectMask2D>();
             backdrop = Child(playArea, "Location").gameObject.AddComponent<RawImage>();
             backdrop.raycastTarget = false;
+            previous = Child(playArea, "Story dissolve").gameObject.AddComponent<RawImage>();
+            previous.raycastTarget = false;
+            previous.enabled = false;
             surface = Child(playArea, "Expedition").gameObject.AddComponent<RelicBoard>();
             Layout();
             StartCoroutine(LoadGame());
@@ -99,7 +103,8 @@ namespace DeepRelic
             Draw();
             yield return null;
 
-            string[] paths = { "DeepRelic/Sanctuary", "DeepRelic/Vault", "DeepRelic/Cavern" };
+            string[] paths = { "DeepRelic/Sanctuary", "DeepRelic/Vault", "DeepRelic/Cavern",
+                "DeepRelic/Return", "DeepRelic/Lantern", "DeepRelic/Descent" };
             for (int i = 0; i < paths.Length; i++)
             {
                 ResourceRequest request = Resources.LoadAsync<Texture2D>(paths[i]);
@@ -117,7 +122,8 @@ namespace DeepRelic
                 }
                 if (i == 0) home = texture;
                 else if (i == 1) arena = texture;
-                else mine = texture;
+                else if (i == 2) mine = texture;
+                else storyArt[i - 3] = texture;
                 model.ReportLoad(i + 1, 0);
             }
 
@@ -188,9 +194,17 @@ namespace DeepRelic
         private void Draw()
         {
             bool showArtwork = model.launching || model.page == Expedition.Guide;
-            Texture next = showArtwork ? loadingArt : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
+                : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
             backdrop.enabled = next != null;
             backdrop.texture = next;
+            float alpha = model.PreviousOpacity();
+            previous.enabled = alpha > 0;
+            if (alpha > 0)
+            {
+                previous.texture = storyArt[model.previousArt];
+                previous.color = new Color(1, 1, 1, alpha);
+            }
             surface.SetVerticesDirty();
         }
 
