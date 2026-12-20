@@ -1,0 +1,272 @@
+using System;
+using DeepRelic;
+
+// Standalone regression tests. Compile alongside Assets/DeepRelic/Runtime/*.cs.
+// This harness exercises simulation, actual hit areas, and every screen without Unity.
+public class RelicChecks : IRelicInk
+{
+    private static int checks, frames, peak;
+    private static readonly RelicChecks Sink = new RelicChecks();
+    private int quads;
+
+    public void Quad(float sx, float sy, float sw, float sh, float x, float y,
+        float w, float h, float radians, int color, float alpha)
+    {
+        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 && sy + sh <= 2048))
+            throw new Exception("UV outside atlas");
+        if (float.IsNaN(x + y + w + h + radians + alpha) || float.IsInfinity(x + y + w + h + radians + alpha))
+            throw new Exception("Non-finite geometry");
+        quads++;
+    }
+
+    private static void Verify(bool ok, string label)
+    {
+        if (!ok) throw new Exception(label);
+        checks++;
+    }
+
+    private static void Draw(Expedition g)
+    {
+        Sink.quads = 0;
+        g.Paint(Sink);
+        frames++;
+        peak = Math.Max(peak, Sink.quads);
+        if (Sink.quads < 8 || Sink.quads * 4 >= 65000) throw new Exception("Invalid mesh vertex count");
+        for (int i = 0; i < g.hitCount; i++)
+            if (g.hotX[i] < 0 || g.hotY[i] < 0 || g.hotX[i] + g.hotW[i] > 432.1f || g.hotY[i] + g.hotH[i] > 820.1f)
+                throw new Exception("Offscreen button on page " + g.page);
+    }
+
+    private static Expedition Start(int away = 0)
+    {
+        Expedition g = new Expedition();
+        g.Init(new Journal(), 10021, away);
+        return g;
+    }
+
+    private static void Step(Expedition g, int ticks)
+    {
+        for (int i = 0; i < ticks; i++) g.Tick(1f / 60);
+    }
+
+    private static void Tap(Expedition g, int x, int y)
+    {
+        Step(g, 9);
+        Draw(g);
+        g.Down(3, x, y);
+        g.Up(3);
+    }
+
+    private static void Controls()
+    {
+        Expedition g = Start();
+        Verify(g.save.Valid() && g.Attack() == 100 && g.Health() == 1000, "starting stats");
+        Tap(g, 50, 760);
+        Verify(g.page == Expedition.Gear, "home to gear");
+        Tap(g, 162, 225);
+        Verify(g.save.weapon == 1, "bow equipped");
+        Tap(g, 40, 40);
+        Tap(g, 213, 668);
+        Verify(g.page == Expedition.Field && g.floor == 1, "start");
+        Draw(g);
+        g.Down(1, 79, 690);
+        g.Drag(1, 135, 690);
+        g.Down(2, 365, 763);
+        g.Up(2);
+        Verify(g.stick && g.holding == 1 && g.dash > 0, "multi-touch dodge");
+        Step(g, 12);
+        Verify(g.px > 302, "move with dash");
+        g.Up(1);
+        Verify(!g.stick && g.axisX == 0, "release");
+        Tap(g, 392, 50);
+        float elapsed = g.elapsed;
+        Step(g, 120);
+        Verify(g.page == Expedition.Pause && g.elapsed == elapsed, "pause freezes combat");
+        Tap(g, 211, 680);
+        Verify(g.page == Expedition.Retreat, "confirm retreat");
+        Tap(g, 211, 680);
+        Verify(g.page == Expedition.Result, "retreat");
+        Tap(g, 222, 770);
+        Tap(g, 397, 35);
+        Tap(g, 325, 156);
+        Verify(!g.save.sound, "toggle sound");
+        Tap(g, 323, 255);
+        Verify(!g.save.shake, "toggle shake");
+        Tap(g, 39, 40);
+        Tap(g, 375, 775);
+        Verify(g.page == Expedition.Records, "record");
+        Tap(g, 217, 776);
+        Verify(g.page == Expedition.Collection, "collection");
+        Tap(g, 54, 180);
+        g.save.stock[0] = 2;
+        int before = g.save.gold;
+        Tap(g, 285, 642);
+        Verify(g.save.stock[0] == 1 && g.save.gold == before + 1000, "sell one copper");
+        Tap(g, 220, 777);
+        Verify(g.page == Expedition.Workshop, "collection to workshop");
+        Tap(g, 40, 40);
+        Tap(g, 269, 760);
+        Verify(g.page == Expedition.Modes, "challenges");
+        Tap(g, 215, 200);
+        Verify(g.mode == Expedition.Mine && g.cave == 3, "mining mode");
+    }
+
+    private static void Progression()
+    {
+        Expedition g = Start(10080);
+        Verify(g.page == Expedition.Offline && g.idleMinutes == 1440 && g.idleRank == 2, "offline cap and SR max");
+        Draw(g);
+        Verify(g.save.stock[1] == 96 && g.save.gold == 4320 && g.save.copies[0] == 4, "offline payout");
+        Verify(Start(4).save.gold == 0, "no payout on immediate reload");
+        g.save.gold = 100;
+        g.Enhance();
+        Verify(g.Attack() == 104 && g.save.gold == 0 && g.save.books == 48, "upgrade");
+        g.Enhance();
+        Verify(g.save.levels[0] == 1 && g.save.books == 48, "no overdraft");
+        g.save.copies[0] = 127;
+        for (int i = 0; i < 8; i++) g.Fuse();
+        Verify(g.save.ranks[0] == 7 && g.save.copies[0] == 0, "LR ceiling");
+        g.save.stock[0] = 4;
+        g.Forge(0);
+        g.Forge(1);
+        g.Forge(2);
+        Verify(g.save.rings == 0 && g.save.books == 51 && g.save.copies[0] == 1, "recipes");
+        g.save.stock[16] = 1;
+        g.Forge(2);
+        Verify(g.save.rings == 1 && g.save.stock[16] == 0 && g.save.stock[1] == 88, "boss-only material");
+        g.save.keys = 1;
+        Tap(g, 212, 734);
+        Tap(g, 161, 760);
+        Tap(g, 345, 631);
+        Verify(g.save.keys == 0, "key used once");
+        g.save.ranks[1] = 8;
+        Verify(!g.save.Valid(), "reject corrupt rank");
+        g.save.ranks = null;
+        Verify(!g.save.Valid(), "reject missing array");
+
+        for (int id = 0; id < 6; id++)
+        {
+            g = Start();
+            g.Begin(0, 1, false);
+            g.abilities[id] = 4;
+            g.abilities[id + 6] = 1;
+            g.xp = g.needed;
+            Step(g, 1);
+            Draw(g);
+            Verify(g.page == Expedition.Choice && g.cards[0] == id && g.cards[1] != g.cards[2], "guaranteed evolution");
+            g.Pick(0);
+            Verify(g.page == Expedition.Choice, "accidental tap rejected");
+            Step(g, 18);
+            Tap(g, 216, 242);
+            Verify(g.abilities[id] == 5, "red Lv5");
+            Step(g, 60);
+            Draw(g);
+        }
+    }
+
+    private static void Mining()
+    {
+        Expedition g = Start();
+        g.Begin(Expedition.Mine, 1, false);
+        g.py = 352;
+        Step(g, 30);
+        Verify(g.mining == 6 && g.progress > 0, "mining started");
+        g.py = 432;
+        Step(g, 1);
+        Verify(g.mining == -1 && g.progress == 0, "cancel by moving");
+        g.px = g.veinsX[1];
+        g.py = g.veinsY[1];
+        Step(g, 86);
+        Verify(g.runIron == 1 && g.bag[1] == 1, "iron mined");
+        g.caveTime = 0.01f;
+        Step(g, 1);
+        Verify(g.page == Expedition.Result && g.save.stock[1] == 1 && g.save.depth == 1 && g.down == 0, "mining timeout");
+        int gold = g.save.gold;
+        g.Finish(true);
+        Verify(g.save.gold == gold, "single payout");
+        g.Begin(Expedition.Normal, 1, false);
+        g.floorKills = g.gateAt;
+        Step(g, 1);
+        Verify(g.portal > 0, "first cave");
+        Tap(g, 216, 759);
+        Verify(g.cave == 1 && g.caveTime == 120, "timed cave");
+        g.caveTime = 0.01f;
+        Step(g, 2);
+        Verify(g.cave == 0 && g.page == Expedition.Field, "return to combat");
+        g.Begin(Expedition.Practice, 1, false);
+        Step(g, 120);
+        g.runGold = 1000;
+        g.Finish(false);
+        Verify(g.save.gold == gold, "no training loot");
+    }
+
+    private static void Runs()
+    {
+        for (int w = 0; w < 3; w++)
+        {
+            Expedition g = Start();
+            g.save.weapon = w;
+            g.Begin(Expedition.Normal, 1, false);
+            for (int t = 0; t < 7200 && g.page != Expedition.Result; t++)
+            {
+                g.axisX = (float)Math.Cos(t * 0.016);
+                g.axisY = (float)Math.Sin(t * 0.016);
+                Step(g, 1);
+                if (g.page == Expedition.Choice) g.Pick(0);
+                if (t % 6 == 0) Draw(g);
+            }
+            Verify(g.success && g.save.depth == 2 && g.save.keys == 1 && g.save.playerLv >= 2, "clear B1 weapon " + w);
+            int lv = g.level;
+            Tap(g, 216, 679);
+            Verify(g.page == Expedition.Field && g.floor == 2 && g.level == lv, "carry over");
+        }
+
+        Expedition x = Start();
+        x.save.depth = 30;
+        for (int f = 5; f <= 30; f += 5)
+        {
+            x.Begin(0, f, false);
+            x.floorKills = x.quota;
+            Step(x, 1);
+            Draw(x);
+            Verify(x.bossOut && x.enemies[0].pattern == f / 5 - 1 && x.enemies[0].kind == (f % 10 == 0 ? 9 : 8), "boss type");
+            x.enemies[0].hp = 1;
+            x.enemies[0].x = x.px + 50;
+            x.enemies[0].y = x.py;
+            x.reload = 0;
+            Step(x, 10);
+            Step(x, 18);
+            if (x.page == Expedition.Choice) x.Pick(0);
+            Step(x, 12);
+            Verify(x.cave == 2 && x.rock[6] >= 15, "boss cave");
+            x.py = 352;
+            Step(x, 126);
+            Verify(x.runCores == 1 && x.rock[6] < 15, "core mined once");
+            x.LeaveCave();
+            Verify(x.success && x.save.depth >= f + 1, "cleared");
+        }
+        Verify(x.save.depth == 31, "endless unlock");
+        x.Begin(Expedition.Rush, 1, false);
+        for (int i = 0; i < 6; i++)
+        {
+            Verify(x.phase == i && x.bossOut, "rush phase");
+            x.bossDead = true;
+            Step(x, 1);
+        }
+        Verify(x.success && x.page == Expedition.Result, "rush ends");
+        x.Begin(Expedition.Hard, 1, false);
+        x.floorKills = x.quota;
+        Step(x, 1);
+        Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] >= 2, "hard rewards");
+    }
+
+    public static void Main()
+    {
+        Controls();
+        Progression();
+        Mining();
+        Runs();
+        Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Characters.Length <= 630, "font atlas");
+        Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
+    }
+}

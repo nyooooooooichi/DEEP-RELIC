@@ -1,0 +1,172 @@
+using Mathf = DeepRelic.Calc;
+
+namespace DeepRelic
+{
+    public interface IRelicInk
+    {
+        void Quad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
+            float angle, int rgb, float opacity);
+    }
+
+    // All drawing and hit areas use the same 432 by 820 safe playfield.
+    public sealed partial class Expedition
+    {
+        private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
+            Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
+        private int[] swatch = new int[] { 0xc0d3e4, 0x71e6b0, 0x8fcaff, 0xd6a1ff, 0xffc264, 0xffa456, 0xff764d, 0xff524d };
+        private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
+        private int[] icons = new int[] { 12, 13, 14, 16, 17, 18, 19, 20 };
+        private int[] badges = new int[] { 17, 21, 9, 30 };
+        private string[] bottom = new string[] { "装備", "鍛冶", "挑戦", "記録" };
+        private string[] bgNames = new string[] { "", "蒼晶洞窟", "守護者の宝窟", "静寂の鉱床" };
+        private string[] stats = new string[] { "最深到達階", "討伐数", "最大連続撃破", "採掘数", "所持ゴールド", "強化本" };
+        private string[] style = new string[] { "近距離・範囲斬り", "遠距離・貫通矢", "中距離・5発散弾" };
+        private string[] submode = new string[] { "", "敵のいない鉱床で5分間、自由に採掘", "6体の守護者と連続で戦う", "倒れずに武器を試せる。報酬なし", "敵の強さが1.6倍。装備の報酬も倍" };
+        private string[] bonusTitle = new string[] { "全回復", "ゴールド +50", "強化本 +2" };
+        private string[] rings = new string[] { "蒼晶の指輪", "幻影の指輪", "深淵の指輪" };
+        public IRelicInk ink;
+        public float offsetX = 0, offsetY = 0;
+        public int hitCount = 0, layoutPage = -1;
+        public float[] hotX = new float[50], hotY = new float[50], hotW = new float[50], hotH = new float[50];
+        public int[] actions = new int[50];
+        public int contact = -1;
+        public float pressTime = 0, mergeTime = 0;
+
+        public bool IsBoard()
+        {
+            return page == Field || page == Choice || page == Pause || page == Retreat || page == Result;
+        }
+
+        private void Tile(int id, float x, float y, float w, float h, int color = 0xffffff,
+            float a = 1, float angle = 0)
+        {
+            if (a <= 0 || w == 0 || h == 0) return;
+            if (id < 32)
+                ink.Quad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id <= 39)
+                ink.Quad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 52)
+                ink.Quad((id - 52) * 240 + 1, 1809, 238, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 44)
+                ink.Quad(1017 + (id - 44) * 128, 784, 126, 126, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id == 43)
+                ink.Quad(2, 773, 1000, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else ink.Quad(1536, 260 + 157 * (id - 40), 512, 142, x + offsetX, y + offsetY, w, h, angle, color, a);
+        }
+
+        private void Rect(float x, float y, float w, float h, int color, float a = 1)
+        {
+            Tile(32, x + w * 0.5f, y + h * 0.5f, w, h, color, a);
+        }
+
+        private void Line(float x, float y, float ex, float ey, float weight, int c, float a = 1)
+        {
+            Tile(32, (x + ex) * 0.5f, (y + ey) * 0.5f, Dist(x, y, ex, ey), weight, c, a, Mathf.Atan2(ey - y, ex - x));
+        }
+
+        private void Medal(float x, float y, float r, int c, float a = 1)
+        {
+            Tile(32, x, y, r, r, c, a, 0.7854f);
+        }
+
+        private void Rounded(float x, float y, float w, float h, float r, int c, float a = 1)
+        {
+            if (w <= 0 || h <= 0 || a <= 0) return;
+            r = Mathf.Min(r, Mathf.Min(h, w) * 0.5f);
+            if (r < 1) { Rect(x, y, w, h, c, a); return; }
+            for (int iy = 0; iy < 3; iy++)
+            {
+                float sy = iy == 0 ? 132 : iy == 1 ? 157 : 228;
+                float dy = iy == 0 ? y : iy == 1 ? y + r : y + h - r;
+                float dh = iy == 1 ? h - 2 * r : r;
+                for (int ix = 0; ix < 3; ix++)
+                {
+                    float sx = ix == 0 ? 1796 : ix == 1 ? 1821 : 1892;
+                    float dx = ix == 0 ? x : ix == 1 ? x + r : x + w - r;
+                    float dw = ix == 1 ? w - 2 * r : r;
+                    if (dw > 0 && dh > 0) ink.Quad(sx, sy, ix == 1 ? 70 : 24, iy == 1 ? 70 : 24,
+                        dx + dw / 2 + offsetX, dy + dh / 2 + offsetY, dw, dh, 0, c, a);
+                }
+            }
+        }
+
+        private void Panel(float x, float y, float w, float h, int border = 0x476481, int fill = 0x0a1b31, float r = 13)
+        {
+            Rounded(x, y + 4, w, h, r, Dark, 0.77f);
+            Rounded(x, y, w, h, r, border);
+            Rounded(x + 1.25f, y + 1.25f, w - 2.5f, h - 2.5f, r - 1, fill);
+        }
+
+        private void Label(string s, float x, float y, float size, int color = 0xfff9eb,
+            int align = 0, float limit = 422, float opacity = 1)
+        {
+            if (opacity <= 0 || s.Length == 0) return;
+            float width = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                int ix = Glyphs.Characters.IndexOf(s[i]);
+                width += ix < 0 ? 1 : Glyphs.Advance[ix] * 0.01f;
+            }
+            size = Mathf.Min(size, limit / Mathf.Max(0.01f, width));
+            if (align == 0) x -= width * size * 0.5f;
+            if (align == 1) x -= width * size;
+            for (int i = 0; i < s.Length; i++)
+            {
+                int ix = Glyphs.Characters.IndexOf(s[i]);
+                if (ix < 0) ix = 0;
+                float adv = Glyphs.Advance[ix] * 0.01f * size;
+                if (ix != 0) ink.Quad(ix % 42 * 48 + 0.5f, 1060.5f + Mathf.FloorToInt(ix / 42f) * 48,
+                    47, 47, x + offsetX + adv / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                x += adv;
+            }
+        }
+
+        private void GlowText(string s, float x, float y, float size, int color, float opacity = 1)
+        {
+            Label(s, x + 1, y + 2, size, Dark, 0, 408, opacity);
+            Label(s, x, y, size, color, 0, 408, opacity);
+        }
+
+        private void Meter(float x, float y, float w, float h, float pct, int c)
+        {
+            Rounded(x, y, w, h, h / 2, 0x020b19);
+            float len = (w - 4) * Mathf.Clamp(pct, 0, 1);
+            Rounded(x + 2, y + 2, len, h - 4, (h - 4) / 2, c);
+            if (len > 3) Rect(x + 3, y + 2, len - 2, 1, White, 0.45f);
+        }
+
+        private void Zone(int action, float x, float y, float w, float h)
+        {
+            int i = hitCount++;
+            hotX[i] = x;
+            hotY[i] = y;
+            hotW[i] = w;
+            hotH[i] = h;
+            actions[i] = action;
+        }
+
+        private void Button(int action, string text, float x, float y, float w, float h, int theme = 0, float size = 18)
+        {
+            bool held = contact == action;
+            float cy = y + h / 2 + (held ? 2 : 0);
+            Tile(theme + 40, x + w / 2, cy, w, h, held ? 0xcfdfed : 0xffffff);
+            Label(text, x + w / 2, cy - 1, size, theme == 0 ? 0x42250c : White, 0, w * 0.79f);
+            Zone(action, x, y, w, h);
+        }
+
+        private void Arrow(int action, float x, float y, int dir, bool enabled)
+        {
+            int color = enabled ? Gold : Rim;
+            Tile(34, x, y, 38, 38, Navy, 0.84f);
+            Line(x - dir * 3, y - 7, x + dir * 4, y, 2.6f, color);
+            Line(x - dir * 3, y + 7, x + dir * 4, y, 2.6f, color);
+            if (enabled) Zone(action, x - 23, y - 23, 46, 46);
+        }
+
+        private string Timer(float sec)
+        {
+            int seconds = Mathf.Max(0, Mathf.CeilToInt(sec));
+            return "" + Mathf.FloorToInt(seconds / 60f) + ":" + (seconds % 60 < 10 ? "0" : "") + seconds % 60;
+        }
+    }
+}

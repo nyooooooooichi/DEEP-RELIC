@@ -1,0 +1,364 @@
+using System;
+using Mathf = DeepRelic.Calc;
+
+namespace DeepRelic
+{
+    [Serializable]
+    public sealed class Journal
+    {
+        public int version = 1;
+        public int depth = 1;
+        public int weapon = 0;
+        public int gold = 0;
+        public int books = 0;
+        public int[] stock = new int[20];
+        public int playerLv = 1;
+        public int playerXP = 0;
+        public int gems = 0;
+        public int keys = 0;
+        public int kills = 0;
+        public int mined = 0;
+        public int streak = 0;
+        public int rings = 0;
+        public int[] ranks = new int[8];
+        public int[] copies = new int[8];
+        public int[] levels = new int[8];
+        public bool sound = true;
+        public bool shake = true;
+        public long savedAt = 0;
+
+        public bool Valid()
+        {
+            if (version != 1 || depth < 1 || depth > 1000000 || weapon < 0 || weapon > 2 || rings < 0 || rings > 3) return false;
+            if (ranks == null || copies == null || levels == null || ranks.Length != 8 || copies.Length != 8 || levels.Length != 8) return false;
+            for (int i = 0; i < 8; i++)
+            {
+                if (ranks[i] < 0 || ranks[i] > 7 || levels[i] < 0 || levels[i] > 1000000 || copies[i] < 0) return false;
+            }
+            if (stock == null || stock.Length != 20 || playerLv < 1 || playerLv > 100 || playerXP < 0) return false;
+            for (int i = 0; i < stock.Length; i++) if (stock[i] < 0) return false;
+            return gold >= 0 && books >= 0 && keys >= 0 && gems >= 0;
+        }
+    }
+
+    public sealed class Enemy
+    {
+        public float x, y, hp, maxHp, radius, speed, clock, flash, aimX, aimY, wind, dx, dy;
+        public int kind, variant, pattern;
+        public bool boss, elite;
+    }
+
+    public sealed class Shot
+    {
+        public float x, y, dx, dy, age, power, radius;
+        public bool hostile;
+        public int passes, last;
+    }
+
+    public sealed class Effect
+    {
+        public float x, y, dx, dy, left, duration, size;
+        public int color, type;
+        public string label;
+    }
+
+    // All positions are expressed in portrait design units. The simulation runs at 60 Hz.
+    public sealed partial class Expedition
+    {
+        public const int Home = 0, Field = 1, Choice = 2, Pause = 3, Result = 4, Gear = 5,
+            Workshop = 6, Records = 7, Options = 8, Offline = 9, Modes = 10, Retreat = 11, Collection = 12;
+        public const int Normal = 0, Mine = 1, Rush = 2, Practice = 3, Hard = 4;
+        public Journal save = new Journal();
+        public int page = Home, mode = Normal, floor = 1, selected = 0;
+        public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 3;
+        public int cave = 0, down = 0, floorKills = 0, quota = 0, phase = 0, target = -1;
+        public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
+        public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleRank = -1;
+        public int record = 0, mining = -1, face = 1, pendingFloor = 1;
+        public float time = 0, clock = 0, caveTime = 0, px = 216, py = 423, hp = 0, maximum = 0;
+        public float axisX = 0, axisY = 0, dashX = 0, dashY = -1, dash = 0, cool = 0;
+        public float spawn = 0, reload = 0, safe = 0, quake = 0, progress = 0, slash = 0, tilt = 0;
+        public float chain = 0, toast = 0, portal = 0, walk = 0, strike = 0, hurt = 0, intro = 0;
+        public bool changed = false, success = false, bossOut = false, bossDead = false, offered = false;
+        public bool moving = false, stick = false;
+        public float stickX = 0, stickY = 0, returnX = 0, returnY = 0;
+        public string notice = "";
+        public int[] abilities = new int[12];
+        public float[] recharge = new float[6];
+        public int[] cards = new int[3];
+        public Enemy[] enemies = new Enemy[48];
+        public Shot[] shots = new Shot[110];
+        public Effect[] effects = new Effect[130];
+        public float[] veinsX = new float[7];
+        public float[] veinsY = new float[7];
+        public float[] respawn = new float[7];
+        public int[] rock = new int[7];
+        public int[] bag = new int[20];
+        public int specimen = 1, earnedXP = 0;
+        public int veinCount = 0, cursor = 0, seed = 1;
+        public string[] weapons = new string[] { "風切の刀", "月影の弓", "散弾銃" };
+        public string[] parts = new string[] { "風切の刀", "月影の弓", "散弾銃", "星夜のフード", "守護の鎧", "革のベルト", "真鍮の手甲", "旅人の靴" };
+        public string[] rarity = new string[] { "N", "R", "SR", "SSR", "SSR1", "SSR2", "SSR3", "LR" };
+        public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生" };
+        public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復" };
+        public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
+        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度" };
+
+        public void Init(Journal data, int randomSeed, int away)
+        {
+            save = data;
+            seed = Mathf.Clamp(randomSeed, 1, 2147483646);
+            floor = save.depth;
+            selected = save.weapon;
+            for (int i = 0; i < enemies.Length; i++) enemies[i] = new Enemy();
+            for (int i = 0; i < shots.Length; i++) shots[i] = new Shot();
+            for (int i = 0; i < effects.Length; i++) effects[i] = new Effect();
+            // Single-player preview ledger. No real purchases or premium account balances.
+            idleMinutes = Mathf.Clamp(away, 0, 1440);
+            if (idleMinutes >= 5)
+            {
+                idleGold = idleMinutes * (2 + Mathf.Min(save.depth, 100));
+                idleBooks = 1 + Mathf.FloorToInt(idleMinutes / 30f);
+                idleGems = Mathf.FloorToInt(idleMinutes / 240f);
+                idleRank = idleMinutes < 60 ? -1 : (idleMinutes < 360 ? 0 : (idleMinutes < 720 ? 1 : 2));
+                save.gold += idleGold;
+                save.books += idleBooks;
+                save.gems += idleGems;
+                save.stock[1] += Mathf.FloorToInt(idleMinutes / 15f);
+                if (idleRank >= 0) save.copies[save.weapon] += 1 << idleRank;
+                page = Offline;
+                changed = true;
+            }
+        }
+
+        private int Roll(int n)
+        {
+            seed = (int)((seed * 48271L) % 2147483647L);
+            return seed % n;
+        }
+
+        private float Dist(float x, float y, float x2, float y2)
+        {
+            return Mathf.Sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2));
+        }
+
+        public int Bonus(int slot)
+        {
+            return save.levels[slot] * 4 + (1 << save.ranks[slot]) * 3 - 3;
+        }
+
+        public int Attack()
+        {
+            return 100 + save.playerLv - 1 + Bonus(save.weapon) + Bonus(5) + Bonus(6) + save.rings * 12;
+        }
+
+        public int Health()
+        {
+            return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10;
+        }
+
+        public void Tell(string s)
+        {
+            notice = s;
+            toast = 2.1f;
+        }
+
+        public void Enhance()
+        {
+            int cost = 100 + save.levels[selected] * 50;
+            int books = 1 + Mathf.FloorToInt(save.levels[selected] / 10f);
+            if (save.gold < cost || save.books < books) { Tell("ゴールドか強化本が足りません"); return; }
+            save.gold -= cost;
+            save.books -= books;
+            save.levels[selected]++;
+            changed = true;
+            cue = 5;
+            Tell(parts[selected] + "  Lv." + (save.levels[selected] + 1));
+        }
+
+        public void Fuse()
+        {
+            if (save.ranks[selected] >= 7) { Tell("最高レアリティです"); return; }
+            int cost = 1 << save.ranks[selected];
+            if (save.copies[selected] < cost) { Tell("同じ装備を集めてください"); return; }
+            save.copies[selected] -= cost;
+            save.ranks[selected]++;
+            changed = true;
+            cue = 6;
+            Tell("合成成功   " + rarity[save.ranks[selected]] + "   " + parts[selected]);
+        }
+
+        public void Forge(int recipe)
+        {
+            if (recipe == 0)
+            {
+                if (save.stock[0] < 2) { Tell("銅鉱石が2個必要です"); return; }
+                save.stock[0] -= 2;
+                save.books += 3;
+                Tell("強化本  +3");
+            }
+            if (recipe == 1)
+            {
+                if (save.stock[1] < 3) { Tell("鉄鉱石が3個必要です"); return; }
+                save.stock[1] -= 3;
+                save.copies[selected]++;
+                Tell(parts[selected] + "  +1");
+            }
+            if (recipe == 2)
+            {
+                int core = FirstCore();
+                if (save.rings >= 3) { Tell("指輪は3種類とも作製済みです"); return; }
+                if (core < 0 || save.stock[1] < 5 || save.stock[0] < 2) { Tell("素材が足りません"); return; }
+                save.stock[core]--;
+                save.stock[1] -= 5;
+                save.stock[0] -= 2;
+                save.rings++;
+                Tell("指輪完成   攻撃力 +12");
+            }
+            changed = true;
+            cue = 5;
+        }
+
+        private void ClearField()
+        {
+            for (int i = 0; i < enemies.Length; i++) enemies[i].hp = 0;
+            for (int i = 0; i < shots.Length; i++) shots[i].age = 0;
+            for (int i = 0; i < effects.Length; i++) effects[i].left = 0;
+            mining = -1;
+            progress = 0;
+            slash = 0;
+            dash = 0;
+            quake = 0;
+            danger = 0;
+            hurt = 0;
+            safe = 1;
+            spawn = 0;
+            axisX = axisY = 0;
+            stick = false;
+        }
+
+        public void Begin(int kind, int depth, bool carry)
+        {
+            mode = kind;
+            floor = Mathf.Clamp(depth, 1, save.depth);
+            if (!carry)
+            {
+                for (int i = 0; i < 12; i++) abilities[i] = 0;
+                for (int i = 0; i < 6; i++) recharge[i] = 0;
+                xp = 0;
+                needed = 3;
+                level = 1;
+                maximum = Health();
+                hp = maximum;
+            }
+            else
+            {
+                maximum = Health() * (1 + abilities[9] * 0.15f);
+                hp = Mathf.Min(maximum, hp + maximum * 0.25f);
+            }
+            ClearField();
+            page = Field;
+            cave = 0;
+            clock = 0;
+            phase = 0;
+            runGold = runBooks = runIron = runOther = runCores = 0;
+            down = floorKills = combo = record = earnedXP = 0;
+            for (int i = 0; i < bag.Length; i++) bag[i] = 0;
+            px = 216;
+            py = 440;
+            portal = chain = cool = reload = walk = strike = toast = 0;
+            face = 1;
+            success = bossOut = bossDead = offered = false;
+            rewardSlot = -1;
+            quota = Mathf.Min(62, 23 + floor * 2);
+            gateAt = 4 + Roll(3);
+            elapsed = boardTime = hitStop = 0;
+            wave = 0;
+            collapse = 5.5f;
+            danger = 0;
+            intro = 1.4f;
+            pendingFloor = floor;
+            if (mode == Mine) { EnterCave(3); intro = 0; }
+            else if (mode == Rush) Spawn(true);
+            else for (int i = 0; i < 5; i++) Spawn(false);
+            cue = 3;
+        }
+
+        public void EnterCave(int kind)
+        {
+            returnX = px;
+            returnY = py;
+            ClearField();
+            portal = 0;
+            cave = kind;
+            caveTime = kind == 3 ? 300 : (kind == 2 ? 180 : 120);
+            px = 216;
+            py = 440;
+            veinCount = 7;
+            for (int i = 0; i < veinCount; i++)
+            {
+                veinsX[i] = i == 6 ? 216 : 88 + (i % 2) * 245 + Roll(39) - 19;
+                veinsY[i] = i == 6 ? 352 : 220 + Mathf.FloorToInt(i / 2f) * 190 + Roll(30);
+                rock[i] = i < 4 ? i % 2 : 2 + (floor - 1 + i - 4) % 13;
+                if (i == 6 && kind == 2) rock[i] = 15 + (Mathf.FloorToInt(floor / 5f) - 1) % 5;
+                respawn[i] = 0;
+            }
+            Tell("鉱石に近づくと自動で採掘");
+        }
+
+        public void LeaveCave()
+        {
+            if (mode == Mine || cave == 2) { Finish(true); return; }
+            cave = 0;
+            ClearField();
+            px = returnX;
+            py = returnY;
+            Tell("探索に復帰");
+        }
+
+        public void Finish(bool won)
+        {
+            if (page != Field && page != Retreat && page != Pause) return;
+            success = won;
+            page = Result;
+            stick = false;
+            toast = 0;
+            pendingFloor = floor;
+            if (mode == Practice) { runGold = runIron = runOther = runBooks = runCores = 0; return; }
+            if (won && mode != Mine)
+            {
+                runGold += 100 + 10 * floor;
+                runBooks += mode == Hard ? 4 : 2;
+                rewardSlot = Roll(8);
+                save.copies[rewardSlot] += mode == Hard ? 2 : 1;
+                save.keys++;
+                if (mode == Normal || mode == Hard)
+                {
+                    pendingFloor = floor + 1;
+                    save.depth = Mathf.Max(save.depth, pendingFloor);
+                }
+            }
+            save.gold += runGold;
+            for (int i = 0; i < bag.Length; i++) save.stock[i] += bag[i];
+            save.books += runBooks;
+            earnedXP = (down + runIron + runOther + runCores) * 4;
+            if (save.playerLv < 100) save.playerXP += earnedXP;
+            while (save.playerLv < 100 && save.playerXP >= RequiredXP())
+            {
+                save.playerXP -= RequiredXP();
+                save.playerLv++;
+            }
+            if (save.playerLv == 100) save.playerXP = 0;
+            save.kills += down;
+            save.mined += runOther + runIron + runCores;
+            save.streak = Mathf.Max(save.streak, record);
+            changed = true;
+            cue = won ? 6 : 4;
+        }
+
+        public void PauseGame()
+        {
+            if (page == Field) { page = Pause; stick = false; axisX = axisY = 0; }
+        }
+    }
+}
