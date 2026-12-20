@@ -180,6 +180,8 @@ namespace DeepRelic
 
         public void Tick(float dt)
         {
+            if (launching) { LoadingStep(dt); return; }
+            reveal = Mathf.Max(0, reveal - dt * 4);
             time += dt;
             pressTime -= dt;
             if (pressTime <= 0) contact = -1;
@@ -187,6 +189,13 @@ namespace DeepRelic
             toast = Mathf.Max(0, toast - dt);
             choiceLock -= dt;
             if (page != Field) return;
+            if (openingLesson)
+            {
+                if (Dist(0, 0, axisX, axisY) <= 0.09f) return;
+                openingLesson = false;
+                hitCount = 0;
+                layoutPage = -1;
+            }
             if (hitStop > 0) { hitStop -= dt; return; }
             elapsed += dt;
             if (cave == 0) Rockfall(dt);

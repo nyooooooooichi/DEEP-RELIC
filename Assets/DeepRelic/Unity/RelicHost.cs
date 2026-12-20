@@ -59,18 +59,11 @@ namespace DeepRelic
             model.changed = false;
         }
 
+        private Texture loadingArt;
+        private bool sheetMissing;
+
         private void Awake()
         {
-            mine = Resources.Load<Texture2D>("DeepRelic/Cavern");
-            home = Resources.Load<Texture2D>("DeepRelic/Sanctuary");
-            arena = Resources.Load<Texture2D>("DeepRelic/Vault");
-            Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
-            if (!sheet || !home || !arena || !mine)
-            {
-                Debug.LogError("Missing DEEP RELIC texture(s) under Assets/Resources/DeepRelic.");
-                enabled = false;
-                return;
-            }
             Canvas canvas = GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 100;
@@ -80,23 +73,73 @@ namespace DeepRelic
             playArea = Child(transform, "Portrait");
             playArea.anchorMin = playArea.anchorMax = new Vector2(0.5f, 0.5f);
             playArea.sizeDelta = new Vector2(432, 820);
-            // Clip overshooting spell and particle effects to the playfield in landscape Game views.
             playArea.gameObject.AddComponent<RectMask2D>();
             backdrop = Child(playArea, "Location").gameObject.AddComponent<RawImage>();
             backdrop.raycastTarget = false;
             surface = Child(playArea, "Expedition").gameObject.AddComponent<RelicBoard>();
-            sounds = gameObject.AddComponent<RelicSounds>();
+            Layout();
+            StartCoroutine(LoadGame());
+        }
 
+        private System.Collections.IEnumerator LoadGame()
+        {
+            model.StartLoading((int)(DateTime.UtcNow.Ticks % 3600));
+            // A single small set of boot assets is needed to draw the very first frame.
+            Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
+            if (!sheet)
+            {
+                Debug.LogError("Missing Assets/Resources/DeepRelic/Relics.png");
+                sheetMissing = true;
+                backdrop.enabled = false;
+                yield break;
+            }
+            sheetMissing = false;
+            surface.Attach(model, sheet);
+            loadingArt = Resources.Load<Texture2D>("DeepRelic/Railway");
+            Draw();
+            yield return null;
+
+            string[] paths = { "DeepRelic/Sanctuary", "DeepRelic/Vault", "DeepRelic/Cavern" };
+            for (int i = 0; i < paths.Length; i++)
+            {
+                ResourceRequest request = Resources.LoadAsync<Texture2D>(paths[i]);
+                while (!request.isDone)
+                {
+                    model.ReportLoad(i, request.progress);
+                    yield return null;
+                }
+                Texture2D texture = request.asset as Texture2D;
+                if (!texture)
+                {
+                    Debug.LogError("Missing DEEP RELIC texture at " + paths[i]);
+                    model.FinishLoading(false);
+                    yield break;
+                }
+                if (i == 0) home = texture;
+                else if (i == 1) arena = texture;
+                else mine = texture;
+                model.ReportLoad(i + 1, 0);
+            }
+
+            // Do not touch the save until all required assets have been loaded.
+            if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             int away = data.savedAt <= 0 ? 0 : (int)Math.Max(0L, Math.Min(1440L, (now - data.savedAt) / 60));
             model.Init(data, (int)(DateTime.UtcNow.Ticks % 2147483646L) + 1, away);
-            surface.Attach(model, sheet);
             ready = true;
             if (model.changed || data.savedAt == 0) Save();
-            Layout();
-            Draw();
+            model.FinishLoading(true);
         }
+
+        // This fallback must not rely on the custom glyph atlas.
+        private void OnGUI()
+        {
+            if (!sheetMissing) return;
+            if (GUI.Button(new Rect(Screen.width / 2f - 120, Screen.height / 2f - 32, 240, 64),
+                "DEEP RELIC  /  Retry loading")) StartCoroutine(LoadGame());
+        }
+
 
         private void Layout()
         {
@@ -144,14 +187,19 @@ namespace DeepRelic
 
         private void Draw()
         {
-            backdrop.texture = model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            bool showArtwork = model.launching || model.page == Expedition.Guide;
+            Texture next = showArtwork ? loadingArt : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            backdrop.enabled = next != null;
+            backdrop.texture = next;
             surface.SetVerticesDirty();
         }
 
         private void Update()
         {
             Layout();
+            if (sheetMissing) return;
             InputFrame();
+            if (model.retryLaunch) StartCoroutine(LoadGame());
             accumulator += Mathf.Min(Time.unscaledDeltaTime, 0.12f);
             while (accumulator >= 1f / 60)
             {
@@ -159,7 +207,7 @@ namespace DeepRelic
                 accumulator -= 1f / 60;
             }
             if (model.changed) Save();
-            if (model.cue > 0 && model.save.sound) sounds.Play(model.cue);
+            if (ready && model.cue > 0 && model.save.sound) sounds.Play(model.cue);
             model.cue = 0;
             Draw();
         }

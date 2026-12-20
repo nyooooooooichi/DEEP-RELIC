@@ -367,8 +367,108 @@ public class RelicChecks : IRelicInk
     }
 
 
+    private static void Startup()
+    {
+        Expedition g = new Expedition();
+        g.StartLoading(2);
+        Step(g, 90);
+        Draw(g);
+        Verify(g.launching && g.loadShown == 0 && g.hitCount == 0, "no progress from elapsed time");
+        g.ReportLoad(1, 0.5f);
+        Step(g, 80);
+        Verify(g.loadShown == 0.375f, "loading follows work completed");
+        g.ReportLoad(0, 0.2f);
+        Verify(g.loadTarget == 0.375f, "progress cannot go backwards");
+        Tap(g, 220, 665);
+        Verify(g.launching && g.elapsed == 0, "no click through");
+        g.FinishLoading(false);
+        Draw(g);
+        Verify(g.launchFailed && !g.retryLaunch && g.hitCount == 1, "retry presented");
+        Tap(g, 15, 96);
+        Verify(!g.retryLaunch, "retry only in button");
+        Tap(g, 218, 733);
+        Verify(g.retryLaunch, "explicit retry");
+        g.StartLoading(1);
+        Verify(!g.launchFailed && !g.retryLaunch && g.loadShown == 0, "clean restart");
+        g.ReportLoad(3, 1);
+        Step(g, 360);
+        Verify(g.loadShown < 1 && g.launching, "only the host can declare ready");
+        g.Init(new Journal(), 17, 1440);
+        g.FinishLoading(true);
+        Step(g, 120);
+        Draw(g);
+        Verify(!g.launching && g.page == Expedition.Offline && g.save.gold == 4320, "restore once after startup");
+        Tap(g, 220, 730);
+        Tap(g, 392, 32);
+        Tap(g, 208, 740);
+        Verify(g.page == Expedition.Guide, "hints accessible from settings");
+        for (int i = 0; i < 7; i++) Tap(g, 382, 659);
+        Tap(g, 45, 659);
+        Verify(g.page == Expedition.Guide && g.save.gold == 4320 && g.seed == 17, "browsing never rerolls rewards");
+        g.Back();
+        Verify(g.page == Expedition.Options, "back to settings");
+        g = new Expedition();
+        g.StartLoading(3);
+        g.Init(new Journal { savedAt = 1 }, 27, 0);
+        g.FinishLoading(true);
+        g.Down(1, 218, 666);
+        Verify(!g.launching && g.page == Expedition.Home && g.elapsed == 0, "skip never starts unintended run");
+        Tap(g, 216, 666);
+        Step(g, 4);
+        Verify(g.intro > 0 && g.elapsed > 0, "arrival is non-blocking");
+    }
+
+    private static Expedition FirstTrip()
+    {
+        Expedition g = new Expedition();
+        g.StartLoading(0);
+        g.Init(new Journal(), 10021, 0);
+        g.save.savedAt = 1;
+        g.FinishLoading(true);
+        Step(g, 100);
+        Draw(g);
+        return g;
+    }
+
+    private static void FirstLaunch()
+    {
+        Expedition g = FirstTrip();
+        Verify(g.page == Expedition.Field && g.floor == 1 && g.openingLesson && g.hitCount == 1, "fresh save goes to B1");
+        g.Dodge();
+        g.Down(2, 87, 540);
+        g.Drag(2, 88, 541);
+        Step(g, 900);
+        Verify(g.openingLesson && g.hp == g.maximum && g.elapsed == 0 && g.dash == 0, "hold until intentional movement");
+        g.PauseGame();
+        Verify(!g.stick && g.openingLesson, "app suspension clears the pointer");
+        g.Down(4, 90, 540);
+        g.Drag(4, 145, 540);
+        Step(g, 6);
+        g.Up(4);
+        Verify(!g.openingLesson && g.px > 216 && g.elapsed > 0 && g.trainingRun, "first drag starts combat");
+        g.hp = 1;
+        for (int t = 0; t < 7200 && g.page != Expedition.Result; t++)
+        {
+            Step(g, 1);
+            if (g.page == Expedition.Choice) g.Pick(0);
+        }
+        Verify(g.success && g.save.depth == 2 && g.save.keys == 1, "finish the tutorial even at minimum health");
+        Tap(g, 216, 679);
+        Verify(g.floor == 2 && !g.trainingRun && !g.openingLesson, "protection ends after the first floor");
+        g = FirstTrip();
+        Tap(g, 212, 755);
+        Verify(g.page == Expedition.Home && !g.trainingRun && g.save.gold == 0 && g.save.keys == 0, "skip to home without rewards");
+        Tap(g, 216, 666);
+        Verify(!g.openingLesson && !g.trainingRun, "manual run is unaffected");
+        g = FirstTrip();
+        g.Back();
+        Verify(g.page == Expedition.Home && !g.openingLesson, "system back skips the lesson");
+    }
+
     public static void Main()
     {
+        Startup();
+        FirstLaunch();
         Character();
         Controls();
         Progression();

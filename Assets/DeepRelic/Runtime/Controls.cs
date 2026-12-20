@@ -15,6 +15,7 @@ namespace DeepRelic
         // Gestures are owned by one pointer. A second finger can dodge without stealing it.
         public void Down(int pointer, float x, float y)
         {
+            if (launching) { LoadingTap(x, y); return; }
             if (page != layoutPage || x < 0 || y < 0 || x > 432 || y > 820) return;
             for (int i = hitCount - 1; i >= 0; i--)
             {
@@ -66,7 +67,10 @@ namespace DeepRelic
 
         public void Back()
         {
-            if (page == Field) PauseGame();
+            if (launching) return;
+            if (openingLesson) { Act(GoHome); return; }
+            if (page == Guide) page = Options;
+            else if (page == Field) PauseGame();
             else if (page == Pause || page == Retreat) page = Field;
             else if (page != Choice && page != Home) Act(GoHome);
         }
@@ -75,6 +79,8 @@ namespace DeepRelic
         {
             if (action == GoHome)
             {
+                if (openingLesson) Up(holding);
+                openingLesson = trainingRun = false;
                 if (page == Result) floor = pendingFloor;
                 page = Home;
                 return;
@@ -86,6 +92,9 @@ namespace DeepRelic
             if (action == OpenForge) page = Workshop;
             if (action == OpenRecord) page = Records;
             if (action == OpenSettings) page = Options;
+            if (action == BrowseHints) { hintIndex = firstHint; page = Guide; }
+            if (action == PrevHint) hintIndex = (hintIndex + entryHints.Length - 1) % entryHints.Length;
+            if (action == NextHint) hintIndex = (hintIndex + 1) % entryHints.Length;
             if (action == OpenModes) page = Modes;
             if (action == ChangeShake) { save.shake = !save.shake; changed = true; }
             if (action == ChangeSound) { save.sound = !save.sound; changed = true; }

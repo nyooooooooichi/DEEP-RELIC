@@ -9,7 +9,15 @@ namespace DeepRelic
             ink = canvas;
             layoutPage = page;
             hitCount = 0;
-            if (IsBoard())
+            if (launching)
+            {
+                layoutPage = -1;
+                LaunchScreen();
+                ink = null;
+                return;
+            }
+            if (page == Guide) LaunchScreen();
+            else if (IsBoard())
             {
                 Arena();
                 if (page != Field)
@@ -39,6 +47,7 @@ namespace DeepRelic
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f);
                 Label(notice, 216, y, 15, Gold, 0, 312);
             }
+            if (reveal > 0) Rect(0, 0, 432, 820, Dark, reveal * reveal);
             ink = null;
         }
 
@@ -261,7 +270,8 @@ namespace DeepRelic
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 551, 16, White, 0, 331);
             Label("技は対応する能力と組み合わせて進化。", 216, 597, 16, White, 0, 331);
             Label("5階ごとに守護者が待ち受ける。", 216, 643, 16, Aqua);
-            Label("NOVA studios    /    DEEP RELIC", 216, 769, 14, Mist);
+            Button(BrowseHints, "探索のヒント", 100, 710, 232, 57, 1);
+            Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);
         }
 
         private void Earnings()

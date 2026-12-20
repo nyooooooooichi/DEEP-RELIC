@@ -143,12 +143,13 @@ namespace DeepRelic
             Rounded(12, 12, 408, 78, 17, Dark, 0.88f);
             Tile(0, 49, 49, 61, 61);
             Label("Lv." + level, 89, 31, 15, Gold, -1);
-            Label(cave > 0 ? bgNames[cave] : mode == Normal ? "地下 " + floor + " 階" : modes[mode], 205, 31, 15, White, 0, 121);
+            Label(cave > 0 ? bgNames[cave] : mode == Normal && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], 205, 31, 15, White, 0, 121);
             Tile(22, 288, 30, 22, 22);
             Label("" + runGold, 356, 31, 14, Gold, 1, 52);
             Meter(88, 46, 269, 19, hp / maximum, hp > maximum * 0.25f ? 0x19b884 : 0xd63738);
             GlowText(Mathf.CeilToInt(hp) + " / " + Mathf.CeilToInt(maximum), 222, 55, 12, White);
             Meter(88, 68, 269, 9, 1f * xp / needed, 0x5aaeff);
+            if (openingLesson) { MovementLesson(); return; }
             Tile(34, 389, 51, 40, 40, 0x28435a);
             Rect(381, 43, 5, 16, Gold);
             Rect(392, 43, 5, 16, Gold);
@@ -160,6 +161,7 @@ namespace DeepRelic
                 Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 108, 14, Gold);
                 Meter(54, 119, 324, 12, b.hp / b.maxHp, 0xfc565d);
             }
+            else if (intro > 0 && cave == 0 && mode != Rush) Arrival();
             else
             {
                 string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) :
@@ -169,8 +171,6 @@ namespace DeepRelic
             }
             if (chain > 0 && combo > 2 && cave == 0)
                 GlowText(combo + "  COMBO", 349, 178, 18, Gold, Mathf.Min(1, chain * 2));
-            if (intro > 0 && cave == 0 && mode != Rush)
-                GlowText(mode == Normal ? "地下 " + floor + " 階" : modes[mode], 216, 294, 28, Gold, Mathf.Min(1, intro * 2));
             Tile(33, 216, 750, 432, 140, Dark);
             if (stick)
             {

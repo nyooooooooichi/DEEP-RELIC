@@ -107,6 +107,8 @@ namespace DeepRelic
         public void Init(Journal data, int randomSeed, int away)
         {
             save = data;
+            // The host stamps savedAt before the curtain lifts. Capture the first visit here.
+            firstVisit = launching && save.savedAt == 0 && save.depth == 1 && save.kills == 0 && away == 0;
             seed = Mathf.Clamp(randomSeed, 1, 2147483646);
             floor = save.depth;
             selected = save.weapon;
@@ -240,6 +242,7 @@ namespace DeepRelic
 
         public void Begin(int kind, int depth, bool carry)
         {
+            openingLesson = trainingRun = false;
             mode = kind;
             floor = Mathf.Clamp(depth, 1, save.depth);
             if (!carry)
@@ -359,6 +362,7 @@ namespace DeepRelic
 
         public void PauseGame()
         {
+            if (openingLesson) { Up(holding); return; }
             if (page == Field) { page = Pause; stick = false; axisX = axisY = 0; }
         }
     }

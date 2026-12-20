@@ -117,7 +117,7 @@ namespace DeepRelic
             float defense = 20 * (1 + (save.playerLv - 1) * 0.01f) * (mining < 0 ? 1 : 0.8f);
             float incoming = damage * FloorScale(1.075f) * (mode == Hard ? 1.6f : 1);
             int amount = Mathf.Max(1, Mathf.RoundToInt(incoming / (1 + defense / 100)));
-            hp = Mathf.Max(mode == Practice ? 1 : 0, hp - amount);
+            hp = Mathf.Max(mode == Practice || trainingRun ? 1 : 0, hp - amount);
             safe = 0.62f;
             quake = 5;
             hurt = 0.25f;
@@ -168,7 +168,7 @@ namespace DeepRelic
 
         public void Dodge()
         {
-            if (page != Field || cool > 0) return;
+            if (page != Field || openingLesson || cool > 0) return;
             float d = Dist(0, 0, axisX, axisY);
             dashX = d < 0.15f ? face : axisX / d;
             dashY = d < 0.15f ? 0 : axisY / d;
