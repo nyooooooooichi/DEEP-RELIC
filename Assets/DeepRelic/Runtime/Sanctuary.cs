@@ -56,6 +56,8 @@ namespace DeepRelic
                 Label(notice, 216, y, 15, Gold, 0, 312, fade);
             }
             TouchLight();
+            // Draw over combat effects and transient notices, never under an enemy.
+            if (page == Field) HeroMeters();
             if (reveal > 0) Rect(0, 0, 432, 820, Dark, reveal * reveal);
             ink = null;
         }

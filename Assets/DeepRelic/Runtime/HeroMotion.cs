@@ -160,7 +160,6 @@ namespace DeepRelic
                 11.7f, 10.8f, 0.87f - stride * 0.75f - aim * 0.5f, front);
             if (lobby) return;
             AttackEffects();
-            Meter(px - 24, py + 36, 48, 8, hp / maximum, hp > maximum * 0.25f ? 0x5ce39c : Coral);
         }
 
         private void AttackEffects()

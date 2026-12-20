@@ -156,8 +156,8 @@ namespace DeepRelic
         {
             bool coin = f.type == 4;
             float t = Mathf.Clamp(1 - f.left / f.duration, 0, 1);
-            float goalX = coin ? 288 : 90 + 265 * Mathf.Clamp(xpFill, 0, 1);
-            float goalY = coin ? 30 : 72;
+            float goalX = coin ? 288 : 87 + 271 * Mathf.Clamp(xpFill, 0, 1);
+            float goalY = coin ? 28 : 52;
             float a = Mathf.Min(1, t * 14);
             for (int j = 2; j >= 0; j--)
             {
@@ -172,19 +172,41 @@ namespace DeepRelic
             }
         }
 
-        private void Vitality()
+        // Compact world-space overlay. HP has a short damage trail; the weapon
+        // bar refills from the actual shot's interval, independently of dodge.
+        private void HeroMeters()
         {
+            if (maximum <= 0) return;
+            float x = px - 23;
+            float y = py - 51;
+            if (save.shake)
+            {
+                x += quake * Mathf.Cos(boardTime * 103);
+                y += quake * Mathf.Sin(boardTime * 147) * 0.73f;
+            }
             float life = Mathf.Clamp(hp / maximum, 0, 1);
-            Meter(88, 46, 269, 19, trail, 0xf7b264);
-            Rounded(90, 48, 265 * life, 15, 7.5f, life > 0.25f ? 0x19b884 : 0xd63738);
-            if (life > 0.04f) Rect(96, 49, 254 * life, 1, White, 0.45f);
-            GlowText(Mathf.CeilToInt(hp) + " / " + Mathf.CeilToInt(maximum), 222, 55, 12, White);
-            Meter(88, 68, 269, 9, xpFill, 0x5aaeff);
+            Rect(x, y, 46, 7, 0x07121c, 0.97f);
+            Rect(x + 1, y + 1, 44 * Mathf.Clamp(Mathf.Max(life, trail), 0, 1), 5, 0xf7b264);
+            Rect(x + 1, y + 1, 44 * life, 5, life > 0.25f ? 0x38df91 : 0xff535b);
+            if (life > 0.04f) Rect(x + 1, y + 1, 44 * life, 1, White, 0.34f);
+
+            // The mining-only mode has no automatic weapon attacks.
+            if (cave != 3)
+            {
+                float ready = reloadDuration > 0 ? Mathf.Clamp(1 - reload / reloadDuration, 0, 1) : 1;
+                Rect(x, y + 9, 46, 4.5f, 0x07121c, 0.97f);
+                Rect(x + 1, y + 10, 44 * ready, 2.5f, 0xffd065);
+            }
+        }
+
+        private void ExperienceMeter()
+        {
+            Meter(85, 47, 275, 10, xpFill, 0x5aaeff);
             if (xpPulse > 0)
             {
-                float x = 90 + 265 * Mathf.Clamp(xpFill, 0, 1);
-                Tile(35, x, 72, 39, 30, Aqua, xpPulse * 2);
-                Tile(37, x, 72, 16, 16, White, xpPulse * 2);
+                float x = 87 + 271 * Mathf.Clamp(xpFill, 0, 1);
+                Tile(35, x, 52, 39, 30, Aqua, xpPulse * 2);
+                Tile(37, x, 52, 16, 16, White, xpPulse * 2);
             }
         }
 

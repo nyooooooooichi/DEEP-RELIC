@@ -612,6 +612,71 @@ public class RelicChecks : IRelicInk
         Verify(Heard(g, 5) && Heard(g, 6), "upgrade and merge distinct");
     }
 
+    private sealed class MeterProbe : IRelicInk
+    {
+        public int hpBars = 0, weaponBars = 0;
+        public float hpX, hpY, hpW, weaponX, weaponY, weaponW;
+        public int hpColor;
+        public void Quad(float sx, float sy, float sw, float sh, float x, float y,
+            float w, float h, float radians, int rgb, float opacity)
+        {
+            if (sx != 1542 || sy != 6 || radians != 0) return;
+            if (rgb == 0x38df91 || rgb == 0xff535b)
+            {
+                hpBars++; hpX = x; hpY = y; hpW = w; hpColor = rgb;
+            }
+            if (rgb == 0xffd065)
+            {
+                weaponBars++; weaponX = x; weaponY = y; weaponW = w;
+            }
+        }
+    }
+
+    private static bool Near(float a, float b) { return Calc.Abs(a - b) < 0.001f; }
+
+    private static void HeroMeters()
+    {
+        Expedition g = Start();
+        g.Begin(Expedition.Practice, 1, false);
+        g.save.shake = false;
+        g.hp = g.maximum * 0.5f;
+        g.reloadDuration = 0.8f; g.reload = 0.4f;
+        MeterProbe p = new MeterProbe(); g.Paint(p);
+        Verify(p.hpBars == 1 && p.weaponBars == 1 && Near(p.hpW, 22) && Near(p.weaponW, 22),
+            "one small HP bar and one half-filled cooldown");
+        Verify(Near(p.hpX, g.px - 11) && Near(p.hpY, g.py - 47.5f) &&
+            Near(p.weaponX, p.hpX) && Near(p.weaponY, g.py - 39.75f), "bars stacked above head");
+        g.px = 34; g.py = 149; g.hp = g.maximum * .2f; g.reload = -1;
+        p = new MeterProbe(); g.Paint(p);
+        Verify(p.hpColor == 0xff535b && Near(p.hpW, 8.8f) && Near(p.weaponW, 44), "low HP and ready weapon");
+        Verify(p.hpY > 92 && p.hpX - p.hpW / 2 > 0 && Near(p.weaponX, g.px), "top corner remains visible");
+        g.save.shake = true; g.quake = 9; g.boardTime = .023f;
+        p = new MeterProbe(); g.Paint(p);
+        Verify(Near(p.weaponX, g.px + g.quake * Calc.Cos(g.boardTime * 103)) &&
+            Near(p.hpY, g.py - 47.5f + g.quake * Calc.Sin(g.boardTime * 147) * .73f), "meters follow world-space shake");
+        g.save.shake = false;
+        for (int w = 0; w < 3; w++)
+        {
+            g = Start(); g.save.weapon = w; g.Begin(Expedition.Practice, 1, false);
+            g.abilities[7] = 2;
+            foreach (Enemy e in g.enemies) e.hp = 0;
+            Enemy a = g.enemies[0]; a.hp = a.maxHp = 10000; a.x = g.px + 40; a.y = g.py; a.speed = 0;
+            Step(g, 1);
+            float expected = (w == 0 ? .43f : w == 1 ? .36f : .8f) / 1.36f;
+            Verify(Near(g.reloadDuration, expected) && Near(g.reload, expected), "actual attack interval for weapon " + w);
+            p = new MeterProbe(); g.Paint(p);
+            Verify(p.weaponBars == 0, "cooldown starts empty");
+            g.reload = g.reloadDuration * .25f;
+            p = new MeterProbe(); g.Paint(p);
+            Verify(p.weaponBars == 1 && Near(p.weaponW, 33), "cooldown refills to 75%");
+        }
+        g.Begin(Expedition.Mine, 1, false);
+        p = new MeterProbe(); g.Paint(p);
+        Verify(p.hpBars == 1 && p.weaponBars == 0, "mining-only mode has no weapon cooldown");
+        g.PauseGame(); p = new MeterProbe(); g.Paint(p);
+        Verify(p.hpBars == 0 && p.weaponBars == 0, "modal hides combat meters");
+    }
+
     public static void Main()
     {
         Startup();
@@ -624,6 +689,7 @@ public class RelicChecks : IRelicInk
         Mining();
         Runs();
         SoundEvents();
+        HeroMeters();
         Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Characters.Length <= 630, "font atlas");
         Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
     }

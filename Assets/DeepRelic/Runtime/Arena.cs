@@ -145,27 +145,27 @@ namespace DeepRelic
 
         private void Hud(int boss)
         {
-            Tile(33, 216, 71, 432, -142, Dark);
-            Rounded(12, 12, 408, 78, 17, Dark, 0.88f);
-            Tile(0, 49, 49, 61, 61);
-            Label("Lv." + level, 89, 31, 15, Gold, -1);
-            Label(cave > 0 ? bgNames[cave] : mode == Normal && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], 205, 31, 15, White, 0, 121);
+            Tile(33, 216, 48, 432, -96, Dark);
+            Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
+            Tile(0, 48, 37, 45, 45);
+            Label("Lv." + level, 85, 28, 15, Gold, -1);
+            Label(cave > 0 ? bgNames[cave] : mode == Normal && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], 205, 28, 15, White, 0, 121);
             float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
-            Tile(35, 288, 30, 58, 53, Gold, bounce * 0.7f);
-            Tile(22, 288, 30, 22 + bounce * 6, 22 + bounce * 6);
-            Label("" + runGold, 356, 31, 14 + 2 * bounce, Gold, 1, 52);
-            Vitality();
+            Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
+            Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
+            Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
+            ExperienceMeter();
             if (openingLesson) { MovementLesson(); return; }
-            Tile(34, 389, 51, 40, 40, 0x28435a);
-            Rect(381, 43, 5, 16, Gold);
-            Rect(392, 43, 5, 16, Gold);
-            Zone(Stop, 360, 12, 62, 78);
+            Tile(34, 389, 37, 36, 36, 0x28435a);
+            Rect(381, 29, 5, 16, Gold);
+            Rect(392, 29, 5, 16, Gold);
+            Zone(Stop, 360, 10, 62, 55);
             if (boss >= 0)
             {
                 Enemy b = enemies[boss];
-                Rounded(37, 96, 358, 41, 9, Dark, 0.86f);
-                Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 108, 14, Gold);
-                Meter(54, 119, 324, 12, b.hp / b.maxHp, 0xfc565d);
+                Rounded(37, 68, 358, 24, 7, Dark, 0.90f);
+                Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 75, 12, Gold);
+                Meter(54, 81, 324, 7, b.hp / b.maxHp, 0xfc565d);
             }
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();
             else
@@ -173,8 +173,8 @@ namespace DeepRelic
                 string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) :
                     trainingRun && level == 1 ? "敵を倒してレベルアップ    " + floorKills + " / 3" :
                     mode == Practice ? "討伐  " + down : ZoneName() + "   ・   討伐  " + floorKills + " / " + quota;
-                Rounded(84, 96, 264, 28, 14, Dark, 0.76f);
-                Label(task, 216, 110, 14, White, 0, 245);
+                Rounded(84, 68, 264, 24, 12, Dark, 0.84f);
+                Label(task, 216, 80, 13, White, 0, 245);
             }
             if (chain > 0 && combo > 2 && cave == 0)
                 GlowText(combo + "  COMBO", 349, 178, 18, Gold, Mathf.Min(1, chain * 2));

@@ -173,15 +173,15 @@ namespace DeepRelic
             float enter = Mathf.Clamp((1.4f - intro) * 5, 0, 1);
             float a = Mathf.Min(enter, Mathf.Clamp(intro * 3, 0, 1));
             float width = 202 + 116 * enter;
-            Rounded(216 - width / 2, 95, width, 37, 13, Dark, 0.9f * a);
+            Rounded(216 - width / 2, 68, width, 24, 10, Dark, 0.9f * a);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = 216 + side * (width / 2 - 18);
-                Medal(x, 114, 6, Gold, a);
-                Line(x, 114, x - side * 18, 114, 1, Gold, a * 0.72f);
+                Medal(x, 80, 5, Gold, a);
+                Line(x, 80, x - side * 18, 80, 1, Gold, a * 0.72f);
             }
             string title = trainingRun ? "地下1階   ・   チュートリアル" : mode == Practice ? modes[mode] : (floor > 30 ? "無限 " : "地下 ") + floor + " 階   ・   " + ZoneName();
-            Label(title, 216, 114, 17, Gold, 0, width - 82, a);
+            Label(title, 216, 80, 13, Gold, 0, width - 74, a);
         }
     }
 }

@@ -82,6 +82,7 @@ namespace DeepRelic
         public int record = 0, mining = -1, face = 1, pendingFloor = 1;
         public float time = 0, clock = 0, caveTime = 0, px = 216, py = 423, hp = 0, maximum = 0;
         public float axisX = 0, axisY = 0, dashX = 0, dashY = -1, dash = 0, cool = 0;
+        public float reloadDuration = 0;
         public float spawn = 0, reload = 0, safe = 0, quake = 0, progress = 0, slash = 0, tilt = 0;
         public float chain = 0, toast = 0, portal = 0, walk = 0, strike = 0, hurt = 0, intro = 0;
         public bool changed = false, success = false, bossOut = false, bossDead = false, offered = false;
@@ -292,7 +293,7 @@ namespace DeepRelic
             for (int i = 0; i < bag.Length; i++) bag[i] = 0;
             px = 216;
             py = 440;
-            portal = chain = cool = reload = walk = strike = toast = 0;
+            portal = chain = cool = reload = reloadDuration = walk = strike = toast = 0;
             face = 1;
             success = bossOut = bossDead = offered = false;
             rewardSlot = -1;

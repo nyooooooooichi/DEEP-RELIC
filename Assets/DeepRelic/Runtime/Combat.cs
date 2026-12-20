@@ -193,9 +193,10 @@ namespace DeepRelic
             tilt = Mathf.Atan2(aim.y - py, aim.x - px);
             strike = 0.15f;
             float rate = 1 + abilities[7] * 0.18f;
+            reloadDuration = (weapon == 0 ? 0.43f : weapon == 1 ? 0.36f : 0.8f) / rate;
+            reload = reloadDuration;
             if (weapon == 0)
             {
-                reload = 0.43f / rate;
                 slash = 0.19f;
                 for (int j = 0; j < enemies.Length; j++)
                 {
@@ -209,12 +210,10 @@ namespace DeepRelic
             }
             else if (weapon == 1)
             {
-                reload = 0.36f / rate;
                 Fire(px, py, tilt, 650, power * 1.14f, 0.76f, false, 2);
             }
             else
             {
-                reload = 0.8f / rate;
                 for (int j = -2; j <= 2; j++) Fire(px, py, tilt + j * 0.16f, 525, power * 0.72f, 0.43f, false, 0);
                 quake = 2.4f;
             }
