@@ -90,7 +90,7 @@ namespace DeepRelic
         public void Down(int pointer, float x, float y)
         {
             if (launching) { LoadingTap(x, y); return; }
-            if (page != layoutPage || x < 0 || y < 0 || x > 432 || y > 820) return;
+            if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
             if (page == Gear && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
             {
                 if (menuAction >= 0 || pressTime > 0.08f || swipingRack) return;
@@ -99,13 +99,14 @@ namespace DeepRelic
                 rackStartY = y;
                 swipingRack = true;
             }
-            if (page == Home && save.depth > 1 && x >= 90 && x <= 342 && y >= 534 && y < 615)
+            if (swipingFloor) return;
+            if (page == Home && x >= 68 && x <= 364 && y >= 522 + RouteOffset() && y <= 582 + RouteOffset())
             {
+                if (menuAction >= 0) return;
                 floorPointer = pointer;
                 floorStartX = x;
                 floorStartY = y;
                 swipingFloor = true;
-                return;
             }
             for (int i = hitCount - 1; i >= 0; i--)
             {
@@ -148,6 +149,16 @@ namespace DeepRelic
 
         public void Drag(int pointer, float x, float y)
         {
+            if (swipingFloor && pointer == floorPointer)
+            {
+                if (page != Home || Mathf.Abs(y - floorStartY) > 36) { CancelPress(); return; }
+                if (Mathf.Abs(x - floorStartX) < 36) return;
+                CancelPress();
+                int previousFloor = floor;
+                Act(x < floorStartX ? Next : Previous);
+                if (previousFloor != floor) { toast = 0; Sound(3); }
+                return;
+            }
             if (swipingRack && pointer == rackPointer)
             {
                 if (page != Gear || gearDetail || rankGuide || Mathf.Abs(y - rackStartY) > 35) swipingRack = false;
@@ -173,16 +184,6 @@ namespace DeepRelic
                 }
                 return;
             }
-            if (swipingFloor && pointer == floorPointer)
-            {
-                if (page != Home || Mathf.Abs(y - floorStartY) > 36) { swipingFloor = false; return; }
-                if (Mathf.Abs(x - floorStartX) < 36) return;
-                swipingFloor = false;
-                int previousFloor = floor;
-                Act(x < floorStartX ? Next : Previous);
-                if (previousFloor != floor) Sound(3);
-                return;
-            }
             if (!stick || page != Field || pointer != holding) return;
             float dx = x - stickX, dy = y - stickY;
             float d = Mathf.Max(44, Dist(0, 0, dx, dy));
@@ -197,6 +198,7 @@ namespace DeepRelic
 
         public void Up(int pointer)
         {
+            if (pointer == floorPointer) swipingFloor = false;
             if (pointer == rackPointer) swipingRack = false;
             if (menuAction >= 0 && pointer == menuPointer)
             {
@@ -212,7 +214,6 @@ namespace DeepRelic
                 else CancelPress();
                 return;
             }
-            if (pointer == floorPointer) swipingFloor = false;
             if (pointer != holding) return;
             holding = -1;
             stick = false;
@@ -258,6 +259,14 @@ namespace DeepRelic
                 page = Home;
                 return;
             }
+            if (page == Home && action >= FloorSlot && action < FloorSlot + 5)
+            {
+                int chosen = floor - (floor - 1) % 5 + action - FloorSlot;
+                if (chosen > save.depth) Tell("地下" + save.depth + "階を突破しよう");
+                else { floor = chosen; toast = 0; }
+                return;
+            }
+            if (action == Previous || action == Next) toast = 0;
             if (action == Previous) floor = Mathf.Max(1, floor - 1);
             if (action == Next) floor = Mathf.Min(save.depth, floor + 1);
             if (action == StartRun) Begin(Normal, floor, false);

@@ -12,7 +12,7 @@ Updated 2026-12-21
 
 The Unity project is present. The configured build scene is `Assets/Scenes/MainGame.unity`. The new runtime entry point assembles the UI and game on Play without editing the imported scenes. See [the Japanese playtest guide](PLAYTEST.md) for controls, tuning assumptions and verification boundaries.
 
-Home now opens a manual idle-reward screen. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
+Home uses the original art with a five-floor selector, a dedicated start button and a shared tab bar. The clock and the energy counter open the manual idle-reward screen. Tall screens extend the tab layout around the original playfield without changing combat coordinates. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
 
 Menus confirm on release and allow drag-out cancellation. The armory shows equipped slots and a filtered inventory. Weapon changes require confirmation after a stat preview. Combat gestures remain immediate.
 

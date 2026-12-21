@@ -34,7 +34,7 @@ public class RelicChecks : IRelicInk
         peak = Math.Max(peak, Sink.quads);
         if (Sink.quads < 8 || Sink.quads * 4 >= 65000) throw new Exception("Invalid mesh vertex count");
         for (int i = 0; i < g.hitCount; i++)
-            if (g.hotX[i] < 0 || g.hotY[i] < 0 || g.hotX[i] + g.hotW[i] > 432.1f || g.hotY[i] + g.hotH[i] > 820.1f)
+            if (g.hotX[i] < 0 || g.hotY[i] < -g.menuPad || g.hotX[i] + g.hotW[i] > 432.1f || g.hotY[i] + g.hotH[i] > 820.1f + g.menuPad)
                 throw new Exception("Offscreen button on page " + g.page);
     }
 
@@ -126,7 +126,7 @@ public class RelicChecks : IRelicInk
         Expedition g = Start(10080);
         g.SyncIdle(1800000000, 20000);
         Verify(g.page == Expedition.Home && g.idleMinutes == 1440 && g.idleRank == 2, "offline cap and SR max");
-        Tap(g, 217, 121);
+        Tap(g, 65, 638);
         Verify(g.page == Expedition.Offline && g.save.gold == 0, "preview is not an automatic payout");
         Tap(g, 217, 541);
         Draw(g);
@@ -414,7 +414,7 @@ public class RelicChecks : IRelicInk
         Draw(g);
         g.SyncIdle(1800000000, 20000);
         Verify(!g.launching && g.page == Expedition.Home && g.save.gold == 0, "no automatic reward on startup");
-        Tap(g, 212, 122);
+        Tap(g, 65, 638);
         Tap(g, 213, 539);
         Tap(g, 216, 550);
         Tap(g, 39, 38);
@@ -701,7 +701,7 @@ public class RelicChecks : IRelicInk
         Expedition g = Start();
         g.SyncIdle(stamp, 20833);
         Verify(g.save.energy == 30 && g.save.quickUsed == 0, "daily allowance");
-        Tap(g, 208, 120);
+        Tap(g, 65, 638);
         g.SyncIdle(stamp + 299, 20833);
         Tap(g, 216, 537);
         Verify(g.save.gold == 0 && g.idleMinutes == 4 && g.idleView == 0, "five minute minimum");
@@ -729,7 +729,7 @@ public class RelicChecks : IRelicInk
         resumed.SyncIdle(stamp + 3920, 20833);
         g = resumed;
         Verify(g.page == Expedition.Home && g.idleMinutes == 60 && g.save.energy == 0 && g.save.quickUsed == 2, "reload and quick do not reset pending rewards");
-        Tap(g, 207, 114);
+        Tap(g, 65, 638);
         Tap(g, 207, 698);
         Tap(g, 260, 545);
         g.idlePaused = true;
@@ -1023,7 +1023,7 @@ public class RelicChecks : IRelicInk
         Verify(g.gearDetail && g.selected == 1, "close rarity guide via background");
         Tap(g, 216, 770);
         g.SyncIdle(1800000000, 20833);
-        Tap(g, 215, 120);
+        Tap(g, 65, 638);
         Tap(g, 213, 693);
         Tap(g, 212, 690);
         Verify(g.page == Expedition.Offline && g.idleView == 0 && g.save.energy == 30 && g.save.quickUsed == 0,
@@ -1043,6 +1043,46 @@ public class RelicChecks : IRelicInk
         Tap(g, 218, 75);
         Step(g, 60);
         Verify(g.page == Expedition.Pause && g.elapsed == elapsed, "dismiss return leaves game paused");
+    }
+
+    private static void HomeLayout()
+    {
+        Expedition g = Start();
+        g.floor = 2;
+        g.save.depth = 7;
+        g.menuPad = g.MenuPadding(980);
+        Verify(g.menuPad == 80, "tall home extends around original center");
+        Tap(g, 336, 596);
+        Verify(g.floor == 5 && g.page == Expedition.Home, "select boss without starting run");
+        Tap(g, 397, 596);
+        Verify(g.floor == 6, "advance to next group");
+        Tap(g, 216, 596);
+        Verify(g.floor == 6 && g.toast > 0, "locked route does not select or spend");
+        Tap(g, 156, 596);
+        Verify(g.floor == 7 && g.toast == 0, "select unlocked floor clears warning");
+        Step(g, 20); Draw(g);
+        g.Down(7, 96, 596); g.Drag(7, 130, 480); g.Up(7);
+        Verify(g.floor == 7 && g.page == Expedition.Home, "vertical drag cancels floor selection");
+        g.Down(8, 96, 596); g.CancelPointer(8); g.Up(8);
+        Verify(g.floor == 7, "cancel never selects a floor");
+        g.Down(9, 96, 596); g.Down(10, 216, 720); g.Up(10); g.Up(9);
+        Verify(g.floor == 6 && g.page == Expedition.Home, "second touch cannot launch during floor selection");
+        Tap(g, 35, 596);
+        Verify(g.floor == 5, "return to preceding group");
+        Tap(g, 215, 720);
+        Verify(g.page == Expedition.Field && g.floor == 5 && g.MenuPadding(980) == 0, "run opens selected floor with original combat layout");
+        g = Start();
+        g.menuPad = g.MenuPadding(1060);
+        Verify(g.menuPad == 100, "cap extra room");
+        Tap(g, 120, -48);
+        Verify(g.page == Expedition.Offline && g.MenuPadding(1060) == 0, "energy opens idle from upper safe region");
+        g.Back();
+        Tap(g, 387, 895);
+        Verify(g.page == Expedition.Shop, "extended bottom tab responds at foot of screen");
+        Tap(g, 216, 880);
+        Verify(g.page == Expedition.Home, "tabs stay aligned on tall screens");
+        Tap(g, 399, -57);
+        Verify(g.page == Expedition.Options, "settings accessible at top edge");
     }
 
     private static void ScoreRouting()
@@ -1091,6 +1131,7 @@ public class RelicChecks : IRelicInk
     public static void Main()
     {
         ScoreRouting();
+        HomeLayout();
         NavigationAndDismissal();
         WeaponCopies();
         ShopAndProfile();

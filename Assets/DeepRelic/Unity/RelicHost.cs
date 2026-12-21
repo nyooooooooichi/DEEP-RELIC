@@ -82,7 +82,6 @@ namespace DeepRelic
             previous.raycastTarget = false;
             previous.enabled = false;
             surface = Child(playArea, "Expedition").gameObject.AddComponent<RelicBoard>();
-            Layout();
             music = gameObject.AddComponent<RelicMusic>();
             StartCoroutine(LoadGame());
         }
@@ -90,6 +89,7 @@ namespace DeepRelic
         private System.Collections.IEnumerator LoadGame()
         {
             model.StartLoading((int)(DateTime.UtcNow.Ticks % 3600));
+            Layout();
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
             model.save.musicMuted = data.musicMuted;
             // A single small set of boot assets is needed to draw the very first frame.
@@ -159,6 +159,8 @@ namespace DeepRelic
             Rect safe = Screen.safeArea;
             if (safe.width < 1 || safe.height < 1) safe = new Rect(0, 0, Screen.width, Screen.height);
             scale = Mathf.Max(0.01f, Mathf.Min(safe.width / 432, safe.height / 820));
+            model.menuPad = model.MenuPadding(safe.height / scale);
+            playArea.sizeDelta = new Vector2(432, 820 + 2 * model.menuPad);
             playArea.anchoredPosition = safe.center - new Vector2(Screen.width, Screen.height) * 0.5f;
             playArea.localScale = new Vector3(scale, scale, 1);
             topLeft = safe.center + new Vector2(-216, 410) * scale;
@@ -207,7 +209,11 @@ namespace DeepRelic
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
             bool dressing = !model.launching && model.page == Expedition.Gear && armory != null;
             if (dressing) next = armory;
-            backdrop.rectTransform.offsetMin = new Vector2(0, dressing ? 388 : 0);
+            float pad = model.menuPad;
+            bool expand = !dressing && pad > 0;
+            float crop = expand ? 432 * pad / 820 : 0;
+            backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad);
+            backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0));
             backdrop.enabled = next != null;
             backdrop.texture = next;
             float alpha = model.PreviousOpacity();
@@ -228,7 +234,6 @@ namespace DeepRelic
 
         private void Update()
         {
-            Layout();
             if (sheetMissing) return;
             if (ready) SyncClock();
             InputFrame();
@@ -243,6 +248,7 @@ namespace DeepRelic
             music.Sync(model);
             if (ready) sounds.Drain(model);
             else model.ClearSounds();
+            Layout();
             Draw();
         }
 

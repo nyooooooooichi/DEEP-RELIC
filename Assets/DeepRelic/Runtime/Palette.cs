@@ -141,7 +141,7 @@ namespace DeepRelic
             hotX[i] = x;
             hotY[i] = y + uiSlide;
             hotW[i] = w;
-            hotH[i] = Mathf.Min(h, 820 - hotY[i]);
+            hotH[i] = Mathf.Min(h, 820 + menuPad - hotY[i]);
             actions[i] = action;
         }
 

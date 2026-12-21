@@ -172,25 +172,20 @@ namespace DeepRelic
         private void IdleShortcut()
         {
             bool ready = idleMinutes >= 5;
-            float y = 119;
-            Rounded(122, y - 33, 188, 70, 18, Dark, 0.75f);
-            Rounded(122, y - 35, 188, 69, 18, ready ? Gold : 0x72cce0);
-            Rounded(124, y - 33, 184, 65, 16, 0x0e253d);
-            Tile(35, 154, y, 80, 70, ready ? Gold : Aqua, 0.48f);
-            Tile(34, 155, y - 3, 41, 41, Navy);
-            Tile(36, 155, y - 3, 40, 40, Gold);
-            Line(155, y - 14, 155, y - 3, 3, White);
-            Line(155, y - 3, 163, y + 1, 3, White);
-            Tile(22, 142, y + 10, 24, 24);
-            Label("放置報酬", 237, y - 11, 19, White);
-            Label(ready ? "受け取る" : IdleTimer(), 237, y + 13, 15, ready ? Gold : Aqua);
-            if (ready)
-            {
-                Tile(34, 301, y - 27, 22, 22, Gold);
-                Tile(34, 301, y - 27, 19, 19, 0xce3625);
-                Label("!", 301, y - 28, 14, White);
-            }
-            Zone(OpenIdle, 117, y - 39, 198, 78);
+            float y = 630 + 4 * PressDepth(OpenIdle);
+            Tile(34, 65, y + 2, 68, 68, Outline);
+            Tile(34, 65, y, 62, 62, 0xff9b14);
+            Tile(34, 65, y - 2, 59, 59, Sun);
+            Tile(34, 65, y - 2, 50, 50, Outline);
+            Tile(34, 65, y - 2, 45, 45, 0xfff4ca);
+            Line(65, y - 17, 65, y - 2, 5, Outline);
+            Line(65, y - 2, 76, y + 4, 5, Outline);
+            Tile(34, 65, y - 2, 8, 8, 0xe04b15);
+            Tile(22, 42, y + 11, 34, 34);
+            if (ready) Ping(91, y - 20);
+            Pop("放置報酬", 65, y + 39, 18, White, 96);
+            Label(ready ? "受け取る" : IdleTimer(), 65, y + 62, 16, ready ? Sun : Aqua);
+            Zone(OpenIdle, 9, 592, 106, 114);
         }
 
         // Reuse the rig without changing movement, mining progress or the combat RNG.

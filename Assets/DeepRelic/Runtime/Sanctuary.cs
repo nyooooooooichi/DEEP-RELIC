@@ -38,7 +38,7 @@ namespace DeepRelic
             else if (page == Gear) Outfit();
             else
             {
-                Rect(0, 0, 432, 820, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
+                Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
                 FloatIn();
                 if (page == Workshop) Smith();
                 if (page == Modes) Challenges();
@@ -54,7 +54,7 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : page == Workshop ? 686 : 721;
+                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : page == Workshop ? 686 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -63,7 +63,7 @@ namespace DeepRelic
             TouchLight();
             // Draw over combat effects and transient notices, never under an enemy.
             if (page == Field) HeroMeters();
-            if (reveal > 0) Rect(0, 0, 432, 820, Dark, reveal * reveal);
+            if (reveal > 0) Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, reveal * reveal);
             ink = null;
         }
 
@@ -103,92 +103,233 @@ namespace DeepRelic
             return zones[Mathf.FloorToInt((floor - 1) / 5f) % 6];
         }
 
+        private const int Outline = 0x10162a, Sun = 0xffdf42;
+        private const int FloorSlot = 310;
+        // Centered coordinates let both hosts extend the menus without scaling sprites or combat.
+        public float menuPad = 0;
+        public float MenuPadding(float height)
+        {
+            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != Workshop)) return 0;
+            return Mathf.Clamp((height - 820) / 2, 0, 100);
+        }
+
+        private float RouteOffset()
+        {
+            return menuPad * 0.55f;
+        }
+
+        // The existing atlas is shared by both hosts. Trace a dark edge for text over artwork.
+        private void Pop(string text, float x, float y, float size, int color, float limit, float rim = 1.6f)
+        {
+            if (rim >= 2)
+            {
+                float d = 0.72f * rim;
+                Label(text, x - d, y - d, size, Outline, 0, limit);
+                Label(text, x + d, y - d, size, Outline, 0, limit);
+                Label(text, x - d, y + d, size, Outline, 0, limit);
+                Label(text, x + d, y + d, size, Outline, 0, limit);
+            }
+            Label(text, x, y + rim + 1.4f, size, Outline, 0, limit);
+            Label(text, x - rim, y, size, Outline, 0, limit);
+            Label(text, x + rim, y, size, Outline, 0, limit);
+            Label(text, x, y - rim, size, Outline, 0, limit);
+            Label(text, x, y + rim, size, Outline, 0, limit);
+            Label(text, x, y, size, color, 0, limit);
+        }
+
+        private float PressDepth(int action)
+        {
+            if (contact != action) return 0;
+            return menuAction >= 0 ? 0.4f + 0.6f * Smooth(touchAge / 0.12f) : Smooth(pressTime / ReleaseTime);
+        }
+
+        private void Ping(float x, float y)
+        {
+            Tile(34, x, y + 1, 24, 24, Outline);
+            Tile(34, x, y, 22, 22, White);
+            Tile(34, x, y, 19, 19, 0xf63222);
+            Label("!", x, y - 1, 16, White);
+        }
+
         private void Shortcut(int action, int icon, string title, float x, float y, bool ready)
         {
-            Tile(34, x, y, 62, 62, Dark, 0.89f);
-            Tile(36, x, y, 60, 60, 0xd59e50);
-            Tile(35, x, y, 70, 70, 0x1571ac, 0.61f);
-            Tile(icon, x, y - 3 + Mathf.Sin(time * 2 + y), 48, 48);
-            Rounded(x - 32, y + 16, 64, 23, 9, Dark, 0.95f);
-            Label(title, x, y + 27, 14, White);
-            if (ready)
+            float press = PressDepth(action);
+            float s = 62 - 5 * press;
+            float cy = y - 6 + 4 * press;
+            Tile(icon, x, cy + 3, s, s, Outline, 0.85f);
+            Tile(icon, x, cy, s, s);
+            Pop(title, x, cy + 34, 17, White, 80);
+            if (ready) Ping(x + 23, cy - 20);
+            Zone(action, x - 41, y - 41, 82, 84);
+        }
+
+        private void Balance(int icon, string amount, float x, float w)
+        {
+            Rounded(x, 19, w, 30, 9, 0x4e6d8d);
+            Rounded(x, 17, w, 30, 9, Outline);
+            if (icon == -1)
             {
-                Tile(34, x + 22, y - 21, 21, 21, Gold);
-                Tile(34, x + 22, y - 21, 18, 18, 0xdc3626);
-                Label("!", x + 22, y - 22, 12, White);
+                // Energy for the two daily quick claims.
+                for (int i = 0; i < 2; i++)
+                {
+                    int c = i == 0 ? Outline : Sun;
+                    float t = i == 0 ? 11 : 7;
+                    Line(x + 17, 17, x + 6, 33, t, c);
+                    Line(x + 4, 32, x + 21, 32, t, c);
+                    Line(x + 20, 31, x + 9, 47, t, c);
+                }
             }
-            Zone(action, x - 41, y - 40, 82, 86);
+            else Tile(icon, x + 14, 32, 38, 38);
+            Label(amount, x + w / 2 + 14, 32, 16, White, 0, w - 41);
+        }
+
+        private void HomeBar()
+        {
+            Rect(0, 0, 432, 66, Outline);
+            Rect(0, 0, 432, 62, 0x254870);
+            Rect(0, 0, 432, 30, 0x305883);
+            Rect(0, 59, 432, 3, 0x467199);
+            Rounded(8, 5, 57, 55, 12, Outline);
+            Rounded(11, 8, 51, 48, 10, 0x5db9f7);
+            Tile(save.portrait, 36, 29, 48, 48);
+            Pop("Lv." + save.playerLv, 37, 50, 14, Sun, 52, 1.3f);
+            Meter(13, 60, 47, 6, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
+            Zone(OpenProfile, 0, 0, 71, 69);
+            Balance(-1, save.energy + "/" + DailyEnergy, 77, 91);
+            Balance(22, "" + save.gold, 177, 100);
+            Balance(57, "" + save.gems, 287, 86);
+            Zone(OpenIdle, 72, 3, 99, 58);
+            float y = 21 + 3 * PressDepth(OpenSettings);
+            for (int i = 0; i < 3; i++)
+            {
+                Rounded(386, y + i * 10 - 3, 32, 9, 4, Outline);
+                Rounded(388, y + i * 10 - 1, 28, 4, 2, White);
+            }
+            Zone(OpenSettings, 377, 2, 55, 60);
+        }
+
+        private void FloorArrow(float x, int dir, bool enabled)
+        {
+            int action = dir < 0 ? Previous : Next;
+            float y = 552 + 4 * PressDepth(action);
+            for (int i = 0; i < 2; i++)
+            {
+                int c = i == 0 ? Outline : enabled ? Sun : 0x8393ab;
+                float w = i == 0 ? 15 : 9;
+                Line(x - dir * 7, y - 14, x + dir * 7, y, w, c);
+                Line(x - dir * 7, y + 14, x + dir * 7, y, w, c);
+                Tile(34, x + dir * 7, y, w, w, c);
+            }
+            if (enabled) Zone(action, x - 32, 520, 64, 64);
+        }
+
+        private void FloorRoute()
+        {
+            int first = floor - (floor - 1) % 5;
+            Rect(96, 547, 240, 10, Outline);
+            Rect(96, 550, 240, 4, 0x7592ad);
+            Rect(96, 550, 60 * Mathf.Clamp(save.depth - first, 0, 4), 4, Sun);
+            for (int i = 0; i < 5; i++)
+            {
+                int n = first + i;
+                bool active = floor == n, open = n <= save.depth;
+                float x = 96 + i * 60, y = 552 + 3 * PressDepth(FloorSlot + i);
+                float s = active ? 49 : 37;
+                Tile(34, x, y + 2, s + 6, s + 6, Outline);
+                Tile(34, x, y, s, s, active ? Sun : open ? 0x6bdfee : 0x546785);
+                Tile(34, x, y + 1, s - 7, s - 7, active ? 0xffaf20 : 0x203555);
+                if (i == 4)
+                {
+                    Tile(9, x, y - 6, s + 2, s + 2, open ? 0xffffff : 0xabbbd7);
+                    Pop("" + n, x, y + 15, 15, White, 44);
+                }
+                else Pop("" + n, x, y - 1, active ? 23 : 17, open ? White : Mist, s - 6);
+                Zone(FloorSlot + i, x - 28, 522, 56, 60);
+            }
+            if (save.depth > 1)
+            {
+                FloorArrow(35, -1, floor > 1);
+                FloorArrow(397, 1, floor < save.depth);
+            }
+        }
+
+        private void Depart()
+        {
+            float y = 606 + 6 * PressDepth(StartRun);
+            Rounded(124, 610, 288, 91, 20, Outline, 0.78f);
+            Rounded(124, y, 288, 698 - y, 20, Outline);
+            Rounded(128, y + 4, 280, 690 - y, 16, 0x207131);
+            Rounded(128, y + 4, 280, 75, 16, 0xe0ff9c);
+            Rounded(130, y + 9, 276, 70, 14, 0x53d638);
+            Rounded(133, y + 9, 270, 33, 12, 0x89eb44);
+            Rounded(140, y + 10, 40, 5, 2, White, 0.86f);
+            Rounded(184, y + 10, 9, 5, 2, White, 0.86f);
+            Pop("探索開始", 268, y + 41, 36, White, 238, 2.7f);
+            float glint = Mathf.Max(0, Mathf.Sin(time * 1.7f));
+            Tile(37, 391, y + 13, 33 * glint, 33 * glint, White, glint, time * 0.52f);
+            Zone(StartRun, 122, 600, 292, 103);
         }
 
         private void Front()
         {
-            Tile(33, 216, 68, 432, -136, Dark);
-            Rounded(9, 10, 414, 56, 19, Dark, 0.88f);
-            Tile(34, 39, 38, 50, 50, 0x284669);
-            Tile(save.portrait, 39, 37, 48, 48);
-            Label("Lv." + save.playerLv, 93, 31, 15, Gold);
-            Meter(67, 44, 54, 8, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
-            Zone(OpenProfile, 9, 9, 115, 58);
-            Currency(22, save.gold, 133, 38, 126);
-            Currency(57, save.gems, 267, 38, 98);
-            for (int i = 0; i < 3; i++)
-            {
-                Line(382, 29 + i * 9, 404, 29 + i * 9, 2, Gold);
-                Tile(34, i == 1 ? 398 : 388, 29 + i * 9, 6, 6, Gold);
-            }
-            Zone(OpenSettings, 370, 10, 50, 54);
-            Pollen(24, Gold);
-            IdleShortcut();
-            Shortcut(OpenForge, 15, "宝箱", 47, 154, save.keys > 0);
-            Shortcut(Catalog, 10, "図鑑", 47, 254, false);
-            Shortcut(PlayMode + Mine, 21, "採掘", 385, 154, false);
-            Shortcut(BrowseHints, 30, "ヒント", 385, 254, false);
-
-            float lift = 1 - EaseOut(uiAge / 0.6f);
-            lobbyScale = 2.76f - 0.32f * lift;
+            Tile(33, 216, 113 - menuPad, 432, -246, Dark);
+            Rect(0, -menuPad, 432, 0.15f * menuPad + 1, 0x305883);
+            uiSlide = -0.85f * menuPad;
+            HomeBar();
+            uiSlide = -0.63f * menuPad;
+            Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 94, 20, Sun, 216);
+            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216, 130, 31, White, 308, 2.4f);
+            uiSlide = -0.45f * menuPad;
+            Shortcut(OpenForge, 15, "宝箱", 47, 182, save.keys > 0);
+            Shortcut(Catalog, 10, "図鑑", 47, 276, false);
+            Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
+            Shortcut(BrowseHints, 30, "ヒント", 385, 276, false);
+            uiSlide = 0;
+            lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
             Hero();
             lobbyScale = 0;
-            Zone(OpenGear, 101, 238, 230, 240);
-            Tile(33, 216, 551, 432, 197, Dark);
-            Rect(0, 649, 432, 171, Dark);
-            Rounded(106, 486, 220, 40, 19, Dark, 0.88f);
-            Tile(icons[save.weapon], 132, 505, 35, 35);
-            Label(parts[save.weapon], 198, 505, 15, White, 0, 91);
-            Label("攻撃 " + Attack(), 280, 505, 14, Gold, 0, 76);
-            Zone(OpenGear, 94, 480, 244, 52);
-            if (save.depth > 1)
-            {
-                Arrow(Previous, 53, 578, -1, floor > 1);
-                Arrow(Next, 379, 578, 1, floor < save.depth);
-            }
-            Ornament(552, 77);
-            GlowText((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 552, 18, Gold);
-            GlowText(ZoneName() + (floor % 5 == 0 ? "  ・  守護者" : ""), 216, 588, 26, White);
-            Button(StartRun, "探索開始", 57, 620, 318, 94, 0, 27);
-
+            Zone(OpenGear, 95, 232, 242, 234);
+            Tile(33, 216, 527 + menuPad * 0.5f, 432, 182 + menuPad, Dark);
+            Rect(0, 618 + menuPad, 432, 202, Dark);
+            uiSlide = 0.30f * menuPad;
+            Tile(icons[save.weapon], 116, 486, 44, 44);
+            Pop(parts[save.weapon], 193, 487, 18, White, 104);
+            Pop("攻撃 " + Attack(), 292, 487, 17, Sun, 89);
+            Zone(OpenGear, 84, 466, 264, 50);
+            uiSlide = RouteOffset();
+            FloorRoute();
+            uiSlide = menuPad * 0.78f;
+            IdleShortcut();
+            Depart();
+            uiSlide = 0;
             Navigation(2);
         }
 
         private void Navigation(int current)
         {
-            Rect(0, 728, 432, 92, 0x10223e);
-            Line(0, 728, 432, 728, 2, 0xcba269);
-            float tabX = 1 + current * 86;
-            Rounded(tabX, 716, 86, 118, 16, Gold);
-            Rounded(tabX + 2, 718, 82, 117, 15, 0x175c78);
+            uiSlide = menuPad * 0.86f;
+            Rect(0, 725, 432, 95 + menuPad, Outline);
             for (int i = 0; i < 5; i++)
             {
                 float x = 44 + 86 * i;
                 bool active = i == current;
-                float t = active ? EaseOut(uiAge / 0.40f) : 1;
-                float size = (active ? 63 : 48) * (0.76f + 0.24f * t);
-                float y = (active ? 749 : 759) + 10 * (1 - t);
-                Tile(35, x, y, 90, 80, active ? Aqua : 0x3276b6, 0.57f);
+                int action = i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i;
+                float enter = active ? EaseOut(uiAge / 0.42f) : 1;
+                float push = active ? 0 : PressDepth(action);
+                float top = 729 - (active ? 13 * enter : 0);
+                if (active) Rounded(x - 44, top - 4, 88, 64, 12, Outline);
+                Rounded(x - 42, top, 84, 828 + menuPad - top, active ? 10 : 2, active ? 0x168ce0 : 0x2b496f);
+                Rounded(x - 42, top, 84, 39, active ? 10 : 2, active ? 0x31bcfb : 0x355982);
+                Rect(x - 42, top + 7, 84, 32, active ? 0x31bcfb : 0x355982);
+                Rect(x - 38, top + 1, 76, 3, active ? 0x99faff : 0x52789b);
+                float size = (active ? 54 + 12 * enter : 51) - 4 * push;
+                float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 if (i == 4) ShopSign(x, y, size);
                 else Tile(badges[i], x, y, size, size);
-                Label(bottom[i], x, 797, 15, active ? Gold : White);
-                if (!active) Zone(i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i, x - 43, 728, 86, 92);
+                Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
+                if (!active) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
+            uiSlide = 0;
         }
 
         private void Header(string title, int backAction = GoHome)

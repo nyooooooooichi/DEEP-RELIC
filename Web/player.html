@@ -21,13 +21,20 @@ const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.
 const storyArt=[new Image(),new Image(),new Image()];
 rail.src="FILERailway.jpg";atlas.src="FILERelics.png";
 let initialized=false;
-let scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
+let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
 const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
 function layout(){
  let st=getComputedStyle(document.body);
- const ratio=Math.max(0.01,Math.min((document.body.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight))/432,(document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom))/820));
- canvas.style.width=ratio*432+'px';canvas.style.height=ratio*820+'px';
- scale=Math.min(2.5,ratio*Math.max(1,devicePixelRatio)); canvas.width=Math.round(432*scale);canvas.height=Math.round(820*scale);
+ const height=document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
+ ratio=Math.max(0.01,Math.min((document.body.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight))/432,height/820));
+ room=height/ratio;
+ fitMenu(game.MenuPadding(room));
+}
+function fitMenu(pad){
+ game.menuPad=pad;
+ const height=820+2*pad;
+ canvas.style.width=ratio*432+'px';canvas.style.height=ratio*height+'px';
+ scale=Math.min(2.5,ratio*Math.max(1,devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 }
 function save(){
@@ -39,7 +46,7 @@ function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
 const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  if(!w||!h||a<=0)return;
  let co=Math.cos(angle)*scale,si=Math.sin(angle)*scale;
- ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,cy*scale);ctx.globalAlpha=Math.min(1,a);
+ ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
  w=Math.abs(w);h=Math.abs(h);
  if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
  let img=atlas;
@@ -59,10 +66,19 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  ctx.drawImage(img,sx,sy,sw,sh,-w*.5,-h*.5,w,h);
 }};
 function paint(){
+ const pad=game.MenuPadding(room);
+ if(game.menuPad!==pad)fitMenu(pad);
+ const inset=pad*scale,h=canvas.height-2*inset;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+ if(pad){ctx.fillStyle='#09182c';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
- if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,0,canvas.width,canvas.width)}
- else if(bg.complete && bg.naturalWidth)ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+ if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset,canvas.width,canvas.width)}
+ else if(bg.complete && bg.naturalWidth){
+  if(pad&&bg===home){
+   const width=canvas.width*(820+2*pad)/820;
+   ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
+  }else ctx.drawImage(bg,0,inset,canvas.width,h);
+ }
  else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let alpha=game.PreviousOpacity();
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
@@ -167,7 +183,7 @@ function frame(t){
  requestAnimationFrame(frame);
 }
 function pointer(e){
- let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*820/r.height;
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*(820+2*game.menuPad)/r.height-game.menuPad;
  if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
  else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
  else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
