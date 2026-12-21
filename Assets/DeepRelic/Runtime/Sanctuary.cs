@@ -219,10 +219,10 @@ namespace DeepRelic
                 if (i == 1)
                 {
                     Arrow(PrevItem, 129, y + 93, -1, true);
-                    Label("素材選択", 193, y + 93, 13, Aqua);
+                    Label(selected < 3 ? "武器選択" : "素材選択", 193, y + 93, 13, Aqua);
                     Arrow(NextItem, 257, y + 93, 1, true);
                 }
-                else Label(i == 0 ? "装備の強化に使用" : i == 2 ? "攻撃力 +12  (" + save.rings + "/3)" : "ランダムな合成素材1個", 110, y + 88, 13, Mist, -1, 172);
+                else Label(i == 0 ? "装備の強化に使用" : i == 2 ? "攻撃力 +12  (" + save.rings + "/3)" : "武器か防具素材を1つ", 110, y + 88, 13, Mist, -1, 172);
                 Button(i == 3 ? OpenChest : Craft + i, i == 3 ? "開く" : i == 2 && save.rings == 3 ? "完成" : "作る", 288, y + 31, 109, 56, i == 3 ? 0 : 1, 16);
             }
             Button(OpenGear, "装備へ", 24, 747, 177, 57, 2);

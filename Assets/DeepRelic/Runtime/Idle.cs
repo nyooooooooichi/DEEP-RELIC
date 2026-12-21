@@ -250,9 +250,9 @@ namespace DeepRelic
             if (rank >= 0)
             {
                 Tile(icons[save.weapon], 81, y + 79, 37, 37);
-                Label(weapons[save.weapon] + "   " + rarity[rank] + "相当の素材", 226, y + 79, 16, Gold, 0, 245);
+                Label(weapons[save.weapon] + "   N ×" + (1 << rank), 226, y + 79, 16, Gold, 0, 245);
             }
-            else Label("1時間で装備素材を獲得", 216, y + 79, 15, Mist);
+            else Label("1時間で武器を獲得", 216, y + 79, 15, Mist);
         }
 
         private void Earnings()

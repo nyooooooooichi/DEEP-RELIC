@@ -23,6 +23,8 @@ namespace DeepRelic
         public int rings = 0;
         public int[] ranks = new int[8];
         public int[] copies = new int[8];
+        // Untouched N weapons stay counted in copies. Each customized spare stores type, rank, level.
+        public int[] spares = new int[0];
         public int[] levels = new int[8];
         public bool sound = true;
         public bool shake = true;
@@ -41,6 +43,13 @@ namespace DeepRelic
             for (int i = 0; i < 8; i++)
             {
                 if (ranks[i] < 0 || ranks[i] > 7 || levels[i] < 0 || levels[i] > 1000000 || copies[i] < 0) return false;
+            }
+            if (spares == null) spares = new int[0];
+            if (spares.Length % 3 != 0) return false;
+            for (int i = 0; i < spares.Length; i += 3)
+            {
+                if (spares[i] < 0 || spares[i] > 2 || spares[i + 1] < 0 || spares[i + 1] > 7 ||
+                    spares[i + 2] < 0 || spares[i + 2] > 1000000) return false;
             }
             if (stock == null || stock.Length != 20 || playerLv < 1 || playerLv > 100 || playerXP < 0) return false;
             for (int i = 0; i < stock.Length; i++) if (stock[i] < 0) return false;
@@ -109,7 +118,7 @@ namespace DeepRelic
         public int veinCount = 0, cursor = 0, seed = 1;
         public string[] weapons = new string[] { "風切の刀", "月影の弓", "散弾銃" };
         public string[] parts = new string[] { "風切の刀", "月影の弓", "散弾銃", "星夜のフード", "守護の鎧", "革のベルト", "真鍮の手甲", "旅人の靴" };
-        public string[] rarity = new string[] { "N", "R", "SR", "SSR", "SSR1", "SSR2", "SSR3", "LR" };
+        public string[] rarity = new string[] { "N", "R", "SR", "SSR", "SSR+1", "SSR+2", "SSR+3", "LR" };
         public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生" };
         public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復" };
         public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
@@ -118,6 +127,8 @@ namespace DeepRelic
         public void Init(Journal data, int randomSeed, int away)
         {
             save = data;
+            if (save.spares == null) save.spares = new int[0];
+            gearCopy = Primary;
             // The host stamps savedAt before the curtain lifts. Capture the first visit here.
             if (launching && save.savedAt == 0 && save.depth == 1 && save.kills == 0 && away == 0)
                 save.prologuePending = true;
@@ -146,7 +157,12 @@ namespace DeepRelic
 
         public int Bonus(int slot)
         {
-            return save.levels[slot] * 4 + (1 << save.ranks[slot]) * 3 - 3;
+            return EquipmentBonus(save.levels[slot], save.ranks[slot]);
+        }
+
+        private int EquipmentBonus(int level, int rank)
+        {
+            return level * 4 + (1 << rank) * 3 - 3;
         }
 
         public int Attack()
@@ -182,27 +198,43 @@ namespace DeepRelic
 
         public void Enhance()
         {
-            int cost = 100 + save.levels[selected] * 50;
-            int books = 1 + Mathf.FloorToInt(save.levels[selected] / 10f);
+            int level = ItemLevel(selected, gearCopy);
+            if (level >= 1000000) { Tell("上限です"); return; }
+            int cost = 100 + level * 50;
+            int books = 1 + Mathf.FloorToInt(level / 10f);
             if (save.gold < cost || save.books < books) { Tell("ゴールドか強化本が足りません"); return; }
             save.gold -= cost;
             save.books -= books;
-            save.levels[selected]++;
+            CustomizeCopy();
+            if (gearCopy == Primary) save.levels[selected]++;
+            else save.spares[gearCopy + 2]++;
             changed = true;
             Sound(5);
-            Tell(parts[selected] + "  Lv." + (save.levels[selected] + 1));
+            Tell(parts[selected] + "  Lv." + (level + 2));
         }
 
         public void Fuse()
         {
-            if (save.ranks[selected] >= 7) { Tell("最高レアリティです"); return; }
-            int cost = 1 << save.ranks[selected];
-            if (save.copies[selected] < cost) { Tell("同じ装備を集めてください"); return; }
-            save.copies[selected] -= cost;
-            save.ranks[selected]++;
+            int rank = ItemRank(selected, gearCopy);
+            if (rank >= 7) { Tell("最高レアリティです"); return; }
+            int donor = MergeSource(selected, gearCopy);
+            if (donor == Missing) { Tell("同じ装備を集めてください"); return; }
+            if (donor == Plain) save.copies[selected] -= 1 << rank;
+            else if (donor == Primary)
+            {
+                // Replace the unused base weapon with the selected spare.
+                save.levels[selected] = ItemLevel(selected, gearCopy);
+                if (gearCopy == Plain) save.copies[selected]--;
+                else RemoveSpare(gearCopy);
+                gearCopy = Primary;
+            }
+            else RemoveSpare(donor);
+            CustomizeCopy();
+            if (gearCopy == Primary) save.ranks[selected]++;
+            else save.spares[gearCopy + 1]++;
             changed = true;
             Sound(6);
-            Tell("合成成功   " + rarity[save.ranks[selected]] + "   " + parts[selected]);
+            Tell("合成成功   " + rarity[rank + 1] + "   " + parts[selected]);
         }
 
         public void Forge(int recipe)

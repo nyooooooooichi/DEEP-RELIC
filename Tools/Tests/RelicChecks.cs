@@ -886,8 +886,93 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Home, "return via center");
     }
 
+    private static void WeaponCopies()
+    {
+        Expedition g = Start();
+        g.save.spares = null;
+        Verify(g.save.Valid() && g.save.spares.Length == 0, "legacy journal");
+        g.save.ranks = new int[] { 2, 1, 4, 0, 7, 3, 1, 5 };
+        g.save.levels[0] = 3;
+        g.save.copies[0] = 2;
+        g.save.copies[1] = 1;
+        g.save.gold = 1000;
+        g.save.books = 10;
+        Tap(g, 39, 762);
+        Draw(g);
+        int[] order = new int[] { 2, 0, 1, 0, 0, 1, 3, 4 };
+        for (int i = 0; i < 8; i++) Verify(g.rackItems[i] == order[i], "rarity then armor slot " + i);
+        Verify(g.gearPages == 2 && g.rackCount == 8, "multiple pages");
+        Step(g, 30);
+        Draw(g);
+        g.Down(8, 234, 510);
+        g.Drag(8, 209, 510);
+        g.Drag(8, 160, 510);
+        g.Drag(8, 80, 510);
+        g.Up(8);
+        Verify(g.gearPage == 1 && !g.gearDetail, "swipe once without opening an item");
+        Tap(g, 240, 689);
+        Verify(g.gearPage == 0, "previous page");
+        Tap(g, 392, 689);
+        Draw(g);
+        Verify(g.rackCount == 3 && g.rackItems[0] == 5 && g.rackItems[1] == 6 && g.rackItems[2] == 7, "belt hands feet");
+        Tap(g, 100, 689);
+        Draw(g);
+        g.Back();
+        Verify(g.page == Expedition.Gear && g.gearPage == 1, "rarity guide back");
+        Tap(g, 273, 434);
+        Draw(g);
+        Verify(g.gearPage == 0 && g.rackCount == 6, "filter resets pages");
+        int attack = g.Attack();
+        Tap(g, 372, 507);
+        Tap(g, 111, 616);
+        Verify(g.save.levels[0] == 3 && g.save.copies[0] == 1 && g.save.spares[2] == 1 && g.Attack() == attack,
+            "individual enhancement");
+        Tap(g, 307, 616);
+        Verify(g.save.ranks[0] == 2 && g.save.copies[0] == 0 && g.save.spares[1] == 1, "separate fusion");
+        Tap(g, 309, 680);
+        Verify(g.save.ranks[0] == 1 && g.save.levels[0] == 1 && g.save.spares[1] == 2 &&
+            g.save.spares[2] == 3 && g.Attack() == attack - 14, "same weapon swap");
+        Verify(g.save.Valid(), "valid after swapping");
+        g.Back();
+        Draw(g);
+        Tap(g, 165, 508);
+        Tap(g, 309, 680);
+        Verify(g.Attack() == attack && g.save.spares[2] == 1, "switch back to original");
+        g = Start();
+        g.save.copies[0] = 1;
+        Tap(g, 40, 765);
+        Tap(g, 162, 507);
+        Tap(g, 313, 615);
+        Verify(g.save.ranks[0] == 0 && g.save.copies[0] == 1 && g.save.spares.Length == 0, "cannot consume self or equipped");
+        g.Back();
+        g.save.spares = new int[] { 0, 1, 0, 0, 1, 3, 0, 1, 4 };
+        Tap(g, 165, 509);
+        Tap(g, 308, 617);
+        Verify(g.save.spares.Length == 6 && g.save.spares[1] == 2 && g.save.spares[2] == 3 &&
+            g.save.spares[5] == 4, "merge recalculates selected index when an earlier spare was spent");
+        g.Back();
+        Tap(g, 165, 509);
+        Tap(g, 309, 617);
+        Verify(g.save.spares.Length == 6 && g.save.spares[4] == 1 && g.save.spares[5] == 4, "never consume leveled items");
+        g.Back();
+        g.save.copies[1] = 1000000;
+        Draw(g);
+        Verify(g.gearPages == 125002 && g.rackCount == 8, "large collection stays paged");
+        g.gearPage = g.gearPages - 1;
+        Draw(g);
+        Verify(g.rackCount == 3 && g.rackItems[2] == 7, "last slot reachable");
+        g.save.copies[1] = 0;
+        Draw(g);
+        Verify(g.gearPage == 1 && g.rackCount == 3, "clamp after fusion");
+        g.save.spares = new int[] { 0, 2 };
+        Verify(!g.save.Valid(), "truncated spare data rejected");
+        g.save.spares = new int[] { 3, 2, 0 };
+        Verify(!g.save.Valid(), "nonweapon spare rejected");
+    }
+
     public static void Main()
     {
+        WeaponCopies();
         ShopAndProfile();
         GearAndTouch();
         Startup();

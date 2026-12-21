@@ -18,6 +18,8 @@ Menus confirm on release and allow drag-out cancellation. The armory shows equip
 
 The bottom-right shop uses playtest diamonds for normal keys and the existing ore sale rates. The settings menu lists exploration records under profile settings. A local portrait choice is saved with the journal.
 
+The armory lists slot groups in body order, with descending rarity within each group. The player can inspect the rarity ladder and independently upgrade or equip duplicate weapons. Old weapon material counts appear as individual N weapons.
+
 The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints

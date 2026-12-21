@@ -15,6 +15,9 @@ namespace DeepRelic
         private float floorStartX = 0, floorStartY = 0;
         private bool swipingFloor = false, hintsFromHome = false;
 
+        private bool swipingRack = false;
+        private int rackPointer = -1;
+        private float rackStartX = 0, rackStartY = 0;
         private int menuPointer = -1, menuPage = -1, menuAction = -1;
         private float menuLeft = 0, menuTop = 0, menuRight = 0, menuBottom = 0;
         private const float ReleaseTime = 0.22f;
@@ -42,10 +45,12 @@ namespace DeepRelic
             contact = -1;
             pressTime = 0;
             swipingFloor = false;
+            swipingRack = false;
         }
 
         public void CancelPointer(int pointer)
         {
+            if (pointer == rackPointer) swipingRack = false;
             if (menuAction >= 0 && pointer == menuPointer) CancelPress();
             if (pointer == holding || pointer == floorPointer) Up(pointer);
         }
@@ -55,6 +60,14 @@ namespace DeepRelic
         {
             if (launching) { LoadingTap(x, y); return; }
             if (page != layoutPage || x < 0 || y < 0 || x > 432 || y > 820) return;
+            if (page == Gear && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
+            {
+                if (menuAction >= 0 || pressTime > 0.08f || swipingRack) return;
+                rackPointer = pointer;
+                rackStartX = x;
+                rackStartY = y;
+                swipingRack = true;
+            }
             if (page == Home && save.depth > 1 && x >= 90 && x <= 342 && y >= 534 && y < 615)
             {
                 floorPointer = pointer;
@@ -97,9 +110,28 @@ namespace DeepRelic
 
         public void Drag(int pointer, float x, float y)
         {
+            if (swipingRack && pointer == rackPointer)
+            {
+                if (page != Gear || gearDetail || rankGuide || Mathf.Abs(y - rackStartY) > 35) swipingRack = false;
+                else if (Mathf.Abs(x - rackStartX) > 44)
+                {
+                    swipingRack = false;
+                    if (menuAction >= 0 && menuPointer != pointer) return;
+                    CancelPress();
+                    int before = gearPage;
+                    GearAction(x < rackStartX ? RackNext : RackPrev);
+                    if (gearPage != before) { Sound(3); pressTime = ReleaseTime; }
+                    return;
+                }
+            }
             if (menuAction >= 0 && pointer == menuPointer)
             {
-                if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom) CancelPress();
+                if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom)
+                {
+                    bool track = swipingRack;
+                    CancelPress();
+                    swipingRack = track;
+                }
                 return;
             }
             if (swipingFloor && pointer == floorPointer)
@@ -126,6 +158,7 @@ namespace DeepRelic
 
         public void Up(int pointer)
         {
+            if (pointer == rackPointer) swipingRack = false;
             if (menuAction >= 0 && pointer == menuPointer)
             {
                 int action = menuAction;
@@ -153,7 +186,7 @@ namespace DeepRelic
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
             if (page == Records || page == Profile) { page = page == Profile && profileFromHome ? Home : Options; return; }
-            if (page == Gear && gearDetail) { ShowRack(); return; }
+            if (page == Gear && (gearDetail || rankGuide)) { ShowRack(); return; }
             if (page == Offline && idleView != 0) { CloseIdleOverlay(); return; }
             if (page == Story) { TurnPage(storyIndex - 1); return; }
             if (openingLesson) { Act(GoHome); return; }
@@ -186,7 +219,7 @@ namespace DeepRelic
             if (action == Previous) floor = Mathf.Max(1, floor - 1);
             if (action == Next) floor = Mathf.Min(save.depth, floor + 1);
             if (action == StartRun) Begin(Normal, floor, false);
-            if (action == OpenGear) { page = Gear; gearFilter = 0; ShowRack(); }
+            if (action == OpenGear) { page = Gear; gearFilter = gearPage = 0; ShowRack(); }
             if (action == OpenForge) page = Workshop;
             if (action == OpenShop) { OpenMarket(); return; }
             if (action == OpenProfile)

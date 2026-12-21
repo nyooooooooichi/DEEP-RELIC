@@ -13,7 +13,7 @@ namespace DeepRelic
     {
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
-        private int[] swatch = new int[] { 0xc0d3e4, 0x71e6b0, 0x8fcaff, 0xd6a1ff, 0xffc264, 0xffa456, 0xff764d, 0xff524d };
+        private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
         private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
         private int[] icons = new int[] { 12, 13, 14, 16, 17, 18, 19, 20 };
         private int[] badges = new int[] { 17, 21, 0, 9, 15 };

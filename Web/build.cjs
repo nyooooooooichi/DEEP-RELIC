@@ -9,7 +9,7 @@ let prog='const Glyphs='+JSON.stringify({Characters:font.glyphs,Advance:font.wid
 const groups={};
 for (let m of all.matchAll(/public sealed (?:partial )?class (\w+)\n    \{([\s\S]+?)\n    \}/g)) groups[m[1]]=(groups[m[1]]||'')+m[2]+'\n';
 function convert(t) {
- return t.replace(/\b(\d+(?:\.\d+)?)[fL]\b/g,'$1').replace(/\.Length\b/g,'.length').replace(/\.IndexOf\(/g,'.indexOf(')
+ return t.replace(/\bint\[\] (\w+) = new int\[(\w+)\]/g,'let $1 = Array($2).fill(0)').replace(/\b(\d+(?:\.\d+)?)[fL]\b/g,'$1').replace(/\.Length\b/g,'.length').replace(/\.IndexOf\(/g,'.indexOf(')
  .replace(/\(int\)/g,'').replace(/new \w+\[\] \{([^{}]*)\}/g,'[$1]').replace(/new \w+\[(\d+)\]/g,'Array($1).fill(0)')
  .replace(/\b(?:int|float|bool|string|long|Enemy|Effect|Shot|Journal|IRelicInk)\s+([A-Za-z][\w]*)/g,'let $1');
 }

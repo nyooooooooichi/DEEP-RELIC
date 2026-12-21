@@ -5,7 +5,9 @@ namespace DeepRelic
     public sealed partial class Expedition
     {
         private const int ShowAll = 260, ShowWeapons = 261, ShowArmor = 262, CloseGear = 263, Wear = 264;
-        private const int RackItem = 270;
+        private const int RackItem = 270, RackPrev = 265, RackNext = 266, ExplainRanks = 267;
+        private bool rankGuide = false;
+        private string[] slotNames = new string[] { "刀", "弓", "銃", "頭", "体", "腰", "手", "足" };
         public bool gearDetail = false;
         public int gearFilter = 0;
         private float gearAge = 0;
@@ -13,7 +15,8 @@ namespace DeepRelic
 
         private void ShowRack()
         {
-            gearDetail = false;
+            gearDetail = rankGuide = false;
+            gearCopy = Primary;
             selected = save.weapon;
             gearAge = mergeTime = toast = 0;
         }
@@ -24,20 +27,37 @@ namespace DeepRelic
             if (action >= ShowAll && action <= ShowArmor)
             {
                 gearFilter = action - ShowAll;
+                gearPage = 0;
                 ShowRack();
+                return true;
+            }
+            if (action == ExplainRanks)
+            {
+                rankGuide = true;
+                gearAge = 0;
+                return true;
+            }
+            if (action == RackPrev || action == RackNext)
+            {
+                gearPage = Mathf.Clamp(gearPage + (action == RackNext ? 1 : -1), 0, gearPages - 1);
+                gearAge = 0;
                 return true;
             }
             if ((action >= Slot && action < Slot + 8) || (action >= RackItem && action < RackItem + 8))
             {
-                selected = action >= RackItem ? action - RackItem : action - Slot;
+                int cell = action - RackItem;
+                if (cell >= rackCount) return true;
+                selected = cell >= 0 ? rackItems[cell] : action - Slot;
+                gearCopy = cell >= 0 ? rackCopies[cell] : Primary;
+                rankGuide = false;
                 gearDetail = true;
                 gearAge = mergeTime = toast = 0;
                 return true;
             }
             if (!gearDetail) return false;
-            if (action == Wear && selected < 3 && save.weapon != selected)
+            if (action == Wear && selected < 3 && (save.weapon != selected || gearCopy != Primary))
             {
-                save.weapon = selected;
+                EquipCopy();
                 changed = true;
                 Sound(15);
                 Tell(parts[selected] + "を装備しました");
@@ -46,24 +66,20 @@ namespace DeepRelic
             }
             if (action == Upgrade || action == Merge)
             {
-                int oldRank = save.ranks[selected], oldLevel = save.levels[selected];
+                int oldRank = ItemRank(selected, gearCopy), oldLevel = ItemLevel(selected, gearCopy);
                 if (action == Upgrade) Enhance();
                 else Fuse();
-                if (oldRank != save.ranks[selected]) mergeTime = 1.28f;
-                else if (oldLevel != save.levels[selected]) mergeTime = 0.78f;
+                if (oldRank != ItemRank(selected, gearCopy)) mergeTime = 1.28f;
+                else if (oldLevel != ItemLevel(selected, gearCopy)) mergeTime = 0.78f;
                 return true;
             }
             return false;
         }
 
-        private bool CanFuse(int item)
+        private bool CanEnhance(int item, int handle)
         {
-            return save.ranks[item] < 7 && save.copies[item] >= (1 << save.ranks[item]);
-        }
-
-        private bool CanEnhance(int item)
-        {
-            return save.gold >= 100 + 50 * save.levels[item] && save.books >= 1 + Mathf.FloorToInt(save.levels[item] / 10f);
+            int level = ItemLevel(item, handle);
+            return level < 1000000 && save.gold >= 100 + 50 * level && save.books >= 1 + Mathf.FloorToInt(level / 10f);
         }
 
         private void UpgradeMarker(float x, float y, bool fuse)
@@ -77,40 +93,41 @@ namespace DeepRelic
         }
 
         // Upper slots show equipped pieces. Lower tiles are the full inventory.
-        private void GearTile(int item, float x, float y, bool rack)
+        private void GearTile(int item, float x, float y, int cell)
         {
-            int rank = save.ranks[item], tint = swatch[rank];
-            float w = rack ? 89 : 74, h = rack ? 97 : 75;
+            bool rack = cell >= 0;
+            int handle = rack ? rackCopies[cell] : Primary;
+            int rank = ItemRank(item, handle), tint = swatch[rank];
+            int level = ItemLevel(item, handle) + 1;
+            float w = rack ? 92 : 76, h = rack ? 94 : 78;
             float left = x - w / 2, top = y - h / 2;
-            int action = (rack ? RackItem : Slot) + item;
-            bool highlighted = !rack && gearDetail && selected == item;
-            bool worn = item == save.weapon || item >= 3;
+            int action = rack ? RackItem + cell : Slot + item;
+            bool highlighted = !rack && gearDetail && selected == item && gearCopy == Primary;
+            bool worn = handle == Primary && (item == save.weapon || item >= 3);
             float push = contact == action ? (menuAction >= 0 ? 1 : Smooth(pressTime / ReleaseTime)) : 0;
             if (highlighted) Tile(35, x, y, 148, 148, Gold, 0.75f);
-            Rounded(left - 2, top - 2, w + 4, h + 6, 13, 0x020b17, 0.95f);
-            Rounded(left, top, w, h, 11, highlighted ? Gold : tint);
-            Rounded(left + 2, top + 2, w - 4, h - 4, 9, 0x0b1d32);
-            Rounded(left + 4, top + 4, w - 8, h - 8, 8, tint, rank == 0 ? 0.13f : 0.23f);
-            Tile(35, x, y - 5, w, h * 0.96f, tint, 0.52f);
-            float size = (rack ? 62 : 54) * (1 - 0.09f * push);
-            Tile(icons[item], x, y - 4 + push * 2, size, size);
-            Rounded(left + 2, top + 2, 15 + rarity[rank].Length * 7, 17, 5, 0x091627, 0.95f);
-            Label(rarity[rank], left + 7, top + 10, 11, tint, -1);
-            if (rack)
+            Rounded(left - 2, top - 2, w + 4, h + 6, 12, 0x020b17);
+            Rounded(left, top, w, h, 10, tint);
+            Rounded(left + 3, top + 10, w - 6, h - 13, 7, 0x0a1629);
+            Rounded(left + 3, top + 10, w - 6, h - 30, 6, tint, 0.19f);
+            Tile(35, x, y, w, h * 0.93f, tint, 0.65f);
+            float size = (rack ? 55 : 45) * (1 - 0.09f * push);
+            Tile(icons[item], x, y + 1 + push * 2, size, size);
+            float band = rack ? 21 : 18;
+            Rect(left + 2, top + 9, w - 4, band - 9, tint);
+            Label(rarity[rank], x, top + band * 0.5f, rack ? 16 : 14, Navy, 0, w - 12);
+            Rounded(left + 3, top + h - 21, w - 6, 18, 6, Navy);
+            Label((rack ? slotNames[item] + "  " : "") + "Lv." + level, x, top + h - 12, rack ? 14 : 13, White, 0, w - 9);
+            if (rack && worn)
             {
-                Rounded(left + 3, top + h - 24, w - 6, 21, 6, Navy);
-                Label("Lv." + (save.levels[item] + 1), x, top + h - 13, 14, White, 0, w - 11);
-                if (worn)
-                {
-                    Tile(34, left + w - 10, top + 11, 20, 20, Navy);
-                    Line(left + w - 16, top + 11, left + w - 12, top + 15, 2.5f, Aqua);
-                    Line(left + w - 12, top + 15, left + w - 5, top + 7, 2.5f, Aqua);
-                }
+                Tile(34, left + w - 12, top + 32, 20, 20, Navy);
+                Line(left + w - 18, top + 32, left + w - 14, top + 36, 2.6f, Aqua);
+                Line(left + w - 14, top + 36, left + w - 7, top + 28, 2.6f, Aqua);
             }
-            else
+            if (!rack)
             {
-                GlowText("Lv." + (save.levels[item] + 1), x, top + h - 11, 13, White);
-                if (CanFuse(item) || CanEnhance(item)) UpgradeMarker(left + w - 5, top + 5, CanFuse(item));
+                bool fuse = MergeSource(item, Primary) != Missing;
+                if (fuse || CanEnhance(item, Primary)) UpgradeMarker(left + w - 2, top + 6, fuse);
             }
             Zone(action, left - 2, top - 2, w + 4, h + 4);
         }
@@ -145,7 +162,7 @@ namespace DeepRelic
             {
                 int item = i == 0 ? save.weapon : i == 1 ? 4 : i == 2 ? 6 : i == 3 ? 3 : i == 4 ? 5 : 7;
                 float slide = (1 - EaseOut((uiAge - 0.055f * (i % 3)) / 0.43f)) * 12;
-                GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), false);
+                GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), -1);
             }
             Rounded(122, 301, 188, 34, 16, Dark, 0.91f);
             Tile(icons[save.weapon], 144, 318, 27, 27);
@@ -160,7 +177,8 @@ namespace DeepRelic
             float enterPane = EaseOut(gearAge / 0.38f);
             uiSlide = 14 * (1 - enterPane);
             uiAlpha = 0.4f + 0.6f * enterPane;
-            if (gearDetail) GearDetails();
+            if (rankGuide) RarityGuide();
+            else if (gearDetail) GearDetails();
             else Inventory();
             EndFloat();
             Navigation(0);
@@ -168,47 +186,73 @@ namespace DeepRelic
 
         private void Inventory()
         {
-            Label("所持装備", 22, 443, 19, Gold, -1);
+            Label("所持装備", 22, 433, 19, Gold, -1);
             for (int i = 0; i < 3; i++)
             {
                 float x = 142 + i * 92;
                 bool on = i == gearFilter;
-                Rounded(x, 422, 84, 41, 12, on ? 0x60e6e0 : 0x34516d);
-                Rounded(x + 1.5f, 423.5f, 81, 38, 11, on ? 0x116073 : 0x132740);
-                Label(gearTabs[i], x + 42, 442, 16, on ? White : Mist);
-                Zone(ShowAll + i, x - 2, 418, 88, 48);
+                Rounded(x, 413, 84, 40, 12, on ? 0x60e6e0 : 0x34516d);
+                Rounded(x + 1.5f, 414.5f, 81, 37, 11, on ? 0x116073 : 0x132740);
+                Label(gearTabs[i], x + 42, 433, 16, on ? White : Mist);
+                Zone(ShowAll + i, x - 2, 409, 88, 48);
             }
-            int index = 0;
+            FillRack();
+            for (int cell = 0; cell < rackCount; cell++)
+            {
+                int row = Mathf.FloorToInt(cell / 4f);
+                float dy = 5 * (1 - EaseOut((gearAge - 0.05f * row) / 0.42f));
+                GearTile(rackItems[cell], 60 + cell % 4 * 104, 509 + row * 103 + dy, cell);
+            }
+            Rounded(14, 669, 173, 40, 11, 0x203c56);
+            for (int i = 0; i < 4; i++) Medal(32 + i * 10, 689, 9, swatch[i == 3 ? 7 : i + 1]);
+            Label("レア度一覧", 121, 689, 16, White);
+            Zone(ExplainRanks, 12, 665, 178, 48);
+            if (gearPages > 1)
+            {
+                Arrow(RackPrev, 239, 689, -1, gearPage > 0);
+                Label((gearPage + 1) + " / " + gearPages, 317, 689, 16, White, 0, 106);
+                Arrow(RackNext, 395, 689, 1, gearPage + 1 < gearPages);
+            }
+            else Label(gearFilter == 1 ? "レア度の高い順" : "部位順  ・  高レア順", 308, 689, 15, Mist);
+        }
+
+        private void RarityGuide()
+        {
+            Label("レア度一覧", 24, 436, 20, Gold, -1);
+            Label("上から強い順", 408, 436, 15, Mist, 1);
             for (int i = 0; i < 8; i++)
             {
-                if ((gearFilter == 1 && i >= 3) || (gearFilter == 2 && i < 3)) continue;
-                float dy = 9 * (1 - EaseOut((gearAge - 0.052f * Mathf.FloorToInt(index / 4f)) / 0.42f));
-                GearTile(i, 60 + index % 4 * 104, 529 + Mathf.FloorToInt(index / 4f) * 116 + dy, true);
-                index++;
+                int rank = 7 - i;
+                float y = 473 + i * 26;
+                Rounded(25, y - 11, 94, 22, 6, swatch[rank]);
+                Label(rarity[rank], 72, y, 15, Navy);
+                Rounded(132, y - 4, 228, 8, 4, 0x263a50);
+                Rounded(132, y - 4, 28.5f * (rank + 1), 8, 4, swatch[rank]);
+                Label("" + (rank + 1), 387, y, 15, swatch[rank]);
             }
-            if (gearFilter == 1)
-            {
-                Label("武器を選択して詳細を確認", 216, 623, 16, Mist);
-                Button(OpenForge, "鍛冶へ", 117, 652, 198, 53, 2, 16);
-            }
+            Button(CloseGear, "一覧に戻る", 123, 667, 186, 47, 2, 16);
         }
 
         private void GearDetails()
         {
-            int item = selected, rank = save.ranks[item];
+            int item = selected, rank = ItemRank(item, gearCopy);
+            int level = ItemLevel(item, gearCopy);
+            int donor = MergeSource(item, gearCopy);
             bool attack = item < 3 || item == 5 || item == 6;
-            bool worn = item == save.weapon || item >= 3;
+            bool worn = gearCopy == Primary && (item == save.weapon || item >= 3);
             int multiplier = attack ? 1 : 10;
-            int stat = Bonus(item) * multiplier;
-            int price = 100 + save.levels[item] * 50;
-            int books = 1 + Mathf.FloorToInt(save.levels[item] / 10f);
+            int stat = EquipmentBonus(level, rank) * multiplier;
+            int price = 100 + level * 50;
+            int books = 1 + Mathf.FloorToInt(level / 10f);
             float pulse = Mathf.Sin(Mathf.PI * Mathf.Clamp(mergeTime / 1.28f, 0, 1));
             Tile(35, 72, 469, 122 + pulse * 22, 128 + pulse * 20, swatch[rank], 0.5f + 0.48f * pulse);
             Tile(icons[item], 72, 470, 81 + pulse * 9, 81 + pulse * 9);
             if (mergeTime > 0) StarBurst(72, 469, 1.28f - mergeTime, Gold);
             Label(parts[item], 130, 444, 22, White, -1, 220);
-            Label(rarity[rank] + "   Lv." + (save.levels[item] + 1), 131, 476, 16, swatch[rank], -1, 124);
-            Label(item < 3 ? style[item] : "防具", 388, 476, 14, Mist, 1, 138);
+            Rounded(131, 463, 71, 26, 6, swatch[rank]);
+            Label(rarity[rank], 166, 476, 16, Navy, 0, 65);
+            Label("Lv." + (level + 1), 210, 476, 15, White, -1, 56);
+            Label(item < 3 ? style[item] : "防具  ・  " + slotNames[item], 395, 476, 14, Mist, 1, 124);
             Tile(34, 389, 440, 34, 34, 0x304968);
             Line(383, 434, 395, 446, 2.5f, White);
             Line(383, 446, 395, 434, 2.5f, White);
@@ -220,14 +264,15 @@ namespace DeepRelic
             Label("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64);
             Tile(30, 152, 567, 27, 27);
             Label("×" + books, 173, 567, 15, save.books >= books ? White : Coral, -1, 40);
-            Label(rank == 7 ? "最高レアリティ" : "素材  " + save.copies[item] + " / " + (1 << rank),
-                314, 567, 16, CanFuse(item) ? Aqua : Mist, 0, 169);
-            Button(Upgrade, "強化", 21, 587, 189, 60, CanEnhance(item) ? 0 : 2, 18);
-            if (rank < 7) Button(Merge, "合成  →  " + rarity[rank + 1], 222, 587, 189, 60, CanFuse(item) ? 1 : 2, 17);
+            string need = (item < 3 ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
+            if (donor >= 0 || donor == Primary) need = "同じ武器 " + rarity[rank] + " ×1";
+            Label(rank == 7 ? "最高レアリティ" : need, 314, 567, 15, donor != Missing ? Aqua : Mist, 0, 182);
+            Button(Upgrade, "強化", 21, 587, 189, 60, CanEnhance(item, gearCopy) ? 0 : 2, 18);
+            if (rank < 7) Button(Merge, "合成  →  " + rarity[rank + 1], 222, 587, 189, 60, donor != Missing ? 1 : 2, 17);
             else Label("LR", 316, 617, 21, Gold);
             if (!worn)
             {
-                int delta = Bonus(item) - Bonus(save.weapon);
+                int delta = stat - Bonus(save.weapon);
                 Label("装備時の攻撃力", 112, 669, 13, Mist);
                 Label(Attack() + "  →  " + (Attack() + delta), 112, 693, 18, delta < 0 ? Coral : Aqua, 0, 176);
                 Button(Wear, "装備する", 222, 653, 189, 57, 0, 18);
