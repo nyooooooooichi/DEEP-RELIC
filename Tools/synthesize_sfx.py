@@ -189,6 +189,39 @@ def make(i,d):
         for hz in [514,532,1028]:
             y+=.29*sweep(x,hz*f,hz*(.3 if i==58 else 1.64),.089)*env(x,.003,.116)
         if i==50: add(y,crack(t(.06)),.062,.20)
+    elif i==59:
+        # A short, pitched pick head followed by dislodged grit.
+        y=.46*metal(d,1290*f,.046)+.56*thud(x,324*f)+.18*crack(x)
+        add(y,metal(.12,764*f,.025),.032,.19)
+        add(y,noise(x,1300,6700)*env(x,.007,.035),.042,.083)
+    elif i in (60,61,63):
+        # Stagger the fragments. The linked deposit has a brighter, rising tail.
+        landing=i==63
+        y=1.03*thud(x,(128 if landing else 172)*f)+.44*noise(x,95,1900)*env(x,.004,.095)
+        y+=.31*crack(x) if not landing else .46*ring(x,[178,290,356],.083)
+        for j in range(12):
+            z=t(.16)
+            flake=ring(z,[rng.uniform(370,1350),rng.uniform(1600,2650)],.029)+.48*crack(z)
+            add(y,flake,.012+.37*(j/12)**2,.21*(1-j/17))
+        if not landing:
+            add(y,sparkle(t(.43),f*(1340 if i==61 else 835)),.054,.29)
+        if i==61:
+            add(y,sweep(x,109,450,.15)*env(x,.036,.154),.01,.35)
+            add(y,thud(t(.36),172),.089,.59)
+            add(y,sparkle(t(.52),1712*f),.18,.17)
+        if landing:
+            add(y,noise(x,130,790)*env(x,.03,.092),.05,.27)
+    elif i==62:
+        # The fracture travels for 480 ms before the floor drops. Air accelerates
+        # independently of the receding stone rumble and cuts before contact.
+        y=.40*noise(x,62,290)*np.interp(x,[0,.05,.46,.49,1,1.75,d],[0,.18,.84,1,.36,0,0])
+        for j in range(34):
+            z=t(.32)
+            chip=.56*thud(z,rng.uniform(153,410))+.24*crack(z)+.19*noise(z,510,3600)*env(z,.002,.05)
+            add(y,chip,rng.uniform(.01,.51) if j<17 else rng.uniform(.53,1.65),.71 if j<17 else .41)
+        add(y,1.05*thud(x,117)+.50*noise(x,90,1680)*env(x,.003,.143),.475)
+        y+=.22*noise(x,180,2100)*np.interp(x,[0,.42,1,1.9,2.55,d],[0,0,.49,.26,.83,0])
+        y+=.14*sweep(x,718,119,1.4)*np.sin(np.pi*x/d)**2
     # Sculpt the high end for phone speakers, with a short stone-room reflection.
     if i not in (3,14,37):
         body=signal.sosfilt(signal.butter(2,2050,fs=RATE,output='sos'),y)
@@ -226,6 +259,9 @@ specs += [(37,'crystal',.113,4,.235,.062,1,.058),(38,'magnet',.48,1,.55,.35,4,.0
  (41,'boss_charge',.3,1,.53,.21,4,.03),(42,'armor_break',.46,2,.69,.15,5,.04)]
 for index,name in enumerate(['ice','poison','flame','orbit','gravity','missile','spirit','reflection','spear','quake','clone','sigil','twins','greatsword','staff','beam']):
     specs.append((43+index,name,.26 if index==12 else .45,2 if index>=12 else 1,.54 if index!=12 else .43,.12,3,.045))
+specs += [(59,'vein_strike',.23,3,.54,.13,3,.055),(60,'vein_break',.68,2,.78,.18,6,.03),
+          (61,'chain_break',.92,2,.86,.18,6,.025),(62,'stratum_fall',2.67,1,.92,1,7,0),
+          (63,'stratum_landing',.70,1,.82,.25,7,.012)]
 ROOT.mkdir(parents=True,exist_ok=True)
 chunks=[]; pos=0; sounds=[]
 for i,name,d,n,g,gap,p,spread in specs:

@@ -106,6 +106,14 @@ namespace DeepRelic
                 float x = dropX[i], y = dropY[i] + Mathf.Sin(i + boardTime * 4) * 2;
                 if (n == 5)
                 {
+                    if (StrataMode())
+                    {
+                        Tile(35, x, y, 54, 54, 0xffac35, 0.73f);
+                        Tile(34, x, y, 26, 26, Navy);
+                        Tile(36, x, y, 28, 28, Gold);
+                        Tile(24, x, y, 21, 21, Gold);
+                        continue;
+                    }
                     Tile(34, x, y, 35, 35, Navy);
                     Tile(36, x, y, 36, 36, Aqua);
                     Tile(35, x, y, 58, 58, Aqua, 0.52f);
@@ -149,6 +157,13 @@ namespace DeepRelic
         {
             if (cave > 0) return;
             Rounded(322, 716, 96, 88, 13, Dark, 0.78f);
+            if (StrataMode())
+                for (int i = 0; i < integrity.Length; i++)
+                {
+                    if (integrity[i] <= 0) continue;
+                    Medal(370 + (seamX[i] - 216) * 0.04f, 760 + (seamY[i] - 440) * 0.035f, i == focus ? 6 : 3,
+                        i == focus ? Gold : Aqua, i == focus ? 1 : 0.55f);
+                }
             for (int i = 0; i < props.Length; i++)
             {
                 if (props[i] != 4 && props[i] != 5) continue;

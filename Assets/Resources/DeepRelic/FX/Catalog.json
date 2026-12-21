@@ -940,6 +940,92 @@
           "length": 14400
         }
       ]
+    },
+    {
+      "id": 59,
+      "name": "vein_strike",
+      "gain": 0.54,
+      "gap": 0.13,
+      "priority": 3,
+      "pitch": 0.055,
+      "takes": [
+        {
+          "start": 1078144,
+          "length": 7360
+        },
+        {
+          "start": 1085504,
+          "length": 7360
+        },
+        {
+          "start": 1092864,
+          "length": 7360
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "vein_break",
+      "gain": 0.78,
+      "gap": 0.18,
+      "priority": 6,
+      "pitch": 0.03,
+      "takes": [
+        {
+          "start": 1100224,
+          "length": 21760
+        },
+        {
+          "start": 1121984,
+          "length": 21760
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "chain_break",
+      "gain": 0.86,
+      "gap": 0.18,
+      "priority": 6,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 1143744,
+          "length": 29440
+        },
+        {
+          "start": 1173184,
+          "length": 29440
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "stratum_fall",
+      "gain": 0.92,
+      "gap": 1,
+      "priority": 7,
+      "pitch": 0,
+      "takes": [
+        {
+          "start": 1202624,
+          "length": 85440
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "stratum_landing",
+      "gain": 0.82,
+      "gap": 0.25,
+      "priority": 7,
+      "pitch": 0.012,
+      "takes": [
+        {
+          "start": 1288064,
+          "length": 22400
+        }
+      ]
     }
   ]
 }

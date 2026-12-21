@@ -119,7 +119,7 @@ namespace DeepRelic
             StarBurst(216, cy, uiAge, Gold);
             Pop(level == 6 ? "武器覚醒！" : "LEVEL UP", 216, cy, 25 + 15 * t + 13 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
             Ornament(127, 142);
-            Label(level == 6 ? awaken[WeaponId()] : "Lv." + (level - 1) + "  →  Lv." + level + "     強化を選択", 216, 127, 18, White, 0, 262, t);
+            Label(level == 6 ? awaken[WeaponId()] : "Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "    次は鉱脈 " + needed + " 個" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
             for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
             Label(lesson ? "好きなカードをタップしよう" : "技 Lv.4  +  対応能力  →  進化", 216, 690, 16, Gold);

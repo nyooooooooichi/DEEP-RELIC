@@ -74,7 +74,6 @@ namespace DeepRelic
             floorKills = 0;
             captainSent = offered = false;
             nextHorde = 8;
-            quota = 36;
             // A jittered grid leaves the spawn and every passage open.
             for (int i = 0; i < props.Length; i++)
             {
@@ -86,6 +85,7 @@ namespace DeepRelic
             }
             props[0] = 2; propX[0] = 343; propY[0] = 535;
             props[1] = 3; propX[1] = 55; propY[1] = 274;
+            LaySeams();
         }
 
         private void WalkMap()
@@ -128,9 +128,10 @@ namespace DeepRelic
             }
         }
 
-        // Type 5 is a magnet. A full pool banks the oldest gem with no lost XP.
+        // Type 5 speeds up mining in strata mode and attracts gems in training. A full pool banks the oldest gem with no lost XP.
         private void Drop(float x, float y, int type)
         {
+            if (StrataMode() && type != 5) return;
             int at = dropIndex;
             dropIndex = (dropIndex + 1) % drops.Length;
             if (drops[at] > 0 && drops[at] <= 4) xp += gemXP[drops[at] - 1];
@@ -165,7 +166,17 @@ namespace DeepRelic
                     continue;
                 }
                 drops[i] = 0;
-                if (type == 5) { magnet = 3; Sound(38); continue; }
+                if (type == 5)
+                {
+                    if (StrataMode())
+                    {
+                        chargeTime = 6;
+                        Fx(0, px, py - 38, 0, -31, 16, Gold, 0.9f, "採掘速度 UP");
+                    }
+                    else magnet = 3;
+                    Sound(38);
+                    continue;
+                }
                 xp += gemXP[type - 1];
                 Sound(type >= 3 ? 23 : 37);
                 if (type >= 3) Fx(0, px, py - 35, 0, -46, 17, gemTint[type - 1], 0.73f, "+" + gemXP[type - 1] + " XP");
@@ -199,8 +210,7 @@ namespace DeepRelic
             intro = 1.45f;
             ResetStage();
             portal = 0;
-            magnet = 2;
-            Sound(33);
+            magnet = StrataMode() ? 0 : 2;
             Tell("地下 " + floor + " 階    カギ +1   HP +25%");
         }
 
@@ -210,7 +220,7 @@ namespace DeepRelic
             for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0) alive++;
             int cap = cave > 0 ? 5 : Mathf.Min(226, 56 + 26 * ((floor - 1) % 5) + Mathf.FloorToInt(clock * 1.4f));
             if (mode == Practice) cap = 180;
-            if (cave == 0 && !captainSent && clock >= 21)
+            if (cave == 0 && !captainSent && (clock >= 21 || (StrataMode() && broken * 2 >= required)))
             {
                 Spawn(false, true);
                 captainSent = true;

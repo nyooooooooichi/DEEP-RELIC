@@ -67,6 +67,36 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  }
  ctx.drawImage(img,sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
 }};
+// The stone texture remains registered with the world until each triangle comes loose.
+const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
+ const ox=(ax+bx+cx)/3,oy=(ay+by+cy)/3;
+ const left=Math.min(ax,bx,cx),top=Math.min(ay,by,cy);
+ const w=Math.max(ax,bx,cx)-left,h=Math.max(ay,by,cy)-top;
+ // Cut off corners only once the plate comes loose. Keep all shared edges
+ // flush while it is stationary, then expose the darker stone underneath.
+ const f=Math.min(1,(1-sx)*9),a=.23*f,b=.12*f,c=.29*f;
+ const rim=new Path2D();
+ rim.moveTo(ax+(bx-ax)*a,ay+(by-ay)*a);
+ rim.lineTo(bx+(ax-bx)*b,by+(ay-by)*b);
+ rim.lineTo(bx+(cx-bx)*b,by+(cy-by)*b);
+ rim.lineTo(cx+(bx-cx)*c,cy+(by-cy)*c);
+ rim.lineTo(cx+(ax-cx)*c,cy+(ay-cy)*c);
+ rim.lineTo(ax+(cx-ax)*a,ay+(cy-ay)*a);
+ rim.closePath();
+ ctx.save();
+ ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(sx,sy);ctx.translate(-ox,-oy);
+ ctx.globalAlpha=light;
+ if(f>0){
+   ctx.save();ctx.translate(0,10*f);
+   ctx.fillStyle='#1c293a';ctx.fill(rim);
+   ctx.strokeStyle='#263951';ctx.lineWidth=2;ctx.stroke(rim);ctx.restore();
+   ctx.strokeStyle='rgba(253,178,77,'+(.68*f)+')';ctx.lineWidth=3;ctx.stroke(rim);
+ }
+ ctx.clip(rim);
+ const rx=field.naturalWidth/610,ry=field.naturalHeight/1154;
+ ctx.drawImage(field,(left-game.ParallaxX()+89)*rx,(top-game.ParallaxY()+167)*ry,w*rx,h*ry,left,top,w,h);
+ ctx.restore();
+}};
 function paint(){
  const pad=game.MenuPadding(room);
  if(game.menuPad!==pad)fitMenu(pad);
@@ -76,7 +106,11 @@ function paint(){
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
  if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset,canvas.width,canvas.width)}
  else if(bg.complete && bg.naturalWidth){
-  if(pad&&bg===home){
+  if(game.Shattering()){
+   ctx.fillStyle='#030919';ctx.fillRect(0,inset,canvas.width,h);
+   ctx.save();ctx.setTransform(scale,0,0,scale,0,inset);
+   game.DrawRift(plates);ctx.restore();
+  }else if(pad&&bg===home){
    const width=canvas.width*(820+2*pad)/820;
    ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
   }else if(game.IsBoard()&&game.cave===0){

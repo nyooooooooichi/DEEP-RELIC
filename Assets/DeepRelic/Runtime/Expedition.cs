@@ -94,7 +94,7 @@ namespace DeepRelic
         public int[] soundQueue = new int[40];
         public int soundCount = 0;
         public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 90;
-        public int cave = 0, down = 0, floorKills = 0, quota = 0, phase = 0, target = -1;
+        public int cave = 0, down = 0, floorKills = 0, phase = 0, target = -1;
         public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
         public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleRank = -1;
         public int record = 0, mining = -1, face = 1, pendingFloor = 1;
@@ -301,8 +301,8 @@ namespace DeepRelic
                 ResetRun();
                 for (int i = 0; i < 6; i++) recharge[i] = 0;
                 xp = 0;
-                needed = 90;
                 level = 1;
+                needed = Milestone();
                 maximum = Health();
                 hp = maximum;
             }
@@ -326,7 +326,6 @@ namespace DeepRelic
             success = bossOut = bossDead = offered = false;
             rewardSlot = -1;
             ResetStage();
-            gateAt = 4 + Roll(3);
             elapsed = boardTime = hitStop = 0;
             wave = 0;
             collapse = 5.5f;
@@ -343,6 +342,8 @@ namespace DeepRelic
 
         public void EnterCave(int kind)
         {
+            if (fuse >= 0 || fall > 0) return;
+            drilling = -1;
             CollectAll();
             returnX = px;
             returnY = py;
@@ -383,6 +384,7 @@ namespace DeepRelic
         {
             if (page != Field && page != Retreat && page != Pause) return;
             statsOpen = false;
+            fall = 0;
             success = won;
             page = Result;
             stick = false;

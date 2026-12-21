@@ -215,6 +215,76 @@ public class RelicChecks : IRelicInk
         Verify(g.save.gold == gold, "no training loot");
     }
 
+    private static void FollowSeam(Expedition g)
+    {
+        int i = g.focus;
+        bool go = g.page == Expedition.Field && g.fall == 0 && i >= 0 && g.drilling < 0 && g.broken < g.required;
+        g.axisX = go ? g.seamX[i] - g.px : 0;
+        g.axisY = go ? g.seamY[i] - g.py : 0;
+    }
+
+    private sealed class FloorProbe : IFloorInk
+    {
+        public float area;
+        public int count;
+        public void Plate(float ax, float ay, float bx, float by, float cx, float cy,
+            float x, float y, float turn, float sx, float sy, float light)
+        {
+            if (float.IsNaN(x + y + turn) || float.IsInfinity(x + y + turn) || !(sx > 0 && sy > 0 && light > 0 && light <= 1))
+                throw new Exception("Invalid floor transform");
+            area += Math.Abs((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+            count++;
+        }
+    }
+
+    private static void Strata()
+    {
+        Expedition g = Start();
+        g.Begin(Expedition.Normal, 1, false);
+        g.clock = g.spawn = g.safe = 100;
+        g.reload = 60;
+        foreach (Enemy e in g.enemies) e.hp = 0;
+        Step(g, 60);
+        Verify(g.broken == 0 && g.required == 8 && g.floor == 1 && g.fall == 0, "no timed floor skips");
+        g.ClearSounds();
+        g.px = g.seamX[17]; g.py = g.seamY[17];
+        Step(g, 20);
+        Verify(g.integrity[17] == .75f && Heard(g, 59), "first hit");
+        g.px = 216; g.py = 440;
+        Step(g, 70);
+        Verify(g.integrity[17] == .75f && g.drilling < 0, "partial progress is saved");
+        g.px = g.seamX[17]; g.py = g.seamY[17];
+        Enemy victim = g.enemies[0];
+        victim.x = g.seamX[16]; victim.y = g.seamY[16];
+        victim.hp = victim.maxHp = 1;
+        victim.speed = 0;
+        for (int j = 0; j < 140 && g.broken < 1; j++) Step(g, 1);
+        Verify(g.broken == 1 && g.xp == 1 && Heard(g, 60) && victim.hp > 0, "only first seam hit");
+        Step(g, 42);
+        Verify(g.broken == 2 && g.xp == 2 && Heard(g, 61) && victim.hp <= 0, "delayed chain damages enemies");
+        g.EnterCave(1);
+        g.LeaveCave();
+        Verify(g.integrity[17] == 0 && g.broken == 2, "side cave preserves seams");
+        g.ClearSounds();
+        g.broken = g.required;
+        for (int i = 0; i < 120 && !g.Shattering(); i++) Step(g, 1);
+        Verify(g.Shattering() && Heard(g, 62) && g.save.keys == 0, "fracture precedes payout");
+        FloorProbe probe = new FloorProbe();
+        g.DrawRift(probe);
+        Verify(probe.count == 80 && Math.Abs(probe.area - 432 * 820) < 1, "all floor pieces cover the field");
+        g.PauseGame();
+        float time = g.fall;
+        Step(g, 200);
+        Verify(g.fall == time && g.save.keys == 0, "suspension stops the fall");
+        g.page = Expedition.Field;
+        Step(g, 180);
+        Verify(g.floor == 2 && g.save.keys == 1 && g.xp == 2 && g.required == 10 && g.safe > 0 &&
+            !g.Shattering() && Heard(g, 63), "single landing with grace time and correct carry");
+        g.Begin(Expedition.Practice, 1, false);
+        Step(g, 60);
+        Verify(g.needed == 90 && !g.StrataMode() && g.drilling == -1, "practice still uses XP");
+    }
+
     private static void Runs()
     {
         for (int w = 0; w < 7; w++)
@@ -225,8 +295,7 @@ public class RelicChecks : IRelicInk
             g.Begin(Expedition.Normal, 1, false);
             for (int t = 0; t < 7200 && g.floor == 1 && g.page != Expedition.Result; t++)
             {
-                g.axisX = (float)Math.Cos(t * 0.016);
-                g.axisY = (float)Math.Sin(t * 0.016);
+                FollowSeam(g);
                 Step(g, 1);
                 if (g.page == Expedition.Choice) g.Pick(0);
                 if (t % 6 == 0) Draw(g);
@@ -242,7 +311,7 @@ public class RelicChecks : IRelicInk
         for (int f = 5; f <= 30; f += 5)
         {
             x.Begin(0, f, false);
-            x.clock = x.quota;
+            x.broken = x.required;
             Step(x, 1);
             Draw(x);
             Verify(x.bossOut && x.enemies[0].pattern == f / 5 - 1 && x.enemies[0].kind == (f % 10 == 0 ? 9 : 8), "boss type");
@@ -250,10 +319,7 @@ public class RelicChecks : IRelicInk
             x.enemies[0].x = x.px + 50;
             x.enemies[0].y = x.py;
             x.reload = 0;
-            Step(x, 10);
-            Step(x, 57);
-            if (x.page == Expedition.Choice) x.Pick(0);
-            Step(x, 12);
+            for (int j = 0; j < 300 && x.cave != 2; j++) Step(x, 1);
             Verify(x.cave == 2 && x.rock[6] >= 15, "boss cave");
             x.py = 352;
             Step(x, 154);
@@ -272,8 +338,8 @@ public class RelicChecks : IRelicInk
         Verify(x.success && x.page == Expedition.Result, "rush ends");
         x.Begin(Expedition.Hard, 1, false);
         x.trainingRun = true;
-        x.clock = x.quota;
-        Step(x, 1);
+        x.broken = x.required;
+        Step(x, 180);
         Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] >= 2, "hard rewards");
     }
 
@@ -534,8 +600,8 @@ public class RelicChecks : IRelicInk
         for (int i = 0; i < 42; i++) { Step(g, 1); Draw(g); }
         Verify(g.page == Expedition.Field && g.hitCount == 1, "only pause is interactive before portal");
         g.trainingRun = true;
-        for (int t = 0; t < 2170 && g.page == Expedition.Field; t++) Step(g, 1);
-        Verify(g.page == Expedition.Choice, "real kills lead to cards");
+        for (int t = 0; t < 2170 && g.page == Expedition.Field; t++) { FollowSeam(g); Step(g, 1); }
+        Verify(g.page == Expedition.Choice, "broken veins lead to cards");
         for (int i = 0; i < 70; i++) { Step(g, 1); Draw(g); }
         Verify(g.hitCount == 3 && g.hotY[0] == 180 && g.hotY[2] == 504 && g.hotH[2] == 147, "staggered cards and hit zones settle together");
         int id = g.cards[1];
@@ -566,6 +632,7 @@ public class RelicChecks : IRelicInk
         g.hp = 1;
         for (int t = 0; t < 7200 && g.page != Expedition.Result; t++)
         {
+            FollowSeam(g);
             Step(g, 1);
             if (g.page == Expedition.Choice) g.Pick(0);
         }
@@ -1209,16 +1276,16 @@ public class RelicChecks : IRelicInk
         Step(g, 1);
         Verify(g.down == 1 && g.xp == 0, "XP waits for collection");
         Step(g, 30);
-        Verify(g.level == 1 && g.xp == 50 && g.needed == 90 && g.magnet > 0, "single gold gem and magnet");
-        g.xp += 146;
+        Verify(g.level == 1 && g.xp == 0 && g.needed == 3 && g.magnet <= 0, "captain cannot bypass mining");
+        g.xp += 8;
         Step(g, 1);
-        Verify(g.page == Expedition.Choice && g.needed == 106 && g.xp == 106, "carry excess XP");
+        Verify(g.page == Expedition.Choice && g.needed == 5 && g.xp == 5, "carry excess XP");
         Step(g, 60);
         g.Pick(0);
         Step(g, 330);
         Verify(g.level == 2 && g.page == Expedition.Field, "breathing room after a big drop");
         Step(g, 45);
-        Verify(g.level == 3 && g.page == Expedition.Choice && g.xp == 0, "banked XP eventually awarded");
+        Verify(g.level == 3 && g.page == Expedition.Choice && g.xp == 0 && g.needed == 7, "banked XP eventually awarded");
         Verify(g.RequiredXP() == 700, "persistent advancement adjusted for larger hordes");
         for (int start = 0; start < 24; start += 6)
         {
@@ -1248,6 +1315,7 @@ public class RelicChecks : IRelicInk
 
     public static void Main()
     {
+        Strata();
         CombatPacing();
         WorkshopAndSkills();
         ScoreRouting();

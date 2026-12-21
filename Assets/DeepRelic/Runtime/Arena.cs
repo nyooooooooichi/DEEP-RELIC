@@ -6,11 +6,13 @@ namespace DeepRelic
     {
         private void Arena()
         {
+            if (fall >= 0.48f) { FreeFall(); return; }
             int tone = (Mathf.FloorToInt((floor - 1) / 5f) + 1) % 6;
             if (cave > 0 || tone != 1)
                 Rect(0, 0, 432, 820, cave > 0 ? (cave == 2 ? 0x691060 : 0x007b8b) : elements[tone], 0.16f);
             worldPass = true;
             Ground();
+            if (StrataMode() && cave == 0) SeamField();
             FieldArt();
             if (save.shake)
             {
@@ -90,6 +92,13 @@ namespace DeepRelic
                 }
             worldPass = false;
             offsetX = offsetY = 0;
+            if (fall > 0) { Fracture(); return; }
+            if (landing > 0)
+            {
+                float t = landing / 0.72f;
+                Tile(35, 216, 440, 790, 790, 0xffd782, t * t);
+                Rect(0, 0, 432, 820, 0xfff1c5, t * t * t * 0.76f);
+            }
             if (hurt > 0)
             {
                 Tile(33, 216, 116, 432, -235, 0xff2b18, hurt * 2);
@@ -98,11 +107,12 @@ namespace DeepRelic
             // Leave the frozen arena behind modal pages without a second layer of instructions.
             if (page != Field) return;
             Hud(boss);
+            if (StrataMode() && cave == 0 && !openingLesson) Bearing();
             if (magnet > 0 && !openingLesson) GlowText("結晶回収", 216, 670, 16, Aqua);
             if (endSlow > 0) Pop("撃破！", 216, 325, 41, Sun, 305);
             int n = 0;
             for (int i = 0; i < oreBuff.Length; i++)
-                if (oreBuff[i] > 0) Label(oreSpells[i], 42 + 68 * n++, 114, 14, oreTints[i]);
+                if (oreBuff[i] > 0) Label(oreSpells[i], 42 + 68 * n++, 129, 14, oreTints[i]);
             for (int i = 0; i < effects.Length; i++)
                 if (effects[i].left > 0 && effects[i].type >= 4 && effects[i].type <= 5) DrawLoot(effects[i]);
             EquipEffect();
@@ -268,11 +278,12 @@ namespace DeepRelic
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
             Label("Lv." + level, 85, 28, 15, Gold, -1);
-            Label(cave > 0 ? bgNames[cave] : mode == Normal && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], 205, 28, 15, White, 0, 121);
+            Label(cave > 0 ? bgNames[cave] : StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
             float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
             Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
             Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
             Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
+            if (StrataMode()) Label("" + xp + "/" + needed, 142, 28, 12, Aqua, 0, 44);
             ExperienceMeter();
             if (openingLesson) { MovementLesson(); return; }
             Tile(34, 389, 37, 36, 36, 0x28435a);
@@ -286,12 +297,11 @@ namespace DeepRelic
                 Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 75, 12, Gold);
                 Meter(54, 81, 324, 7, b.hp / b.maxHp, 0xfc565d);
             }
+            else if (StrataMode() && cave == 0) FaultHud();
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();
             else
             {
-                string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) :
-                    trainingRun && level == 1 ? "経験値の結晶を集めよう   " + xp + " / " + needed :
-                    mode == Practice ? "討伐  " + down : ZoneName() + "   " + Timer(Mathf.Max(0, quota - clock)) + "   討伐 " + down;
+                string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) : "討伐  " + down;
                 Rounded(84, 68, 264, 24, 12, Dark, 0.84f);
                 Label(task, 216, 80, 13, White, 0, 245);
             }
@@ -310,19 +320,19 @@ namespace DeepRelic
                 Tile(34, 66, 759, 33, 33, Mist, 0.52f);
             }
             Radar();
-            if (trainingRun && portal > 0 && cave == 0)
+            if (trainingRun && portal > 0 && cave == 0 && fuse < 0)
             {
                 float hint = 712 + 5 * Mathf.Sin(5 * boardTime);
                 Tile(35, 216, hint, 79, 63, Aqua, 0.62f);
                 Line(207, hint - 5, 216, hint + 4, 3, Aqua);
                 Line(225, hint - 5, 216, hint + 4, 3, Aqua);
             }
-            if (portal > 0 || cave > 0)
+            if ((portal > 0 && fuse < 0) || cave > 0)
                 Button(Visit, cave == 1 ? "探索に戻る" : cave > 0 ? "帰還する" : "洞窟へ  " + Mathf.CeilToInt(portal), 126, 731, 180, 58, 0, 17);
             else if (elapsed < 6 || (danger > 0 && floor == 1))
             {
                 GlowText(danger > 0 ? "落石の円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
-                GlowText(danger > 0 ? "敵を巻き込もう" : "攻撃は自動", 216, 772, 13, Mist);
+                GlowText(danger > 0 ? "敵を巻き込もう" : StrataMode() ? "鉱脈を破壊してレベルアップ" : "攻撃は自動", 216, 772, 13, Mist);
             }
             else
             {

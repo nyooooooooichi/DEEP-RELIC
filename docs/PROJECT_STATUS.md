@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-21
+Updated 2026-12-22
 
 ## Project identity
 
@@ -24,7 +24,7 @@ All five main tabs share the bottom navigation. The workshop links to the ore ca
 
 Skill cards preview cast intervals or bonuses and show the corresponding evolution partner. There are 18 active techniques with six slots, six support abilities and five skill combinations. Home links to the equipped weapon. The workshop offers eight direct item selectors and links its reward preview to the matching equipment type. Opening a preview never equips or consumes a duplicate. The results screen shows the item and player XP progress.
 
-Combat uses a scrolling mine, nearby collision queries and timed waves. Move to collect XP and avoid attacks. Only captains and guardians telegraph in red. Four alternate weapon forms share the equipped item's stats and all seven weapons awaken at expedition level six. The original images and music remain in place. The replacement effects bank contains 90 takes for 58 events.
+Combat uses a scrolling mine, nearby collision queries and timed waves. In Normal and Hard, break mineral veins to gain expedition levels and collapse the floor. Linked deposits detonate in sequence. Every fifth floor requires defeating its guardian before the fall. Practice retains XP pickups. Only captains and guardians telegraph in red. Four alternate weapon forms share the equipped item's stats and all seven weapons awaken at expedition level six. The original images and music remain in place. The replacement effects bank contains 99 takes for 63 events.
 
 The updated rules and draw-command tests passed on .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 

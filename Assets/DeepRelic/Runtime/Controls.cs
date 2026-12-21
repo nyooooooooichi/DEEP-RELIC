@@ -90,6 +90,7 @@ namespace DeepRelic
         public void Down(int pointer, float x, float y)
         {
             if (launching) { LoadingTap(x, y); return; }
+            if (fall > 0 && page == Field) return;
             if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
             if (page == Gear && !formsOpen && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
             {

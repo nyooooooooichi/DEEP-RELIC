@@ -12,6 +12,7 @@ namespace DeepRelic
         private readonly Expedition model = new Expedition();
         private RectTransform playArea;
         private RelicBoard surface;
+        private RelicRift rift;
         private RawImage backdrop, previous;
         private readonly Texture[] storyArt = new Texture[3];
         private Texture arena, home, mine, armory;
@@ -78,6 +79,9 @@ namespace DeepRelic
             playArea.gameObject.AddComponent<RectMask2D>();
             backdrop = Child(playArea, "Location").gameObject.AddComponent<RawImage>();
             backdrop.raycastTarget = false;
+            rift = Child(playArea, "Splitting floor").gameObject.AddComponent<RelicRift>();
+            rift.raycastTarget = false;
+            rift.enabled = false;
             previous = Child(playArea, "Story dissolve").gameObject.AddComponent<RawImage>();
             previous.raycastTarget = false;
             previous.enabled = false;
@@ -220,7 +224,8 @@ namespace DeepRelic
                 backdrop.rectTransform.offsetMin += shift - new Vector2(89, 167);
                 backdrop.rectTransform.offsetMax += shift + new Vector2(89, 167);
             }
-            backdrop.enabled = next != null;
+            rift.Sync(model, arena);
+            backdrop.enabled = next != null && !model.Shattering();
             backdrop.texture = next;
             float alpha = model.PreviousOpacity();
             previous.enabled = alpha > 0;

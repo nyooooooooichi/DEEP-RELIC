@@ -7,7 +7,6 @@ namespace DeepRelic
         public int[] draft = new int[24];
         public int[] slots = new int[6];
         public float elapsed = 0;
-        public int gateAt = 0;
 
         private int SlotSkill(int pos)
         {
@@ -50,7 +49,7 @@ namespace DeepRelic
             }
             xp -= needed;
             level++;
-            needed = Mathf.Min(310, 90 + 16 * (level - 1));
+            needed = Milestone();
             for (int i = 0; i < 3; i++)
             {
                 if (i == 0 && guaranteed >= 0) { cards[i] = guaranteed; continue; }
@@ -205,14 +204,15 @@ namespace DeepRelic
                 }
                 if (mode != Practice)
                 {
-                    if (bossDead) { EnterCave(2); return; }
+                    if (bossDead) { StartFall(); return; }
                     if (bossOut) return;
-                    if (clock >= quota)
+                    if (broken >= required && fuse < 0 && shockAge >= 0.48f)
                     {
-                        NextStage();
+                        if (floor % 5 == 0) NextStage();
+                        else StartFall();
                         return;
                     }
-                    if (!offered && (clock > 18 || (trainingRun && floorKills >= gateAt)))
+                    if (!offered && broken < required && (clock > 18 || (trainingRun && broken >= 3)))
                     {
                         offered = true;
                         if (floor == 1 || Roll(100) < 56)
@@ -255,6 +255,7 @@ namespace DeepRelic
                 hitCount = 0;
                 layoutPage = -1;
             }
+            if (fall > 0) { FallStep(dt); return; }
             if (hitStop > 0) { hitStop -= dt; return; }
             if (endSlow > 0)
             {
@@ -269,8 +270,11 @@ namespace DeepRelic
                 return;
             }
             levelRest -= dt;
+            shockAge += dt;
+            landing -= dt;
+            if (cave == 0) chargeTime -= dt;
             elapsed += dt;
-            if (cave == 0 && !bossDead) { sourceId = 31; Rockfall(dt); }
+            if (cave == 0 && !bossDead && (!StrataMode() || broken < required || bossOut)) { sourceId = 31; Rockfall(dt); }
             if (hp <= 0) { Finish(false); return; }
             boardTime += dt;
             safe -= dt;
@@ -307,7 +311,8 @@ namespace DeepRelic
             Travel(px - beforeX, py - beforeY, dt);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);
-            if (page != Field) return;
+            if (page != Field || fall > 0) return;
+            CutSeam(dt);
             float power = Attack() * (1 + 0.18f * abilities[6]);
             IndexEnemies();
             sourceId = WeaponId();
@@ -330,7 +335,8 @@ namespace DeepRelic
             }
             if (hp <= 0) { Finish(cave == 2); return; }
             Collect(dt);
-            if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0) Offer();
+            if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0 &&
+                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut)))) Offer();
         }
     }
 }

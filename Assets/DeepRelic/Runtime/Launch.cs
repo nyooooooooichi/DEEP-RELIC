@@ -7,7 +7,7 @@ namespace DeepRelic
         // Three locations, three story plates and one last step for local state and sound.
         // The host owns I/O. Animation can catch up with the host but never run ahead of it.
         private string[] entryHints = new string[] {
-            "ドラッグで移動。近くの敵には自動で攻撃。",
+            "鉱脈を壊して地層を崩そう。攻撃は自動。",
             "鉱石に近づくと採掘開始。離れると中断。",
             "守護者の赤い攻撃予告から離れよう。",
             "地下5階ごとに守護者が待ち受けている。",
@@ -148,22 +148,22 @@ namespace DeepRelic
             float x = 155 + 122 * sweep;
             Tile(33, 216, 745, 432, 184, Dark);
             float appear = EaseOut(uiAge / 0.46f);
-            Rounded(82, 102, 268, 39, 16, Dark, 0.91f);
-            Label("地下1階   ・   チュートリアル", 216, 121, 16, Gold);
-            Rounded(47, 228, 338, 126, 18, Dark, 0.92f * appear);
-            GlowText("画面をドラッグして移動", 216, 264 + 10 * (1 - appear), 22, Gold, appear);
-            Label("敵に近づくと自動で攻撃します", 216, 303, 16, White, 0, 319, appear);
-            Label("まずは3体倒してレベルアップ！", 216, 329, 14, Aqua, 0, 319, appear);
-            Rounded(114, 513, 204, 64, 32, Dark, 0.79f);
-            Line(149, 545, 283, 545, 2, Aqua, 0.5f);
+            Rounded(82, 73, 268, 34, 16, Dark, 0.91f);
+            Label("地下1階   ・   チュートリアル", 216, 90, 16, Gold);
+            Rounded(47, 112, 338, 110, 18, Dark, 0.92f * appear);
+            GlowText("画面をドラッグして移動", 216, 140 + 10 * (1 - appear), 22, Gold, appear);
+            Label("光る鉱脈に近づくと自動で採掘", 216, 174, 16, White, 0, 319, appear);
+            Label("鉱脈を3つ壊すとレベルアップ！", 216, 200, 14, Aqua, 0, 319, appear);
+            Rounded(114, 641, 204, 64, 32, Dark, 0.79f);
+            Line(149, 673, 283, 673, 2, Aqua, 0.5f);
             for (int i = -1; i <= 1; i += 2)
             {
-                Line(216 + i * 74, 545, 216 + i * 65, 536, 3, Aqua);
-                Line(216 + i * 74, 545, 216 + i * 65, 554, 3, Aqua);
+                Line(216 + i * 74, 673, 216 + i * 65, 664, 3, Aqua);
+                Line(216 + i * 74, 673, 216 + i * 65, 682, 3, Aqua);
             }
-            Tile(35, x, 545, 70, 70, Aqua, 0.8f);
-            Tile(36, x, 545, 44, 44, Aqua);
-            Tile(34, x, 545, 29, 29, White);
+            Tile(35, x, 673, 70, 70, Aqua, 0.8f);
+            Tile(36, x, 673, 44, 44, Aqua);
+            Tile(34, x, 673, 29, 29, White);
             Button(GoHome, "ホームへ", 134, 734, 164, 56, 2, 16);
         }
 

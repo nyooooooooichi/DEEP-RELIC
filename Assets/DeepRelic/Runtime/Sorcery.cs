@@ -47,7 +47,7 @@ namespace DeepRelic
                 int c = top < 7 ? weaponTint[top] : top == 31 ? Aqua : SkillTint(top - 7);
                 if (top < 7) WeaponIcon(top, 66, y, 43);
                 else Tile(top == 31 ? 10 : CardIcon(top - 7), 66, y, 42, 42, c);
-                Label(top < 7 ? armNames[top] : top == 31 ? "鉱石・落石" : skill[top - 7], 98, y - 11, 16, White, -1, 151);
+                Label(top < 7 ? armNames[top] : top == 31 ? "鉱脈・落石" : skill[top - 7], 98, y - 11, 16, White, -1, 151);
                 Label(dealt[top] + "   " + Mathf.RoundToInt(pct * 100) + "%", 382, y - 11, 15, Gold, 1, 124);
                 Meter(98, y + 7, 284, 11, pct, c);
                 previous = top;

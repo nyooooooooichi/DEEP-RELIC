@@ -66,7 +66,7 @@ namespace DeepRelic
             }
             TouchLight();
             // Draw over combat effects and transient notices, never under an enemy.
-            if (page == Field) HeroMeters();
+            if (page == Field && fall <= 0) HeroMeters();
             if (reveal > 0) Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, reveal * reveal);
             ink = null;
         }
@@ -412,7 +412,7 @@ namespace DeepRelic
             Label("遊び方", 216, 519, 18, Gold);
             Ornament(519, 51);
             Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
-            Label("経験値の結晶を集めて技を強化しよう。", 216, 580, 15, White);
+            Label("鉱脈を壊すと技が育ち、地層が崩れる。", 216, 580, 15, White);
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
             Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
             Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);
