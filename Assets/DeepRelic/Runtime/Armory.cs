@@ -58,6 +58,7 @@ namespace DeepRelic
             if (action == Wear && selected < 3 && (save.weapon != selected || gearCopy != Primary))
             {
                 EquipCopy();
+                save.form = 0;
                 changed = true;
                 Sound(15);
                 Tell(parts[selected] + "を装備しました");
@@ -165,9 +166,9 @@ namespace DeepRelic
                 GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), -1);
             }
             Rounded(122, 301, 188, 34, 16, Dark, 0.91f);
-            Tile(icons[save.weapon], 144, 318, 27, 27);
-            Label(parts[save.weapon], 228, 318, 16, White, 0, 139);
-            Zone(Slot + save.weapon, 120, 293, 192, 48);
+            WeaponIcon(WeaponId(), 144, 318, 27);
+            Label(armNames[WeaponId()] + "  変更", 228, 318, 15, White, 0, 139);
+            Zone(ToggleForms, 120, 293, 192, 48);
             GearStats();
 
             Rect(0, 404, 432, 416, 0x09182c);
@@ -183,6 +184,7 @@ namespace DeepRelic
             else Inventory();
             EndFloat();
             Navigation(0);
+            if (formsOpen) Forms();
         }
 
         private void Inventory()

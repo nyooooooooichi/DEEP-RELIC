@@ -15,6 +15,7 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 <script>
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
 const armory=new Image();armory.src="FILEArmory.jpg";
 const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
 const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
@@ -49,21 +50,22 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
  w=Math.abs(w);h=Math.abs(h);
  if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
- let img=atlas;
+ let img=sy>=2048?extraType:atlas;
+ const source=img, row=sy>=2048?sy-2048:sy;
  if(rgb!==16777215){
   let k=(sy*4096+sx)*16777216+rgb;img=cache.get(k);
   if(!img){
    if(cache.size>2000)cache.clear();
    img=document.createElement("canvas");img.width=sw;img.height=sh;
-   let g=img.getContext("2d");g.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh);
-   g.globalCompositeOperation=sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
+   let g=img.getContext("2d");g.drawImage(source,sx,row,sw,sh,0,0,sw,sh);
+   g.globalCompositeOperation=sy>=2048||sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
    g.fillStyle=color(rgb);g.fillRect(0,0,sw,sh);
-   if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(atlas,sx,sy,sw,sh,0,0,sw,sh)}
+   if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(source,sx,row,sw,sh,0,0,sw,sh)}
    cache.set(k,img);
   }
   sx=sy=0;
  }
- ctx.drawImage(img,sx,sy,sw,sh,-w*.5,-h*.5,w,h);
+ ctx.drawImage(img,sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
 }};
 function paint(){
  const pad=game.MenuPadding(room);
@@ -77,6 +79,8 @@ function paint(){
   if(pad&&bg===home){
    const width=canvas.width*(820+2*pad)/820;
    ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
+  }else if(game.IsBoard()&&game.cave===0){
+   ctx.drawImage(bg,(game.ParallaxX()-89)*scale,inset+(game.ParallaxY()-167)*scale,610*scale,1154*scale);
   }else ctx.drawImage(bg,0,inset,canvas.width,h);
  }
  else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
@@ -190,7 +194,7 @@ function pointer(e){
  else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('resize',layout);
 document.addEventListener('visibilitychange',()=>{
@@ -227,7 +231,7 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),rail.decode().catch(()=>{})]);
+  await Promise.all([atlas.decode(),extraType.decode(),rail.decode().catch(()=>{})]);
  }catch(e){
   fallback.textContent='読み込みに失敗しました。タップで再試行';
   fallback.onclick=()=>location.reload();

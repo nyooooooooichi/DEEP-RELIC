@@ -8,7 +8,7 @@ from scipy import signal
 
 RATE = 32000
 ROOT = Path(__file__).resolve().parents[1] / 'Assets/Resources/DeepRelic/FX'
-rng = np.random.default_rng(74193)
+rng = np.random.default_rng(527947)
 def t(d): return np.arange(round(d*RATE))/RATE
 def env(x, a=.002, tail=.08): return np.minimum(1,x/a)*np.exp(-x/tail)
 def noise(x, lo, hi):
@@ -36,7 +36,6 @@ def sparkle(x,f=1100):
     return ring(x,[f,f*1.42,f*2.13,f*3.04],.13)+.15*noise(x,3500,12000)*env(x,.006,.04)
 def pebble(x, f, opening):
     # Rounded impact with a hollow pitch drop and a faint crystal overtone.
-    # Keep the old random draw order so other sounds regenerate identically.
     if opening:
         air = signal.sosfilt(signal.butter(2,1300,fs=RATE,output='sos'),whoosh(x))
         stone = ring(x,[543*f,925*f,1360*f],.034)
@@ -56,9 +55,11 @@ def make(i,d):
     x=t(d); y=np.zeros_like(x); f=rng.uniform(.94,1.06)
     # Sword: moving air, blade edge and a fleeting metal overtone.
     if i==1:
-        y=.65*whoosh(x); add(y,metal(.18,1730*f,.039),.093,.86)
+        y=.42*whoosh(x)+.20*noise(x,640,3600)*env(x,.016,.046)
+        add(y,metal(.16,1120*f,.042),.052,.50)
+        add(y,thud(t(.15),272*f),.03,.40)
     elif i==2: # Bow: string release, shaft flex and fletching.
-        y=.62*ring(x,[196*f,389*f,607*f,970*f],.055)+.22*crack(x)
+        y=.62*ring(x,[228*f,463*f,696*f,1570*f],.055)+.14*crack(x)
         add(y,noise(t(.16),1500,5200)*env(t(.16),.018,.04),.015,.42)
     elif i==3:
         y=pebble(x,f,False)
@@ -71,10 +72,12 @@ def make(i,d):
         add(y,metal(.22,460*f),0,.75);add(y,metal(.26,730*f),.135,.9)
         add(y,sparkle(t(.38),1300*f),.19,.7)
         y+=.24*noise(x,300,2900)*env(x,.02,.17)
-    elif i==7: # dodge
+    elif i==7: # sweep of a rushing pack
         y=whoosh(x)*.94+.28*sweep(x,440,90,.09)*env(x,.012,.095)
     elif i==8: # shotgun, pressure, sharp attack, mechanical tail
-        y=.88*thud(x,120*f)+.68*crack(x)+.60*noise(x,200,4900)*env(x,.001,.055)
+        y=1.1*thud(x,162*f)+.42*crack(x)+.49*noise(x,210,3910)*env(x,.001,.049)
+        add(y,thud(t(.16),96*f),.019,.56)
+        add(y,crack(t(.045)),.149,.16)
         add(y,metal(.15,820*f,.025),.105,.25)
         add(y,noise(t(.18),130,1400)*env(t(.18),.01,.055),.06,.28)
     elif i==9: # lantern, crystalline resonance
@@ -82,10 +85,12 @@ def make(i,d):
     elif i==10: # enemy impact
         y=.68*thud(x,220*f)+.32*noise(x,450,4200)*env(x,.002,.036)+.12*crack(x)
     elif i==11: # level up, luminous pulse (no melody)
-        y=.35*whoosh(x)+.22*ring(x,[330,495,660],.18)
-        add(y,sparkle(t(.4),1050*f),.12,.85)
+        y=.23*whoosh(x)+.42*thud(x,185)+.18*sweep(x,280,1290,.11)*env(x,.035,.18)
+        for j,hz in enumerate([587,880,1175,1760]):
+            add(y,ring(t(.65),[hz,hz*2.01,hz*3.04],.17),[.06,.142,.228,.244][j],.48-.067*j)
+        add(y,sparkle(t(.56),1324),.24,.19)
     elif i==12: # enemy defeated
-        y=.58*thud(x,126*f)+.35*noise(x,310,2900)*env(x,.002,.085)
+        y=.48*pebble(x,f*.72,False)+.27*thud(x,192*f)+.16*noise(x,500,2500)*env(x,.001,.035)
         add(y,metal(.12,1460*f,.027),.06,.19)
     elif i==13: # ore collection: rock fracture then mineral chime
         y=.45*thud(x,240*f)+.37*crack(x)
@@ -152,9 +157,49 @@ def make(i,d):
         for j in range(4): add(y,crack(t(.08)),.03+j*.05,.23)
     elif i==36: # cave found
         y=.45*whoosh(x)+.58*sparkle(x,970)
+    elif i==37: # tiny hollow crystal pickup, with four steps in register
+        y=.85*pebble(x,f*1.46,False)+.16*ring(x,[1204*f,1810*f],.028)
+    elif i in (38,39,40): # magnetic pull, awakening and combo accent
+        root={38:310,39:184,40:453}[i]
+        y=.39*whoosh(x)+.52*sweep(x,root,root*3.6,.064)*env(x,.009,.11)
+        add(y,ring(t(.38),[root*2,root*3,root*4,root*6],.112),.064,.59)
+        if i==39:
+            add(y,thud(t(.4),145),.18,.7)
+            add(y,sparkle(t(.61),1108),.236,.65)
+    elif i in (41,42,52,56):
+        y=.85*thud(x,164*f)+.35*noise(x,90,1130)*env(x,.003,.103)
+        if i==41: y+=.42*sweep(x,450,140,.074)*env(x,.014,.12)
+        if i==56: add(y,whoosh(t(.24)),.006,.64)
+        for k in range(5 if i==42 else 2):
+            add(y,metal(.13,(597+310*k)*f,.035),.019+k*.021,.38/(1+k*.31))
+    elif i in (43,46,49,51,54,57):
+        root={43:1435,46:781,49:988,51:440,54:349,57:671}[i]*f
+        y=.26*whoosh(x)+.26*thud(x,root*.34)
+        for k in range(3):
+            add(y,ring(t(.34),[root*(1+k*.24),root*(2.01+k*.18)],.097),.039*k,.54-.08*k)
+        if i==51: y+=.34*crack(x)
+    elif i in (44,45,47,48,53,55):
+        cutoff={44:1720,45:4820,47:870,48:3790,53:3160,55:6200}[i]
+        y=.38*noise(x,170,cutoff)*env(x,.022,.081)+.3*whoosh(x)
+        y+=.32*sweep(x,cutoff*.21,114,.068)*env(x,.02,.084)
+        if i==55: y+=.35*metal(d,1690*f,.04)
+        if i in (45,48): add(y,thud(t(.23),157*f),.066,.57)
+    elif i in (50,58):
+        y=.32*noise(x,730,3920)*env(x,.001,.045)
+        for hz in [514,532,1028]:
+            y+=.29*sweep(x,hz*f,hz*(.3 if i==58 else 1.64),.089)*env(x,.003,.116)
+        if i==50: add(y,crack(t(.06)),.062,.20)
+    # Sculpt the high end for phone speakers, with a short stone-room reflection.
+    if i not in (3,14,37):
+        body=signal.sosfilt(signal.butter(2,2050,fs=RATE,output='sos'),y)
+        y=.60*y+.51*body
+        if i in (4,8,10,12,20,25,30,32,34,35,42,52,56):
+            y+=.19*ring(x,[194*f,299*f,411*f],.053)
+        elif i in (5,6,9,13,15,16,18,19,21,22,23,24,28,31,33,36):
+            add(y,ring(t(.25),[743*f,1113*f,1487*f],.061),.039,.21)
     # Natural short early reflections. Leave headroom, remove DC and smooth both ends.
     direct=y.copy()
-    for delay,g in [(0.017,.10),(.037,.065),(.061,.035)]:
+    for delay,g in [(0.013,.104),(.037,.065),(.061,.035)]:
         add(y,signal.sosfilt(signal.butter(1,3600,fs=RATE,output='sos'),direct),delay,g)
     y=signal.sosfilt(signal.butter(2,48,btype='highpass',fs=RATE,output='sos'),y)
     y=np.tanh(y*1.12)
@@ -164,10 +209,10 @@ def make(i,d):
 
 # ID, description, duration, variations, gain, cooldown, priority, pitch spread.
 specs=[
-(1,'sword',.28,3,.74,.055,2,.075),(2,'bow',.22,3,.69,.055,2,.065),(3,'tap',.085,2,.255,.045,1,.022),
+(1,'sword',.28,3,.74,.055,2,.075),(2,'bow',.22,3,.69,.055,2,.065),(3,'tap',.085,2,.226,.045,1,.022),
 (4,'player_hurt',.29,2,.8,.12,5,.05),(5,'enhance',.39,1,.8,.12,5,.025),(6,'fusion',.66,1,.88,.16,6,.015),
-(7,'dodge',.29,2,.68,.085,3,.06),(8,'shotgun',.37,3,.82,.07,3,.06),(9,'lantern',.42,2,.68,.2,4,.025),
-(10,'enemy_hit',.17,3,.42,.065,1,.12),(11,'level_up',.60,1,.84,.2,6,.015),(12,'enemy_defeat',.25,3,.46,.092,2,.11),
+(7,'horde',.29,2,.68,.085,3,.06),(8,'shotgun',.37,3,.82,.07,3,.06),(9,'lantern',.42,2,.68,.2,4,.025),
+(10,'enemy_hit',.17,3,.32,.097,1,.12),(11,'level_up',.85,1,.84,.2,6,.015),(12,'enemy_defeat',.25,3,.36,.106,2,.11),
 (13,'ore_pickup',.39,2,.78,.1,4,.065),(14,'menu_open',.20,2,.30,.06,2,.024),(15,'skill_select',.34,1,.74,.12,5,.02),
 (16,'clear',.80,1,.89,.24,7,.008),(17,'failed',.65,1,.79,.25,7,.008),(18,'cave_enter',.57,1,.7,.2,5,.025),
 (19,'cave_exit',.52,1,.7,.2,5,.025),(20,'boss_arrival',.79,1,.86,.3,7,.02),(21,'forge',.47,2,.75,.12,5,.045),
@@ -176,6 +221,11 @@ specs=[
 (28,'crystals',.31,1,.56,.12,3,.06),(29,'vortex',.40,1,.62,.14,3,.055),(30,'blast',.41,1,.68,.14,3,.05),
 (31,'sale',.34,2,.63,.10,4,.055),(32,'boss_defeat',.66,1,.89,.3,7,.02),(33,'descent_start',.45,1,.68,.2,4,.025),
 (34,'critical',.25,2,.53,.085,2,.08),(35,'rockfall',.40,1,.64,.2,3,.07),(36,'cave_found',.42,1,.61,.2,4,.035)]
+specs += [(37,'crystal',.113,4,.235,.062,1,.058),(38,'magnet',.48,1,.55,.35,4,.018),
+ (39,'awaken',.84,1,.77,.31,6,.016),(40,'combo',.38,2,.51,.36,4,.05),
+ (41,'boss_charge',.3,1,.53,.21,4,.03),(42,'armor_break',.46,2,.69,.15,5,.04)]
+for index,name in enumerate(['ice','poison','flame','orbit','gravity','missile','spirit','reflection','spear','quake','clone','sigil','twins','greatsword','staff','beam']):
+    specs.append((43+index,name,.26 if index==12 else .45,2 if index>=12 else 1,.54 if index!=12 else .43,.12,3,.045))
 ROOT.mkdir(parents=True,exist_ok=True)
 chunks=[]; pos=0; sounds=[]
 for i,name,d,n,g,gap,p,spread in specs:

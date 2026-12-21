@@ -4,38 +4,73 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        public int[] draft = new int[12];
+        public int[] draft = new int[24];
+        public int[] slots = new int[6];
         public float elapsed = 0;
         public int gateAt = 0;
 
+        private int SlotSkill(int pos)
+        {
+            if (slots[pos] >= 0 || abilities[pos] == 0) return slots[pos];
+            for (int i = 0; i < slots.Length; i++) if (slots[i] == pos) return -1;
+            return pos;
+        }
+
+        private int Partner(int id)
+        {
+            if (id >= 6 && id < 12)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    int active = SlotSkill(i);
+                    if (active >= 0 && active % 6 == id - 6) return active;
+                }
+                return id - 6;
+            }
+            return 6 + id % 6;
+        }
+
         private void Offer()
         {
-            int count = 0;
-            int guaranteed = -1;
+            int count = 0, occupied = 0, guaranteed = -1, match = -1;
             for (int i = 0; i < 6; i++)
             {
-                if (abilities[i] == 4 && abilities[i + 6] > 0) { guaranteed = i; break; }
+                int s = SlotSkill(i);
+                if (s < 0) continue;
+                occupied++;
+                if (abilities[s] == 4 && abilities[Partner(s)] > 0 && guaranteed < 0) guaranteed = s;
+                if (abilities[s] == 4 && abilities[Partner(s)] == 0) match = Partner(s);
             }
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < abilities.Length; i++)
             {
-                if (i == guaranteed || abilities[i] >= (i >= 6 ? 4 : 5)) continue;
-                if (i < 6 && abilities[i] == 4 && abilities[i + 6] == 0) continue;
+                bool passive = i >= 6 && i < 12;
+                if (i == guaranteed || i == match || abilities[i] >= 4) continue;
+                if (!passive && occupied == 6 && abilities[i] == 0) continue;
                 draft[count++] = i;
             }
             xp -= needed;
             level++;
-            needed = Mathf.Min(34, 2 + level * 2);
+            needed = Mathf.Min(310, 90 + 16 * (level - 1));
             for (int i = 0; i < 3; i++)
             {
                 if (i == 0 && guaranteed >= 0) { cards[i] = guaranteed; continue; }
-                if (count == 0) { cards[i] = 12 + i; continue; }
+                if (i == 1 && match >= 0) { cards[i] = match; continue; }
+                if (count == 0) { cards[i] = 24 + i; continue; }
                 int p = Roll(count);
+                // Offer an upgrade regularly even while many new techniques are available.
+                if (i == 0 || (i == 1 && level == 2))
+                    for (int j = 0; j < count; j++)
+                    {
+                        int id = draft[(p + j) % count];
+                        if ((level == 2 && (id < 6 || id >= 12)) || abilities[id] > 0)
+                        { p = (p + j) % count; break; }
+                    }
                 cards[i] = draft[p];
                 draft[p] = draft[--count];
             }
             Sound(11);
             page = Choice;
-            choiceLock = 0.26f;
+            choiceLock = 0.65f;
             stick = false;
             axisX = axisY = 0;
         }
@@ -44,22 +79,38 @@ namespace DeepRelic
         {
             if (page != Choice || index < 0 || index >= 3 || choiceLock > 0) return;
             int c = cards[index];
-            if (c < 12) abilities[c]++;
+            if (c < 24 && (c < 6 || c >= 12))
+            {
+                int targetSlot = -1;
+                for (int i = 0; i < 6; i++)
+                {
+                    if (SlotSkill(i) == c) { targetSlot = i; break; }
+                    if (SlotSkill(i) < 0 && targetSlot < 0) targetSlot = i;
+                }
+                if (targetSlot < 0) return;
+                slots[targetSlot] = c;
+                recharge[targetSlot] = 0;
+            }
+            if (c < 24) abilities[c]++;
             if (c == 9)
             {
                 maximum += Health() * 0.15f;
                 hp = Mathf.Min(maximum, hp + maximum * 0.35f);
             }
-            if (c == 12) hp = maximum;
-            if (c == 13) runGold += 50;
-            if (c == 14) runBooks += 2;
-            if (c < 6) recharge[c] = 0;
+            if (c == 24) hp = maximum;
+            if (c == 25) runGold += 50;
+            if (c == 26) runBooks += 2;
             rewardIcon = CardIcon(c);
             rewardY = 237 + index * 162;
             rewardAge = 0;
             page = Field;
-            safe = Mathf.Max(safe, 0.6f);
-            Sound(15);
+            safe = 1;
+            levelRest = 6;
+            axisX = axisY = 0;
+            stick = false;
+            if (level == 6) { Sound(39); Tell(awaken[WeaponId()] + "   覚醒！"); }
+            else if (c < 24 && abilities[c] == 5) Sound(39);
+            else Sound(15);
             Fx(2, px, py, 0, 0, 85, 0xffdd66, 0.4f);
         }
 
@@ -84,6 +135,12 @@ namespace DeepRelic
             if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1) Sound(24);
             if (progress < 1) return;
             bag[kind]++;
+            int affinity = kind % 5;
+            if (mode != Mine && oreBuff[affinity] == 0)
+            {
+                oreBuff[affinity] = 1;
+                Tell(oreNames[kind] + "   " + oreSpells[affinity] + "を獲得");
+            }
             if (kind == 1) runIron++;
             else if (kind >= 15) { runCores++; rock[found] = 1; }
             else runOther++;
@@ -150,18 +207,12 @@ namespace DeepRelic
                 {
                     if (bossDead) { EnterCave(2); return; }
                     if (bossOut) return;
-                    if (floorKills >= quota)
+                    if (clock >= quota)
                     {
-                        if (floor % 5 == 0)
-                        {
-                            ClearField();
-                            portal = 0;
-                            Spawn(true);
-                        }
-                        else Finish(true);
+                        NextStage();
                         return;
                     }
-                    if (!offered && floorKills >= gateAt)
+                    if (!offered && (clock > 18 || (trainingRun && floorKills >= gateAt)))
                     {
                         offered = true;
                         if (floor == 1 || Roll(100) < 56)
@@ -176,14 +227,7 @@ namespace DeepRelic
             }
             spawn -= dt;
             if (spawn > 0) return;
-            int alive = 0;
-            for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0) alive++;
-            if (alive < (cave > 0 ? 4 : 12 + Mathf.Min(20, floor)))
-            {
-                Spawn(false);
-                if (floor >= 4 && cave == 0 && wave % 4 == 0) Spawn(false);
-            }
-            spawn = cave > 0 ? 3.3f : Mathf.Max(0.48f, 1.23f - floor * 0.050f);
+            Horde();
         }
 
         public void Tick(float dt)
@@ -212,12 +256,25 @@ namespace DeepRelic
                 layoutPage = -1;
             }
             if (hitStop > 0) { hitStop -= dt; return; }
+            if (endSlow > 0)
+            {
+                endSlow -= dt;
+                boardTime += dt * 0.24f;
+                for (int i = 0; i < effects.Length; i++)
+                {
+                    Effect f = effects[i];
+                    f.left -= dt * 0.24f;
+                    if (f.type == 1) { f.x += f.dx * dt * 0.24f; f.y += f.dy * dt * 0.24f; }
+                }
+                return;
+            }
+            levelRest -= dt;
             elapsed += dt;
-            if (cave == 0) Rockfall(dt);
+            if (cave == 0 && !bossDead) { sourceId = 31; Rockfall(dt); }
             if (hp <= 0) { Finish(false); return; }
             boardTime += dt;
             safe -= dt;
-            cool = Mathf.Max(0, cool - dt);
+            beamTime -= dt;
             hurt -= dt;
             reload -= dt;
             slash -= dt;
@@ -230,7 +287,7 @@ namespace DeepRelic
                 Effect f = effects[i];
                 if (f.left <= 0) continue;
                 f.left -= dt;
-                if (f.type == 3) continue;
+                if (f.type == 3 || f.type >= 10) continue;
                 f.x += f.dx * dt;
                 f.y += f.dy * dt;
             }
@@ -238,34 +295,32 @@ namespace DeepRelic
             float speed = (171 + abilities[10] * 17) * (mining < 0 ? 1 : 0.54f);
             moving = distance > 0.09f;
             float beforeX = px, beforeY = py;
-            bool evading = dash > 0;
-            if (evading)
-            {
-                dash -= dt;
-                Fx(1, px, py, 0, 0, 12, 0x69eeff, 0.19f);
-                px += dashX * dt * 652;
-                py += dashY * dt * 652;
-            }
-            else if (moving)
+            if (moving)
             {
                 px += axisX * dt * speed / Mathf.Max(1, distance);
                 py += axisY * dt * speed / Mathf.Max(1, distance);
                 if (Mathf.Abs(axisX) > 0.05f) face = axisX > 0 ? 1 : -1;
             }
-            px = Mathf.Clamp(px, 34, 398);
-            py = Mathf.Clamp(py, 149, 696);
-            Travel(px - beforeX, py - beforeY, dt, evading);
+            WalkMap();
+            px = Mathf.Clamp(px, cave > 0 ? 34 : -760, cave > 0 ? 398 : 1192);
+            py = Mathf.Clamp(py, cave > 0 ? 149 : -630, cave > 0 ? 696 : 1510);
+            Travel(px - beforeX, py - beforeY, dt);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);
             if (page != Field) return;
             float power = Attack() * (1 + 0.18f * abilities[6]);
+            IndexEnemies();
+            sourceId = WeaponId();
             if (reload <= 0 && cave != 3) Swing(power);
+            if (cave == 3) return;
+            ActiveFields(dt, power);
             for (int i = 0; i < 6; i++)
             {
                 recharge[i] -= dt;
-                if (abilities[i] == 0 || recharge[i] > 0) continue;
-                int t = Closest(px, py, i == 1 ? 95 + 7 * abilities[i] : (i == 5 ? 180 : 530));
-                if (t >= 0) Cast(i, abilities[i], power, t);
+                int id = SlotSkill(i);
+                if (id < 0 || abilities[id] == 0 || recharge[i] > 0) continue;
+                int t = Closest(px, py, id == 1 ? 95 + 7 * abilities[id] : (id == 5 ? 180 : 470));
+                if (t >= 0) Cast(id, abilities[id], power, t, i);
             }
             AdvanceShots(dt);
             for (int i = 0; i < enemies.Length; i++)
@@ -274,7 +329,8 @@ namespace DeepRelic
                 if (e.hp > 0) StepEnemy(e, i, dt);
             }
             if (hp <= 0) { Finish(cave == 2); return; }
-            if (xp >= needed) Offer();
+            Collect(dt);
+            if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0) Offer();
         }
     }
 }

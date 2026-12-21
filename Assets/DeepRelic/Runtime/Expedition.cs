@@ -8,7 +8,7 @@ namespace DeepRelic
     {
         public int version = 1;
         public int depth = 1;
-        public int weapon = 0;
+        public int weapon = 0, form = 0;
         public int portrait = 0;
         public int gold = 0;
         public int books = 0;
@@ -39,7 +39,7 @@ namespace DeepRelic
         public bool Valid()
         {
             if (portrait < 0 || portrait > 7) portrait = 0;
-            if (version != 1 || depth < 1 || depth > 1000000 || weapon < 0 || weapon > 2 || rings < 0 || rings > 3) return false;
+            if (version != 1 || depth < 1 || depth > 1000000 || weapon < 0 || weapon > 2 || form < 0 || form > 4 || rings < 0 || rings > 3) return false;
             if (ranks == null || copies == null || levels == null || ranks.Length != 8 || copies.Length != 8 || levels.Length != 8) return false;
             for (int i = 0; i < 8; i++)
             {
@@ -63,13 +63,16 @@ namespace DeepRelic
     {
         public float x, y, hp, maxHp, radius, speed, clock, flash, aimX, aimY, wind, dx, dy;
         public int kind, variant, pattern;
-        public bool boss, elite;
+        public bool boss, elite, captain;
+        public int breed, stage, plates;
+        public float chill, burn, venom, pulse, ward, arrival;
     }
 
     public sealed class Shot
     {
         public float x, y, dx, dy, age, power, radius;
         public bool hostile, shard;
+        public int source, style;
         public int passes, last;
     }
 
@@ -90,13 +93,13 @@ namespace DeepRelic
         public int page = Home, mode = Normal, floor = 1, selected = 0;
         public int[] soundQueue = new int[40];
         public int soundCount = 0;
-        public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 3;
+        public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 90;
         public int cave = 0, down = 0, floorKills = 0, quota = 0, phase = 0, target = -1;
         public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
         public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleRank = -1;
         public int record = 0, mining = -1, face = 1, pendingFloor = 1;
         public float time = 0, clock = 0, caveTime = 0, px = 216, py = 423, hp = 0, maximum = 0;
-        public float axisX = 0, axisY = 0, dashX = 0, dashY = -1, dash = 0, cool = 0;
+        public float axisX = 0, axisY = 0;
         public float reloadDuration = 0;
         public float spawn = 0, reload = 0, safe = 0, quake = 0, progress = 0, slash = 0, tilt = 0;
         public float chain = 0, toast = 0, portal = 0, walk = 0, strike = 0, hurt = 0, intro = 0;
@@ -104,12 +107,12 @@ namespace DeepRelic
         public bool moving = false, stick = false;
         public float stickX = 0, stickY = 0, returnX = 0, returnY = 0;
         public string notice = "";
-        public int[] abilities = new int[12];
+        public int[] abilities = new int[24];
         public float[] recharge = new float[6];
         public int[] cards = new int[3];
-        public Enemy[] enemies = new Enemy[48];
-        public Shot[] shots = new Shot[110];
-        public Effect[] effects = new Effect[130];
+        public Enemy[] enemies = new Enemy[240];
+        public Shot[] shots = new Shot[240];
+        public Effect[] effects = new Effect[300];
         public float[] veinsX = new float[7];
         public float[] veinsY = new float[7];
         public float[] respawn = new float[7];
@@ -120,8 +123,8 @@ namespace DeepRelic
         public string[] weapons = new string[] { "風切の刀", "月影の弓", "散弾銃" };
         public string[] parts = new string[] { "風切の刀", "月影の弓", "散弾銃", "星夜のフード", "守護の鎧", "革のベルト", "真鍮の手甲", "旅人の靴" };
         public string[] rarity = new string[] { "N", "R", "SR", "SSR", "SSR+1", "SSR+2", "SSR+3", "LR" };
-        public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生" };
-        public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復" };
+        public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生", "氷獄", "毒霧", "火炎放射", "旋回魔剣", "ブラックホール", "追尾ミサイル", "守護精霊", "反射レーザー", "雷神の槍", "地震", "分身", "巨大魔法陣" };
+        public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復", "周囲の敵を凍らせる", "毒の霧で継続ダメージ", "前方を炎で焼き払う", "魔剣が周囲を斬る", "敵を一点に引き寄せる", "敵を追って爆発する", "精霊が近くの敵を攻撃", "壁で反射する光線", "雷の槍が敵を貫く", "地面を揺らして敵を止める", "分身が追撃する", "陣の中の敵に連続攻撃" };
         public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
         public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度" };
 
@@ -278,7 +281,7 @@ namespace DeepRelic
             mining = -1;
             progress = 0;
             slash = 0;
-            dash = 0;
+            ClearTransients();
             quake = 0;
             danger = 0;
             hurt = 0;
@@ -295,10 +298,10 @@ namespace DeepRelic
             floor = Mathf.Clamp(depth, 1, save.depth);
             if (!carry)
             {
-                for (int i = 0; i < 12; i++) abilities[i] = 0;
+                ResetRun();
                 for (int i = 0; i < 6; i++) recharge[i] = 0;
                 xp = 0;
-                needed = 3;
+                needed = 90;
                 level = 1;
                 maximum = Health();
                 hp = maximum;
@@ -318,11 +321,11 @@ namespace DeepRelic
             for (int i = 0; i < bag.Length; i++) bag[i] = 0;
             px = 216;
             py = 440;
-            portal = chain = cool = reload = reloadDuration = walk = strike = toast = 0;
+            portal = chain = reload = reloadDuration = walk = strike = toast = 0;
             face = 1;
             success = bossOut = bossDead = offered = false;
             rewardSlot = -1;
-            quota = Mathf.Min(62, 23 + floor * 2);
+            ResetStage();
             gateAt = 4 + Roll(3);
             elapsed = boardTime = hitStop = 0;
             wave = 0;
@@ -330,20 +333,23 @@ namespace DeepRelic
             danger = 0;
             intro = 1.4f;
             pendingFloor = floor;
+            completed = 0;
             if (mode == Mine) { EnterCave(3); intro = 0; }
             else if (mode == Rush) Spawn(true);
-            else for (int i = 0; i < 5; i++) Spawn(false);
+            else for (int i = 0; i < 12; i++) Spawn(false);
             if (mode != Mine && mode != Rush) Sound(33);
             ResetMeters();
         }
 
         public void EnterCave(int kind)
         {
+            CollectAll();
             returnX = px;
             returnY = py;
             ClearField();
             portal = 0;
             cave = kind;
+            zoom = 1;
             caveTime = kind == 3 ? 300 : (kind == 2 ? 180 : 120);
             px = 216;
             py = 440;
@@ -363,8 +369,10 @@ namespace DeepRelic
         public void LeaveCave()
         {
             if (mode == Mine || cave == 2) { Finish(true); return; }
+            CollectAll();
             cave = 0;
             ClearField();
+            zoom = 0.80f;
             px = returnX;
             py = returnY;
             Sound(19);
@@ -374,6 +382,7 @@ namespace DeepRelic
         public void Finish(bool won)
         {
             if (page != Field && page != Retreat && page != Pause) return;
+            statsOpen = false;
             success = won;
             page = Result;
             stick = false;

@@ -39,7 +39,7 @@ namespace DeepRelic
             lastGold = runGold;
             lastXp = xp;
             lastLevel = level;
-            xpFill = 1f * xp / needed;
+            xpFill = Mathf.Min(1, 1f * xp / needed);
             trail = hp / maximum;
             moneyPulse = xpPulse = 0;
             rewardAge = 1;
@@ -60,7 +60,7 @@ namespace DeepRelic
             lastGold = runGold;
             lastLevel = level;
             lastXp = xp;
-            xpFill += (1f * xp / needed - xpFill) * Mathf.Min(1, dt * 14);
+            xpFill += (Mathf.Min(1, 1f * xp / needed) - xpFill) * Mathf.Min(1, dt * 14);
             moneyPulse = Mathf.Max(0, moneyPulse - dt);
             xpPulse = Mathf.Max(0, xpPulse - dt);
         }
@@ -82,6 +82,15 @@ namespace DeepRelic
                 cy = (page == Gear ? 280 : 406) + (cy - py - 24) * lobbyScale;
                 w *= lobbyScale;
                 h *= lobbyScale;
+            }
+            if (worldPass)
+            {
+                cx = ScreenX(cx);
+                cy = ScreenY(cy);
+                w *= zoom;
+                h *= zoom;
+                float ext = (Mathf.Abs(w) + Mathf.Abs(h)) * 0.55f;
+                if (cx < -ext || cx > 432 + ext || cy < -ext || cy > 820 + ext) return;
             }
             ink.Quad(sx, sy, sw, sh, cx, cy + uiSlide, w, h, angle, rgb, alpha * uiAlpha);
         }
@@ -134,8 +143,8 @@ namespace DeepRelic
             float t = Smooth(rewardAge / 0.4f);
             if (t < 1)
             {
-                float x = 80 + (px - 80) * t + 136 * t * (1 - t);
-                float y = rewardY + (py - rewardY) * t - 195 * t * (1 - t);
+                float x = 80 + (ScreenX(px) - 80) * t + 136 * t * (1 - t);
+                float y = rewardY + (ScreenY(py) - rewardY) * t - 195 * t * (1 - t);
                 float size = 84 - 65 * t;
                 Tile(35, x, y, 1.8f * size, 1.8f * size, Gold, 0.79f);
                 Tile(rewardIcon, x, y, size, size, White, 1 - t * t, 0.13f * Mathf.Sin(t * Mathf.PI));
@@ -143,11 +152,11 @@ namespace DeepRelic
             float p = Mathf.Clamp((rewardAge - 0.34f) / 0.51f, 0, 1);
             if (p <= 0) return;
             float ring = 48 + EaseOut(p) * 101;
-            Tile(36, px, py, ring, ring, Gold, (1 - p) * 0.62f);
+            Tile(36, ScreenX(px), ScreenY(py), ring, ring, Gold, (1 - p) * 0.62f);
             for (int i = 0; i < 8; i++)
             {
                 float a = i * Mathf.PI / 4 + p;
-                Tile(37, px + ring * 0.41f * Mathf.Cos(a), py + ring * 0.41f * Mathf.Sin(a),
+                Tile(37, ScreenX(px) + ring * 0.41f * Mathf.Cos(a), ScreenY(py) + ring * 0.41f * Mathf.Sin(a),
                     16, 22, i % 2 == 0 ? Gold : Aqua, Mathf.Sin(p * Mathf.PI), a);
             }
         }
@@ -155,8 +164,8 @@ namespace DeepRelic
         // These are visual pickups. The existing kill/mining logic owns the actual award.
         private void LootTrail(float x, float y, bool experience)
         {
-            Fx(4, x, y, 0, 0, 18, Gold, 0.55f);
-            if (experience) Fx(5, x, y, 0, 0, 8, Aqua, 0.45f);
+            Fx(4, ScreenX(x), ScreenY(y), 0, 0, 18, Gold, 0.55f);
+            if (experience) Fx(5, ScreenX(x), ScreenY(y), 0, 0, 8, Aqua, 0.45f);
         }
 
         private void DrawLoot(Effect f)
@@ -180,16 +189,16 @@ namespace DeepRelic
         }
 
         // Compact world-space overlay. HP has a short damage trail; the weapon
-        // bar refills from the actual shot's interval, independently of dodge.
+        // bar refills from the actual shot's interval.
         private void HeroMeters()
         {
             if (maximum <= 0) return;
-            float x = px - 23;
-            float y = py - 51;
+            float x = ScreenX(px) - 23;
+            float y = ScreenY(py) - 51 * zoom;
             if (save.shake)
             {
-                x += quake * Mathf.Cos(boardTime * 103);
-                y += quake * Mathf.Sin(boardTime * 147) * 0.73f;
+                x += zoom * quake * Mathf.Cos(boardTime * 103);
+                y += zoom * quake * Mathf.Sin(boardTime * 147) * 0.73f;
             }
             float life = Mathf.Clamp(hp / maximum, 0, 1);
             Rect(x, y, 46, 7, 0x07121c, 0.97f);
@@ -215,20 +224,6 @@ namespace DeepRelic
                 Tile(35, x, 52, 39, 30, Aqua, xpPulse * 2);
                 Tile(37, x, 52, 16, 16, White, xpPulse * 2);
             }
-        }
-
-        private void DodgeRing()
-        {
-            float f = Mathf.Clamp(1 - cool / 2.4f, 0, 1);
-            float angle = -Mathf.PI / 2;
-            for (int j = 0; j < 40 && j < f * 40; j++)
-            {
-                float next = Mathf.Min((j + 1) / 40f, f) * 2 * Mathf.PI - Mathf.PI / 2;
-                Line(368 + 36 * Mathf.Cos(angle), 759 + 36 * Mathf.Sin(angle),
-                    368 + 36 * Mathf.Cos(next), 759 + 36 * Mathf.Sin(next), 3, Aqua);
-                angle = next;
-            }
-            Tile(37, 368 + 36 * Mathf.Cos(angle), 759 + 36 * Mathf.Sin(angle), 16, 16, White);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace DeepRelic
             public int priority;
             public float started;
         }
-        private const int MaxSounds = 37;
+        private const int MaxSounds = 64;
         private readonly AudioClip[][] clips = new AudioClip[MaxSounds][];
         private readonly Entry[] entries = new Entry[MaxSounds];
         private readonly int[] lastTake = new int[MaxSounds];

@@ -302,8 +302,8 @@ namespace DeepRelic
             Rounded(53, y - 23, 326, 47, 12, Outline, 0.89f);
             Rounded(57, y - 19, 39, 39, 8, swatch[rank]);
             Rounded(59, y - 17, 35, 35, 7, Navy);
-            Tile(icons[item], 76, y, 37, 37);
-            Label(parts[item], 107, y - 9, 16, White, -1, 120);
+            WeaponIcon(WeaponId(), 76, y, 37);
+            Label(armNames[WeaponId()], 107, y - 9, 16, White, -1, 120);
             Label(rarity[rank] + "   Lv." + (save.levels[item] + 1), 107, y + 10, 13, swatch[rank], -1, 122);
             Label("攻撃 " + Attack(), 287, y, 17, Sun, 0, 107);
             if (merge || CanEnhance(item, Primary)) UpgradeMarker(354, y, merge);
@@ -412,7 +412,7 @@ namespace DeepRelic
             Label("遊び方", 216, 519, 18, Gold);
             Ornament(519, 51);
             Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
-            Label("赤い攻撃予告から回避で抜け出そう。", 216, 580, 15, White);
+            Label("経験値の結晶を集めて技を強化しよう。", 216, 580, 15, White);
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
             Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
             Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);

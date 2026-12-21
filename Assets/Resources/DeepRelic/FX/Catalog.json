@@ -48,7 +48,7 @@
     {
       "id": 3,
       "name": "tap",
-      "gain": 0.255,
+      "gain": 0.226,
       "gap": 0.045,
       "priority": 1,
       "pitch": 0.022,
@@ -111,7 +111,7 @@
     },
     {
       "id": 7,
-      "name": "dodge",
+      "name": "horde",
       "gain": 0.68,
       "gap": 0.085,
       "priority": 3,
@@ -170,8 +170,8 @@
     {
       "id": 10,
       "name": "enemy_hit",
-      "gain": 0.42,
-      "gap": 0.065,
+      "gain": 0.32,
+      "gap": 0.097,
       "priority": 1,
       "pitch": 0.12,
       "takes": [
@@ -199,28 +199,28 @@
       "takes": [
         {
           "start": 202880,
-          "length": 19200
+          "length": 27200
         }
       ]
     },
     {
       "id": 12,
       "name": "enemy_defeat",
-      "gain": 0.46,
-      "gap": 0.092,
+      "gain": 0.36,
+      "gap": 0.106,
       "priority": 2,
       "pitch": 0.11,
       "takes": [
-        {
-          "start": 222080,
-          "length": 8000
-        },
         {
           "start": 230080,
           "length": 8000
         },
         {
           "start": 238080,
+          "length": 8000
+        },
+        {
+          "start": 246080,
           "length": 8000
         }
       ]
@@ -234,11 +234,11 @@
       "pitch": 0.065,
       "takes": [
         {
-          "start": 246080,
+          "start": 254080,
           "length": 12480
         },
         {
-          "start": 258560,
+          "start": 266560,
           "length": 12480
         }
       ]
@@ -252,11 +252,11 @@
       "pitch": 0.024,
       "takes": [
         {
-          "start": 271040,
+          "start": 279040,
           "length": 6400
         },
         {
-          "start": 277440,
+          "start": 285440,
           "length": 6400
         }
       ]
@@ -270,7 +270,7 @@
       "pitch": 0.02,
       "takes": [
         {
-          "start": 283840,
+          "start": 291840,
           "length": 10880
         }
       ]
@@ -284,7 +284,7 @@
       "pitch": 0.008,
       "takes": [
         {
-          "start": 294720,
+          "start": 302720,
           "length": 25600
         }
       ]
@@ -298,7 +298,7 @@
       "pitch": 0.008,
       "takes": [
         {
-          "start": 320320,
+          "start": 328320,
           "length": 20800
         }
       ]
@@ -312,7 +312,7 @@
       "pitch": 0.025,
       "takes": [
         {
-          "start": 341120,
+          "start": 349120,
           "length": 18240
         }
       ]
@@ -326,7 +326,7 @@
       "pitch": 0.025,
       "takes": [
         {
-          "start": 359360,
+          "start": 367360,
           "length": 16640
         }
       ]
@@ -340,7 +340,7 @@
       "pitch": 0.02,
       "takes": [
         {
-          "start": 376000,
+          "start": 384000,
           "length": 25280
         }
       ]
@@ -354,11 +354,11 @@
       "pitch": 0.045,
       "takes": [
         {
-          "start": 401280,
+          "start": 409280,
           "length": 15040
         },
         {
-          "start": 416320,
+          "start": 424320,
           "length": 15040
         }
       ]
@@ -372,11 +372,11 @@
       "pitch": 0.035,
       "takes": [
         {
-          "start": 431360,
+          "start": 439360,
           "length": 13760
         },
         {
-          "start": 445120,
+          "start": 453120,
           "length": 13760
         }
       ]
@@ -390,7 +390,7 @@
       "pitch": 0.025,
       "takes": [
         {
-          "start": 458880,
+          "start": 466880,
           "length": 18240
         }
       ]
@@ -404,15 +404,15 @@
       "pitch": 0.12,
       "takes": [
         {
-          "start": 477120,
+          "start": 485120,
           "length": 6400
         },
         {
-          "start": 483520,
+          "start": 491520,
           "length": 6400
         },
         {
-          "start": 489920,
+          "start": 497920,
           "length": 6400
         }
       ]
@@ -426,7 +426,7 @@
       "pitch": 0.07,
       "takes": [
         {
-          "start": 496320,
+          "start": 504320,
           "length": 13760
         }
       ]
@@ -440,7 +440,7 @@
       "pitch": 0.07,
       "takes": [
         {
-          "start": 510080,
+          "start": 518080,
           "length": 9600
         }
       ]
@@ -454,11 +454,11 @@
       "pitch": 0.06,
       "takes": [
         {
-          "start": 519680,
+          "start": 527680,
           "length": 9600
         },
         {
-          "start": 529280,
+          "start": 537280,
           "length": 9600
         }
       ]
@@ -472,7 +472,7 @@
       "pitch": 0.06,
       "takes": [
         {
-          "start": 538880,
+          "start": 546880,
           "length": 9920
         }
       ]
@@ -486,7 +486,7 @@
       "pitch": 0.055,
       "takes": [
         {
-          "start": 548800,
+          "start": 556800,
           "length": 12800
         }
       ]
@@ -500,7 +500,7 @@
       "pitch": 0.05,
       "takes": [
         {
-          "start": 561600,
+          "start": 569600,
           "length": 13120
         }
       ]
@@ -514,11 +514,11 @@
       "pitch": 0.055,
       "takes": [
         {
-          "start": 574720,
+          "start": 582720,
           "length": 10880
         },
         {
-          "start": 585600,
+          "start": 593600,
           "length": 10880
         }
       ]
@@ -532,7 +532,7 @@
       "pitch": 0.02,
       "takes": [
         {
-          "start": 596480,
+          "start": 604480,
           "length": 21120
         }
       ]
@@ -546,7 +546,7 @@
       "pitch": 0.025,
       "takes": [
         {
-          "start": 617600,
+          "start": 625600,
           "length": 14400
         }
       ]
@@ -560,11 +560,11 @@
       "pitch": 0.08,
       "takes": [
         {
-          "start": 632000,
+          "start": 640000,
           "length": 8000
         },
         {
-          "start": 640000,
+          "start": 648000,
           "length": 8000
         }
       ]
@@ -578,7 +578,7 @@
       "pitch": 0.07,
       "takes": [
         {
-          "start": 648000,
+          "start": 656000,
           "length": 12800
         }
       ]
@@ -592,8 +592,352 @@
       "pitch": 0.035,
       "takes": [
         {
-          "start": 660800,
+          "start": 668800,
           "length": 13440
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "crystal",
+      "gain": 0.235,
+      "gap": 0.062,
+      "priority": 1,
+      "pitch": 0.058,
+      "takes": [
+        {
+          "start": 682240,
+          "length": 3616
+        },
+        {
+          "start": 685856,
+          "length": 3616
+        },
+        {
+          "start": 689472,
+          "length": 3616
+        },
+        {
+          "start": 693088,
+          "length": 3616
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "magnet",
+      "gain": 0.55,
+      "gap": 0.35,
+      "priority": 4,
+      "pitch": 0.018,
+      "takes": [
+        {
+          "start": 696704,
+          "length": 15360
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "awaken",
+      "gain": 0.77,
+      "gap": 0.31,
+      "priority": 6,
+      "pitch": 0.016,
+      "takes": [
+        {
+          "start": 712064,
+          "length": 26880
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "combo",
+      "gain": 0.51,
+      "gap": 0.36,
+      "priority": 4,
+      "pitch": 0.05,
+      "takes": [
+        {
+          "start": 738944,
+          "length": 12160
+        },
+        {
+          "start": 751104,
+          "length": 12160
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "boss_charge",
+      "gain": 0.53,
+      "gap": 0.21,
+      "priority": 4,
+      "pitch": 0.03,
+      "takes": [
+        {
+          "start": 763264,
+          "length": 9600
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "armor_break",
+      "gain": 0.69,
+      "gap": 0.15,
+      "priority": 5,
+      "pitch": 0.04,
+      "takes": [
+        {
+          "start": 772864,
+          "length": 14720
+        },
+        {
+          "start": 787584,
+          "length": 14720
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "ice",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 802304,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "poison",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 816704,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "flame",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 831104,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "orbit",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 845504,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "gravity",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 859904,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "missile",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 874304,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "spirit",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 888704,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "reflection",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 903104,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "spear",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 917504,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "quake",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 931904,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "clone",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 946304,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "sigil",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 960704,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "twins",
+      "gain": 0.43,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 975104,
+          "length": 8320
+        },
+        {
+          "start": 983424,
+          "length": 8320
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "greatsword",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 991744,
+          "length": 14400
+        },
+        {
+          "start": 1006144,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "staff",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1020544,
+          "length": 14400
+        },
+        {
+          "start": 1034944,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "beam",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1049344,
+          "length": 14400
+        },
+        {
+          "start": 1063744,
+          "length": 14400
         }
       ]
     }

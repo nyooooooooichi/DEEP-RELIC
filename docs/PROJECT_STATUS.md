@@ -22,9 +22,11 @@ The armory lists slot groups in body order, with descending rarity within each g
 
 All five main tabs share the bottom navigation. The workshop links to the ore catalog from its header. Backdrop taps dismiss purchase, idle reward and retreat confirmations without activating underlying controls. The upper backdrop also closes armory details and the rarity guide.
 
-Skill cards preview cast intervals or bonuses and show the corresponding evolution partner. Six distinct attack effects and readiness meters share combat timing. Home links to the equipped weapon. The workshop offers eight direct item selectors and links its reward preview to the matching equipment type. Opening a preview never equips or consumes a duplicate. The results screen shows the item and player XP progress.
+Skill cards preview cast intervals or bonuses and show the corresponding evolution partner. There are 18 active techniques with six slots, six support abilities and five skill combinations. Home links to the equipped weapon. The workshop offers eight direct item selectors and links its reward preview to the matching equipment type. Opening a preview never equips or consumes a duplicate. The results screen shows the item and player XP progress.
 
-The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
+Combat uses a scrolling mine, nearby collision queries and timed waves. Move to collect XP and avoid attacks. Only captains and guardians telegraph in red. Four alternate weapon forms share the equipped item's stats and all seven weapons awaken at expedition level six. The original images and music remain in place. The replacement effects bank contains 90 takes for 58 events.
+
+The updated rules and draw-command tests passed on .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints
 

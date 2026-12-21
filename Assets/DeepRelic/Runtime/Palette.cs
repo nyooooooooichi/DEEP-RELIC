@@ -113,7 +113,14 @@ namespace DeepRelic
             for (int i = 0; i < s.Length; i++)
             {
                 int ix = Glyphs.Characters.IndexOf(s[i]);
-                if (ix < 0) ix = 0;
+                if (ix < 0)
+                {
+                    int ext = Glyphs.Extra.IndexOf(s[i]);
+                    if (ext >= 0) UiQuad(ext % 42 * 48 + 0.5f, 2048.5f + Mathf.FloorToInt(ext / 42f) * 48,
+                        47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                    x += size;
+                    continue;
+                }
                 float adv = Glyphs.Advance[ix] * 0.01f * size;
                 if (ix != 0) UiQuad(ix % 42 * 48 + 0.5f, 1060.5f + Mathf.FloorToInt(ix / 42f) * 48,
                     47, 47, x + offsetX + adv / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);

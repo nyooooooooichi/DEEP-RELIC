@@ -9,7 +9,7 @@ namespace DeepRelic
             OpenSettings = 108, ChangeSound = 109, ChangeShake = 110, Upgrade = 111,
             Merge = 112, Slot = 120, Craft = 130, PlayMode = 140, SelectCard = 150,
             Stop = 160, Resume = 161, GiveUp = 162, Leave = 163, Continue = 164,
-            Visit = 165, RollAway = 166, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
+            Visit = 165, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
         public int holding = -1;
         private int floorPointer = -1;
         private float floorStartX = 0, floorStartY = 0;
@@ -86,12 +86,12 @@ namespace DeepRelic
             if (pointer == holding || pointer == floorPointer) Up(pointer);
         }
 
-        // Gestures are owned by one pointer. A second finger can dodge without stealing it.
+        // Gestures are owned by one pointer.
         public void Down(int pointer, float x, float y)
         {
             if (launching) { LoadingTap(x, y); return; }
             if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
-            if (page == Gear && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
+            if (page == Gear && !formsOpen && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
             {
                 if (menuAction >= 0 || pressTime > 0.08f || swipingRack) return;
                 rackPointer = pointer;
@@ -224,6 +224,8 @@ namespace DeepRelic
         {
             CancelPress();
             if (launching) return;
+            if (page == Gear && formsOpen) { formsOpen = false; return; }
+            if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
             if (page == Workshop && smithItem >= 0) { SmithAction(CloseFind); return; }
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
@@ -242,6 +244,8 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if (action == ToggleStats) { statsOpen = !statsOpen; return; }
+            if (page == Gear && FormAction(action)) return;
             if (page == Workshop && (smithItem >= 0 || action == OpenChest ||
                 (action >= Craft && action < Craft + 3) || (action >= SmithSlot && action < SmithSlot + 8)))
             {
@@ -324,7 +328,7 @@ namespace DeepRelic
                 if (cave > 0) LeaveCave();
                 else if (portal > 0) EnterCave(1);
             }
-            if (action == RollAway) Dodge();
+
             if (action == Catalog)
             {
                 catalogFromRecords = page == Records;

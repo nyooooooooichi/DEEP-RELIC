@@ -18,33 +18,31 @@ namespace DeepRelic
         private float[] gripV = new float[] { 0.746f, 0.457f, 0.592f, 0.700f };
         private float[] gripRotation = new float[] { 0.79f, 2.73f, 0.13f, 1.067f };
 
-        public float strideWeight = 0, forwardLean = 0, evadeTime = 0;
+        public float strideWeight = 0, forwardLean = 0;
         private float aimTime = 0;
         private const float Cycle = 6.2831853f;
 
         private void ResetMotion()
         {
-            walk = strideWeight = forwardLean = evadeTime = 0;
+            walk = strideWeight = forwardLean = 0;
             strike = aimTime = 0;
             moving = false;
         }
 
-        private void Travel(float dx, float dy, float dt, bool evading)
+        private void Travel(float dx, float dy, float dt)
         {
-            float distance = evading ? 0 : Dist(0, 0, dx, dy);
+            float distance = Dist(0, 0, dx, dy);
             float intensity = Mathf.Min(1, distance / (dt * 135));
             strideWeight += Mathf.Clamp(intensity - strideWeight, -dt * 10, dt * 12);
             forwardLean += Mathf.Clamp(Mathf.Clamp(dx / (dt * 145), -1, 1) - forwardLean, -dt * 12, dt * 12);
-            // One pair of steps per 72 design units. A wall or a dodge contributes no stride.
+            // One pair of steps per 72 design units. Pushing against a wall contributes no stride.
             float direction = dx * VisualSide() < -Mathf.Abs(dy) * 0.5f ? -1 : 1;
             if (distance > 0) walk = (walk + Cycle + direction * distance * (Cycle / 72)) % Cycle;
             aimTime = Mathf.Max(0, aimTime - dt);
-            evadeTime = Mathf.Max(0, evadeTime - dt);
         }
 
         private int VisualSide()
         {
-            if (dash > 0 && Mathf.Abs(dashX) > 0.12f) return dashX > 0 ? 1 : -1;
             if ((strike > 0 || aimTime > 0) && mining < 0) return Mathf.Cos(tilt) >= 0 ? 1 : -1;
             return face;
         }
@@ -106,7 +104,7 @@ namespace DeepRelic
             bool display = lobby || demo;
             bool digging = demo ? idleDigging : !lobby && mining >= 0;
             float impact = display ? 0 : Mathf.Clamp(hurt * 5, 0, 1);
-            float tuck = display ? 0 : Mathf.Sin(Mathf.PI * Mathf.Clamp(evadeTime / 0.24f, 0, 1));
+            float tuck = impact * 0.28f;
             float pace = demo ? (digging ? 0 : 1) : lobby ? 0 : strideWeight * (1 - tuck);
             float action = display ? 0 : Mathf.Clamp(strike / 0.15f, 0, 1);
             float aim = action * action * (3 - 2 * action);
@@ -147,7 +145,8 @@ namespace DeepRelic
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);
 
-            Attach(digging ? 3 : save.weapon, side, handX, handY, angle);
+            if (!digging && save.form > 0) RelicWeapon(side, handX, handY, angle);
+            else Attach(digging ? 3 : save.weapon, side, handX, handY, angle);
             Part(5, side, handX, handY, 11.7f, 10.4f, angle + 0.24f, front);
 
             Part(2, side, neckX + 1, rootY - 0.8f, 25.5f, 13.6f, lean * 0.5f, front);
@@ -173,7 +172,7 @@ namespace DeepRelic
                 Tile(39, px, py, 194, 189, 0x3ddcfe, 1 - t, tilt - 0.74f + t * 1.65f);
                 Tile(39, px, py, 171, 164, 0xf7fff6, 1 - t, tilt - 0.49f + t * 1.41f);
             }
-            if (strike > 0 && save.weapon > 0)
+            if (strike > 0 && WeaponId() > 0)
                 Tile(37, px + 31 * Mathf.Cos(tilt), py + 31 * Mathf.Sin(tilt), 24, 24, Gold, strike * 5);
         }
     }

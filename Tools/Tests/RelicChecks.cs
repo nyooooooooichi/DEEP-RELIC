@@ -12,7 +12,7 @@ public class RelicChecks : IRelicInk
     public void Quad(float sx, float sy, float sw, float sh, float x, float y,
         float w, float h, float radians, int color, float alpha)
     {
-        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 && sy + sh <= 2048))
+        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 && sy + sh <= 2192))
             throw new Exception("UV outside atlas");
         if (float.IsNaN(x + y + w + h + radians + alpha) || float.IsInfinity(x + y + w + h + radians + alpha))
             throw new Exception("Non-finite geometry");
@@ -76,9 +76,9 @@ public class RelicChecks : IRelicInk
         g.Drag(1, 135, 690);
         g.Down(2, 365, 763);
         g.Up(2);
-        Verify(g.stick && g.holding == 1 && g.dash > 0, "multi-touch dodge");
+        Verify(g.stick && g.holding == 1, "second finger does not steal movement");
         Step(g, 12);
-        Verify(g.px > 302, "move with dash");
+        Verify(g.px > 230 && g.px < 253, "ordinary movement only");
         g.Up(1);
         Verify(!g.stick && g.axisX == 0, "release");
         Tap(g, 392, 50);
@@ -171,7 +171,7 @@ public class RelicChecks : IRelicInk
             Verify(g.page == Expedition.Choice && g.cards[0] == id && g.cards[1] != g.cards[2], "guaranteed evolution");
             g.Pick(0);
             Verify(g.page == Expedition.Choice, "accidental tap rejected");
-            Step(g, 18);
+            Step(g, 60);
             Tap(g, 216, 242);
             Verify(g.abilities[id] == 5, "red Lv5");
             Step(g, 60);
@@ -200,7 +200,7 @@ public class RelicChecks : IRelicInk
         g.Finish(true);
         Verify(g.save.gold == gold, "single payout");
         g.Begin(Expedition.Normal, 1, false);
-        g.floorKills = g.gateAt;
+        g.clock = 19;
         Step(g, 1);
         Verify(g.portal > 0, "first cave");
         Tap(g, 216, 759);
@@ -217,12 +217,13 @@ public class RelicChecks : IRelicInk
 
     private static void Runs()
     {
-        for (int w = 0; w < 3; w++)
+        for (int w = 0; w < 7; w++)
         {
             Expedition g = Start();
-            g.save.weapon = w;
+            g.save.weapon = w < 3 ? w : 0;
+            g.save.form = w < 3 ? 0 : w - 2;
             g.Begin(Expedition.Normal, 1, false);
-            for (int t = 0; t < 7200 && g.page != Expedition.Result; t++)
+            for (int t = 0; t < 7200 && g.floor == 1 && g.page != Expedition.Result; t++)
             {
                 g.axisX = (float)Math.Cos(t * 0.016);
                 g.axisY = (float)Math.Sin(t * 0.016);
@@ -230,9 +231,9 @@ public class RelicChecks : IRelicInk
                 if (g.page == Expedition.Choice) g.Pick(0);
                 if (t % 6 == 0) Draw(g);
             }
-            Verify(g.success && g.save.depth == 2 && g.save.keys == 1 && g.save.playerLv >= 2, "clear B1 weapon " + w);
+            Verify(g.page == Expedition.Field && g.save.depth == 2 && g.save.keys == 1 && g.level >= 2, "clear B1 weapon " + w);
             int lv = g.level;
-            Tap(g, 216, 679);
+            Step(g, 1);
             Verify(g.page == Expedition.Field && g.floor == 2 && g.level == lv, "carry over");
         }
 
@@ -241,7 +242,7 @@ public class RelicChecks : IRelicInk
         for (int f = 5; f <= 30; f += 5)
         {
             x.Begin(0, f, false);
-            x.floorKills = x.quota;
+            x.clock = x.quota;
             Step(x, 1);
             Draw(x);
             Verify(x.bossOut && x.enemies[0].pattern == f / 5 - 1 && x.enemies[0].kind == (f % 10 == 0 ? 9 : 8), "boss type");
@@ -250,12 +251,12 @@ public class RelicChecks : IRelicInk
             x.enemies[0].y = x.py;
             x.reload = 0;
             Step(x, 10);
-            Step(x, 18);
+            Step(x, 57);
             if (x.page == Expedition.Choice) x.Pick(0);
             Step(x, 12);
             Verify(x.cave == 2 && x.rock[6] >= 15, "boss cave");
             x.py = 352;
-            Step(x, 126);
+            Step(x, 154);
             Verify(x.runCores == 1 && x.rock[6] < 15, "core mined once");
             x.LeaveCave();
             Verify(x.success && x.save.depth >= f + 1, "cleared");
@@ -270,7 +271,8 @@ public class RelicChecks : IRelicInk
         }
         Verify(x.success && x.page == Expedition.Result, "rush ends");
         x.Begin(Expedition.Hard, 1, false);
-        x.floorKills = x.quota;
+        x.trainingRun = true;
+        x.clock = x.quota;
         Step(x, 1);
         Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] >= 2, "hard rewards");
     }
@@ -337,7 +339,7 @@ public class RelicChecks : IRelicInk
         for (int t = 0; t < 240; t++)
         {
             g.axisX = t < 60 ? 1 : t < 180 ? -1 : 0.65f;
-            if (t == 87) g.Dodge();
+
             if (t == 201) g.hurt = 0.25f;
             Step(g, 1);
             if (t == 20 || t == 120) { g.tilt = t == 20 ? 0.38f : -2.8f; g.strike = 0.15f; }
@@ -354,7 +356,7 @@ public class RelicChecks : IRelicInk
         }
         Verify(attached, "all three grips stay on the hand in both directions");
         Verify(sameBody, "shared animation across 720 weapon samples");
-        g.px = 398;
+        g.px = 1192;
         g.axisX = 1;
         float atWall = g.walk;
         Step(g, 16);
@@ -362,9 +364,8 @@ public class RelicChecks : IRelicInk
         g.axisX = -1;
         Step(g, 12);
         float beforeDash = g.walk;
-        g.Dodge();
         Step(g, 4);
-        Verify(g.evadeTime > 0 && g.walk == beforeDash, "dodge tucks without extra steps");
+        Verify(g.walk != beforeDash, "stride tracks actual motion");
         Pose dodge = new Pose();
         g.Paint(dodge);
         g.PauseGame();
@@ -373,7 +374,7 @@ public class RelicChecks : IRelicInk
         g.Paint(frozen);
         Verify(dodge.Matches(frozen), "pause freezes whole body");
         g.Begin(Expedition.Mine, 1, false);
-        Verify(g.walk == 0 && g.evadeTime == 0 && g.strideWeight == 0, "no stale motion after transition");
+        Verify(g.walk == 0 && g.strideWeight == 0, "no stale motion after transition");
         g.py = 352;
         Step(g, 20);
         Pose tool = new Pose();
@@ -530,12 +531,12 @@ public class RelicChecks : IRelicInk
         Verify(start > mid && mid > g.hotY[0] && g.hotY[0] == 17, "menu and touch target ease into position");
         g.Back();
         Tap(g, 207, 667);
-        g.Dodge();
         for (int i = 0; i < 42; i++) { Step(g, 1); Draw(g); }
-        Verify(g.page == Expedition.Field && g.cool > 0, "dodge animation keeps combat active");
-        for (int t = 0; t < 1800 && g.page == Expedition.Field; t++) Step(g, 1);
+        Verify(g.page == Expedition.Field && g.hitCount == 1, "only pause is interactive before portal");
+        g.trainingRun = true;
+        for (int t = 0; t < 2170 && g.page == Expedition.Field; t++) Step(g, 1);
         Verify(g.page == Expedition.Choice, "real kills lead to cards");
-        for (int i = 0; i < 36; i++) { Step(g, 1); Draw(g); }
+        for (int i = 0; i < 70; i++) { Step(g, 1); Draw(g); }
         Verify(g.hitCount == 3 && g.hotY[0] == 180 && g.hotY[2] == 504 && g.hotH[2] == 147, "staggered cards and hit zones settle together");
         int id = g.cards[1];
         Tap(g, 215, 425);
@@ -551,11 +552,10 @@ public class RelicChecks : IRelicInk
     {
         Expedition g = FirstTrip();
         Verify(g.page == Expedition.Field && g.floor == 1 && g.openingLesson && g.hitCount == 1, "fresh save goes to B1");
-        g.Dodge();
         g.Down(2, 87, 540);
         g.Drag(2, 88, 541);
         Step(g, 900);
-        Verify(g.openingLesson && g.hp == g.maximum && g.elapsed == 0 && g.dash == 0, "hold until intentional movement");
+        Verify(g.openingLesson && g.hp == g.maximum && g.elapsed == 0, "hold until intentional movement");
         g.PauseGame();
         Verify(!g.stick && g.openingLesson, "app suspension clears the pointer");
         g.Down(4, 90, 540);
@@ -613,8 +613,8 @@ public class RelicChecks : IRelicInk
             Verify(Heard(g, w == 0 ? 1 : w == 1 ? 2 : 8), "weapon specific SFX");
             Step(g, 10);
             Verify(Heard(g, 10) || Heard(g, 34), "independent impact SFX");
-            g.ClearSounds(); g.Dodge();
-            Verify(Heard(g, 7), "dodge sound");
+            g.ClearSounds(); g.Down(3, 365, 763); g.Up(3);
+            Verify(!Heard(g, 7), "old dodge hotspot silent");
             g.ClearSounds(); g.EnterCave(1);
             Verify(Heard(g, 18), "cave entry sound");
             g.ClearSounds(); g.px = g.veinsX[0]; g.py = g.veinsY[0];
@@ -662,16 +662,16 @@ public class RelicChecks : IRelicInk
         MeterProbe p = new MeterProbe(); g.Paint(p);
         Verify(p.hpBars == 1 && p.weaponBars == 1 && Near(p.hpW, 22) && Near(p.weaponW, 22),
             "one small HP bar and one half-filled cooldown");
-        Verify(Near(p.hpX, g.px - 11) && Near(p.hpY, g.py - 47.5f) &&
-            Near(p.weaponX, p.hpX) && Near(p.weaponY, g.py - 39.75f), "bars stacked above head");
+        Verify(Near(p.hpX, g.px - 11) && Near(p.hpY, g.ScreenY(g.py) - 51 * g.zoom + 3.5f) &&
+            Near(p.weaponX, p.hpX) && Near(p.weaponY, g.ScreenY(g.py) - 51 * g.zoom + 11.25f), "bars stacked above head");
         g.px = 34; g.py = 149; g.hp = g.maximum * .2f; g.reload = -1;
         p = new MeterProbe(); g.Paint(p);
         Verify(p.hpColor == 0xff535b && Near(p.hpW, 8.8f) && Near(p.weaponW, 44), "low HP and ready weapon");
-        Verify(p.hpY > 92 && p.hpX - p.hpW / 2 > 0 && Near(p.weaponX, g.px), "top corner remains visible");
+        Verify(p.hpY > 92 && p.hpX - p.hpW / 2 > 0 && Near(p.weaponX, g.ScreenX(g.px)), "top corner remains visible");
         g.save.shake = true; g.quake = 9; g.boardTime = .023f;
         p = new MeterProbe(); g.Paint(p);
-        Verify(Near(p.weaponX, g.px + g.quake * Calc.Cos(g.boardTime * 103)) &&
-            Near(p.hpY, g.py - 47.5f + g.quake * Calc.Sin(g.boardTime * 147) * .73f), "meters follow world-space shake");
+        Verify(Near(p.weaponX, g.ScreenX(g.px) + g.zoom * g.quake * Calc.Cos(g.boardTime * 103)) &&
+            Near(p.hpY, g.ScreenY(g.py) - 51 * g.zoom + 3.5f + g.zoom * g.quake * Calc.Sin(g.boardTime * 147) * .73f), "meters follow world-space shake");
         g.save.shake = false;
         for (int w = 0; w < 3; w++)
         {
@@ -1194,8 +1194,61 @@ public class RelicChecks : IRelicInk
         Verify(g.seed == seed && g.save.copies[reward] == amount && g.save.keys == 2, "result animation does not duplicate loot");
     }
 
+    private static void CombatPacing()
+    {
+        Expedition g = Start();
+        g.save.depth = 4;
+        g.Begin(0, 4, false);
+        foreach (Enemy enemy in g.enemies) enemy.hp = 0;
+        g.spawn = 30;
+        Enemy captain = g.enemies[0];
+        captain.elite = captain.captain = true;
+        captain.x = g.px + 48;
+        captain.y = g.py;
+        captain.hp = captain.maxHp = 1;
+        Step(g, 1);
+        Verify(g.down == 1 && g.xp == 0, "XP waits for collection");
+        Step(g, 30);
+        Verify(g.level == 1 && g.xp == 50 && g.needed == 90 && g.magnet > 0, "single gold gem and magnet");
+        g.xp += 146;
+        Step(g, 1);
+        Verify(g.page == Expedition.Choice && g.needed == 106 && g.xp == 106, "carry excess XP");
+        Step(g, 60);
+        g.Pick(0);
+        Step(g, 330);
+        Verify(g.level == 2 && g.page == Expedition.Field, "breathing room after a big drop");
+        Step(g, 45);
+        Verify(g.level == 3 && g.page == Expedition.Choice && g.xp == 0, "banked XP eventually awarded");
+        Verify(g.RequiredXP() == 700, "persistent advancement adjusted for larger hordes");
+        for (int start = 0; start < 24; start += 6)
+        {
+            if (start == 6) continue;
+            g.Begin(0, 1, false);
+            for (int i = 0; i < 6; i++) { g.slots[i] = start + i; g.abilities[start + i] = 5; }
+            g.enemies[0].x = g.px + 58;
+            g.enemies[0].y = g.py;
+            g.enemies[0].hp = g.enemies[0].maxHp = 100000;
+            Step(g, 1);
+            for (int i = 0; i < 6; i++) Verify(g.recharge[i] > 0, "skill cast " + (start + i));
+            for (int i = 0; i < 95; i++) { Draw(g); Step(g, 1); }
+        }
+        g.Begin(0, 1, false);
+        g.reload = 99;
+        g.safe = 99;
+        g.clock = 22;
+        g.spawn = 0;
+        Step(g, 2);
+        int count = 0;
+        foreach (Enemy enemy in g.enemies) if (enemy.hp > 0 && enemy.captain) count++;
+        Verify(count == 1, "one mid-boss per floor");
+        g.axisX = 1;
+        Step(g, 220);
+        Verify(g.px > 432 && g.ScreenX(g.px) == 216, "camera follows movement outside the original arena");
+    }
+
     public static void Main()
     {
+        CombatPacing();
         WorkshopAndSkills();
         ScoreRouting();
         HomeLayout();

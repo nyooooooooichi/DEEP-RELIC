@@ -9,20 +9,23 @@ namespace DeepRelic
             int tone = (Mathf.FloorToInt((floor - 1) / 5f) + 1) % 6;
             if (cave > 0 || tone != 1)
                 Rect(0, 0, 432, 820, cave > 0 ? (cave == 2 ? 0x691060 : 0x007b8b) : elements[tone], 0.16f);
+            worldPass = true;
+            Ground();
+            FieldArt();
             if (save.shake)
             {
                 offsetX = quake * Mathf.Cos(boardTime * 103);
                 offsetY = quake * Mathf.Sin(boardTime * 147) * 0.73f;
             }
             for (int i = 0; i < effects.Length; i++)
-                if (effects[i].left > 0 && effects[i].type >= Impact) Shockwave(effects[i]);
+                if (effects[i].left > 0 && effects[i].type >= Impact && effects[i].type < 10) Shockwave(effects[i]);
             if (cave > 0) Deposits();
             if (danger > 0)
             {
                 float t = 1 - danger / 1.18f;
-                Tile(34, dangerX, dangerY, 114, 114, 0xff2c32, 0.32f);
-                Tile(34, dangerX, dangerY, 114 * t, 114 * t, 0xff4218, 0.46f);
-                Tile(36, dangerX, dangerY, 118, 118, 0xff6044);
+                Tile(34, dangerX, dangerY, 114, 114, 0xffb538, 0.22f);
+                Tile(34, dangerX, dangerY, 114 * t, 114 * t, 0xffb732, 0.31f);
+                Tile(36, dangerX, dangerY, 118, 118, 0xffc353);
                 GlowText("!", dangerX, dangerY - 49, 24, Gold);
             }
             int boss = -1;
@@ -31,7 +34,7 @@ namespace DeepRelic
                 Enemy e = enemies[i];
                 if (e.hp <= 0) continue;
                 if (e.boss) boss = i;
-                if (e.wind <= 0) continue;
+                if (e.wind <= 0 || (!e.boss && !e.captain)) continue;
                 bool charge = e.kind == 7 || e.kind == 8;
                 float d = Mathf.Max(1, Dist(e.x, e.y, e.aimX, e.aimY));
                 float len = charge ? (e.boss ? 200 : 150) : d;
@@ -41,7 +44,7 @@ namespace DeepRelic
                 Line(e.x, e.y, endX, endY, 2, 0xff8860, 0.94f);
                 Tile(36, endX, endY, charge ? 30 : 17, charge ? 30 : 17, Coral);
             }
-            for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0) Monster(enemies[i], i);
+            for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0 && Visible(enemies[i].x, enemies[i].y, 99)) Monster(enemies[i], i);
             Hero();
             // Keep the name outside both the character silhouette and the deposit.
             if (mining >= 0)
@@ -55,7 +58,15 @@ namespace DeepRelic
             for (int i = 0; i < shots.Length; i++)
             {
                 Shot b = shots[i];
-                if (b.age <= 0) continue;
+                if (b.age <= 0 || !Visible(b.x, b.y, 50)) continue;
+                if (b.style > 0)
+                {
+                    int toneB = b.style == 3 ? 0xca72ff : b.style == 4 ? 0xff6b28 : Gold;
+                    Line(b.x - b.dx * 0.065f, b.y - b.dy * 0.065f, b.x, b.y, 4, toneB, 0.72f);
+                    Tile(35, b.x, b.y, 38, 38, toneB);
+                    Tile(37, b.x, b.y, 18, 18, White);
+                    continue;
+                }
                 if (b.shard)
                 {
                     float angle = Mathf.Atan2(b.dy, b.dx) + Mathf.PI * 0.25f;
@@ -65,14 +76,19 @@ namespace DeepRelic
                     Tile(32, b.x, b.y, 6, 6, White, 1, angle);
                     continue;
                 }
-                int c = b.hostile ? 0xff403b : save.weapon == 2 ? 0xffbf45 : 0x46eeff;
+                int c = b.hostile ? 0xff983d : WeaponId() == 2 ? 0xffbf45 : 0x46eeff;
                 Line(b.x - b.dx * 0.047f, b.y - b.dy * 0.047f, b.x, b.y, b.radius, c, 0.74f);
                 Tile(35, b.x, b.y, 38, 38, c, 0.96f);
                 Tile(34, b.x, b.y, b.radius * 2.3f, b.radius * 2.3f, c);
                 Tile(34, b.x, b.y, b.radius * 1.3f, b.radius * 1.3f, White);
             }
             for (int i = 0; i < effects.Length; i++)
-                if (effects[i].left > 0 && effects[i].type < 4) Particles(effects[i]);
+                if (effects[i].left > 0)
+                {
+                    if (effects[i].type < 4) Particles(effects[i]);
+                    else if (effects[i].type >= 10) CombatFx(effects[i]);
+                }
+            worldPass = false;
             offsetX = offsetY = 0;
             if (hurt > 0)
             {
@@ -82,6 +98,11 @@ namespace DeepRelic
             // Leave the frozen arena behind modal pages without a second layer of instructions.
             if (page != Field) return;
             Hud(boss);
+            if (magnet > 0 && !openingLesson) GlowText("結晶回収", 216, 670, 16, Aqua);
+            if (endSlow > 0) Pop("撃破！", 216, 325, 41, Sun, 305);
+            int n = 0;
+            for (int i = 0; i < oreBuff.Length; i++)
+                if (oreBuff[i] > 0) Label(oreSpells[i], 42 + 68 * n++, 114, 14, oreTints[i]);
             for (int i = 0; i < effects.Length; i++)
                 if (effects[i].left > 0 && effects[i].type >= 4 && effects[i].type <= 5) DrawLoot(effects[i]);
             EquipEffect();
@@ -116,15 +137,23 @@ namespace DeepRelic
             float bob = Mathf.Sin(boardTime * (e.kind == 5 ? 10 : 5) + id);
             float size = e.radius * (e.boss ? 3.55f : 3.22f);
             float y = e.y + bob * (e.kind == 5 ? 5 : 1.8f);
-            int color = e.elite ? 0xffc585 : 0xffffff;
-            int art = e.boss ? bossIcons[e.pattern] : e.variant == 0 ? e.kind : 44 + (e.variant - 1) * 4 + e.kind - 4;
+            bool warn = e.wind > 0 && (e.boss || e.captain);
+            int color = e.chill > 0 ? 0x81edff : e.burn > 0 ? 0xffaf61 : e.venom > 0 ? 0x9dff8d :
+                e.elite ? 0xffc585 : e.breed >= 12 ? 0xc1acff : 0xffffff;
+            if (e.boss) color = e.stage == 2 ? 0xff744d : e.stage == 1 ? 0xffafef : e.pattern >= 6 ? Aqua : White;
+            if (e.arrival > 0) size *= 1.0f + 0.19f * Mathf.Sin(e.arrival * 2.212f);
+            int art = MonsterArt(e);
             Tile(34, e.x, e.y + 1.02f * e.radius, size * 0.8f, size * 0.29f, Dark, 0.56f);
             if (e.boss || e.elite) Tile(35, e.x, y, size * 1.6f, size * 1.6f, e.boss ? 0xff3738 : 0xffb333, 0.66f);
-            Tile(art, e.x, y, (e.x < px ? 1 : -1) * size, size * (1 + 0.04f * bob), e.wind > 0 ? 0xff9e8d : color, 1, 0.055f * bob);
+            Tile(art, e.x, y, (e.x < px ? 1 : -1) * size, size * (1 + 0.04f * bob), warn ? 0xff9e8d : color, 1, 0.055f * bob + Mathf.Max(0, e.flash) * 1.6f);
             if (e.flash > 0) Tile(37, e.x, y, size, size, White, e.flash * 7);
             if (!e.boss && (e.elite || e.hp < e.maxHp))
                 Meter(e.x - 20, y - size * 0.56f, 40, 7, e.hp / e.maxHp, e.elite ? Gold : Coral);
-            if (e.wind > 0) GlowText("!", e.x, y - size * 0.59f, 22, Coral);
+            if (e.boss)
+                for (int k = 0; k < e.plates; k++)
+                    Tile(56, e.x + (k == 0 ? -45 : 45), y + 9, 44, 46, Gold);
+            if (e.captain) Pop("中ボス", e.x, y - size * 0.79f, 14, Gold, 72);
+            if (warn) GlowText("!", e.x, y - size * 0.59f, 22, Coral);
         }
 
         private void Particles(Effect f)
@@ -213,8 +242,9 @@ namespace DeepRelic
 
         private void SkillMeter(int id)
         {
-            float x = 133.5f + id * 33;
-            int rank = abilities[id];
+            float x = 130 + id * 32;
+            int active = SlotSkill(id);
+            int rank = active >= 0 ? abilities[active] : 0;
             float y = 750;
             if (rank == 0)
             {
@@ -222,11 +252,11 @@ namespace DeepRelic
                 Medal(x, y, 6, Rim);
                 return;
             }
-            float charged = Mathf.Clamp(1 - recharge[id] / CastDelay(id, rank), 0, 1);
-            int tint = rank == 5 ? Coral : elements[id];
+            float charged = Mathf.Clamp(1 - recharge[id] / CastDelay(active, rank), 0, 1);
+            int tint = rank == 5 ? Coral : SkillTint(active);
             Tile(34, x, y, 32, 32, tint);
             Tile(34, x, y, 29, 29, Dark);
-            Tile(24 + id, x, y, 28, 28, 0xffffff, 0.48f + charged * 0.52f);
+            Tile(CardIcon(active), x, y, 28, 28, active >= 12 ? tint : 0xffffff, 0.48f + charged * 0.52f);
             Rect(x - 14, y + 18, 28, 5, Outline);
             Rect(x - 13, y + 19, charged * 26, 3, tint);
             Pop("" + rank, x + 9, y + 10, 11, White, 12, 1);
@@ -260,13 +290,13 @@ namespace DeepRelic
             else
             {
                 string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) :
-                    trainingRun && level == 1 ? "敵を倒してレベルアップ    " + floorKills + " / 3" :
-                    mode == Practice ? "討伐  " + down : ZoneName() + "   ・   討伐  " + floorKills + " / " + quota;
+                    trainingRun && level == 1 ? "経験値の結晶を集めよう   " + xp + " / " + needed :
+                    mode == Practice ? "討伐  " + down : ZoneName() + "   " + Timer(Mathf.Max(0, quota - clock)) + "   討伐 " + down;
                 Rounded(84, 68, 264, 24, 12, Dark, 0.84f);
                 Label(task, 216, 80, 13, White, 0, 245);
             }
             if (chain > 0 && combo > 2 && cave == 0)
-                GlowText(combo + "  COMBO", 349, 178, 18, Gold, Mathf.Min(1, chain * 2));
+                GlowText(combo + "  COMBO", 345, 178, combo >= 20 ? 22 : 17, combo >= 20 ? Sun : Gold, Mathf.Min(1, chain * 2));
             Tile(33, 216, 750, 432, 140, Dark);
             if (stick)
             {
@@ -279,27 +309,7 @@ namespace DeepRelic
                 Tile(36, 66, 759, 74, 74, Mist, 0.47f);
                 Tile(34, 66, 759, 33, 33, Mist, 0.52f);
             }
-            if (cave != 3)
-            {
-                Tile(34, 368, 759, 80, 80, Dark, 0.84f);
-                Tile(36, 368, 759, 79, 79, cool > 0 ? Rim : Aqua);
-                Tile(35, 368, 759, 72, 72, Aqua, cool > 0 ? 0.1f : 0.4f);
-                if (cool <= 0)
-                {
-                    for (int i = 0; i < 2; i++)
-                    {
-                        Line(354 + 14 * i, 739, 366 + 14 * i, 751, 4, White);
-                        Line(354 + 14 * i, 763, 366 + 14 * i, 751, 4, White);
-                    }
-                    Label("回避", 368, 779, 12, Aqua);
-                }
-                else
-                {
-                    DodgeRing();
-                    Label("" + Mathf.CeilToInt(cool), 368, 759, 23, Mist);
-                }
-                Zone(RollAway, 317, 710, 103, 103);
-            }
+            Radar();
             if (trainingRun && portal > 0 && cave == 0)
             {
                 float hint = 712 + 5 * Mathf.Sin(5 * boardTime);
@@ -311,8 +321,8 @@ namespace DeepRelic
                 Button(Visit, cave == 1 ? "探索に戻る" : cave > 0 ? "帰還する" : "洞窟へ  " + Mathf.CeilToInt(portal), 126, 731, 180, 58, 0, 17);
             else if (elapsed < 6 || (danger > 0 && floor == 1))
             {
-                GlowText(danger > 0 ? "赤い円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
-                GlowText(danger > 0 ? "右のボタンで回避" : "攻撃は自動", 216, 772, 13, Mist);
+                GlowText(danger > 0 ? "落石の円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
+                GlowText(danger > 0 ? "敵を巻き込もう" : "攻撃は自動", 216, 772, 13, Mist);
             }
             else
             {

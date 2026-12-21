@@ -4,8 +4,8 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        private int[] bossIcons = new int[] { 8, 9, 52, 53, 54, 55 };
-        private string[] bossNames = new string[] { "晶石の守護者", "深淵の魔王", "黄金の甲虫王", "氷獄の竜", "古樹の王", "虚空の三頭竜" };
+        private int[] bossIcons = new int[] { 8, 9, 52, 53, 54, 55, 53, 54, 9, 55, 8, 52 };
+        private string[] bossNames = new string[] { "晶石の守護者", "深淵の魔王", "黄金の甲虫王", "氷獄の竜", "古樹の王", "虚空の三頭竜", "蒼炎の竜王", "灰燼の古樹", "幻影の魔王", "雷獄の三頭竜", "星夜の守護者", "深淵の甲虫王" };
         public string[] oreNames = new string[] { "銅鉱石", "鉄鉱石", "銀鉱石", "金鉱石", "プラチナ", "ルビー", "サファイア", "エメラルド", "アメジスト", "ダイヤモンド鉱石", "ミスリル", "オリハルコン", "スターダスト", "ヴォイド鉱石", "神秘結晶", "魔力結晶", "古代の破片", "深淵結晶", "ボスコア", "魔獣鉱石" };
         private int[] specimens = new int[] { 11, 56, 56, 11, 56, 58, 10, 10, 59, 57, 56, 11, 57, 59, 10, 58, 11, 59, 58, 56 };
         private int[] mineralColors = new int[] { 0xff9558, 0xffffff, 0xadfaff, 0xffffff, 0xffefc5, 0xff92af, 0x869cff, 0x48ff9b, 0xffffff, 0xffffff, 0x8293ff, 0xff624c, 0xffabfa, 0x9973ff, 0xf8f9ff, 0xff62ff, 0xf79773, 0xcaadff, 0xffffff, 0xff657a };
@@ -14,7 +14,7 @@ namespace DeepRelic
 
         public int RequiredXP()
         {
-            return 100 + 50 * (save.playerLv - 1);
+            return 700 + 300 * (save.playerLv - 1);
         }
 
         private float FloorScale(float factor)

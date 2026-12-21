@@ -197,7 +197,7 @@ namespace DeepRelic
                 model.axisX = (Input.GetKey(KeyCode.D) ? 1 : 0) - (Input.GetKey(KeyCode.A) ? 1 : 0);
                 model.axisY = (Input.GetKey(KeyCode.S) ? 1 : 0) - (Input.GetKey(KeyCode.W) ? 1 : 0);
             }
-            if (Input.GetKeyDown(KeyCode.Space)) model.Dodge();
+
 #endif
         }
 
@@ -214,6 +214,12 @@ namespace DeepRelic
             float crop = expand ? 432 * pad / 820 : 0;
             backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad);
             backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0));
+            if (model.IsBoard() && model.cave == 0)
+            {
+                Vector2 shift = new Vector2(model.ParallaxX(), -model.ParallaxY());
+                backdrop.rectTransform.offsetMin += shift - new Vector2(89, 167);
+                backdrop.rectTransform.offsetMax += shift + new Vector2(89, 167);
+            }
             backdrop.enabled = next != null;
             backdrop.texture = next;
             float alpha = model.PreviousOpacity();
