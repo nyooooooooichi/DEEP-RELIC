@@ -48,10 +48,10 @@
     {
       "id": 3,
       "name": "tap",
-      "gain": 0.4,
+      "gain": 0.255,
       "gap": 0.045,
       "priority": 1,
-      "pitch": 0.04,
+      "pitch": 0.022,
       "takes": [
         {
           "start": 48000,
@@ -246,10 +246,10 @@
     {
       "id": 14,
       "name": "menu_open",
-      "gain": 0.43,
+      "gain": 0.3,
       "gap": 0.06,
       "priority": 2,
-      "pitch": 0.045,
+      "pitch": 0.024,
       "takes": [
         {
           "start": 271040,

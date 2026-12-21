@@ -34,6 +34,24 @@ def whoosh(x):
     return (noise(x,350,2200)*(1-phase)+noise(x,1700,9500)*phase)*np.sin(np.pi*np.clip(x/.25,0,1))**1.5*np.exp(-x/.24)
 def sparkle(x,f=1100):
     return ring(x,[f,f*1.42,f*2.13,f*3.04],.13)+.15*noise(x,3500,12000)*env(x,.006,.04)
+def pebble(x, f, opening):
+    # Rounded impact with a hollow pitch drop and a faint crystal overtone.
+    # Keep the old random draw order so other sounds regenerate identically.
+    if opening:
+        air = signal.sosfilt(signal.butter(2,1300,fs=RATE,output='sos'),whoosh(x))
+        stone = ring(x,[543*f,925*f,1360*f],.034)
+    else:
+        stone = ring(x,[598*f,1026*f,1515*f],.023)
+        air = noise(x,390,1260)*env(x,.0018,.006)
+    body = sweep(x, (735 if opening else 810)*f, (298 if opening else 340)*f, .009)
+    body *= (1-np.exp(-x/.0025))**2 * np.exp(-x/(.027 if opening else .020))
+    y = .83*body + .106*stone + .045*air
+    if opening:
+        # Soft secondary knock, tucked into the tail of the first.
+        z = np.maximum(x-.038,0)
+        y += .118*sweep(z,565*f,380*f,.011)*env(z,.004,.020)
+    return y
+
 def make(i,d):
     x=t(d); y=np.zeros_like(x); f=rng.uniform(.94,1.06)
     # Sword: moving air, blade edge and a fleeting metal overtone.
@@ -42,8 +60,8 @@ def make(i,d):
     elif i==2: # Bow: string release, shaft flex and fletching.
         y=.62*ring(x,[196*f,389*f,607*f,970*f],.055)+.22*crack(x)
         add(y,noise(t(.16),1500,5200)*env(t(.16),.018,.04),.015,.42)
-    elif i==3: # compact tactile UI
-        y=.8*ring(x,[780*f,1711*f,2790*f],.019)+.36*noise(x,2000,7800)*env(x,.001,.009)
+    elif i==3:
+        y=pebble(x,f,False)
     elif i==4: # player damage
         y=.95*thud(x,180*f)+.32*noise(x,200,2100)*env(x,.002,.085)+.13*crack(x)
     elif i==5: # upgrade
@@ -74,8 +92,8 @@ def make(i,d):
         for j in range(4):
             z=t(.1);add(y,noise(z,800,6200)*env(z,.001,.026),.025+j*.025,.23/(1+j*.3))
         add(y,metal(.25,1320*f,.08),.07,.69)
-    elif i==14: # menu open, paper/leather
-        y=.35*whoosh(x)+.63*ring(x,[410,840,1910],.03)
+    elif i==14:
+        y=pebble(x,f,True)
     elif i==15: # skill select
         y=.38*metal(d,740*f,.055)+.6*sparkle(x,1500*f)
     elif i==16: # run clear, single broad resonant swell
@@ -146,11 +164,11 @@ def make(i,d):
 
 # ID, description, duration, variations, gain, cooldown, priority, pitch spread.
 specs=[
-(1,'sword',.28,3,.74,.055,2,.075),(2,'bow',.22,3,.69,.055,2,.065),(3,'tap',.085,2,.40,.045,1,.04),
+(1,'sword',.28,3,.74,.055,2,.075),(2,'bow',.22,3,.69,.055,2,.065),(3,'tap',.085,2,.255,.045,1,.022),
 (4,'player_hurt',.29,2,.8,.12,5,.05),(5,'enhance',.39,1,.8,.12,5,.025),(6,'fusion',.66,1,.88,.16,6,.015),
 (7,'dodge',.29,2,.68,.085,3,.06),(8,'shotgun',.37,3,.82,.07,3,.06),(9,'lantern',.42,2,.68,.2,4,.025),
 (10,'enemy_hit',.17,3,.42,.065,1,.12),(11,'level_up',.60,1,.84,.2,6,.015),(12,'enemy_defeat',.25,3,.46,.092,2,.11),
-(13,'ore_pickup',.39,2,.78,.1,4,.065),(14,'menu_open',.20,2,.43,.06,2,.045),(15,'skill_select',.34,1,.74,.12,5,.02),
+(13,'ore_pickup',.39,2,.78,.1,4,.065),(14,'menu_open',.20,2,.30,.06,2,.024),(15,'skill_select',.34,1,.74,.12,5,.02),
 (16,'clear',.80,1,.89,.24,7,.008),(17,'failed',.65,1,.79,.25,7,.008),(18,'cave_enter',.57,1,.7,.2,5,.025),
 (19,'cave_exit',.52,1,.7,.2,5,.025),(20,'boss_arrival',.79,1,.86,.3,7,.02),(21,'forge',.47,2,.75,.12,5,.045),
 (22,'chest',.43,2,.8,.12,5,.035),(23,'rare_ore',.57,1,.87,.18,6,.025),(24,'mining_strike',.20,3,.65,.1,2,.12),
