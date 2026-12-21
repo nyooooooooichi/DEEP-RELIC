@@ -29,5 +29,5 @@ The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compila
 - Use feature branches and pull requests into `main`. Read `AGENTS.md` and `CLAUDE.md`.
 - Keep source assets and Unity metadata together. Automate setup and avoid manual editor changes.
 - Do not presume local drive names. Lightweight browser-based work can continue when the Windows development PC is unavailable.
-- Eight owner-supplied music tracks are routed by Score.cs. The web player starts on a user gesture. Music and effects can be muted independently. Preserve the owner's originals and keep replacement filenames stable.
+- Eight owner-supplied music tracks are routed by Score.cs. The web player attempts autoplay at launch and resumes on ordinary game input if the browser requires a gesture. Music and effects can be muted independently. Preserve the owner's originals and keep replacement filenames stable.
 - Keep approved design decisions separate from test tuning. The consolidated design draft is tracked in [PR #1](https://github.com/nyooooooooichi/DEEP-RELIC/pull/1).

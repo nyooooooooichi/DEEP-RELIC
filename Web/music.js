@@ -1,24 +1,13 @@
 // Use the same unlocked Web Audio context as the effects, but an independent gain control.
-const musicButton=document.getElementById('musicStart');
-let song=null,musicRequest=null,musicHidden=document.hidden,musicRetry=0,musicHint='';
+let song=null,musicRequest=null,musicHidden=document.hidden,musicRetry=0,preparedSong=null;
 function pauseMusic(){
  musicHidden=true;
  if(audio&&audio.state==='running')audio.suspend().catch(()=>{});
 }
 function resumeMusic(){
  musicHidden=document.hidden;
- if(!musicHidden&&audio&&audio.state!=='running')audio.resume().catch(()=>{});
+ if(!musicHidden&&(initialized||game.launching)&&(audio||!game.save.musicMuted))enableSound();
 }
-function musicHintAt(where){
- if(where===musicHint)return;
- musicHint=where;
- musicButton.hidden=!where;
- if(!where)return;
- const box=canvas.getBoundingClientRect();
- musicButton.style.top=(box.top+box.height*where/820)+'px';
-}
-addEventListener('resize',()=>{musicHint=-1});
-musicButton.addEventListener('click',()=>{musicRetry=0;enableSound()});
 function fadeSong(s,duration){
  const t=audio.currentTime;
  s.gain.gain.cancelScheduledValues(t);
@@ -47,7 +36,10 @@ async function loadSong(name){
   const bytes=await response.arrayBuffer();
   if(request.signal.aborted)return;
   const buffer=await audio.decodeAudioData(bytes);
-  if(!request.signal.aborted&&game.MusicTrack()===name)startSong(name,buffer);
+  if(!request.signal.aborted&&game.MusicTrack()===name){
+   // If the browser is waiting for input, keep just the current scene ready.
+   preparedSong={name,buffer};
+  }
  }catch(e){
   if(!request.signal.aborted){
    musicRetry=performance.now()+8000;
@@ -58,12 +50,10 @@ async function loadSong(name){
  }
 }
 function syncMusic(){
- if(musicHidden||document.hidden)return;
+ if(musicHidden||document.hidden||(!initialized&&!game.launching))return;
  const name=game.MusicTrack();
- const running=audio?.state==='running';
- const hint=game.launching?590:game.page===game.Story?114:game.page===game.Home?198:0;
- musicHintAt(name&&(!running||musicRetry>performance.now())?hint:0);
  if(!audio)return;
+ if(preparedSong&&preparedSong.name!==name)preparedSong=null;
  if(musicRequest&&musicRequest.name!==name){
   musicRequest.request.abort();
   musicRequest=null;
@@ -73,7 +63,11 @@ function syncMusic(){
   song=null;
   return;
  }
- if(!running)return;
+ if(preparedSong){
+  if(audio.state!=='running')return;
+  startSong(name,preparedSong.buffer);
+  preparedSong=null;
+ }
  if(song?.name===name){
   const volume=game.MusicVolume();
   if(song.volume!==volume){
