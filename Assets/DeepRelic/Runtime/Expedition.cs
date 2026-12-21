@@ -69,7 +69,7 @@ namespace DeepRelic
     public sealed class Shot
     {
         public float x, y, dx, dy, age, power, radius;
-        public bool hostile;
+        public bool hostile, shard;
         public int passes, last;
     }
 

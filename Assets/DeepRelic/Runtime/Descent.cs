@@ -54,8 +54,8 @@ namespace DeepRelic
             if (c == 13) runGold += 50;
             if (c == 14) runBooks += 2;
             if (c < 6) recharge[c] = 0;
-            rewardIcon = c < 6 ? 24 + c : c < 12 ? 16 + c - 6 : c == 12 ? 31 : c == 13 ? 22 : 30;
-            rewardY = 265 + index * 162;
+            rewardIcon = CardIcon(c);
+            rewardY = 237 + index * 162;
             rewardAge = 0;
             page = Field;
             safe = Mathf.Max(safe, 0.6f);
@@ -193,6 +193,7 @@ namespace DeepRelic
             time += dt;
             MotionStep(dt);
             if (page == Offline) IdleStep(dt);
+            if (page == Workshop) { smithAge += dt; recipeAge += dt; }
             if (page == Gear) gearAge += dt;
             pressTime -= dt;
             if (pressTime <= 0 && menuAction < 0) contact = -1;

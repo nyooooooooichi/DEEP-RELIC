@@ -9,7 +9,7 @@ namespace DeepRelic
             OpenSettings = 108, ChangeSound = 109, ChangeShake = 110, Upgrade = 111,
             Merge = 112, Slot = 120, Craft = 130, PlayMode = 140, SelectCard = 150,
             Stop = 160, Resume = 161, GiveUp = 162, Leave = 163, Continue = 164,
-            Visit = 165, RollAway = 166, PrevItem = 167, NextItem = 168, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
+            Visit = 165, RollAway = 166, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
         public int holding = -1;
         private int floorPointer = -1;
         private float floorStartX = 0, floorStartY = 0;
@@ -224,6 +224,7 @@ namespace DeepRelic
         {
             CancelPress();
             if (launching) return;
+            if (page == Workshop && smithItem >= 0) { SmithAction(CloseFind); return; }
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
             if (page == Collection && catalogFromWorkshop) { page = Workshop; return; }
@@ -241,6 +242,13 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if (page == Workshop && (smithItem >= 0 || action == OpenChest ||
+                (action >= Craft && action < Craft + 3) || (action >= SmithSlot && action < SmithSlot + 8)))
+            {
+                SmithAction(action);
+                return;
+            }
+            if (page == Home && action == ViewWeapon) { InspectBase(save.weapon); return; }
             if (action == OpenIdle) { page = Offline; idleView = 0; idleAge = 0; return; }
             if (page == Offline && action != GoHome) { IdleAction(action); return; }
             if (page == Story) { StoryInput(action); return; }
@@ -271,7 +279,7 @@ namespace DeepRelic
             if (action == Next) floor = Mathf.Min(save.depth, floor + 1);
             if (action == StartRun) Begin(Normal, floor, false);
             if (action == OpenGear) { page = Gear; gearFilter = gearPage = 0; ShowRack(); }
-            if (action == OpenForge) page = Workshop;
+            if (action == OpenForge) OpenSmithy();
             if (action == OpenShop) { OpenMarket(); return; }
             if (action == OpenProfile)
             {
@@ -303,9 +311,6 @@ namespace DeepRelic
             if (action == ChangeMusic) { save.musicMuted = !save.musicMuted; changed = true; }
             if (action == ChangeSound) { save.sound = !save.sound; ClearSounds(); changed = true; }
             if (page == Gear && GearAction(action)) return;
-            if (action == PrevItem) selected = (selected + 7) % 8;
-            if (action == NextItem) selected = (selected + 1) % 8;
-            if (action >= Craft && action < Craft + 3) Forge(action - Craft);
             if (action >= PlayMode + 1 && action <= PlayMode + 4) Begin(action - PlayMode, floor, false);
             if (action >= SelectCard && action < SelectCard + 3) Pick(action - SelectCard);
             if (action == Stop) PauseGame();
@@ -328,16 +333,6 @@ namespace DeepRelic
             }
             if (action >= Inspect && action < Inspect + 20) specimen = action - Inspect;
             if (action == Trade) Exchange();
-            if (action == OpenChest)
-            {
-                if (save.keys <= 0) { Tell("階を突破してカギを集めよう"); return; }
-                save.keys--;
-                int item = Roll(8);
-                save.copies[item]++;
-                Tell("宝箱から " + parts[item] + "  +1");
-                changed = true;
-                Sound(22);
-            }
         }
     }
 }

@@ -49,7 +49,11 @@ namespace DeepRelic
                 if (page == Offline) Earnings();
                 if (page == Collection) Encyclopedia();
                 EndFloat();
-                if (page == Workshop) Navigation(1);
+                if (page == Workshop)
+                {
+                    Navigation(1);
+                    if (smithItem >= 0) FindPanel();
+                }
                 if (page == Modes) Navigation(3);
             }
             if (toast > 0 && (page == Field || !IsBoard()))
@@ -288,14 +292,27 @@ namespace DeepRelic
             lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
             Hero();
             lobbyScale = 0;
-            Zone(OpenGear, 95, 232, 242, 234);
+            Zone(OpenGear, 95, 232, 242, 230);
             Tile(33, 216, 527 + menuPad * 0.5f, 432, 182 + menuPad, Dark);
             Rect(0, 618 + menuPad, 432, 202, Dark);
             uiSlide = 0.30f * menuPad;
-            Tile(icons[save.weapon], 116, 486, 44, 44);
-            Pop(parts[save.weapon], 193, 487, 18, White, 104);
-            Pop("攻撃 " + Attack(), 292, 487, 17, Sun, 89);
-            Zone(OpenGear, 84, 466, 264, 50);
+            int item = save.weapon, rank = save.ranks[item];
+            bool merge = MergeSource(item, Primary) != Missing;
+            float y = 486 + 3 * PressDepth(ViewWeapon);
+            Rounded(53, y - 23, 326, 47, 12, Outline, 0.89f);
+            Rounded(57, y - 19, 39, 39, 8, swatch[rank]);
+            Rounded(59, y - 17, 35, 35, 7, Navy);
+            Tile(icons[item], 76, y, 37, 37);
+            Label(parts[item], 107, y - 9, 16, White, -1, 120);
+            Label(rarity[rank] + "   Lv." + (save.levels[item] + 1), 107, y + 10, 13, swatch[rank], -1, 122);
+            Label("攻撃 " + Attack(), 287, y, 17, Sun, 0, 107);
+            if (merge || CanEnhance(item, Primary)) UpgradeMarker(354, y, merge);
+            else
+            {
+                Line(348, y - 7, 355, y, 3, White);
+                Line(348, y + 7, 355, y, 3, White);
+            }
+            Zone(ViewWeapon, 52, 463, 328, 50);
             uiSlide = RouteOffset();
             FloorRoute();
             uiSlide = menuPad * 0.78f;
@@ -338,41 +355,6 @@ namespace DeepRelic
             Ornament(40, page == Profile ? 111 : 72);
             Label(title, 216, 40, 24, Gold);
             Line(22, 77, 410, 77, 1, 0x617b95);
-        }
-
-        private void Smith()
-        {
-            Header("鍛冶");
-            Rounded(307, 16, 109, 47, 14, 0x195069);
-            Tile(10, 329, 39, 34, 34);
-            Label("鉱石図鑑", 377, 39, 14, White);
-            Zone(Catalog, 303, 13, 116, 53);
-            Currency(56, save.stock[1], 23, 114, 118);
-            Currency(11, save.stock[0], 157, 114, 118);
-            Currency(58, CoreCount(), 291, 114, 118);
-            Tile(11, 170, 114, 33, 33, 0xff9558);
-            Label("鉄鉱石", 81, 151, 13, Mist);
-            Label("銅鉱石", 216, 151, 13, Mist);
-            Label("専用素材", 350, 151, 13, Mist);
-            for (int i = 0; i < 4; i++)
-            {
-                float y = 166 + 124 * i;
-                Panel(20, y, 392, 114);
-                Tile(35, 66, y + 59, 95, 95, i == 2 ? 0xc754e8 : 0x58ccc2, 0.5f);
-                Tile(i == 0 ? 30 : i == 1 ? icons[selected] : i == 2 ? 31 : 15, 66, y + 59, 66, 66);
-                string s = i == 0 ? "強化本  ×3" : i == 1 ? parts[selected] : i == 2 ? rings[Mathf.Min(2, save.rings)] : "装備の宝箱";
-                Label(s, 110, y + 30, 18, White, -1, 165);
-                string cost = i == 0 ? "銅鉱石  ×2" : i == 1 ? "鉄鉱石  ×3" : i == 2 ? "鉄鉱石5  銅鉱石2  専用素材1" : "カギ  1 / 所持 " + save.keys;
-                Label(cost, 110, y + 60, 14, Gold, -1, 172);
-                if (i == 1)
-                {
-                    Arrow(PrevItem, 129, y + 90, -1, true);
-                    Label(selected < 3 ? "武器選択" : "素材選択", 193, y + 90, 13, Aqua);
-                    Arrow(NextItem, 257, y + 90, 1, true);
-                }
-                else Label(i == 0 ? "装備の強化に使用" : i == 2 ? "攻撃力 +12  (" + save.rings + "/3)" : "武器か防具素材を1つ", 110, y + 88, 13, Mist, -1, 172);
-                Button(i == 3 ? OpenChest : Craft + i, i == 3 ? "開く" : i == 2 && save.rings == 3 ? "完成" : "作る", 288, y + 31, 109, 56, i == 3 ? 0 : 1, 16);
-            }
         }
 
         private void Challenges()

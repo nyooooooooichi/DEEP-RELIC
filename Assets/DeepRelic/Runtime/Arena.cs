@@ -14,6 +14,8 @@ namespace DeepRelic
                 offsetX = quake * Mathf.Cos(boardTime * 103);
                 offsetY = quake * Mathf.Sin(boardTime * 147) * 0.73f;
             }
+            for (int i = 0; i < effects.Length; i++)
+                if (effects[i].left > 0 && effects[i].type >= Impact) Shockwave(effects[i]);
             if (cave > 0) Deposits();
             if (danger > 0)
             {
@@ -54,6 +56,15 @@ namespace DeepRelic
             {
                 Shot b = shots[i];
                 if (b.age <= 0) continue;
+                if (b.shard)
+                {
+                    float angle = Mathf.Atan2(b.dy, b.dx) + Mathf.PI * 0.25f;
+                    Line(b.x - b.dx * 0.09f, b.y - b.dy * 0.09f, b.x, b.y, 6, 0xb250ff, 0.75f);
+                    Tile(35, b.x, b.y, 47, 47, 0xd085ff, 0.87f);
+                    Tile(32, b.x, b.y, 10, 10, 0xc478ff, 1, angle);
+                    Tile(32, b.x, b.y, 6, 6, White, 1, angle);
+                    continue;
+                }
                 int c = b.hostile ? 0xff403b : save.weapon == 2 ? 0xffbf45 : 0x46eeff;
                 Line(b.x - b.dx * 0.047f, b.y - b.dy * 0.047f, b.x, b.y, b.radius, c, 0.74f);
                 Tile(35, b.x, b.y, 38, 38, c, 0.96f);
@@ -72,7 +83,7 @@ namespace DeepRelic
             if (page != Field) return;
             Hud(boss);
             for (int i = 0; i < effects.Length; i++)
-                if (effects[i].left > 0 && effects[i].type >= 4) DrawLoot(effects[i]);
+                if (effects[i].left > 0 && effects[i].type >= 4 && effects[i].type <= 5) DrawLoot(effects[i]);
             EquipEffect();
         }
 
@@ -132,8 +143,8 @@ namespace DeepRelic
                 float x = f.x, y = f.y;
                 for (int i = 1; i <= 5; i++)
                 {
-                    float tx = f.x + (f.dx - f.x) * i / 5 + (i == 5 ? 0 : Mathf.Sin(i * 17) * 9);
-                    float ty = f.y + (f.dy - f.y) * i / 5 + (i == 5 ? 0 : Mathf.Cos(i * 19) * 10);
+                    float tx = f.x + (f.dx - f.x) * i / 5 + (i == 5 ? 0 : Mathf.Sin(i * 13 + 35 * a) * 13);
+                    float ty = f.y + (f.dy - f.y) * i / 5 + (i == 5 ? 0 : Mathf.Cos(i * 19 + 35 * a) * 13);
                     Line(x, y, tx, ty, f.size + 4, f.color, a * 0.5f);
                     Line(x, y, tx, ty, f.size, White, a);
                     x = tx;
@@ -141,6 +152,84 @@ namespace DeepRelic
                 }
                 Tile(37, f.dx, f.dy, 55, 55, f.color, a);
             }
+        }
+
+        // These transients use the simulation clock, never the combat random stream.
+        // Draw them on the floor so enemy wind-ups, the hero and loot remain readable.
+        private void Shockwave(Effect f)
+        {
+            float a = f.left / f.duration, t = 1 - a;
+            float r = f.size * (1 - a * a * a);
+            if (f.type == Blades || f.type == Vortex)
+            {
+                bool blade = f.type == Blades;
+                int count = blade ? 4 : 3;
+                float spin = t * (blade ? 3.8f : -4.8f);
+                float reach = blade ? r : f.size * (1 - 0.64f * t);
+                for (int k = 0; k < count; k++)
+                {
+                    float head = spin + k * 2 * Mathf.PI / count;
+                    float lx = f.x + Mathf.Cos(head) * reach, ly = f.y + Mathf.Sin(head) * reach;
+                    for (int i = 1; i <= 8; i++)
+                    {
+                        float angle = head + (blade ? -0.15f : 0.24f) * i;
+                        float distance = reach * (1 - i * (blade ? 0.026f : 0.10f));
+                        float x = f.x + Mathf.Cos(angle) * distance;
+                        float y = f.y + Mathf.Sin(angle) * distance;
+                        float width = (10 - i) * a;
+                        Line(lx, ly, x, y, width * 1.9f, f.color, a * 0.5f);
+                        Line(lx, ly, x, y, width, i < 5 ? White : f.color, a);
+                        if (i == 1) Tile(37, lx, ly, 25, 25, White, a, head);
+                        lx = x;
+                        ly = y;
+                    }
+                }
+                if (!blade) Tile(35, f.x, f.y, reach * 2, reach * 2, f.color, a);
+                return;
+            }
+            Tile(35, f.x, f.y, r * 2, r * 2, f.color, a * 0.74f);
+            Tile(36, f.x, f.y, r * 2, r * 2, f.color, a);
+            if (f.type == Sunburst) Tile(36, f.x, f.y, r * 1.62f, r * 1.62f, White, a * 0.8f);
+            int rays = f.type == Sunburst ? 16 : 9;
+            for (int i = 0; i < rays; i++)
+            {
+                float angle = i * 2 * Mathf.PI / rays + 0.12f;
+                float radius = r * (0.66f + (i * 3 % 5) * 0.09f);
+                float x = f.x + Mathf.Cos(angle) * radius;
+                float y = f.y + Mathf.Sin(angle) * radius;
+                Tile(32, x, y, a * (f.type == Sunburst ? 0.33f : 0.17f) * r, 4 * a, Sun, a, angle);
+                Tile(37, x, y, 12, 15, White, a, angle);
+            }
+            if (f.type == Impact)
+            {
+                // The impact is instantaneous. Its hot trail collapses toward the crater.
+                float tail = a * a;
+                Line(f.x - 62 * tail, f.y - 146 * tail, f.x, f.y, 23 * a, 0xff5132, a * 0.64f);
+                Line(f.x - 43 * tail, f.y - 103 * tail, f.x, f.y, 11 * a, Sun, a);
+                Tile(35, f.x, f.y, 109 * a, 109 * a, 0xff6632, a);
+                Tile(37, f.x, f.y, 87 * a, 82 * a, White, a, t);
+            }
+        }
+
+        private void SkillMeter(int id)
+        {
+            float x = 133.5f + id * 33;
+            int rank = abilities[id];
+            float y = 750;
+            if (rank == 0)
+            {
+                Tile(34, x, y, 30, 30, Dark, 0.73f);
+                Medal(x, y, 6, Rim);
+                return;
+            }
+            float charged = Mathf.Clamp(1 - recharge[id] / CastDelay(id, rank), 0, 1);
+            int tint = rank == 5 ? Coral : elements[id];
+            Tile(34, x, y, 32, 32, tint);
+            Tile(34, x, y, 29, 29, Dark);
+            Tile(24 + id, x, y, 28, 28, 0xffffff, 0.48f + charged * 0.52f);
+            Rect(x - 14, y + 18, 28, 5, Outline);
+            Rect(x - 13, y + 19, charged * 26, 3, tint);
+            Pop("" + rank, x + 9, y + 10, 11, White, 12, 1);
         }
 
         private void Hud(int boss)
@@ -227,14 +316,8 @@ namespace DeepRelic
             }
             else
             {
-                for (int i = 0; i < 6; i++)
-                {
-                    float x = 136 + i * 32;
-                    Tile(34, x, 751, 31, 31, Dark, 0.85f);
-                    if (abilities[i] > 0) Tile(24 + i, x, 751, 28, 28);
-                    else Medal(x, 751, 5, Rim);
-                }
-                GlowText(Timer(elapsed), 216, 783, 14, Mist);
+                for (int i = 0; i < 6; i++) SkillMeter(i);
+                GlowText(Timer(elapsed), 216, 790, 14, Mist);
             }
         }
     }

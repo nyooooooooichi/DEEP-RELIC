@@ -92,7 +92,7 @@ namespace DeepRelic
             }
         }
 
-        private void Fire(float x, float y, float angle, float speed, float power, float life, bool hostile, int passes)
+        private void Fire(float x, float y, float angle, float speed, float power, float life, bool hostile, int passes, bool shard = false)
         {
             for (int i = 0; i < shots.Length; i++)
             {
@@ -106,6 +106,7 @@ namespace DeepRelic
                 b.age = life;
                 b.radius = hostile ? 6 : 4;
                 b.hostile = hostile;
+                b.shard = shard;
                 b.passes = passes;
                 b.last = -1;
                 return;
@@ -159,9 +160,11 @@ namespace DeepRelic
             if (e.boss) { bossDead = true; quake = 9; hitStop = 0.095f; }
         }
 
-        private void Nova(float x, float y, float radius, float power, float force, int color)
+        private const int Impact = 6, Blades = 7, Vortex = 8, Sunburst = 9;
+
+        private void Nova(float x, float y, float radius, float power, float force, int color, int visual = 2)
         {
-            Fx(2, x, y, 0, 0, radius, color, 0.36f);
+            Fx(visual, x, y, 0, 0, radius, color, visual == 2 ? 0.36f : 0.46f);
             for (int i = 0; i < enemies.Length; i++)
             {
                 Enemy e = enemies[i];
@@ -220,19 +223,23 @@ namespace DeepRelic
             if (mining < 0) aimTime = Mathf.Min(0.5f, reload + 0.05f);
         }
 
+        private float CastDelay(int id, int rank)
+        {
+            return (id == 5 ? 5f : 3.6f) - 0.23f * (rank == 5 ? 8 : rank);
+        }
+
         private void Cast(int id, int rank, float power, int nearest)
         {
             Sound(25 + id);
             Enemy e = enemies[nearest];
             float n = rank == 5 ? 8 : rank;
             float value = power * (0.54f + n * 0.25f);
-            recharge[id] = (id == 5 ? 5f : 3.6f) - 0.23f * n;
+            recharge[id] = CastDelay(id, rank);
             if (id == 0)
             {
-                Fx(3, e.x - 60, e.y - 160, e.x, e.y, 8, 0xff9d54, 0.25f);
-                Nova(e.x, e.y, 58 + n * 10, value * 1.65f, 120, 0xff7b34);
+                Nova(e.x, e.y, 58 + n * 10, value * 1.65f, 120, 0xff7b34, Impact);
             }
-            if (id == 1) Nova(px, py, 98 + n * 7, value, 260, 0x92ceff);
+            if (id == 1) Nova(px, py, 98 + n * 7, value, 260, 0x92ceff, Blades);
             if (id == 2)
             {
                 float ax = px, ay = py;
@@ -252,7 +259,7 @@ namespace DeepRelic
             if (id == 3)
             {
                 int count = 6 + rank * 2;
-                for (int i = 0; i < count; i++) Fire(px, py, i * 6.283185f / count + time, 300, value, 1.2f, false, 1);
+                for (int i = 0; i < count; i++) Fire(px, py, i * 6.283185f / count + time, 300, value, 1.2f, false, 1, true);
             }
             if (id == 4)
             {
@@ -263,9 +270,9 @@ namespace DeepRelic
                     other.dx += (e.x - other.x) * 6;
                     other.dy += (e.y - other.y) * 6;
                 }
-                Nova(e.x, e.y, 110 + n * 7, value, 0, 0x54f7c5);
+                Nova(e.x, e.y, 110 + n * 7, value, 0, 0x54f7c5, Vortex);
             }
-            if (id == 5) Nova(px, py, 165 + n * 18, 1.4f * value, 82, 0xffb044);
+            if (id == 5) Nova(px, py, 165 + n * 18, 1.4f * value, 82, 0xffb044, Sunburst);
         }
 
         private void AdvanceShots(float dt)

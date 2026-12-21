@@ -4,45 +4,128 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
+        private int CardIcon(int id)
+        {
+            if (id >= 12) return id == 12 ? 31 : id == 13 ? 22 : 30;
+            return id < 6 ? 24 + id : 16 + id - 6;
+        }
+
+        private string Seconds(float value)
+        {
+            int ticks = Mathf.RoundToInt(value * 100);
+            return "" + Mathf.FloorToInt(ticks / 100f) + "." + Pair(ticks % 100) + "秒";
+        }
+
+        // Show actual cast intervals or cumulative passive bonuses, before and after.
+        private string Growth(int id, int next)
+        {
+            if (id < 6)
+            {
+                string delay = Seconds(CastDelay(id, next));
+                if (next > 1) return "間隔  " + Seconds(CastDelay(id, next - 1)) + " → " + delay;
+                return "攻撃間隔  " + delay;
+            }
+            int step = id == 9 ? 15 : id == 8 ? 8 : id == 11 ? 1 : id == 10 ? 10 : 18;
+            string stat = id == 6 ? "攻撃力" : id == 7 ? "攻撃速度" : id == 8 ? "会心率" :
+                id == 9 ? "最大HP" : id == 10 ? "移動速度" : "毎秒回復";
+            int baseValue = id == 8 ? 5 : 0;
+            string sign = id == 8 ? "" : "+";
+            return stat + "  " + (next == 1 ? "" : sign) + (baseValue + (next - 1) * step) + "% → " + sign + (baseValue + next * step) + "%";
+        }
+
+        private void SkillRow(int pos)
+        {
+            int id = cards[pos];
+            bool extra = id >= 12, attack = id < 6;
+            int rank = extra ? 1 : abilities[id] + 1;
+            bool evolution = attack && rank == 5;
+            int border = evolution ? 0xff5543 : extra ? Sun : attack ? 0x54bfff : 0x50e6ad;
+            int edge = evolution ? 0xa32438 : extra ? 0xa15e28 : attack ? 0x1163ae : 0x117567;
+            float t = EaseOut((uiAge - pos * 0.075f) / 0.4f);
+            float y = 180 + pos * 162 + (1 - t) * 20 + PressDepth(SelectCard + pos) * 4;
+            float opacity = uiAlpha;
+            uiAlpha *= 0.15f + t * 0.85f;
+            Rounded(15, y + 2, 402, 151, 17, Outline);
+            Rounded(18, y, 396, 147, 15, edge);
+            Rounded(18, y, 396, 141, 15, border);
+            Rounded(22, y + 4, 388, 133, 12, evolution ? 0xffebc0 : 0xfff6dc);
+            Rounded(28, y + 10, 101, 121, 10, Outline);
+            Rounded(31, y + 13, 95, 115, 8, edge);
+            Tile(35, 78, y + 60, 112, 120, border, 0.94f);
+            float size = (extra ? 88 : 81) * (0.75f + 0.25f * t + 0.15f * Mathf.Sin(Mathf.PI * t));
+            Tile(CardIcon(id), 78, y + (extra ? 70 : 57), size, size);
+            if (!extra)
+            {
+                int steps = attack ? 5 : 4;
+                for (int j = 0; j < steps; j++)
+                {
+                    float x = 78 + 17 * (j - (steps - 1) * 0.5f);
+                    Medal(x, y + 111, 11, Outline);
+                    Medal(x, y + 111, 8, j < rank ? Sun : 0x425476);
+                    if (j + 1 == rank) Tile(37, x, y + 110, 15, 15, White, 0.5f + 0.45f * Mathf.Sin(3 * time));
+                }
+            }
+            Label(extra ? bonusTitle[id - 12] : skill[id], 142, y + 26, 21, Outline, -1, 158);
+            Rounded(309, y + 12, 90, 27, 8, edge);
+            Label(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? "新規" : "Lv." + rank, 354, y + 25, 15, White, 0, 84);
+            if (extra) Label("探索ボーナス", 142, y + 76, 16, 0x694422, -1);
+            else
+            {
+                Label(notes[id], 142, y + 55, 15, 0x394561, -1, 254);
+                Label(Growth(id, rank), 142, y + 81, 16, edge, -1, 254);
+                int partner = attack ? id + 6 : id - 6;
+                int owned = abilities[partner];
+                bool ready = attack ? rank == 4 && owned > 0 : owned == 4 && rank == 1;
+                string hint = (attack ? "進化条件  " : "対応技  ") + skill[partner];
+                string state = owned > 0 ? "Lv." + owned : "未獲得";
+                if (ready) state = "進化へ";
+                if (evolution) { hint = "奥義を解放"; state = "MAX"; }
+                Rounded(139, y + 99, 262, 31, 8, ready || evolution ? 0x872536 : 0x213958);
+                Tile(CardIcon(partner), 157, y + 114, 28, 28);
+                Label(hint, 176, y + 114, 13, White, -1, 157);
+                Label(state, 392, y + 114, 13, ready || evolution ? Sun : owned > 0 ? Aqua : Mist, 1, 57);
+            }
+            if (evolution)
+            {
+                Tile(37, 32, y + 13, 28, 28, White, 0.8f, time);
+                Tile(37, 401, y + 129, 22, 22, White, 0.8f, -time);
+            }
+            Zone(SelectCard + pos, 18, y, 396, 147);
+            uiAlpha = opacity;
+        }
+
         private void Cards()
         {
-            Pollen(24, Gold);
-            StarBurst(216, 89, uiAge, Gold);
-            Ornament(91, 117);
-            float flare = EaseOut(uiAge / 0.52f);
-            GlowText("LEVEL UP", 216, 89, 26 + 9 * flare + 9 * Mathf.Sin(flare * Mathf.PI), Gold);
-            Label("Lv." + level + "    強化を1つ選択", 216, 141, 18, White);
-            for (int i = 0; i < 3; i++)
-            {
-                int id = cards[i];
-                bool ability = id < 6;
-                bool fallback = id >= 12;
-                int n = fallback ? 1 : abilities[id] + 1;
-                int color = n == 5 ? 0xff4b50 : ability ? elements[id] : Aqua;
-                float t = EaseOut((uiAge - i * 0.085f) / 0.37f);
-                float y = 194 + 162 * i + 31 * (1 - t);
-                float opacity = uiAlpha;
-                uiAlpha *= 0.08f + t * 0.92f;
-                Panel(20, y, 392, 145, color, n == 5 ? 0x47131f : 0x0b2039);
-                Rect(24, y + 34, 3, 78, color);
-                Tile(35, 80, y + 70, 121, 121, color, 0.54f);
-                float size = 62 + 23 * t + 16 * Mathf.Sin(t * Mathf.PI);
-                Tile(fallback ? (id == 12 ? 31 : id == 13 ? 22 : 30) : ability ? 24 + id : 16 + id - 6, 80, y + 71, size, size);
-                Label(fallback ? bonusTitle[id - 12] : skill[id], 141, y + 36, 21, White, -1, 171);
-                if (!fallback)
-                {
-                    Rounded(315, y + 22, 78, 27, 8, color, 0.18f);
-                    Label(n == 5 ? "Lv.5 進化" : n == 1 ? "新規" : "Lv." + n, 354, y + 35, 14, color);
-                    Label(notes[id], 141, y + 75, 15, Mist, -1, 251);
-                    Label(ability ? (n == 5 ? "奥義を解放" : "進化条件   " + skill[id + 6]) : "対応技   " + skill[id - 6], 141, y + 110, 14, color, -1, 246);
-                }
-                else Label("探索ボーナス", 141, y + 82, 15, Gold, -1);
-                Zone(SelectCard + i, 20, y, 392, 145);
-                uiAlpha = opacity;
-            }
+            Pollen(18, Gold);
+            StarBurst(216, 80, uiAge, Gold);
+            float t = EaseOut(uiAge / 0.58f);
+            Pop("LEVEL UP!", 216, 78, 33 + 9 * t + 6 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
+            Ornament(127, 122);
+            Pop("Lv." + level + "    強化を1つ選択", 216, 127, 18, White, 232);
+            for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
-            Label(lesson ? "敵を倒すと青い経験値ゲージがたまります" : "技をLv.4まで育て、対応する能力を取ると", 216, 735, 15, Mist);
-            Label(lesson ? "好きなカードをタップしよう" : "次の選択で進化が出現", 216, 766, 16, Gold);
+            Label(lesson ? "好きなカードをタップしよう" : "技 Lv.4  +  対応能力  →  進化", 216, 690, 16, Gold);
+            SkillStrip(737, false);
+        }
+
+        // One column per skill and its partner. Dim missing halves of a pair.
+        private void SkillStrip(float y, bool detailed)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                int levelA = abilities[i], levelB = abilities[i + 6];
+                float x = 71 + i * 58;
+                int tint = levelA == 5 ? Coral : levelA >= 4 && levelB > 0 ? Sun : levelA > 0 ? 0x5abeff : Rim;
+                Rounded(x - 25, y - 22, 50, detailed ? 117 : 77, 9, tint);
+                Rounded(x - 23, y - 20, 46, detailed ? 113 : 73, 8, Navy);
+                Tile(24 + i, x, y, 36, 36, White, levelA > 0 ? 1 : 0.31f);
+                Tile(16 + i, x, y + (detailed ? 57 : 37), 31, 31, White, levelB > 0 ? 1 : 0.25f);
+                if (detailed)
+                {
+                    Label(levelA == 0 ? "-" : "Lv." + levelA, x, y + 27, 13, levelA == 5 ? Coral : White);
+                    Label(levelB == 0 ? "-" : "Lv." + levelB, x, y + 83, 13, levelB > 0 ? Aqua : Mist);
+                }
+            }
         }
 
         private void Paused()
@@ -51,16 +134,11 @@ namespace DeepRelic
             if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
             Label(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Gold);
             Label(modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
-            Panel(29, 277, 374, 233);
-            Label("討伐 " + down + "     採掘 " + (runIron + runOther + runCores) + "     " + Timer(elapsed), 216, 318, 17, Aqua);
-            for (int i = 0; i < 6; i++)
-            {
-                float x = 79 + 55 * i;
-                int n = abilities[i];
-                Tile(24 + i, x, 381, 45, 45, White, n == 0 ? 0.2f : 1);
-                Label(n == 0 ? "-" : "Lv." + n, x, 419, 12, n == 5 ? Gold : Mist);
-            }
-            Label(mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 465, 15, White, 0, 337);
+            Panel(25, 250, 382, 270);
+            Label("討伐 " + down + "     採掘 " + (runIron + runOther + runCores) + "     " + Timer(elapsed), 216, 278, 17, Aqua);
+            SkillStrip(331, true);
+            Label("技 Lv.4  +  対応能力  →  進化", 216, 451, 15, Gold);
+            Label(mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 489, 15, White, 0, 337);
             Button(Resume, "探索を続ける", 74, 554, 284, 72);
             Button(leaving ? Leave : GiveUp, leaving ? "帰還を確定" : "帰還する", 74, 648, 284, 65, 2);
         }
@@ -74,12 +152,26 @@ namespace DeepRelic
             float pop = EaseOut(uiAge / 0.78f);
             float chest = 70 + 78 * pop + 45 * Mathf.Sin(pop * Mathf.PI);
             if (success) StarBurst(216, 177, uiAge - 0.08f, Gold);
-            Tile(success ? 15 : 1, 216, 179, chest, chest, White, 1, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
+            float reveal = rewardSlot >= 0 ? EaseOut((uiAge - 0.62f) / 0.63f) : 0;
+            Tile(success ? 15 : 1, 216, 179, chest, chest, White, 1 - reveal, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
+            if (reveal > 0)
+            {
+                float size = 68 + 63 * reveal + 32 * Mathf.Sin(reveal * Mathf.PI);
+                Tile(icons[rewardSlot], 216, 176 + 22 * (1 - reveal), size, size, White, reveal, -0.35f * (1 - reveal));
+                StarBurst(216, 177, uiAge - 0.63f, Sun);
+            }
             bool graduation = trainingRun && cleared;
             Label(graduation ? "チュートリアル完了" : training ? "訓練終了" : mode == Mine ? "採掘完了" : success ? "探索成功" : "探索終了", 216, 66, graduation ? 26 : 30, Gold);
             Ornament(66, graduation ? 144 : 92);
             Label(modes[mode] + "   ・   地下 " + floor + " 階", 216, 278, 18, White);
             Label("討伐 " + down + "   /   " + record + " COMBO   /   " + Timer(elapsed) + "   /   +" + earnedXP + " XP", 216, 315, 16, Mist);
+            if (!training)
+            {
+                bool capped = save.playerLv == 100;
+                Label("Lv." + save.playerLv, 66, 336, 13, Gold);
+                Meter(97, 332, 189, 8, capped ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
+                Label(capped ? "MAX" : "" + save.playerXP + " / " + RequiredXP(), 345, 336, 13, White, 0, 98);
+            }
             Panel(25, 353, 382, 222);
             for (int i = 0; i < 4; i++)
             {

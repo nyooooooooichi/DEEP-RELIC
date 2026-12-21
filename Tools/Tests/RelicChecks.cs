@@ -536,7 +536,7 @@ public class RelicChecks : IRelicInk
         for (int t = 0; t < 1800 && g.page == Expedition.Field; t++) Step(g, 1);
         Verify(g.page == Expedition.Choice, "real kills lead to cards");
         for (int i = 0; i < 36; i++) { Step(g, 1); Draw(g); }
-        Verify(g.hitCount == 3 && g.hotY[0] == 194 && g.hotY[2] == 518, "staggered cards and hit zones settle together");
+        Verify(g.hitCount == 3 && g.hotY[0] == 180 && g.hotY[2] == 504 && g.hotH[2] == 147, "staggered cards and hit zones settle together");
         int id = g.cards[1];
         Tap(g, 215, 425);
         for (int i = 0; i < 54; i++) { Step(g, 1); Draw(g); }
@@ -1128,8 +1128,75 @@ public class RelicChecks : IRelicInk
         Verify(g.MusicTrack() == "Home", "never play victory cue on defeat");
     }
 
+    private static void WorkshopAndSkills()
+    {
+        Expedition g = Start();
+        g.save.keys = 2;
+        g.save.stock[0] = 2;
+        g.save.stock[1] = 3;
+        Tap(g, 216, 486);
+        Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == g.save.weapon, "home weapon shortcut");
+        Tap(g, 129, 770);
+        for (int i = 0; i < 8; i++)
+        {
+            Tap(g, 48 + i * 48, 387);
+            Verify(g.page == Expedition.Workshop && g.selected == i && g.save.stock[1] == 3, "choose recipe without payment " + i);
+        }
+        Tap(g, 144, 387);
+        Tap(g, 345, 306);
+        Verify(g.save.stock[1] == 0 && g.save.copies[2] == 1 && g.save.weapon == 0, "craft just the selected weapon");
+        Tap(g, 345, 590);
+        Verify(g.page == Expedition.Workshop && g.save.keys == 2, "second tap cannot skip the reveal");
+        Step(g, 40);
+        Draw(g);
+        Verify(g.hitCount == 2 && g.save.copies[2] == 1, "receipt blocks other buttons");
+        Tap(g, 300, 590);
+        Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == 2 && g.save.weapon == 0, "preview base item for fusion without equipping");
+        Tap(g, 319, 615);
+        Verify(g.save.ranks[2] == 1 && g.save.copies[2] == 0, "use one dropped weapon for fusion");
+        Tap(g, 129, 770);
+        Tap(g, 344, 605);
+        int seed = g.seed;
+        for (int i = 0; i < 66; i++) { Step(g, 1); Draw(g); }
+        int count = 0;
+        foreach (int copies in g.save.copies) count += copies;
+        Verify(count == 1 && g.save.keys == 1 && g.seed == seed, "single chest grant across reveal frames");
+        Tap(g, 15, 110);
+        Draw(g);
+        Verify(g.page == Expedition.Workshop && g.hitCount > 8 && g.save.keys == 1, "backdrop dismisses reward in place");
+        Tap(g, 345, 201);
+        Verify(g.save.books == 3 && g.save.stock[0] == 0, "workshop books");
+        Tap(g, 345, 306);
+        Draw(g);
+        Verify(g.hitCount > 8 && g.save.stock[1] == 0 && g.save.Valid(), "unaffordable forge keeps recipes visible");
+
+        g.Begin(Expedition.Normal, 1, false);
+        for (int i = 0; i < 6; i++) g.abilities[i] = 5;
+        g.enemies[0].x = g.px + 65;
+        g.enemies[0].y = g.py;
+        g.enemies[0].hp = g.enemies[0].maxHp = 100000;
+        g.needed = 1000; // Keep the effects test on the field even if all nearby enemies die.
+        Step(g, 1);
+        for (int i = 0; i < 6; i++)
+            Verify(Math.Abs(g.recharge[i] - (i == 5 ? 3.16f : 1.76f)) < 0.001f, "evolved cast interval " + i);
+        int shards = 0;
+        foreach (Shot s in g.shots) if (s.age > 0 && s.shard) shards++;
+        Verify(shards == 16, "crystal burst projectiles marked for rendering");
+        seed = g.seed;
+        float life = g.enemies[0].hp;
+        for (int i = 0; i < 8; i++) Draw(g);
+        Verify(g.seed == seed && g.enemies[0].hp == life, "skill effects cannot reroll or deal extra damage");
+        for (int i = 0; i < 35; i++) { Step(g, 1); Draw(g); }
+        g.Finish(true);
+        int reward = g.rewardSlot, amount = g.save.copies[reward];
+        seed = g.seed;
+        for (int i = 0; i < 90; i++) { Step(g, 1); Draw(g); }
+        Verify(g.seed == seed && g.save.copies[reward] == amount && g.save.keys == 2, "result animation does not duplicate loot");
+    }
+
     public static void Main()
     {
+        WorkshopAndSkills();
         ScoreRouting();
         HomeLayout();
         NavigationAndDismissal();

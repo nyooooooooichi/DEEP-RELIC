@@ -259,7 +259,9 @@ namespace DeepRelic
             Line(383, 446, 395, 434, 2.5f, White);
             Zone(CloseGear, 364, 416, 50, 48);
             string attribute = attack ? "攻撃力" : "最大HP";
-            Label("強化で  " + attribute + "  +" + stat + "  →  +" + (stat + 4 * multiplier), 131, 508, 15, Aqua, -1, 258);
+            int current = attack ? Attack() : Health();
+            if (!worn) current += stat - Bonus(save.weapon);
+            Label("強化で  " + attribute + "  " + current + "  →  " + (current + 4 * multiplier), 131, 508, 15, Aqua, -1, 258);
             Line(26, 536, 406, 536, 1, Rim);
             Tile(22, 45, 567, 27, 27);
             Label("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64);
@@ -273,14 +275,19 @@ namespace DeepRelic
             else Label("LR", 316, 617, 21, Gold);
             if (!worn)
             {
-                int delta = stat - Bonus(save.weapon);
                 Label("装備時の攻撃力", 112, 669, 13, Mist);
-                Label(Attack() + "  →  " + (Attack() + delta), 112, 693, 18, delta < 0 ? Coral : Aqua, 0, 176);
+                Label(Attack() + "  →  " + current, 112, 693, 18, current < Attack() ? Coral : Aqua, 0, 176);
                 Button(Wear, "装備する", 222, 653, 189, 57, 0, 18);
             }
             else
             {
-                Label("装備中", 114, 681, 17, Aqua);
+                if (donor != Missing && rank < 7)
+                {
+                    int after = current - stat + EquipmentBonus(level, rank + 1) * multiplier;
+                    Label("合成で  " + attribute, 112, 669, 13, Gold);
+                    Label(current + "  →  " + after, 112, 693, 18, Aqua, 0, 176);
+                }
+                else Label("装備中", 114, 681, 17, Aqua);
                 Button(CloseGear, "一覧に戻る", 222, 653, 189, 57, 2, 16);
             }
         }
