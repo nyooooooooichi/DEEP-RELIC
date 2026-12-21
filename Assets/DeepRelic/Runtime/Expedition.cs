@@ -27,6 +27,7 @@ namespace DeepRelic
         public int[] spares = new int[0];
         public int[] levels = new int[8];
         public bool sound = true;
+        public bool musicMuted = false;
         public bool shake = true;
         // Old saves omit this flag, so existing explorers keep their regular home screen.
         public bool prologuePending = false;

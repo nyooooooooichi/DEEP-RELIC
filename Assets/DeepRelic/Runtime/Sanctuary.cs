@@ -275,13 +275,13 @@ namespace DeepRelic
         private void Settings()
         {
             Header("設定");
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
-                float y = 116 + i * 98;
-                bool on = i == 0 ? save.sound : save.shake;
-                Panel(29, y, 374, 83);
-                Label(i == 0 ? "効果音" : "画面の揺れ", 54, y + 41, 18, White, -1);
-                Button(i == 0 ? ChangeSound : ChangeShake, on ? "ON" : "OFF", 264, y + 16, 121, 54, on ? 1 : 2);
+                float y = 88 + i * 74;
+                bool on = i == 0 ? !save.musicMuted : i == 1 ? save.sound : save.shake;
+                Panel(29, y, 374, 65);
+                Label(i == 0 ? "BGM" : i == 1 ? "効果音" : "画面の揺れ", 54, y + 32, 18, White, -1);
+                Button(i == 0 ? ChangeMusic : i == 1 ? ChangeSound : ChangeShake, on ? "ON" : "OFF", 264, y + 5, 121, 55, on ? 1 : 2);
             }
             MenuRow(OpenProfile, save.portrait, "プロフィール設定", 317);
             MenuRow(OpenRecord, 30, "探索記録", 401);

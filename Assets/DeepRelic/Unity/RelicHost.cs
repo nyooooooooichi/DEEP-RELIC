@@ -16,6 +16,7 @@ namespace DeepRelic
         private readonly Texture[] storyArt = new Texture[3];
         private Texture arena, home, mine, armory;
         private RelicSounds sounds;
+        private RelicMusic music;
         private float scale, accumulator;
         private Vector2 topLeft;
         private bool ready;
@@ -82,12 +83,15 @@ namespace DeepRelic
             previous.enabled = false;
             surface = Child(playArea, "Expedition").gameObject.AddComponent<RelicBoard>();
             Layout();
+            music = gameObject.AddComponent<RelicMusic>();
             StartCoroutine(LoadGame());
         }
 
         private System.Collections.IEnumerator LoadGame()
         {
             model.StartLoading((int)(DateTime.UtcNow.Ticks % 3600));
+            Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
+            model.save.musicMuted = data.musicMuted;
             // A single small set of boot assets is needed to draw the very first frame.
             Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
             if (!sheet)
@@ -132,7 +136,6 @@ namespace DeepRelic
             armory = gearArt.asset as Texture2D;
             // Do not touch the save until all required assets have been loaded.
             if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
-            Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             int away = data.savedAt <= 0 ? 0 : (int)Math.Max(0L, Math.Min(1440L, (now - data.savedAt) / 60));
             model.Init(data, (int)(DateTime.UtcNow.Ticks % 2147483646L) + 1, away);
@@ -237,6 +240,7 @@ namespace DeepRelic
                 accumulator -= 1f / 60;
             }
             if (model.changed) Save();
+            music.Sync(model);
             if (ready) sounds.Drain(model);
             else model.ClearSounds();
             Draw();

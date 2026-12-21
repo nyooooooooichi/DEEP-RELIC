@@ -8,10 +8,12 @@
 body{background:#030b1b;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 canvas{cursor:pointer;display:block}
 strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
+#musicStart{position:absolute;left:50%;transform:translate(-50%,-50%);color:#ffde92;background:#071529ec;border:1px solid #ba904b;border-radius:28px;padding:10px 18px;font:bold 14px system-ui;white-space:nowrap;box-shadow:0 3px 14px #02081480;cursor:pointer}
 </style>
 <body>
 <strong>DEEP RELIC</strong>
 <canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
+<button type="button" id="musicStart" hidden>♪ タップでBGMを再生</button>
 <script>
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
@@ -93,6 +95,7 @@ function loadBank(){
  })().catch(e=>{pcm=null;bankPromise=null;console.warn('DEEP RELIC audio unavailable',e.message)});
  return bankPromise;
 }
+/* MUSIC PLAYER */
 function enableSound(){
  if(!pcm)loadBank();
  try{
@@ -103,6 +106,7 @@ function enableSound(){
    const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
   }
   if(audio.state!=='running')audio.resume().catch(()=>{});
+  syncMusic();
  }catch(e){}
 }
 function stopVoice(v){
@@ -161,25 +165,33 @@ function frame(t){
  }
  while(acc>=1/60){game.Tick(1/60);acc-=1/60}
  if(game.changed)save();
- drainSounds();paint();
+ drainSounds();syncMusic();paint();
  requestAnimationFrame(frame);
 }
 function pointer(e){
  let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*820/r.height;
  if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
  else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
- else if(e.type==='pointerup'){game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
+ else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
  else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Space')game.Dodge();if(e.code==='Escape')game.Back()});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('resize',layout);
-document.addEventListener('visibilitychange',()=>{game.idlePaused=document.hidden;if(document.hidden){silence();keys={};game.PauseGame();save()}});
+document.addEventListener('visibilitychange',()=>{
+ game.idlePaused=document.hidden;
+ if(document.hidden){silence();keys={};game.PauseGame();save();pauseMusic()}
+ else resumeMusic();
+});
+addEventListener('pagehide',pauseMusic);
+addEventListener('pageshow',resumeMusic);
+document.addEventListener('touchend',enableSound,{passive:true});
 addEventListener('pagehide',save);
 function loadImageData(image,src){image.src=src;return image.decode()}
 async function prepare(){
  game.StartLoading(Math.floor(Math.random()*6));
+ try{game.save.musicMuted=JSON.parse(localStorage.getItem(idSave))?.musicMuted===true}catch(e){}
  const soundReady=loadBank();
  const textures=[home,field,mine,...storyArt];
  for(let i=0;i<textures.length;i++){

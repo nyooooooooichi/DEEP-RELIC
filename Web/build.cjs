@@ -34,6 +34,13 @@ for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway
   fs.copyFileSync(dir+file,'public/'+file);
   s=s.replace('FILE'+file,file);
 }
+fs.mkdirSync('public/Music',{recursive:true});
+for(const track of ['Title','Opening','Tutorial','Home','Battle','Boss','Depths','Clear']){
+ const file='Music/'+track+'.mp3';
+ if(fs.statSync(dir+file).size<1024)throw Error('Missing audio data '+file);
+ fs.copyFileSync(dir+file,'public/'+file);
+}
+s=s.replace('/* MUSIC PLAYER */',()=>fs.readFileSync('Web/music.js','utf8'));
 const bank=dir+'FX/Bank.wav';
 s=s.replace('/* SOUND CATALOG */null',()=>fs.readFileSync(dir+'FX/Catalog.json','utf8').trim());
 fs.copyFileSync(bank,'public/SfxBank.wav');

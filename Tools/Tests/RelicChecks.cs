@@ -91,9 +91,9 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Result, "retreat");
         Tap(g, 222, 770);
         Tap(g, 397, 35);
-        Tap(g, 325, 156);
+        Tap(g, 325, 192);
         Verify(!g.save.sound, "toggle sound");
-        Tap(g, 323, 255);
+        Tap(g, 323, 268);
         Verify(!g.save.shake, "toggle shake");
         Tap(g, 39, 40);
         Tap(g, 375, 775);
@@ -1045,8 +1045,52 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Pause && g.elapsed == elapsed, "dismiss return leaves game paused");
     }
 
+    private static void ScoreRouting()
+    {
+        Expedition g = Start();
+        Verify(g.MusicTrack() == "Home", "default score for existing saves");
+        Tap(g, 390, 37);
+        Tap(g, 326, 122);
+        Verify(g.save.musicMuted && g.save.sound && g.MusicTrack() == "" && g.changed, "music mute independent of effects");
+        Tap(g, 326, 122);
+        Tap(g, 325, 194);
+        Verify(!g.save.sound && g.MusicTrack() == "Home", "effects mute independent of music");
+        g.page = Expedition.Shop;
+        Verify(g.MusicTrack() == "Home", "do not restart music on tabs");
+        g.StartLoading(0);
+        Verify(g.MusicTrack() == "Title", "title cue");
+        g = Start();
+        g.page = Expedition.Story;
+        Verify(g.MusicTrack() == "Opening", "story cue");
+        g.Begin(Expedition.Normal, 1, false);
+        g.trainingRun = true;
+        Verify(g.MusicTrack() == "Tutorial", "lesson cue");
+        g.save.depth = 11;
+        g.Begin(Expedition.Normal, 10, false);
+        Verify(g.MusicTrack() == "Battle", "ordinary wave cue");
+        g.bossOut = true;
+        Verify(g.MusicTrack() == "Boss", "living boss overrides regular waves");
+        float combatVolume = g.MusicVolume();
+        g.PauseGame();
+        Verify(g.MusicTrack() == "Boss" && g.MusicVolume() < combatVolume, "reduce volume while paused");
+        g.page = Expedition.Field;
+        g.bossDead = true;
+        g.EnterCave(2);
+        Verify(g.MusicTrack() == "Depths", "treasure cave cue");
+        g.Begin(Expedition.Normal, 11, false);
+        Verify(g.MusicTrack() == "Depths", "deep floor cue");
+        g.Begin(Expedition.Rush, 1, false);
+        Verify(g.MusicTrack() == "Boss", "rush cue");
+        g.Finish(true);
+        Verify(g.MusicTrack() == "Clear", "victory cue");
+        g.Begin(Expedition.Normal, 1, false);
+        g.Finish(false);
+        Verify(g.MusicTrack() == "Home", "never play victory cue on defeat");
+    }
+
     public static void Main()
     {
+        ScoreRouting();
         NavigationAndDismissal();
         WeaponCopies();
         ShopAndProfile();

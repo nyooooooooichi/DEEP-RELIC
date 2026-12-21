@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace DeepRelic
 {
-    // Original foley bank. Music remains silent unless supplied by the owner.
+    // Independent SFX bus. RelicMusic owns the background score.
     public sealed class RelicSounds : MonoBehaviour
     {
         [Serializable] private sealed class Take { public int start, length; }
@@ -37,15 +37,6 @@ namespace DeepRelic
                 source.playOnAwake = false;
                 source.spatialBlend = 0;
                 voices[i] = new Voice { source = source };
-            }
-            AudioClip supplied = Resources.Load<AudioClip>("DeepRelic/Music/Theme");
-            if (supplied)
-            {
-                AudioSource music = gameObject.AddComponent<AudioSource>();
-                music.clip = supplied;
-                music.loop = true;
-                music.volume = 0.4f;
-                music.Play();
             }
             TextAsset json = Resources.Load<TextAsset>("DeepRelic/FX/Catalog");
             AudioClip bank = Resources.Load<AudioClip>("DeepRelic/FX/Bank");

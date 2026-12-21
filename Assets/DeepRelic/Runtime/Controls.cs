@@ -291,6 +291,7 @@ namespace DeepRelic
             if (action == NextHint) hintIndex = (hintIndex + 1) % entryHints.Length;
             if (action == OpenModes) page = Modes;
             if (action == ChangeShake) { save.shake = !save.shake; changed = true; }
+            if (action == ChangeMusic) { save.musicMuted = !save.musicMuted; changed = true; }
             if (action == ChangeSound) { save.sound = !save.sound; ClearSounds(); changed = true; }
             if (page == Gear && GearAction(action)) return;
             if (action == PrevItem) selected = (selected + 7) % 8;
