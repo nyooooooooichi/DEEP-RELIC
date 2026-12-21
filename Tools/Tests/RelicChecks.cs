@@ -152,7 +152,7 @@ public class RelicChecks : IRelicInk
         Tap(g, 212, 549);
         Tap(g, 41, 39);
         Tap(g, 129, 760);
-        Tap(g, 345, 631);
+        Tap(g, 345, 598);
         Verify(g.save.keys == 0, "key used once");
         g.save.ranks[1] = 8;
         Verify(!g.save.Valid(), "reject corrupt rank");
@@ -866,8 +866,8 @@ public class RelicChecks : IRelicInk
         Verify(g.hitCount == 2 && g.save.gems == 80, "only confirmation controls active");
         Tap(g, 318, 641);
         Verify(g.save.stock[0] == 1, "modal blocks sale");
-        g.Back();
-        Verify(g.page == Expedition.Shop && g.save.keys == 0, "cancel order");
+        Draw(g);
+        Verify(g.page == Expedition.Shop && g.hitCount > 2 && g.save.keys == 0 && g.save.gems == 80, "outside tap cancels order");
         Tap(g, 337, 226);
         Tap(g, 295, 516);
         Verify(g.save.gems == 0 && g.save.keys == 1, "spend exactly 80 diamonds");
@@ -970,8 +970,84 @@ public class RelicChecks : IRelicInk
         Verify(!g.save.Valid(), "nonweapon spare rejected");
     }
 
+    private static void NavigationAndDismissal()
+    {
+        int[] tabs = { Expedition.Gear, Expedition.Workshop, Expedition.Home, Expedition.Modes, Expedition.Shop };
+        for (int start = 0; start < tabs.Length; start++)
+        {
+            for (int end = 0; end < tabs.Length; end++)
+            {
+                Expedition model = Start();
+                Tap(model, 44 + 86 * start, 772);
+                Verify(model.page == tabs[start], "enter tab " + start);
+                Tap(model, 44 + 86 * end, 772);
+                Verify(model.page == tabs[end], "tab " + start + " to " + end);
+            }
+        }
+
+        Expedition g = Start();
+        Tap(g, 130, 761);
+        Tap(g, 360, 38);
+        Verify(g.page == Expedition.Collection, "catalog moved to workshop header");
+        Tap(g, 41, 40);
+        Verify(g.page == Expedition.Workshop, "catalog back to workshop");
+        Tap(g, 389, 760);
+        g.save.gems = 100;
+        Tap(g, 331, 224);
+        Tap(g, 218, 341);
+        Draw(g);
+        Verify(g.hitCount == 2, "inside confirmation stays open");
+        Step(g, 20);
+        g.Down(2, 51, 770);
+        g.Drag(2, 95, 770);
+        g.Up(2);
+        Draw(g);
+        Verify(g.hitCount == 2, "dragging on the backdrop cannot dismiss");
+        g.Down(3, 50, 770);
+        g.CancelPointer(3);
+        g.Up(3);
+        Draw(g);
+        Verify(g.hitCount == 2, "interrupted backdrop gesture cannot dismiss");
+        Tap(g, 45, 770);
+        Draw(g);
+        Verify(g.page == Expedition.Shop && g.hitCount > 2 && g.save.gems == 100 && g.save.keys == 0,
+            "tap over a dimmed tab cancels without navigating");
+        Tap(g, 44, 768);
+        Tap(g, 164, 511);
+        Verify(g.gearDetail, "open detail");
+        Tap(g, 216, 204);
+        Verify(!g.gearDetail && g.page == Expedition.Gear && g.save.weapon == 0, "dismiss without equipping");
+        Tap(g, 117, 688);
+        Tap(g, 212, 170);
+        Tap(g, 166, 510);
+        Verify(g.gearDetail && g.selected == 1, "close rarity guide via background");
+        Tap(g, 216, 770);
+        g.SyncIdle(1800000000, 20833);
+        Tap(g, 215, 120);
+        Tap(g, 213, 693);
+        Tap(g, 212, 690);
+        Verify(g.page == Expedition.Offline && g.idleView == 0 && g.save.energy == 30 && g.save.quickUsed == 0,
+            "dismiss quick claim without spending or reopening");
+        g.SyncIdle(1800000320, 20833);
+        Tap(g, 216, 534);
+        int paid = g.save.gold;
+        Tap(g, 205, 95);
+        Verify(g.idleView == 0 && g.save.gold == paid && paid > 0, "dismiss receipt without changing reward");
+        Tap(g, 38, 41);
+        Tap(g, 300, 770);
+        Tap(g, 218, 203);
+        Tap(g, 391, 40);
+        Tap(g, 220, 682);
+        Verify(g.page == Expedition.Retreat, "open return confirmation");
+        float elapsed = g.elapsed;
+        Tap(g, 218, 75);
+        Step(g, 60);
+        Verify(g.page == Expedition.Pause && g.elapsed == elapsed, "dismiss return leaves game paused");
+    }
+
     public static void Main()
     {
+        NavigationAndDismissal();
         WeaponCopies();
         ShopAndProfile();
         GearAndTouch();

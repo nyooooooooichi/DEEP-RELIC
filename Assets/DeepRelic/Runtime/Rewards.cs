@@ -48,6 +48,7 @@ namespace DeepRelic
         private void Paused()
         {
             bool leaving = page == Retreat;
+            if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
             Label(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Gold);
             Label(modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
             Panel(29, 277, 374, 233);

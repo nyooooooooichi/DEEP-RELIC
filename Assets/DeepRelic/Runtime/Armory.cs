@@ -177,6 +177,7 @@ namespace DeepRelic
             float enterPane = EaseOut(gearAge / 0.38f);
             uiSlide = 14 * (1 - enterPane);
             uiAlpha = 0.4f + 0.6f * enterPane;
+            if (rankGuide || gearDetail) DismissOutside(CloseGear, 0, 404 - uiSlide, 432, 416);
             if (rankGuide) RarityGuide();
             else if (gearDetail) GearDetails();
             else Inventory();

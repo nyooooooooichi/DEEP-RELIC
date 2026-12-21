@@ -20,6 +20,8 @@ The bottom-right shop uses playtest diamonds for normal keys and the existing or
 
 The armory lists slot groups in body order, with descending rarity within each group. The player can inspect the rarity ladder and independently upgrade or equip duplicate weapons. Old weapon material counts appear as individual N weapons.
 
+All five main tabs share the bottom navigation. The workshop links to the ore catalog from its header. Backdrop taps dismiss purchase, idle reward and retreat confirmations without activating underlying controls. The upper backdrop also closes armory details and the rarity guide.
+
 The rules and draw-command tests passed on Mono and .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints

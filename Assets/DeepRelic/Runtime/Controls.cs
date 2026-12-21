@@ -21,6 +21,37 @@ namespace DeepRelic
         private int menuPointer = -1, menuPage = -1, menuAction = -1;
         private float menuLeft = 0, menuTop = 0, menuRight = 0, menuBottom = 0;
         private const float ReleaseTime = 0.22f;
+        private const int CancelRetreat = 294;
+        private int outsideAction = -1;
+        private float panelLeft = 0, panelTop = 0, panelRight = 0, panelBottom = 0;
+        private bool outsidePress = false, catalogFromWorkshop = false;
+
+        // An overlay opts in each frame. Real buttons always win the hit test.
+        private void DismissOutside(int action, float x, float y, float w, float h)
+        {
+            outsideAction = action;
+            panelLeft = x;
+            panelTop = y + uiSlide;
+            panelRight = x + w;
+            panelBottom = panelTop + h;
+        }
+
+        private bool OutsidePanel(float x, float y)
+        {
+            return x < panelLeft || x > panelRight || y < panelTop || y > panelBottom;
+        }
+
+        private void BeginPress(int pointer, int action, float x, float y, bool outside)
+        {
+            menuPointer = pointer;
+            menuAction = action;
+            menuPage = page;
+            outsidePress = outside;
+            contact = outside ? -1 : action;
+            touchX = x;
+            touchY = y;
+            touchAge = 0;
+        }
 
         private void Perform(int action)
         {
@@ -80,24 +111,31 @@ namespace DeepRelic
             {
                 if (x < hotX[i] || y < hotY[i] || x > hotX[i] + hotW[i] || y > hotY[i] + hotH[i]) continue;
                 if (page != Field && (menuAction >= 0 || pressTime > 0.08f)) return;
-                contact = actions[i];
-                touchX = x;
-                touchY = y;
-                touchAge = 0;
                 if (page == Field)
                 {
+                    contact = actions[i];
+                    touchX = x;
+                    touchY = y;
+                    touchAge = 0;
                     pressTime = ReleaseTime;
                     Perform(contact);
                     return;
                 }
                 // Menus commit on release. A finger can slide clear to cancel.
-                menuPointer = pointer;
-                menuAction = contact;
-                menuPage = page;
+                BeginPress(pointer, actions[i], x, y, false);
                 menuLeft = hotX[i] - 5;
                 menuRight = hotX[i] + hotW[i] + 5;
                 menuTop = hotY[i] - 5;
                 menuBottom = hotY[i] + hotH[i] + 5;
+                return;
+            }
+            if (outsideAction >= 0 && menuAction < 0 && pressTime <= 0.08f && OutsidePanel(x, y))
+            {
+                BeginPress(pointer, outsideAction, x, y, true);
+                menuLeft = x - 12;
+                menuRight = x + 12;
+                menuTop = y - 12;
+                menuBottom = y + 12;
                 return;
             }
             if (page != Field || stick) return;
@@ -126,7 +164,8 @@ namespace DeepRelic
             }
             if (menuAction >= 0 && pointer == menuPointer)
             {
-                if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom)
+                if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom ||
+                    (outsidePress && !OutsidePanel(x, y)))
                 {
                     bool track = swipingRack;
                     CancelPress();
@@ -162,7 +201,8 @@ namespace DeepRelic
             if (menuAction >= 0 && pointer == menuPointer)
             {
                 int action = menuAction;
-                bool valid = menuPage == page && layoutPage == page;
+                bool valid = menuPage == page && layoutPage == page &&
+                    (!outsidePress || (outsideAction == action && OutsidePanel(touchX, touchY)));
                 menuAction = menuPage = -1;
                 if (valid)
                 {
@@ -185,6 +225,7 @@ namespace DeepRelic
             if (launching) return;
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
+            if (page == Collection && catalogFromWorkshop) { page = Workshop; return; }
             if (page == Records || page == Profile) { page = page == Profile && profileFromHome ? Home : Options; return; }
             if (page == Gear && (gearDetail || rankGuide)) { ShowRack(); return; }
             if (page == Offline && idleView != 0) { CloseIdleOverlay(); return; }
@@ -192,7 +233,8 @@ namespace DeepRelic
             if (openingLesson) { Act(GoHome); return; }
             if (page == Guide) page = hintsFromHome ? Home : Options;
             else if (page == Field) PauseGame();
-            else if (page == Pause || page == Retreat) page = Field;
+            else if (page == Retreat) page = Pause;
+            else if (page == Pause) page = Field;
             else if (page != Choice && page != Home) Act(GoHome);
         }
 
@@ -259,6 +301,7 @@ namespace DeepRelic
             if (action == Stop) PauseGame();
             if (action == Resume) page = Field;
             if (action == GiveUp) page = Retreat;
+            if (action == CancelRetreat && page == Retreat) page = Pause;
             if (action == Leave) Finish(cave == 2 || mode == Mine);
             if (action == Continue) Begin(mode, pendingFloor, success && (mode == Normal || mode == Hard));
             if (action == Visit)
@@ -267,7 +310,12 @@ namespace DeepRelic
                 else if (portal > 0) EnterCave(1);
             }
             if (action == RollAway) Dodge();
-            if (action == Catalog) { catalogFromRecords = page == Records; page = Collection; }
+            if (action == Catalog)
+            {
+                catalogFromRecords = page == Records;
+                catalogFromWorkshop = page == Workshop;
+                page = Collection;
+            }
             if (action >= Inspect && action < Inspect + 20) specimen = action - Inspect;
             if (action == Trade) Exchange();
             if (action == OpenChest)

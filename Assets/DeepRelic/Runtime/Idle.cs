@@ -294,6 +294,7 @@ namespace DeepRelic
             Rect(0, 0, 432, 820, Dark, 0.83f);
             bool done = idleView == 3;
             bool ad = save.quickUsed >= 2;
+            DismissOutside(CloseIdle, 15, 191, 402, 434);
             Panel(15, 191, 402, 434, done ? Gold : Aqua, 0x0c2039, 20);
             if (done) StarBurst(216, 246, receiptAge, Gold);
             Label(done ? "報酬を獲得！" : "クイック放置", 216, 244, 25, Gold);

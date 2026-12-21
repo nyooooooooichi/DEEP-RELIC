@@ -8,6 +8,7 @@ namespace DeepRelic
         {
             ink = canvas;
             layoutPage = page;
+            outsideAction = -1;
             hitCount = 0;
             if (launching)
             {
@@ -48,10 +49,12 @@ namespace DeepRelic
                 if (page == Offline) Earnings();
                 if (page == Collection) Encyclopedia();
                 EndFloat();
+                if (page == Workshop) Navigation(1);
+                if (page == Modes) Navigation(3);
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : 721;
+                float y = page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : page == Workshop ? 686 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -177,14 +180,14 @@ namespace DeepRelic
             {
                 float x = 44 + 86 * i;
                 bool active = i == current;
-                float t = EaseOut((uiAge - i * 0.045f) / 0.40f);
+                float t = active ? EaseOut(uiAge / 0.40f) : 1;
                 float size = (active ? 63 : 48) * (0.76f + 0.24f * t);
                 float y = (active ? 749 : 759) + 10 * (1 - t);
                 Tile(35, x, y, 90, 80, active ? Aqua : 0x3276b6, 0.57f);
                 if (i == 4) ShopSign(x, y, size);
                 else Tile(badges[i], x, y, size, size);
                 Label(bottom[i], x, 797, 15, active ? Gold : White);
-                if (!active) Zone(i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i, x - 43, 732, 86, 88);
+                if (!active) Zone(i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i, x - 43, 728, 86, 92);
             }
         }
 
@@ -199,6 +202,10 @@ namespace DeepRelic
         private void Smith()
         {
             Header("鍛冶");
+            Rounded(307, 16, 109, 47, 14, 0x195069);
+            Tile(10, 329, 39, 34, 34);
+            Label("鉱石図鑑", 377, 39, 14, White);
+            Zone(Catalog, 303, 13, 116, 53);
             Currency(56, save.stock[1], 23, 114, 118);
             Currency(11, save.stock[0], 157, 114, 118);
             Currency(58, CoreCount(), 291, 114, 118);
@@ -208,8 +215,8 @@ namespace DeepRelic
             Label("専用素材", 350, 151, 13, Mist);
             for (int i = 0; i < 4; i++)
             {
-                float y = 177 + 131 * i;
-                Panel(20, y, 392, 118);
+                float y = 166 + 124 * i;
+                Panel(20, y, 392, 114);
                 Tile(35, 66, y + 59, 95, 95, i == 2 ? 0xc754e8 : 0x58ccc2, 0.5f);
                 Tile(i == 0 ? 30 : i == 1 ? icons[selected] : i == 2 ? 31 : 15, 66, y + 59, 66, 66);
                 string s = i == 0 ? "強化本  ×3" : i == 1 ? parts[selected] : i == 2 ? rings[Mathf.Min(2, save.rings)] : "装備の宝箱";
@@ -218,15 +225,13 @@ namespace DeepRelic
                 Label(cost, 110, y + 60, 14, Gold, -1, 172);
                 if (i == 1)
                 {
-                    Arrow(PrevItem, 129, y + 93, -1, true);
-                    Label(selected < 3 ? "武器選択" : "素材選択", 193, y + 93, 13, Aqua);
-                    Arrow(NextItem, 257, y + 93, 1, true);
+                    Arrow(PrevItem, 129, y + 90, -1, true);
+                    Label(selected < 3 ? "武器選択" : "素材選択", 193, y + 90, 13, Aqua);
+                    Arrow(NextItem, 257, y + 90, 1, true);
                 }
                 else Label(i == 0 ? "装備の強化に使用" : i == 2 ? "攻撃力 +12  (" + save.rings + "/3)" : "武器か防具素材を1つ", 110, y + 88, 13, Mist, -1, 172);
                 Button(i == 3 ? OpenChest : Craft + i, i == 3 ? "開く" : i == 2 && save.rings == 3 ? "完成" : "作る", 288, y + 31, 109, 56, i == 3 ? 0 : 1, 16);
             }
-            Button(OpenGear, "装備へ", 24, 747, 177, 57, 2);
-            Button(Catalog, "鉱石図鑑", 231, 747, 177, 57, 1);
         }
 
         private void Challenges()
@@ -235,17 +240,17 @@ namespace DeepRelic
             Label("地下 " + floor + " 階   ・   " + weapons[save.weapon], 216, 116, 17, Aqua);
             for (int i = 1; i <= 4; i++)
             {
-                float y = 149 + 147 * (i - 1);
+                float y = 141 + 132 * (i - 1);
                 int color = i == 1 ? Aqua : i == 2 ? Coral : i == 3 ? Gold : 0xcb93ff;
-                Panel(23, y, 386, 132, color);
-                Tile(35, 78, y + 66, 115, 115, color, 0.37f);
-                Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 66, 88, 88);
-                Label(modes[i], 133, y + 42, 22, color, -1);
-                Label(submode[i], 133, y + 86, 15, White, -1, 252);
-                Medal(377, y + 42, 8, color);
-                Zone(PlayMode + i, 23, y, 386, 132);
+                Panel(23, y, 386, 119, color);
+                Tile(35, 78, y + 59, 115, 115, color, 0.37f);
+                Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 59, 88, 88);
+                Label(modes[i], 133, y + 37, 22, color, -1);
+                Label(submode[i], 133, y + 81, 15, White, -1, 252);
+                Medal(377, y + 37, 8, color);
+                Zone(PlayMode + i, 23, y, 386, 119);
             }
-            Label("モードを選んで出発", 216, 770, 15, Mist);
+            Label("モードを選んで出発", 216, 688, 15, Mist);
         }
 
         private void Log()

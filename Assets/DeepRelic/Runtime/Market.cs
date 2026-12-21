@@ -128,6 +128,7 @@ namespace DeepRelic
             if (!buyingKey) return;
             hitCount = 0;
             Rect(0, 0, 432, 820, Dark, 0.83f);
+            DismissOutside(CancelKey, 30, 237, 372, 337);
             Panel(30, 237, 372, 337, Gold);
             Label("購入確認", 216, 280, 22, Gold);
             Tile(23, 216, 351, 85, 85);
