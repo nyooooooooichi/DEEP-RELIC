@@ -21,7 +21,7 @@ namespace DeepRelic
             }
             for (int i = 0; i < effects.Length; i++)
                 if (effects[i].left > 0 && effects[i].type >= Impact && effects[i].type < 10) Shockwave(effects[i]);
-            if (cave > 0) Deposits();
+            if (cave > 0) { CaveLight(); Deposits(); }
             if (danger > 0)
             {
                 float t = 1 - danger / 1.18f;
@@ -54,8 +54,9 @@ namespace DeepRelic
                 float x = Mathf.Clamp(veinsX[mining], 85, 347);
                 float y = Mathf.Min(py, veinsY[mining]) - 73;
                 if (y < 157) y = Mathf.Max(py, veinsY[mining]) + 59;
-                Rounded(x - 77, y - 14, 154, 28, 14, Dark, 0.84f);
-                Label(oreNames[rock[mining]], x, y, 14, Gold, 0, 142);
+                Rounded(x - 77, y - 16, 154, 35, 12, Dark, 0.91f);
+                Meter(x - 64, y + 7, 128, 8, progress, Gold);
+                Label(oreNames[rock[mining]], x, y - 4, 14, Gold, 0, 142);
             }
             for (int i = 0; i < shots.Length; i++)
             {
@@ -93,6 +94,7 @@ namespace DeepRelic
             worldPass = false;
             offsetX = offsetY = 0;
             if (fall > 0) { Fracture(); return; }
+            if (cave > 0 && haulAge < 0.98f) HaulSpark();
             if (landing > 0)
             {
                 float t = landing / 0.72f;
@@ -109,7 +111,7 @@ namespace DeepRelic
             Hud(boss);
             if (StrataMode() && cave == 0 && !openingLesson) Bearing();
             if (magnet > 0 && !openingLesson) GlowText("結晶回収", 216, 670, 16, Aqua);
-            if (endSlow > 0) Pop("撃破！", 216, 325, 41, Sun, 305);
+            if (endSlow > 0) VictoryCut();
             int n = 0;
             for (int i = 0; i < oreBuff.Length; i++)
                 if (oreBuff[i] > 0) Label(oreSpells[i], 42 + 68 * n++, 129, 14, oreTints[i]);
@@ -124,21 +126,28 @@ namespace DeepRelic
             {
                 float x = veinsX[i], y = veinsY[i];
                 int c = rock[i] >= 15 ? 0xff5686 : rock[i] == 0 ? Gold : Aqua;
-                if (respawn[i] > 0)
+                if (exhausted[i])
                 {
-                    Tile(36, x, y + 10, 26, 12, Mist, 0.54f);
+                    Tile(34, x, y + 12, 63, 23, Dark, 0.69f);
+                    for (int k = 0; k < 5; k++)
+                    {
+                        float a = i + k * 1.2566f;
+                        Tile(56, x + 23 * Mathf.Cos(a), y + 12 + 9 * Mathf.Sin(a), 14 + k, 11, Rim, 0.88f, a);
+                    }
                     continue;
                 }
                 Tile(35, x, y, 104, 95, c, 0.6f);
                 Tile(34, x, y + 22, 61, 19, Dark, 0.64f);
-                OreIcon(rock[i], x, y - 4, 67);
+                float spark = mining == i ? 1 - ((progress * 4) % 1) : 0;
+                float bob = Mathf.Sin(boardTime * 2.9f + i * 2.4f);
+                OreIcon(rock[i], x, y - 4 + 3 * bob, 67 + 9 * spark * spark);
                 Tile(37, x + 7, y - 20, 21, 21, White, 0.55f + Mathf.Sin(time * 3 + i) * 0.42f);
                 if (mining == i)
                 {
                     Tile(36, x, y, 111, 111, c, 0.64f);
-                    Meter(x - 39, y - 49, 78, 11, progress, c);
+                    Tile(37, x + face * 11, y - 20, 64, 64, Gold, spark * spark, boardTime);
                 }
-                if (rock[i] >= 15 && mining != i) GlowText(oreNames[rock[i]], Mathf.Clamp(x, 73, 359), y + 36, 13, c);
+                if (rock[i] >= 15 && mining != i && Dist(px, py, x, y - 11) > 63) GlowText(oreNames[rock[i]], Mathf.Clamp(x, 73, 359), y - 51, 14, c);
             }
         }
 
@@ -297,16 +306,24 @@ namespace DeepRelic
                 Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 75, 12, Gold);
                 Meter(54, 81, 324, 7, b.hp / b.maxHp, 0xfc565d);
             }
-            else if (StrataMode() && cave == 0) FaultHud();
+            else if (cave > 0) CaveHud();
+            else if (StrataMode()) FaultHud();
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();
             else
             {
-                string task = cave > 0 ? Timer(caveTime) + "    採掘 " + (runIron + runOther + runCores) : "討伐  " + down;
+                string task = "討伐  " + down;
                 Rounded(84, 68, 264, 24, 12, Dark, 0.84f);
                 Label(task, 216, 80, 13, White, 0, 245);
             }
-            if (chain > 0 && combo > 2 && cave == 0)
-                GlowText(combo + "  COMBO", 345, 178, combo >= 20 ? 22 : 17, combo >= 20 ? Sun : Gold, Mathf.Min(1, chain * 2));
+            if (boss >= 0 && enemies[boss].arrival > 0) GuardianIntro(enemies[boss]);
+            if (chain > 0 && combo > 2 && cave == 0 && endSlow <= 0)
+            {
+                float beat = Mathf.Clamp((chain - 2.22f) / 0.28f, 0, 1);
+                if (combo >= 20)
+                    Tile(35, 345, 177, 167, 72, 0xff811d, 0.42f * beat);
+                GlowText(combo + "  COMBO", 345, 178 - beat * 2, (combo >= 20 ? 22 : 17) + 2 * beat,
+                    combo >= 20 ? Sun : Gold, Mathf.Min(1, chain * 2));
+            }
             Tile(33, 216, 750, 432, 140, Dark);
             if (stick)
             {
@@ -320,6 +337,7 @@ namespace DeepRelic
                 Tile(34, 66, 759, 33, 33, Mist, 0.52f);
             }
             Radar();
+            if (cave == 0 && portal > 0 && fuse < 0) PortalFlare();
             if (trainingRun && portal > 0 && cave == 0 && fuse < 0)
             {
                 float hint = 712 + 5 * Mathf.Sin(5 * boardTime);

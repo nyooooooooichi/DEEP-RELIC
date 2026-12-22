@@ -115,7 +115,8 @@ namespace DeepRelic
         public Effect[] effects = new Effect[300];
         public float[] veinsX = new float[7];
         public float[] veinsY = new float[7];
-        public float[] respawn = new float[7];
+        public bool[] exhausted = new bool[7];
+        public int remaining = 0;
         public int[] rock = new int[7];
         public int[] bag = new int[20];
         public int specimen = 1, earnedXP = 0;
@@ -293,6 +294,7 @@ namespace DeepRelic
 
         public void Begin(int kind, int depth, bool carry)
         {
+            ResetPassage();
             openingLesson = trainingRun = false;
             mode = kind;
             floor = Mathf.Clamp(depth, 1, save.depth);
@@ -340,10 +342,8 @@ namespace DeepRelic
             ResetMeters();
         }
 
-        public void EnterCave(int kind)
+        private void LoadCave(int kind)
         {
-            if (fuse >= 0 || fall > 0) return;
-            drilling = -1;
             CollectAll();
             returnX = px;
             returnY = py;
@@ -354,39 +354,39 @@ namespace DeepRelic
             caveTime = kind == 3 ? 300 : (kind == 2 ? 180 : 120);
             px = 216;
             py = 440;
-            veinCount = 7;
+            remaining = veinCount = exhausted.Length;
             for (int i = 0; i < veinCount; i++)
             {
                 veinsX[i] = i == 6 ? 216 : 88 + (i % 2) * 245 + Roll(39) - 19;
                 veinsY[i] = i == 6 ? 352 : 220 + Mathf.FloorToInt(i / 2f) * 190 + Roll(30);
                 rock[i] = i < 4 ? i % 2 : 2 + (floor - 1 + i - 4) % 13;
                 if (i == 6 && kind == 2) rock[i] = 15 + (Mathf.FloorToInt(floor / 5f) - 1) % 5;
-                respawn[i] = 0;
+                exhausted[i] = false;
             }
-            Sound(18);
-            Tell("鉱石に近づくと自動で採掘");
+            safe = 1.8f;
         }
 
-        public void LeaveCave()
+        private void ReturnToFloor()
         {
-            if (mode == Mine || cave == 2) { Finish(true); return; }
             CollectAll();
             cave = 0;
             ClearField();
             zoom = 0.80f;
             px = returnX;
             py = returnY;
-            Sound(19);
-            Tell("探索に復帰");
+            safe = 1.8f;
+            intro = 0;
         }
 
         public void Finish(bool won)
         {
             if (page != Field && page != Retreat && page != Pause) return;
+            ResetPassage();
             statsOpen = false;
             fall = 0;
             success = won;
             page = Result;
+            returningHome = won && StrataMode() && floor % 5 == 0;
             stick = false;
             toast = 0;
             pendingFloor = floor;

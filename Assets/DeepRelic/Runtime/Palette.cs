@@ -21,7 +21,7 @@ namespace DeepRelic
         private string[] bgNames = new string[] { "", "蒼晶洞窟", "守護者の宝窟", "静寂の鉱床" };
         private string[] stats = new string[] { "最深到達階", "討伐数", "最大連続撃破", "採掘数", "所持ゴールド", "強化本" };
         private string[] style = new string[] { "近距離・範囲斬り", "遠距離・貫通矢", "中距離・5発散弾" };
-        private string[] submode = new string[] { "", "敵のいない鉱床で5分間、自由に採掘", "6体の守護者と連続で戦う", "倒れずに武器を試せる。報酬なし", "敵の強さが1.6倍。装備の報酬も倍" };
+        private string[] submode = new string[] { "", "敵のいない鉱床で7か所を採掘。制限5分", "6体の守護者と連続で戦う", "倒れずに武器を試せる。報酬なし", "敵の強さが1.6倍。装備の報酬も倍" };
         private string[] bonusTitle = new string[] { "全回復", "ゴールド +50", "強化本 +2" };
         private string[] rings = new string[] { "蒼晶の指輪", "幻影の指輪", "深淵の指輪" };
         public IRelicInk ink;

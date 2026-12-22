@@ -179,10 +179,21 @@ public class RelicChecks : IRelicInk
         }
     }
 
+    private static void PassThrough(Expedition g)
+    {
+        for (int t = 0; t < 130 && g.passage != 0; t++)
+        {
+            Step(g, 1);
+            if (t % 6 == 0) Draw(g);
+        }
+        Verify(g.passage == 0, "door reopens");
+    }
+
     private static void Mining()
     {
         Expedition g = Start();
         g.Begin(Expedition.Mine, 1, false);
+        PassThrough(g);
         g.py = 352;
         Step(g, 30);
         Verify(g.mining == 6 && g.progress > 0, "mining started");
@@ -195,6 +206,7 @@ public class RelicChecks : IRelicInk
         Verify(g.runIron == 1 && g.bag[1] == 1, "iron mined");
         g.caveTime = 0.01f;
         Step(g, 1);
+        PassThrough(g);
         Verify(g.page == Expedition.Result && g.save.stock[1] == 1 && g.save.depth == 1 && g.down == 0, "mining timeout");
         int gold = g.save.gold;
         g.Finish(true);
@@ -204,9 +216,12 @@ public class RelicChecks : IRelicInk
         Step(g, 1);
         Verify(g.portal > 0, "first cave");
         Tap(g, 216, 759);
+        Verify(g.passage == 1 && g.cave == 0, "entry begins on old floor");
+        PassThrough(g);
         Verify(g.cave == 1 && g.caveTime == 120, "timed cave");
         g.caveTime = 0.01f;
         Step(g, 2);
+        PassThrough(g);
         Verify(g.cave == 0 && g.page == Expedition.Field, "return to combat");
         g.Begin(Expedition.Practice, 1, false);
         Step(g, 120);
@@ -263,7 +278,9 @@ public class RelicChecks : IRelicInk
         Step(g, 42);
         Verify(g.broken == 2 && g.xp == 2 && Heard(g, 61) && victim.hp <= 0, "delayed chain damages enemies");
         g.EnterCave(1);
+        PassThrough(g);
         g.LeaveCave();
+        PassThrough(g);
         Verify(g.integrity[17] == 0 && g.broken == 2, "side cave preserves seams");
         g.ClearSounds();
         g.broken = g.required;
@@ -283,6 +300,70 @@ public class RelicChecks : IRelicInk
         g.Begin(Expedition.Practice, 1, false);
         Step(g, 60);
         Verify(g.needed == 90 && !g.StrataMode() && g.drilling == -1, "practice still uses XP");
+    }
+
+    private static void CavernCycle()
+    {
+        Expedition g = Start();
+        g.Begin(Expedition.Normal, 1, false);
+        g.px = 221;
+        float oldX = g.px, oldY = g.py;
+        g.EnterCave(1);
+        Step(g, 19);
+        g.PauseGame();
+        Step(g, 160);
+        Verify(g.page == Expedition.Pause && g.passage == 1 && g.cave == 0, "pause during entry");
+        g.page = Expedition.Field;
+        PassThrough(g);
+        g.safe = 180;
+        Verify(g.caveTime == 120 && g.remaining == 7 && !g.stick, "no lost cave time");
+        for (int i = 0; i < 7; i++)
+        {
+            g.px = g.veinsX[i]; g.py = g.veinsY[i];
+            Step(g, 77);
+            Verify(g.exhausted[i] && g.remaining == 6 - i, "finite node " + i);
+            if (i == 0)
+            {
+                g.EnterCave(1);
+                Step(g, 930);
+                Verify(g.bag[0] == 1 && g.remaining == 6 && g.mining == -1, "no respawn or duplicate entry");
+            }
+        }
+        Verify(g.harvestTime > 0 && g.remaining == 0, "completion banner");
+        Step(g, 100);
+        PassThrough(g);
+        Verify(g.cave == 0 && g.px == oldX && g.py == oldY && g.offered && g.safe > 0, "return to exact location once");
+        g.Begin(Expedition.Mine, 1, false);
+        PassThrough(g);
+        for (int i = 0; i < 7; i++)
+        {
+            g.px = g.veinsX[i]; g.py = g.veinsY[i];
+            Step(g, 86);
+            if (i == 0) Step(g, 541);
+        }
+        Step(g, 240);
+        Verify(g.page == Expedition.Result && g.save.mined == 7 && g.save.depth == 1 && !g.returningHome, "finite quiet mine");
+        g.save.depth = 5;
+        g.Begin(Expedition.Normal, 5, false);
+        g.bossDead = true;
+        g.EnterCave(2);
+        PassThrough(g);
+        g.py = 352; g.safe = 60;
+        Step(g, 990);
+        Verify(g.runCores == 1 && g.remaining == 6, "guardian core leaves no second deposit");
+        g.caveTime = .01f;
+        Step(g, 1); PassThrough(g);
+        Verify(g.page == Expedition.Result && g.returningHome && g.save.depth == 6 && g.save.stock[15] == 1, "fifth floor settles");
+        int keys = g.save.keys, gold = g.save.gold;
+        Step(g, 130); Tap(g, 220, 681);
+        Verify(g.page == Expedition.Result && g.hitCount == 0 && g.save.keys == keys, "cannot enter sixth from results");
+        Step(g, 200); Draw(g);
+        Verify(g.page == Expedition.Home && g.floor == 6 && g.save.keys == keys && g.save.gold == gold, "automatic return, no extra loot");
+        Tap(g, 216, 667);
+        Verify(g.page == Expedition.Field && g.floor == 6 && g.level == 1 && g.cave == 0, "start B6 from home");
+        g.Begin(Expedition.Normal, 5, false);
+        g.Finish(false); Step(g, 370);
+        Verify(g.page == Expedition.Result && !g.returningHome, "no forced return on defeat");
     }
 
     private static void Runs()
@@ -321,10 +402,12 @@ public class RelicChecks : IRelicInk
             x.reload = 0;
             for (int j = 0; j < 300 && x.cave != 2; j++) Step(x, 1);
             Verify(x.cave == 2 && x.rock[6] >= 15, "boss cave");
+            PassThrough(x);
             x.py = 352;
             Step(x, 154);
-            Verify(x.runCores == 1 && x.rock[6] < 15, "core mined once");
+            Verify(x.runCores == 1 && x.exhausted[6] && x.rock[6] >= 15, "core mined once");
             x.LeaveCave();
+            PassThrough(x);
             Verify(x.success && x.save.depth >= f + 1, "cleared");
         }
         Verify(x.save.depth == 31, "endless unlock");
@@ -440,6 +523,7 @@ public class RelicChecks : IRelicInk
         g.Paint(frozen);
         Verify(dodge.Matches(frozen), "pause freezes whole body");
         g.Begin(Expedition.Mine, 1, false);
+        PassThrough(g);
         Verify(g.walk == 0 && g.strideWeight == 0, "no stale motion after transition");
         g.py = 352;
         Step(g, 20);
@@ -684,11 +768,13 @@ public class RelicChecks : IRelicInk
             Verify(!Heard(g, 7), "old dodge hotspot silent");
             g.ClearSounds(); g.EnterCave(1);
             Verify(Heard(g, 18), "cave entry sound");
+            PassThrough(g);
             g.ClearSounds(); g.px = g.veinsX[0]; g.py = g.veinsY[0];
             Step(g, 80);
             Verify(Heard(g, 24) && Heard(g, 13), "mining strike plus collection");
             g.ClearSounds(); g.LeaveCave();
             Verify(Heard(g, 19), "leave cave");
+            PassThrough(g);
             g.ClearSounds(); g.Finish(true);
             Verify(Heard(g, 16), "finish sound");
         }
@@ -756,6 +842,7 @@ public class RelicChecks : IRelicInk
             Verify(p.weaponBars == 1 && Near(p.weaponW, 33), "cooldown refills to 75%");
         }
         g.Begin(Expedition.Mine, 1, false);
+        PassThrough(g);
         p = new MeterProbe(); g.Paint(p);
         Verify(p.hpBars == 1 && p.weaponBars == 0, "mining-only mode has no weapon cooldown");
         g.PauseGame(); p = new MeterProbe(); g.Paint(p);
@@ -1103,6 +1190,7 @@ public class RelicChecks : IRelicInk
         Tap(g, 38, 41);
         Tap(g, 300, 770);
         Tap(g, 218, 203);
+        PassThrough(g);
         Tap(g, 391, 40);
         Tap(g, 220, 682);
         Verify(g.page == Expedition.Retreat, "open return confirmation");
@@ -1315,6 +1403,7 @@ public class RelicChecks : IRelicInk
 
     public static void Main()
     {
+        CavernCycle();
         Strata();
         CombatPacing();
         WorkshopAndSkills();

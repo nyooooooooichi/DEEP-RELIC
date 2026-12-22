@@ -90,7 +90,8 @@ namespace DeepRelic
         public void Down(int pointer, float x, float y)
         {
             if (launching) { LoadingTap(x, y); return; }
-            if (fall > 0 && page == Field) return;
+            if ((fall > 0 || passage > 0 || harvestTime > 0) && page == Field) return;
+            if (returningHome && page == Result) return;
             if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
             if (page == Gear && !formsOpen && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
             {
@@ -224,7 +225,7 @@ namespace DeepRelic
         public void Back()
         {
             CancelPress();
-            if (launching) return;
+            if (launching || (page == Result && returningHome)) return;
             if (page == Gear && formsOpen) { formsOpen = false; return; }
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
             if (page == Workshop && smithItem >= 0) { SmithAction(CloseFind); return; }
@@ -323,7 +324,7 @@ namespace DeepRelic
             if (action == GiveUp) page = Retreat;
             if (action == CancelRetreat && page == Retreat) page = Pause;
             if (action == Leave) Finish(cave == 2 || mode == Mine);
-            if (action == Continue) Begin(mode, pendingFloor, success && (mode == Normal || mode == Hard));
+            if (action == Continue && !returningHome) Begin(mode, pendingFloor, success && (mode == Normal || mode == Hard));
             if (action == Visit)
             {
                 if (cave > 0) LeaveCave();

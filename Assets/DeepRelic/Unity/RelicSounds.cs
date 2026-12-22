@@ -18,9 +18,10 @@ namespace DeepRelic
         {
             public AudioSource source;
             public int priority;
-            public float started;
+            public float started, level;
         }
-        private const int MaxSounds = 64;
+        private const int MaxSounds = 80;
+        private float accentUntil;
         private readonly AudioClip[][] clips = new AudioClip[MaxSounds][];
         private readonly Entry[] entries = new Entry[MaxSounds];
         private readonly int[] lastTake = new int[MaxSounds];
@@ -114,7 +115,16 @@ namespace DeepRelic
             chosen.source.Stop();
             chosen.source.clip = effect;
             chosen.source.pitch = 1 + ((float)random.NextDouble() * 2 - 1) * entry.pitch;
-            chosen.source.volume = entry.gain * 0.73f / Mathf.Sqrt(1 + active * 0.30f);
+            if (entry.priority >= 6)
+            {
+                accentUntil = now + .22f;
+                foreach (Voice voice in voices)
+                    if (voice.priority <= 3 && voice.source.isPlaying) voice.source.volume = voice.level * .40f;
+            }
+            float bed = now < accentUntil && entry.priority <= 3 ? .40f : 1;
+            float crowd = entry.priority >= 6 ? .085f : entry.priority >= 4 ? .17f : .31f;
+            chosen.level = entry.gain * .73f * bed / Mathf.Sqrt(1 + active * crowd);
+            chosen.source.volume = chosen.level;
             chosen.source.panStereo = entry.priority <= 3 ? ((float)random.NextDouble() * 2 - 1) * 0.13f : 0;
             chosen.priority = entry.priority;
             chosen.started = now;

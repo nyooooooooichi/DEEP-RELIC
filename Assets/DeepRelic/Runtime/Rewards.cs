@@ -175,7 +175,11 @@ namespace DeepRelic
             Tile(35, 216, 183, 321, 261, success ? 0xffab37 : 0x4c7db7, 0.51f);
             float pop = EaseOut(uiAge / 0.78f);
             float chest = 70 + 78 * pop + 45 * Mathf.Sin(pop * Mathf.PI);
-            if (success) StarBurst(216, 177, uiAge - 0.08f, Gold);
+            if (success)
+            {
+                StarBurst(216, 177, uiAge - 0.08f, Gold);
+                RewardRays(216, 179, uiAge - 0.45f);
+            }
             float reveal = rewardSlot >= 0 ? EaseOut((uiAge - 0.62f) / 0.63f) : 0;
             Tile(success ? 15 : 1, 216, 179, chest, chest, White, 1 - reveal, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
             if (reveal > 0)
@@ -219,6 +223,7 @@ namespace DeepRelic
                 Label(parts[rewardSlot] + (mode == Hard ? " ×2" : " ×1") + "    カギ +1" + (runCores > 0 ? "    専用素材 +1" : ""), 100, 534, 16, Aqua, -1, 287);
             }
             else Label(training ? "訓練のため報酬なし" : "獲得した素材を持ち帰りました", 216, 535, 16, Aqua);
+            if (returningHome) { Homecoming(); return; }
             if (graduation) GlowText("青い灯が、さらに下の階を指している。", 216, 599, 15, Aqua);
             if (cleared) Label("次の階へ進むと技を引き継ぎ、HPが25%回復", 216, graduation ? 625 : 612, 14, Mist);
             Button(Continue, cleared ? "地下 " + pendingFloor + " 階へ" : "もう一度", 71, 646, 290, 72, 0, 21);

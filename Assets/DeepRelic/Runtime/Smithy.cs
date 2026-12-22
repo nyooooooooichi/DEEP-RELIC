@@ -181,6 +181,7 @@ namespace DeepRelic
             }
             if (t < 1) Tile(fromChest ? 15 : 21, 216, 323, 131, 131, 0xffffff, 1 - t, 0.18f * Mathf.Sin(smithAge * 30));
             StarBurst(216, 320, smithAge - 0.15f, Sun);
+            RewardRays(216, 320, smithAge - 0.12f);
             Tile(icons[item], 216, 319, radius, radius, 0xffffff, t, -0.5f * (1 - t));
             Pop(fromChest ? "宝箱を開いた！" : "作製完了！", 216, 201, 28, Sun, 323, 2);
             Label(parts[item] + "  ×1", 216, 422, 23, White, 0, 335, t);

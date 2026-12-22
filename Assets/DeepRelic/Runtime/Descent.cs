@@ -119,8 +119,7 @@ namespace DeepRelic
             float best = 55;
             for (int i = 0; i < veinCount; i++)
             {
-                respawn[i] -= dt;
-                if (respawn[i] > 0) continue;
+                if (exhausted[i]) continue;
                 float d = Dist(px, py, veinsX[i], veinsY[i]);
                 if (d <= best) { found = i; best = d; }
             }
@@ -131,7 +130,12 @@ namespace DeepRelic
             int kind = rock[found];
             float previousProgress = progress;
             progress += dt * (kind >= 15 ? 0.5f : 0.84f);
-            if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1) Sound(24);
+            if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1)
+            {
+                Sound(24);
+                Burst(veinsX[found], veinsY[found] - 5, mineralColors[kind], 6);
+                quake = Mathf.Max(1.6f, quake);
+            }
             if (progress < 1) return;
             bag[kind]++;
             int affinity = kind % 5;
@@ -141,9 +145,18 @@ namespace DeepRelic
                 Tell(oreNames[kind] + "   " + oreSpells[affinity] + "を獲得");
             }
             if (kind == 1) runIron++;
-            else if (kind >= 15) { runCores++; rock[found] = 1; }
+            else if (kind >= 15) runCores++;
             else runOther++;
-            respawn[found] = cave == 3 ? 7 : 12;
+            exhausted[found] = true;
+            remaining--;
+            haul = found;
+            haulAge = 0;
+            quake = kind >= 15 ? 5 : 3;
+            if (remaining == 0)
+            {
+                harvestTime = 0.001f;
+                StopForPassage();
+            }
             runGold += (12 + floor) * (1 + Mathf.FloorToInt(kind / 3f));
             LootTrail(veinsX[found], veinsY[found], false);
             Sound(kind >= 15 ? 23 : 13);
@@ -184,7 +197,7 @@ namespace DeepRelic
                 caveTime -= dt;
                 if (caveTime <= 0) { LeaveCave(); return; }
                 MineStep(dt);
-                if (cave == 3) return;
+                if (harvestTime > 0 || cave == 3) return;
             }
             else
             {
@@ -244,6 +257,7 @@ namespace DeepRelic
             mergeTime = Mathf.Max(0, mergeTime - dt);
             toast = Mathf.Max(0, toast - dt);
             choiceLock -= dt;
+            if (page == Result && returningHome) { HomecomingStep(dt); return; }
             if (page == Story) { StoryStep(dt); return; }
             if (page != Field) return;
             if (openingLesson)
@@ -255,6 +269,9 @@ namespace DeepRelic
                 hitCount = 0;
                 layoutPage = -1;
             }
+            if (passage > 0) { PassageStep(dt); return; }
+            if (haulAge < 2) haulAge += dt;
+            if (harvestTime > 0) { HarvestStep(dt); return; }
             if (fall > 0) { FallStep(dt); return; }
             if (hitStop > 0) { hitStop -= dt; return; }
             if (endSlow > 0)
@@ -311,7 +328,7 @@ namespace DeepRelic
             Travel(px - beforeX, py - beforeY, dt);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);
-            if (page != Field || fall > 0) return;
+            if (page != Field || fall > 0 || passage > 0 || harvestTime > 0) return;
             CutSeam(dt);
             float power = Attack() * (1 + 0.18f * abilities[6]);
             IndexEnemies();

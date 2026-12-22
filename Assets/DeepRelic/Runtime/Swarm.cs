@@ -71,7 +71,7 @@ namespace DeepRelic
                     bossOut = true;
                     safe = 1.55f;
                     Sound(20);
-                    Tell(bossNames[e.pattern] + "が現れた");
+                    toast = 0;
                 }
                 wave++;
                 if (captain || boss) Fx(2, e.x, e.y, 0, 0, e.radius + 8, Gold, 0.55f);

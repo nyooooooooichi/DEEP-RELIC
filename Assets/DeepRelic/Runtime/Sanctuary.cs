@@ -66,7 +66,18 @@ namespace DeepRelic
             }
             TouchLight();
             // Draw over combat effects and transient notices, never under an enemy.
-            if (page == Field && fall <= 0) HeroMeters();
+            if (page == Field && fall <= 0)
+            {
+                HeroMeters();
+                if (passage > 0 || harvestTime > 0)
+                {
+                    hitCount = 0;
+                    if (passage > 0) DrawPassage();
+                    else DrawHarvest();
+                }
+            }
+            if (page == Result && returningHome)
+                Rect(0, 0, 432, 820, Navy, Smooth((homeTime - 4.75f) / 0.45f));
             if (reveal > 0) Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, reveal * reveal);
             ink = null;
         }
@@ -239,6 +250,13 @@ namespace DeepRelic
                 bool active = floor == n, open = n <= save.depth;
                 float x = 96 + i * 60, y = 552 + 3 * PressDepth(FloorSlot + i);
                 float s = active ? 49 : 37;
+                if (active)
+                {
+                    float q = (uiAge * 0.54f) % 1;
+                    float d = 50 + 31 * q;
+                    Tile(36, x, y, d, d, Gold, 0.65f * (1 - q));
+                    if (homeTime >= 5.2f) StarBurst(x, y, uiAge - 0.12f, Gold);
+                }
                 Tile(34, x, y + 2, s + 6, s + 6, Outline);
                 Tile(34, x, y, s, s, active ? Sun : open ? 0x6bdfee : 0x546785);
                 Tile(34, x, y + 1, s - 7, s - 7, active ? 0xffaf20 : 0x203555);
@@ -289,6 +307,12 @@ namespace DeepRelic
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
             Shortcut(BrowseHints, 30, "ヒント", 385, 276, false);
             uiSlide = 0;
+            for (int j = 0; j < 12; j++)
+            {
+                float u = (time * 0.23f + j * 0.373f) % 1;
+                float x = 216 + (j % 2 == 0 ? 1 : -1) * (64 + 46 * Mathf.Sin(j + u * 2));
+                Tile(37, x, 442 - 228 * u, 9, 12, j % 3 == 0 ? Gold : Aqua, 0.67f * Mathf.Sin(u * Mathf.PI), j + u);
+            }
             lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
             Hero();
             lobbyScale = 0;

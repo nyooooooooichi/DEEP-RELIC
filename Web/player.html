@@ -126,7 +126,7 @@ const soundCatalog=/* SOUND CATALOG */null;
 const bankUrl="FILESfxBank.wav";
 const soundEntries=new Map((soundCatalog?.sounds||[]).map(s=>[s.id,s]));
 const activeVoices=[],soundClips=new Map(),lastTake=new Map(),nextSound=new Map();
-let pcm=null,mixer=null,bankPromise=null;
+let pcm=null,mixer=null,bankPromise=null,accentUntil=0;
 function loadBank(){
  if(bankPromise)return bankPromise;
  bankPromise=(async()=>{
@@ -153,8 +153,8 @@ function enableSound(){
  try{
   if(!audio){
    audio=new (window.AudioContext||window.webkitAudioContext)();
-   mixer=audio.createDynamicsCompressor();mixer.threshold.value=-17;mixer.knee.value=18;mixer.ratio.value=4;
-   mixer.attack.value=.003;mixer.release.value=.10;
+   mixer=audio.createDynamicsCompressor();mixer.threshold.value=-13;mixer.knee.value=13;mixer.ratio.value=4;
+   mixer.attack.value=.006;mixer.release.value=.15;
    const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
   }
   if(audio.state!=='running')audio.resume().then(syncMusic).catch(()=>{});
@@ -185,12 +185,20 @@ function play(id){
  }
  const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;
  source.playbackRate.value=1+(Math.random()*2-1)*e.pitch;
- gain.gain.value=e.gain*.78/Math.sqrt(1+activeVoices.length*.30);
+ // Keep the pick, seal and big impacts distinct under continuous fire.
+ if(e.priority>=6){
+   accentUntil=now+.22;
+   for(const v of activeVoices)if(v.priority<=3)v.gain.gain.setTargetAtTime(v.level*.40,now,.018);
+ }
+ const bed=now<accentUntil&&e.priority<=3 ? .40 : 1;
+ const crowd=e.priority>=6 ? .085 : e.priority>=4 ? .17 : .31;
+ const level=e.gain*.79*bed/Math.sqrt(1+activeVoices.length*crowd);
+ gain.gain.value=level;
  source.connect(gain);
  let pan=null;
  if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(mixer)}
  else gain.connect(mixer);
- const voice={source,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
+ const voice={source,gain,level,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
  activeVoices.push(voice);source.onended=()=>{const i=activeVoices.indexOf(voice);if(i>=0)activeVoices.splice(i,1);source.disconnect();gain.disconnect();if(pan)pan.disconnect()};
  lastTake.set(id,k);nextSound.set(id,now+e.gap);source.start();
 }
