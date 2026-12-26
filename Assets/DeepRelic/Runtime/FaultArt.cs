@@ -1,0 +1,195 @@
+using Mathf = DeepRelic.Calc;
+
+namespace DeepRelic
+{
+    public sealed partial class Expedition
+    {
+        // Deterministic jagged seams. Age changes the exposed length, never the path.
+        private void Fissure(float x, float y, float angle, float length, float width, float growth, int salt, float glow)
+        {
+            float u = Mathf.Cos(angle), v = Mathf.Sin(angle);
+            float span = Mathf.Clamp(growth, 0, 1) * 7;
+            float ax = x, ay = y;
+            for (int k = 0; k < 7; k++)
+            {
+                if (k >= span) break;
+                float jitter = k == 6 ? 0 : 0.32f * Mathf.Sin(8.03f * k + salt * 2.11f);
+                float d = length * (k + 1 + jitter) / 7;
+                float n = length * (0.055f * Mathf.Sin(salt * 9.32f + k * 2.29f) + 0.033f * Mathf.Cos(11.7f * k + salt));
+                float f = Mathf.Min(1, span - k);
+                float bx = ax + (x + d * u - n * v - ax) * f;
+                float by = ay + (y + d * v + n * u - ay) * f;
+                float w = width * (1 - k * 0.127f);
+                Line(ax, ay + 1, bx, by + 1, w + 2, 0x93b7c9, 0.37f);
+                Line(ax, ay, bx, by, w + 1, 0x070f20);
+                if (glow > 0)
+                {
+                    Line(ax, ay, bx, by, w * 2.4f, 0xff7418, glow * 0.28f);
+                    Line(ax, ay, bx, by, w * 0.52f, 0xffb341, glow);
+                    if (width > 6) Line(ax, ay, bx, by, w * 0.19f, 0xfff9b7, glow);
+                }
+                if (k == 2 || k == 5)
+                {
+                    float s = k == 2 ? 1 : -1;
+                    float tx = bx + (u - v * s) * length * 0.11f * f;
+                    float ty = by + (v + u * s) * length * 0.11f * f;
+                    Line(bx, by, tx, ty, w * 0.47f, 0x091022);
+                    Line(tx, ty, tx + u * length * 0.09f * f, ty + v * length * 0.09f * f, 1.3f, Dark);
+                }
+                ax = bx; ay = by;
+            }
+        }
+
+        private void SeamField()
+        {
+            float stress = Mathf.Min(1, 1f * broken / required);
+            for (int i = 0; i < integrity.Length; i++)
+            {
+                float x = seamX[i], y = seamY[i];
+                if (integrity[i] <= 0)
+                {
+                    if (!Visible(x, y, 348)) continue;
+                    float age = boardTime - splitAt[i];
+                    float heat = Mathf.Clamp(1 - age * 0.58f, 0.16f + stress * 0.46f, 1);
+                    for (int k = 0; k < 5; k++)
+                        Fissure(x, y, i * 1.73f + k * 1.25664f, 105 + 168 * stress + 68 * Mathf.Cos(i + k * 14),
+                            4.5f + stress * 4, age * 2.9f, 7 * i + k, heat);
+                    Tile(34, x, y, 89, 57, Dark, 0.86f);
+                    Tile(35, x, y, 156, 104, 0xff6713, heat);
+                    for (int k = 0; k < 7; k++)
+                    {
+                        float a = k * 0.8976f;
+                        Tile(56, x + 42 * Mathf.Cos(a), y + 27 * Mathf.Sin(a), 25, 22, 0x807089, 0.96f, a);
+                    }
+                    continue;
+                }
+                int other = twins[i];
+                if (other < 0 || (i > other && fuse != i) || !Visible(x, y, 435)) continue;
+                float ox = seamX[other], oy = seamY[other];
+                if (integrity[other] <= 0 && fuse != i) continue;
+                Line(ox, oy, x, y, 7, 0x40232a, 0.65f);
+                Line(ox, oy, x, y, 2, 0xffbe4f, 0.92f);
+                for (int k = 0; k < 6; k++)
+                {
+                    float t = (k + boardTime * 1.75f) % 6 / 6;
+                    Medal(x + (ox - x) * t, y + (oy - y) * t, 6, Sun);
+                }
+                if (i == fuse)
+                {
+                    float t = fuseTime / 0.48f;
+                    float xx = x + (ox - x) * t, yy = y + (oy - y) * t;
+                    Line(ox, oy, xx, yy, 6, 0xfff8b4);
+                    Tile(35, xx, yy, 145, 145, 0xff9824);
+                    Tile(37, xx, yy, 49, 49, White, 1, 13 * boardTime);
+                }
+            }
+            for (int i = 0; i < integrity.Length; i++)
+            {
+                if (integrity[i] <= 0 || !Visible(seamX[i], seamY[i], 141)) continue;
+                SeamBody(i);
+            }
+        }
+
+        private void SeamBody(int i)
+        {
+            float x = seamX[i], y = seamY[i];
+            bool active = drilling == i;
+            float beat = active ? Mathf.Clamp((pulseTime - 0.38f) / 0.19f, 0, 1) : 0;
+            float pulse = (1 + Mathf.Sin(boardTime * 4 + i * 3)) * 0.5f;
+            int tint = SeamColor(i);
+            int kind = SeamKind(i);
+            if (active || focus == i)
+            {
+                float r = active ? 227 : 209 + pulse * 13;
+                Tile(36, x, y, r, r, tint, active ? 0.46f : 0.14f);
+                if (active)
+                {
+                    Line(px, py, x, y, 9, 0x17253d, 0.52f);
+                    Line(px, py, x, y, 3, tint);
+                    float a = 1 - pulseTime / 0.57f;
+                    Tile(37, px + (x - px) * a, py + (y - py) * a, 23, 23, White, 1, boardTime);
+                }
+            }
+            Tile(34, x, y + 6, 112, 53, Dark, 0.73f);
+            Tile(36, x, y + 5, 112, 56, tint, 0.86f);
+            Tile(35, x, y - 21, 191, 165, tint, 0.43f + pulse * 0.19f + beat * 0.28f);
+            float size = 95 + beat * 14 + pulse * 2;
+            Tile(kind == 2 ? 59 : kind == 3 ? 58 : 10, x, y - 19, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            if (kind > 0)
+            {
+                Medal(x - 36, y - 42, 26, Navy);
+                Medal(x - 36, y - 42, 22, tint);
+                Label(kind == 1 ? "速" : kind == 2 ? "硬" : "爆", x - 36, y - 42, 14, Dark);
+            }
+            if (integrity[i] < 1)
+                for (int k = 0; k < 4; k++)
+                    Fissure(x, y + 5, k * 1.57f + 0.21f, 106 * (1 - integrity[i]), 3.6f, 1, k + i, 0.8f);
+            for (int k = 0; k < 4; k++)
+            {
+                float a = k * 1.57f + boardTime * 0.6f;
+                float bx = x + 54 * Mathf.Cos(a), by = y + 23 * Mathf.Sin(a);
+                Medal(bx, by + 4, 9, Dark);
+                Medal(bx, by + 4, 6, tint);
+                float t = (k + boardTime * 1.45f) % 4;
+                Tile(37, x + 32 * Mathf.Sin(3.4f * k + boardTime), y - 9 - 17 * t, 9, 9, tint, 1 - t / 4, a);
+            }
+            if (active)
+            {
+                Tile(21, x + 26, y - 53 - 22 * (1 - beat), 51, 51, White, 1, -0.98f + pulseTime * 2.8f);
+                if (beat > 0) Tile(37, x + 7, y - 36, 49, 49, White, beat, boardTime);
+            }
+            if (active || integrity[i] < 1)
+            {
+                Rect(x - 32, y + 32, 64, 12, Navy);
+                int hits = SeamHits(i);
+                float width = 60f / hits;
+                for (int k = 0; k < hits; k++)
+                    Rect(x - 30 + width * k, y + 34, width - 1, 8, integrity[i] * hits > k + 0.01f ? tint : Rim);
+            }
+            else if (focus == i)
+            {
+                float top = y - 89 + pulse * 8;
+                Tile(Chevron, x, top + 3, 21, 21, White, 1, 1.5708f);
+            }
+        }
+
+        private void FaultHud()
+        {
+            int left = Mathf.Max(0, required - broken);
+            int c = 3 * left <= required ? 0xff8c49 : Gold;
+            Rounded(46, 70, 340, 42, 13, Dark, 0.89f);
+            Label(strataNames[(floor - 1) % 5], 62, 85, 14, c, -1, 78);
+            Label("鉱脈  " + Mathf.Min(broken, required) + " / " + required, 369, 85, 14, White, 1, 132);
+            Label("" + Mathf.CeilToInt(100f * left / required) + "%", 152, 85, 15, c);
+            Meter(60, 96, 312, 10, 1f * left / required, c);
+            for (int j = 1; j < required; j++) Rect(62 + 308f * j / required, 97, 1.8f, 8, Dark);
+            if (toast > 0) return;
+            if (chargeTime > 0) GlowText("採掘加速  " + Mathf.CeilToInt(chargeTime), 77, 153, 14, Gold);
+            if (lastBlast >= 3 && shockAge < 1.08f)
+                GlowText("巻き込み " + lastBlast + " 体", 216, 226 - 22 * shockAge, 20, Sun, Mathf.Min(1, 3 * (1.08f - shockAge)));
+            else if (!bossOut && focus >= 0 && SeamKind(focus) > 0 && chargeTime <= 0)
+            {
+                int kind = SeamKind(focus);
+                Rounded(103, 139, 226, 32, 12, Dark, 0.82f);
+                GlowText(kind == 1 ? "緑の鉱脈で採掘加速" : kind == 2 ? "硬晶は6打で 24 XP" : "赤い鉱脈で広範囲を爆破", 216, 155, 15, SeamColor(focus));
+            }
+            else if (broken == 0 && drilling >= 0 && twins[drilling] >= 0)
+                GlowText("金の線で連鎖破壊！", 216, 155, 17, Sun);
+            else if (broken == 0 && drilling < 0 && clock < 12)
+                GlowText("光る鉱脈に近づこう", 216, 155, 17, White);
+            else if (left == 1 && !bossOut && fuse < 0 && chargeTime <= 0) GlowText(floor % 5 == 0 ? "あと1つで守護者出現" : "あと1つで地層崩壊", 216, 151, 16, Sun);
+        }
+
+        private void Bearing()
+        {
+            if (focus < 0 || drilling >= 0 || fuse >= 0 || broken >= required && !bossOut) return;
+            float dx = ScreenX(seamX[focus]) - 216, dy = ScreenY(seamY[focus]) - 440;
+            if (Mathf.Abs(dx) < 178 && dy > -235 && dy < 247) return;
+            float d = Mathf.Max(1, Dist(0, 0, dx, dy));
+            float a = Mathf.Atan2(dy, dx), r = 106 + 5 * Mathf.Sin(boardTime * 5);
+            float x = 216 + r * dx / d, y = 440 + r * dy / d;
+            Tile(35, x, y, 58, 58, 0xffaa20, 0.72f);
+            Tile(DirectionArt, x, y, 33, 33, White, 1, a + 1.5708f);
+        }
+    }
+}

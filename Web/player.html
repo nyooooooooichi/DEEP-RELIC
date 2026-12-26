@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DEEP RELIC ｜ NOVA studios</title>
+<style>
+*{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:#030b1b;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+canvas{cursor:pointer;display:block}
+strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
+</style>
+<body>
+<strong>DEEP RELIC</strong>
+<canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
+<script>
+/* MODEL */
+const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
+const ores=new Image();ores.src="FILEOres.png";
+const treasury=new Image();treasury.src="FILETreasury.png";
+const guardians=new Image();guardians.src="FILEGuardians.png";
+const combatArt=new Image();combatArt.src="FILECombatArt.png";
+const skillIcons=new Image();skillIcons.src="FILESkillIcons.png";
+const armory=new Image();armory.src="FILEArmory.jpg";
+const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
+const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
+const storyArt=[new Image(),new Image(),new Image()];
+rail.src="FILERailway.jpg";atlas.src="FILERelics.png";
+let initialized=false;
+let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
+const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
+function layout(){
+ let st=getComputedStyle(document.body);
+ const height=document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
+ ratio=Math.max(0.01,Math.min((document.body.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight))/432,height/820));
+ room=height/ratio;
+ fitMenu(game.MenuPadding(room));
+}
+function fitMenu(pad){
+ game.menuPad=pad;
+ const height=820+2*pad;
+ canvas.style.width=ratio*432+'px';canvas.style.height=ratio*height+'px';
+ scale=Math.min(2.5,ratio*Math.max(1,devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+}
+function save(){
+ if(!initialized)return;
+ game.save.savedAt=now();try{localStorage.setItem(idSave,JSON.stringify(game.save))}catch(e){}
+ game.changed=false;
+}
+function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
+const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
+ if(!w||!h||a<=0)return;
+ let co=Math.cos(angle)*scale,si=Math.sin(angle)*scale;
+ ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
+ w=Math.abs(w);h=Math.abs(h);
+ if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
+ if(sy>=game.TrayTop){
+  ctx.drawImage(treasury,sx,sy-game.TrayTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ if(sy>=game.GuardianTop){
+  ctx.drawImage(guardians,sx,sy-game.GuardianTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ if(sy>=game.ArtTop && sx>=game.OreLeft){
+  ctx.drawImage(ores,sx-game.OreLeft,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ if(sy>=game.ArtTop){
+  ctx.drawImage(combatArt,sx,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ if(sy>=game.SkillTop){
+  ctx.drawImage(skillIcons,sx,sy-game.SkillTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ let img=sy>=2048?extraType:atlas;
+ const source=img, row=sy>=2048?sy-2048:sy;
+ if(rgb!==16777215){
+  let k=(sy*4096+sx)*16777216+rgb;img=cache.get(k);
+  if(!img){
+   if(cache.size>2000)cache.clear();
+   img=document.createElement("canvas");img.width=sw;img.height=sh;
+   let g=img.getContext("2d");g.drawImage(source,sx,row,sw,sh,0,0,sw,sh);
+   g.globalCompositeOperation=sy>=2048||sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
+   g.fillStyle=color(rgb);g.fillRect(0,0,sw,sh);
+   if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(source,sx,row,sw,sh,0,0,sw,sh)}
+   cache.set(k,img);
+  }
+  sx=sy=0;
+ }
+ ctx.drawImage(img,sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
+}};
+// The stone texture remains registered with the world until each triangle comes loose.
+const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
+ const ox=(ax+bx+cx)/3,oy=(ay+by+cy)/3;
+ const left=Math.min(ax,bx,cx),top=Math.min(ay,by,cy);
+ const w=Math.max(ax,bx,cx)-left,h=Math.max(ay,by,cy)-top;
+ // Cut off corners only once the plate comes loose. Keep all shared edges
+ // flush while it is stationary, then expose the darker stone underneath.
+ const f=Math.min(1,(1-sx)*9),a=.23*f,b=.12*f,c=.29*f;
+ const rim=new Path2D();
+ rim.moveTo(ax+(bx-ax)*a,ay+(by-ay)*a);
+ rim.lineTo(bx+(ax-bx)*b,by+(ay-by)*b);
+ rim.lineTo(bx+(cx-bx)*b,by+(cy-by)*b);
+ rim.lineTo(cx+(bx-cx)*c,cy+(by-cy)*c);
+ rim.lineTo(cx+(ax-cx)*c,cy+(ay-cy)*c);
+ rim.lineTo(ax+(cx-ax)*a,ay+(cy-ay)*a);
+ rim.closePath();
+ ctx.save();
+ ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(sx,sy);ctx.translate(-ox,-oy);
+ ctx.globalAlpha=light;
+ if(f>0){
+   ctx.save();ctx.translate(0,10*f);
+   ctx.fillStyle='#1c293a';ctx.fill(rim);
+   ctx.strokeStyle='#263951';ctx.lineWidth=2;ctx.stroke(rim);ctx.restore();
+   ctx.strokeStyle='rgba(253,178,77,'+(.68*f)+')';ctx.lineWidth=3;ctx.stroke(rim);
+ }
+ ctx.clip(rim);
+ const rx=field.naturalWidth/610,ry=field.naturalHeight/1154;
+ ctx.drawImage(field,(left-game.ParallaxX()+89)*rx,(top-game.ParallaxY()+167)*ry,w*rx,h*ry,left,top,w,h);
+ ctx.restore();
+}};
+function paint(){
+ const pad=game.MenuPadding(room);
+ if(game.menuPad!==pad)fitMenu(pad);
+ const inset=pad*scale,h=canvas.height-2*inset;
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+ if(pad){ctx.fillStyle='#09182c';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
+ if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset,canvas.width,canvas.width)}
+ else if(bg.complete && bg.naturalWidth){
+  if(game.Shattering()){
+   ctx.fillStyle='#030919';ctx.fillRect(0,inset,canvas.width,h);
+   ctx.save();ctx.setTransform(scale,0,0,scale,0,inset);
+   game.DrawRift(plates);ctx.restore();
+  }else if(pad&&bg===home){
+   const width=canvas.width*(820+2*pad)/820;
+   ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
+  }else if(game.IsBoard()&&game.cave===0){
+   ctx.drawImage(bg,(game.ParallaxX()-89)*scale,inset+(game.ParallaxY()-167)*scale,610*scale,1154*scale);
+  }else ctx.drawImage(bg,0,inset,canvas.width,h);
+ }
+ else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ let alpha=game.PreviousOpacity();
+ if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
+ game.Paint(ink);
+}
+const soundCatalog=/* SOUND CATALOG */null;
+const bankUrl="FILESfxBank.wav";
+const soundEntries=new Map((soundCatalog?.sounds||[]).map(s=>[s.id,s]));
+const activeVoices=[],soundClips=new Map(),lastTake=new Map(),nextSound=new Map();
+let pcm=null,mixer=null,bankPromise=null,accentUntil=0;
+function loadBank(){
+ if(bankPromise)return bankPromise;
+ bankPromise=(async()=>{
+  let ab;
+  if(bankUrl.startsWith('data:')){
+   const raw=atob(bankUrl.split(',')[1]);ab=Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer;
+  }else{
+   const r=await fetch(bankUrl);if(!r.ok)throw Error('SFX download '+r.status);ab=await r.arrayBuffer();
+  }
+  const v=new DataView(ab);
+  if(v.byteLength<44||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||v.getUint16(20,true)!==1||
+     v.getUint16(22,true)!==1||v.getUint32(24,true)!==soundCatalog.sampleRate||v.getUint16(34,true)!==16||
+     v.getUint32(36)!==0x64617461||v.getUint32(40,true)!==v.byteLength-44)throw Error('Invalid SFX bank');
+  pcm=new Float32Array((v.byteLength-44)/2);
+  for(let i=0;i<pcm.length;i++)pcm[i]=v.getInt16(44+i*2,true)/32768;
+  for(const e of soundCatalog.sounds)for(const take of e.takes)
+   if(take.start<0||take.length<1||take.start+take.length>pcm.length)throw Error('Invalid SFX slice');
+ })().catch(e=>{pcm=null;bankPromise=null;console.warn('DEEP RELIC audio unavailable',e.message)});
+ return bankPromise;
+}
+/* MUSIC PLAYER */
+function enableSound(){
+ if(!pcm)loadBank();
+ try{
+  if(!audio){
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   mixer=audio.createDynamicsCompressor();mixer.threshold.value=-13;mixer.knee.value=13;mixer.ratio.value=4;
+   mixer.attack.value=.006;mixer.release.value=.15;
+   const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
+  }
+  if(audio.state!=='running')audio.resume().then(syncMusic).catch(()=>{});
+  syncMusic();
+ }catch(e){}
+}
+function stopVoice(v){
+ const i=activeVoices.indexOf(v);if(i>=0)activeVoices.splice(i,1);
+ try{v.source.stop()}catch(e){}
+}
+function silence(){for(const v of [...activeVoices])stopVoice(v)}
+function play(id){
+ if(!audio||audio.state!=='running'||!pcm||!game.save.sound||document.hidden)return;
+ const e=soundEntries.get(id),now=audio.currentTime;if(!e||now<(nextSound.get(id)||0))return;
+ for(const v of [...activeVoices])if(v.end<=now)stopVoice(v);
+ if(activeVoices.length>=6&&e.priority<=1)return;
+ if(activeVoices.length>=10){
+  const low=activeVoices.filter(v=>v.priority<e.priority).sort((a,b)=>a.priority-b.priority||a.start-b.start)[0];
+  if(!low)return;stopVoice(low);
+ }
+ let k=Math.floor(Math.random()*e.takes.length);
+ if(e.takes.length>1&&lastTake.get(id)===k)k=(k+1)%e.takes.length;
+ const key=id+':'+k;
+ let buffer=soundClips.get(key);
+ if(!buffer){
+  const take=e.takes[k];buffer=audio.createBuffer(1,take.length,soundCatalog.sampleRate);
+  buffer.getChannelData(0).set(pcm.subarray(take.start,take.start+take.length));soundClips.set(key,buffer);
+ }
+ const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;
+ source.playbackRate.value=1+(Math.random()*2-1)*e.pitch;
+ // Keep the pick, seal and big impacts distinct under continuous fire.
+ if(e.priority>=6){
+   accentUntil=now+.22;
+   for(const v of activeVoices)if(v.priority<=3)v.gain.gain.setTargetAtTime(v.level*.40,now,.018);
+ }
+ const bed=now<accentUntil&&e.priority<=3 ? .40 : 1;
+ const crowd=e.priority>=6 ? .085 : e.priority>=4 ? .17 : .31;
+ const level=e.gain*.79*bed/Math.sqrt(1+activeVoices.length*crowd);
+ gain.gain.value=level;
+ source.connect(gain);
+ let pan=null;
+ if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(mixer)}
+ else gain.connect(mixer);
+ const voice={source,gain,level,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
+ activeVoices.push(voice);source.onended=()=>{const i=activeVoices.indexOf(voice);if(i>=0)activeVoices.splice(i,1);source.disconnect();gain.disconnect();if(pan)pan.disconnect()};
+ lastTake.set(id,k);nextSound.set(id,now+e.gap);source.start();
+}
+function drainSounds(){
+ if(game.save.sound){
+  const pending=game.soundQueue.slice(0,game.soundCount);
+  pending.sort((a,b)=>(soundEntries.get(b)?.priority||0)-(soundEntries.get(a)?.priority||0));
+  for(const id of pending)play(id);
+ }else if(activeVoices.length)silence();
+ game.ClearSounds();
+}
+function syncClock(){
+ const stamp=now();
+ game.SyncIdle(stamp,Math.floor((stamp+32400)/86400));
+ game.idlePaused=document.hidden;
+}
+function frame(t){
+ if(initialized)syncClock();
+ if(game.retryLaunch)prepare();
+ acc+=Math.min(.12,(t-last)/1000);last=t;
+ if(game.page===1&&!game.stick){
+  game.axisX=+(!!keys.KeyD||!!keys.ArrowRight)-+(!!keys.KeyA||!!keys.ArrowLeft);
+  game.axisY=+(!!keys.KeyS||!!keys.ArrowDown)-+(!!keys.KeyW||!!keys.ArrowUp);
+ }
+ while(acc>=1/60){game.Tick(1/60);acc-=1/60}
+ if(game.changed)save();
+ drainSounds();syncMusic();paint();
+ requestAnimationFrame(frame);
+}
+function pointer(e){
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*(820+2*game.menuPad)/r.height-game.menuPad;
+ if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
+ else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
+ else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
+ else game.CancelPointer(e.pointerId);
+}
+for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('resize',layout);
+document.addEventListener('visibilitychange',()=>{
+ game.idlePaused=document.hidden;
+ if(document.hidden){silence();keys={};game.PauseGame();save();pauseMusic()}
+ else resumeMusic();
+});
+addEventListener('pagehide',pauseMusic);
+addEventListener('pageshow',resumeMusic);
+document.addEventListener('touchend',enableSound,{passive:true});
+addEventListener('pagehide',save);
+function loadImageData(image,src){image.src=src;return image.decode()}
+async function prepare(){
+ game.StartLoading(Math.floor(Math.random()*6));
+ try{game.save.musicMuted=JSON.parse(localStorage.getItem(idSave))?.musicMuted===true}catch(e){}
+ const soundReady=loadBank();
+ // Autoplay is optional. Never delay gameplay waiting for a user gesture.
+ if(!document.hidden&&!game.save.musicMuted)enableSound();
+ const textures=[home,field,mine,...storyArt];
+ for(let i=0;i<textures.length;i++){
+  try{await loadImageData(textures[i],sources[i])}
+  catch(e){game.FinishLoading(false);return}
+  game.ReportLoad(i+1,0);
+ }
+ try{
+  let d=Object.assign(new Journal(),JSON.parse(localStorage.getItem(idSave)));
+  if(d.Valid())data=d
+ }catch(e){}
+ game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
+ await soundReady;
+ syncClock();initialized=true;save();game.FinishLoading(true);
+}
+async function boot(){
+ let fallback=document.querySelector('strong');
+ layout();
+ try{
+  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),treasury.decode(),ores.decode(),rail.decode().catch(()=>{})]);
+  if(ores.naturalWidth!==game.OreCell*4 || ores.naturalHeight!==game.OreCell*5) throw Error("Ore atlas");
+  if(treasury.naturalWidth!==2048 || treasury.naturalHeight!==game.TrayCell*3) throw Error("Treasury atlas");
+  if(guardians.naturalWidth!==game.GuardianCell*9 || guardians.naturalHeight!==game.GuardianCell*4) throw Error("Guardian atlas");
+  if(combatArt.naturalWidth!==game.ArtCell*8 || combatArt.naturalHeight!==game.ArtCell*3)
+   throw Error('Invalid combat effects sheet');
+  if(skillIcons.naturalWidth!==game.SkillCell*game.SkillCount || skillIcons.naturalHeight!==game.SkillCell)
+   throw Error('Invalid skill icon strip');
+ }catch(e){
+  fallback.textContent='読み込みに失敗しました。タップで再試行';
+  fallback.onclick=()=>location.reload();
+  return;
+ }
+ fallback.remove();
+ last=performance.now();
+ prepare();paint();requestAnimationFrame(frame);
+}
+boot();
+</script></body></html>
