@@ -91,9 +91,9 @@ namespace DeepRelic
     {
         public float x, y, hp, maxHp, radius, speed, clock, flash, aimX, aimY, wind, dx, dy;
         public int kind, variant, pattern;
-        public bool boss, elite, captain;
-        public int breed, stage, plates;
-        public float chill, burn, venom, pulse, ward, arrival;
+        public bool boss, elite, captain, echo;
+        public int breed, stage;
+        public float chill, burn, venom, pulse, arrival;
     }
 
     public sealed class Shot
@@ -172,6 +172,7 @@ namespace DeepRelic
             seed = Mathf.Clamp(randomSeed, 1, 2147483646);
             floor = save.depth;
             selected = save.weapon;
+            for (int i = 0; i < hazards.Length; i++) hazards[i] = new GuardianZone();
             for (int i = 0; i < enemies.Length; i++) enemies[i] = new Enemy();
             for (int i = 0; i < shots.Length; i++) shots[i] = new Shot();
             for (int i = 0; i < effects.Length; i++) effects[i] = new Effect();
@@ -313,6 +314,7 @@ namespace DeepRelic
             for (int i = 0; i < shots.Length; i++) shots[i].age = 0;
             for (int i = 0; i < effects.Length; i++) effects[i].left = 0;
             ResetMotion();
+            ResetDomain();
             mining = -1;
             progress = 0;
             slash = 0;
@@ -336,6 +338,7 @@ namespace DeepRelic
             if (!carry)
             {
                 ResetRun();
+                fallen = 0;
                 for (int i = 0; i < 6; i++) recharge[i] = 0;
                 xp = 0;
                 level = 1;

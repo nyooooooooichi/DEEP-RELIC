@@ -9,14 +9,23 @@ public class RelicChecks : IRelicInk
     private static readonly RelicChecks Sink = new RelicChecks();
     private int quads, skillMask, artMask;
     private float skillSize;
+    private readonly bool[] observed = new bool[36];
 
     public void Quad(float sx, float sy, float sw, float sh, float x, float y,
         float w, float h, float radians, int color, float alpha)
     {
         if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 &&
-              sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : Expedition.ArtTop + Expedition.ArtCell * 3)))
+              sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : sy < Expedition.GuardianTop ? Expedition.GuardianTop : Expedition.GuardianTop + Expedition.GuardianCell * 4)))
             throw new Exception("UV outside atlas");
-        if (sy >= Expedition.ArtTop)
+        if (sy >= Expedition.GuardianTop)
+        {
+            int col = (int)sx / Expedition.GuardianCell, row = ((int)sy - Expedition.GuardianTop) / Expedition.GuardianCell;
+            if (col >= 9 || sx != col * Expedition.GuardianCell + 1 || sy != Expedition.GuardianTop + row * Expedition.GuardianCell + 1 ||
+                sw != Expedition.GuardianCell - 2 || sh != sw || color != 0xffffff)
+                throw new Exception("Invalid guardian sprite");
+            if (alpha > 0) observed[9 * row + col] = true;
+        }
+        else if (sy >= Expedition.ArtTop)
         {
             int col = (int)sx / Expedition.ArtCell, row = ((int)sy - Expedition.ArtTop) / Expedition.ArtCell;
             if (col >= 8 || sx != col * Expedition.ArtCell + 1 || sy != Expedition.ArtTop + row * Expedition.ArtCell + 1 ||
@@ -1688,8 +1697,120 @@ public class RelicChecks : IRelicInk
         Verify(seen == 0xffffff, "all 24 combat sprites, mask " + seen.ToString("X"));
     }
 
+    private static Expedition GuardianArena(int pattern)
+    {
+        Expedition g = Start();
+        g.save.depth = 65;
+        g.Begin(Expedition.Normal, (pattern + 1) * 5, false);
+        g.broken = g.required;
+        Step(g, 1);
+        g.needed = 50000;
+        g.safe = g.reload = 90;
+        return g;
+    }
+
+    private static void Guardians()
+    {
+        for (int pattern = 0; pattern < 12; pattern++)
+        {
+            Expedition g = GuardianArena(pattern);
+            Enemy boss = g.enemies[0];
+            string label = " B" + g.floor;
+            Verify(g.bossOut && boss.pattern == pattern && boss.boss, "guardian route" + label);
+            Array.Clear(Sink.observed, 0, Sink.observed.Length);
+            Step(g, 40);
+            Draw(g);
+            Verify(Sink.observed[pattern], "intro form" + label);
+            Array.Clear(Sink.observed, 0, Sink.observed.Length);
+            bool signature = false;
+            bool wind = false, launched = false;
+            for (int i = 40; i < 524; i++)
+            {
+                Step(g, 1);
+                if (i == 342) boss.hp = boss.maxHp * 0.48f;
+                if (i == 451) boss.hp = boss.maxHp * 0.19f;
+                if (boss.wind > 0) wind = true;
+                if (wind && boss.wind <= 0) launched = true;
+                if (pattern == 1 && g.blind > 0) signature = true;
+                if (pattern == 2 && g.dashTime > 0) signature = true;
+                if (pattern == 7)
+                {
+                    foreach (Enemy e in g.enemies) if (e.hp > 0 && e.echo) signature = true;
+                }
+                if (pattern != 2 && pattern != 7)
+                    foreach (GuardianZone s in g.hazards)
+                        if (s.left > 0 && s.kind == pattern) signature = true;
+                if (i % 4 == 0)
+                {
+                    int seed = g.seed;
+                    Draw(g);
+                    if (seed != g.seed) throw new Exception("Painting rerolled guardian" + label);
+                }
+                if (i == 389) Verify(boss.stage == 1 && Sink.observed[pattern + 12], "second form" + label);
+            }
+            Verify(signature && wind && launched && g.cycles >= 2, "distinct telegraph and attack" + label);
+            Verify(Sink.observed[24 + pattern], "signature art" + label);
+            Verify(boss.stage == 2 && g.hp > 0, "rage" + label);
+            g.PauseGame();
+            float f = boss.clock, h = g.hazards[0].left, w = boss.wind;
+            Step(g, 70);
+            Verify(boss.clock == f && h == g.hazards[0].left && boss.wind == w, "pause" + label);
+            g.Begin(Expedition.Normal, 1, false);
+            bool cleared = g.cycles == 0 && g.stagger == 0 && g.blind == 0 && g.dashTime == 0;
+            foreach (GuardianZone s in g.hazards) if (s.left > 0) cleared = false;
+            Verify(cleared, "clear guardian effects" + label);
+        }
+        Expedition gold = GuardianArena(2);
+        Step(gold, 136);
+        gold.axisX = 1;
+        Step(gold, 49);
+        gold.axisX = 0;
+        Step(gold, 90);
+        Verify(gold.stagger > 2.5f && gold.dashTime == 0, "lure by walking behind the right ore");
+        Enemy beetle = gold.enemies[0];
+        gold.px = beetle.x + 77;
+        gold.py = beetle.y;
+        float start = beetle.hp;
+        gold.reload = 0;
+        Step(gold, 1);
+        float first = start - beetle.hp;
+        Verify(first == 204 || first == 306, "stagger multiplies normal or critical katana damage by 1.5");
+        Step(gold, 191);
+        Verify(gold.stagger <= 0, "stagger expires");
+        Expedition direct = GuardianArena(2);
+        Step(direct, 281);
+        Verify(direct.stagger <= 0, "straight charge misses the ore");
+
+        Expedition dig = GuardianArena(11);
+        Step(dig, 143);
+        Enemy hidden = dig.enemies[0];
+        float last = hidden.hp;
+        dig.save.weapon = 1;
+        dig.reload = 0;
+        Step(dig, 8);
+        Verify(hidden.wind > 0 && hidden.hp == last && dig.reload <= 0, "burrow does not waste auto attacks");
+        dig.reload = 99;
+        Step(dig, 39);
+        Verify(hidden.wind <= 0 && Math.Abs(hidden.x - dig.px) < 12, "beetle surfaces on its telegraph");
+        Expedition gravity = GuardianArena(10);
+        Step(gravity, 133);
+        gravity.axisX = 1;
+        float oldX = gravity.px;
+        Step(gravity, 32);
+        Verify(gravity.px > oldX + 36 && gravity.px < oldX + 85, "gravity can be resisted");
+        Expedition ice = GuardianArena(3);
+        Step(ice, 187);
+        ice.axisX = 1;
+        Step(ice, 13);
+        oldX = ice.px; ice.axisX = 0;
+        Step(ice, 6);
+        Verify(ice.px > oldX + 3, "slippery ground has momentum");
+        Verify(GuardianArena(12).enemies[0].pattern == 0, "cycle repeats on B65");
+    }
+
     public static void Main()
     {
+        Guardians();
         AttackArtwork();
         SkillArtwork();
         OwnedEquipment();

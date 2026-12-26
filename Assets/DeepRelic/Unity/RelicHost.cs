@@ -100,17 +100,20 @@ namespace DeepRelic
             Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
             Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
             Texture2D art = Resources.Load<Texture2D>("DeepRelic/CombatArt");
-            if (!art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
+            Texture2D guardians = Resources.Load<Texture2D>("DeepRelic/Guardians");
+            if (!guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
+                guardians.height != Expedition.GuardianCell * 4 || !art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
                 !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
                 skills.height != Expedition.SkillCell)
             {
-                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons and CombatArt textures.");
+                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt and Guardians textures.");
                 sheetMissing = true;
                 backdrop.enabled = false;
                 yield break;
             }
             sheetMissing = false;
-            surface.Attach(model, sheet, skills, art);
+            surface.Attach(model, sheet, skills, art, guardians);
+            Resources.UnloadAsset(guardians);
             Resources.UnloadAsset(art);
             Resources.UnloadAsset(skills);
             loadingArt = Resources.Load<Texture2D>("DeepRelic/Railway");

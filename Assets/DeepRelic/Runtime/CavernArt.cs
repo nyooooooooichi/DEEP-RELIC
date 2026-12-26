@@ -151,19 +151,23 @@ namespace DeepRelic
             float age = 1.42f - e.arrival;
             float t = EaseOut(age / 0.31f) * Smooth(e.arrival / 0.4f);
             uiAlpha = t;
-            float y = 223 - 24 * (1 - t);
-            Rect(0, y - 46, 432, 92, Dark, 0.86f);
-            Tile(33, 216, y - 45, 470, -93, Dark);
-            Tile(33, 216, y + 45, 470, 93, Dark);
-            Tile(35, 216, y, 486, 161, 0xdb3924, 0.8f);
+            float y = 238 - 25 * (1 - t);
+            int tint = guardianColor[e.pattern];
+            float x = 86 - 113 * (1 - t);
+            Rect(0, y - 59, 432, 118, Navy, 0.96f);
+            Tile(35, 113, y, 473, 205, tint, 0.57f);
             for (int i = -1; i <= 1; i += 2)
             {
-                Line(216, y + i * 47, 216 + 202 * t, y + i * 47, 2, Gold);
-                Line(216, y + i * 47, 216 - 202 * t, y + i * 47, 2, Gold);
+                float edge = y + i * 59;
+                Line(0, edge, 432 * t, edge, 2, tint);
+                Line(0, edge + i * 5, 383 * t, edge + i * 5, 1, tint, 0.58f);
             }
-            Tile(MonsterArt(e), 77 - 83 * (1 - t), y, 98, 98, White);
-            Pop(bossNames[e.pattern], 265, y + 9, 25, White, 252, 2);
-            GlowText("守護者出現", 265, y - 21, 15, Sun);
+            Tile(96 + e.pattern, x, y, 205, 186, White, 0.52f);
+            Tile(MonsterArt(e), x, y, 163, 163, White, 1, (t - 1) * 0.21f);
+            string step = mode == Rush ? (phase + 1) + " / 6" : "地下 " + floor + " 階";
+            Label(step + "  ・  守護者出現", 288, y - 46, 14, tint, 0, 213);
+            Pop(bossNames[e.pattern], 289, y - 2, 27, White, 242, 2);
+            Label(guardianHint[e.pattern], 288, y + 25, 15, Gold, 0, 245);
             uiAlpha = 1;
         }
 

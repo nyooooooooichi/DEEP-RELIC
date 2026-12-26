@@ -26,6 +26,7 @@ namespace DeepRelic
                     if (f.type >= Impact && f.type < 10) Shockwave(f);
                     else if (f.type == 13 || f.type == 14 || f.type == 16 || f.type == 17) GroundStrike(f);
                 }
+            DomainArt();
             if (cave > 0) { CaveLight(); Deposits(); }
             if (danger > 0)
             {
@@ -42,7 +43,8 @@ namespace DeepRelic
                 if (e.hp <= 0) continue;
                 if (e.boss) boss = i;
                 if (e.wind <= 0 || (!e.boss && !e.captain)) continue;
-                bool charge = e.kind == 7 || e.kind == 8;
+                if (e.boss) { GuardianWarning(e); continue; }
+                bool charge = e.kind == 7;
                 float d = Mathf.Max(1, Dist(e.x, e.y, e.aimX, e.aimY));
                 float len = charge ? (e.boss ? 200 : 150) : d;
                 float endX = e.x + len * (e.aimX - e.x) / d;
@@ -63,6 +65,12 @@ namespace DeepRelic
             BoostArt();
             DrawShots(false);
             AttackEffects();
+            if (blind > 0)
+            {
+                worldPass = false;
+                EclipseArt();
+                worldPass = true;
+            }
             Hero();
             // Keep the name outside both the character silhouette and the deposit.
             if (mining >= 0)
@@ -145,12 +153,16 @@ namespace DeepRelic
             bool warn = e.wind > 0 && (e.boss || e.captain);
             int color = e.chill > 0 ? 0x81edff : e.burn > 0 ? 0xffaf61 : e.venom > 0 ? 0x9dff8d :
                 e.elite ? 0xffc585 : e.breed >= 12 ? 0xc1acff : 0xffffff;
-            if (e.boss) color = e.stage == 2 ? 0xff744d : e.stage == 1 ? 0xffafef : e.pattern >= 6 ? Aqua : White;
             if (e.arrival > 0) size *= 1.0f + 0.19f * Mathf.Sin(e.arrival * 2.212f);
-            int art = MonsterArt(e);
-            Tile(34, e.x, e.y + 1.02f * e.radius, size * 0.8f, size * 0.29f, Dark, 0.56f);
-            if (e.boss || e.elite) Tile(35, e.x, y, size * 1.6f, size * 1.6f, e.boss ? 0xff3738 : 0xffb333, 0.66f);
-            Tile(art, e.x, y, (e.x < px ? 1 : -1) * size, size * (1 + 0.04f * bob), warn ? 0xff9e8d : color, 1, 0.055f * bob + Mathf.Max(0, e.flash) * 1.6f);
+            if (e.boss) GuardianBody(e, y, size);
+            else
+            {
+                Tile(34, e.x, e.y + 1.02f * e.radius, size * 0.8f, size * 0.29f, Dark, 0.56f);
+                if (e.elite) Tile(35, e.x, y, size * 1.6f, size * 1.6f, 0xffb333, 0.66f);
+                if (e.echo) Tile(103, e.x, y - 6, size * 1.5f, size * 1.5f, White, 0.88f);
+                Tile(MonsterArt(e), e.x, y, (e.x < px ? 1 : -1) * size, size * (1 + 0.04f * bob), warn ? 0xff9e8d : color, 1, 0.055f * bob + Mathf.Max(0, e.flash) * 1.6f);
+            }
+            if (e.boss && e.pattern == Burrow && e.wind > 0) return;
             if (e.chill > 0) Brush(Frost, e.x, y + size * 0.21f, size * 0.91f, size * 0.7f, 0, Mathf.Min(0.79f, e.chill * 3));
             else if (e.burn > 0 || e.venom > 0)
             {
@@ -160,11 +172,8 @@ namespace DeepRelic
             }
             if (!e.boss && (e.elite || e.hp < e.maxHp))
                 Meter(e.x - 20, y - size * 0.56f, 40, 7, e.hp / e.maxHp, e.elite ? Gold : Coral);
-            if (e.boss)
-                for (int k = 0; k < e.plates; k++)
-                    Tile(56, e.x + (k == 0 ? -45 : 45), y + 9, 44, 46, Gold);
             if (e.captain) Pop("中ボス", e.x, y - size * 0.79f, 14, Gold, 72);
-            if (warn) GlowText("!", e.x, y - size * 0.59f, 22, Coral);
+            if (warn && !e.boss) GlowText("!", e.x, y - size * 0.59f, 22, Coral);
         }
 
         private void Particles(Effect f)
@@ -220,13 +229,7 @@ namespace DeepRelic
             Rect(381, 29, 5, 16, Gold);
             Rect(392, 29, 5, 16, Gold);
             Zone(Stop, 360, 10, 62, 55);
-            if (boss >= 0)
-            {
-                Enemy b = enemies[boss];
-                Rounded(37, 68, 358, 24, 7, Dark, 0.90f);
-                Label(bossNames[b.pattern] + (mode == Rush ? "   " + (phase + 1) + " / 6" : ""), 216, 75, 12, Gold);
-                Meter(54, 81, 324, 7, b.hp / b.maxHp, 0xfc565d);
-            }
+            if (boss >= 0) GuardianBar(enemies[boss]);
             else if (cave > 0) CaveHud();
             else if (StrataMode()) FaultHud();
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();

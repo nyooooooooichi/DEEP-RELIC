@@ -52,8 +52,7 @@ namespace DeepRelic
                 e.speed = (boss ? 52 : captain ? 79 : e.kind == 5 ? 99 : e.kind == 6 ? 59 : 71) +
                     Mathf.Min(29, floor * 1.5f) + e.variant * 5 + (e.breed >= 12 ? 11 : 0);
                 e.stage = 0;
-                e.plates = boss ? 2 : 0;
-                e.ward = e.maxHp * 0.12f;
+                e.echo = false;
                 e.clock = 1.25f + Roll(120) * 0.01f;
                 e.flash = e.wind = e.dx = e.dy = e.venom = e.burn = e.chill = e.pulse = 0;
                 e.arrival = boss ? 1.42f : 0;
@@ -70,6 +69,7 @@ namespace DeepRelic
                 {
                     e.x = px; e.y = py < 440 ? py + 258 : py - 258;
                     bossOut = true;
+                    ArmGuardian(e);
                     safe = 1.55f;
                     if (ride <= 0) Sound(20);
                     toast = 0;
@@ -83,33 +83,31 @@ namespace DeepRelic
         private void Volley(Enemy e)
         {
             float angle = Mathf.Atan2(e.aimY - e.y, e.aimX - e.x);
-            if (e.kind == 7 || e.kind == 8)
+            if (e.kind == 7)
             {
-                float lunge = e.boss ? 1500 : e.captain ? 1160 : 460;
-                Fx(14, e.x, e.y, Mathf.Cos(angle), Mathf.Sin(angle), e.boss ? 200 : e.captain ? 150 : 65,
-                    e.boss || e.captain ? Coral : Gold, 0.30f);
+                float lunge = e.captain ? 1160 : 460;
+                Fx(14, e.x, e.y, Mathf.Cos(angle), Mathf.Sin(angle), e.captain ? 150 : 65,
+                    e.captain ? Coral : Gold, 0.30f);
                 e.dx = Mathf.Cos(angle) * lunge;
                 e.dy = Mathf.Sin(angle) * lunge;
             }
-            if (e.boss || e.captain)
+            if (e.captain)
             {
-                int count = e.captain ? 5 : 7 + e.pattern % 6 + 2 * e.stage;
+                int count = 5;
                 for (int j = 0; j < count; j++)
                 {
                     if (e.pattern % 3 == 1 && j % 4 == 2) continue;
                     float theta = angle + j * 6.283185f / count + 0.14f * e.stage;
                     Fire(e.x, e.y, theta, 104 + 6 * e.pattern + e.stage * 17, 110, 4.7f, true, 0);
                 }
-                if (e.boss && e.pattern >= 6)
-                    for (int j = 0; j < 6; j++) Fire(e.x, e.y, angle + j * 1.0472f + 0.52f, 85, 98, 5, true, 0);
                 Fx(17, e.x, e.y, 0, 0, e.radius * 2, Coral, 0.32f);
                 Sound(41);
             }
-            if (e.kind == 6 || e.kind == 9)
+            if (e.kind == 6)
             {
-                int spread = e.elite || e.boss ? 1 : 0;
+                int spread = e.elite ? 1 : 0;
                 for (int j = -spread; j <= spread; j++)
-                    Fire(e.x, e.y, angle + j * 0.28f, e.boss ? 202 : 133, e.boss ? 98 : 57, 3.1f, true, 0);
+                    Fire(e.x, e.y, angle + j * 0.28f, 133, 57, 3.1f, true, 0);
             }
         }
 
@@ -130,73 +128,50 @@ namespace DeepRelic
                     if (e.hp <= 0) return;
                 }
             }
-            if (e.chill > 0)
-            {
-                e.chill -= dt;
-                if (!e.boss || e.chill > 0.5f) return;
-                dt *= 0.65f;
-            }
+            if (e.boss) { GuardianStep(e, dt, distance, nx, ny); return; }
+            if (e.chill > 0) { e.chill -= dt; return; }
             e.clock -= dt;
             float advance = e.speed, drift = 0;
-            if (e.boss)
-            {
-                int phaseNow = e.hp <= e.maxHp * 0.20f ? 2 : e.hp <= e.maxHp * 0.5f ? 1 : 0;
-                if (phaseNow > e.stage)
-                {
-                    e.stage = phaseNow;
-                    e.clock = 0.85f;
-                    Tell(e.stage == 2 ? "守護者が激怒！" : "守護者   第二形態");
-                    Sound(20);
-                    Fx(2, e.x, e.y, 0, 0, 150, Coral, 0.55f);
-                }
-                advance += e.stage * 19;
-                drift = Mathf.Sin(boardTime * (1.2f + e.pattern * 0.19f)) * (e.pattern % 3) * 44;
-                if (distance > 370) advance += 185;
-            }
-            else
-            {
-                if (distance > 890 && !e.captain) { e.hp = 0; return; }
-                if (distance > 450) advance += 91;
-                if (e.kind == 4) advance *= 1 + 0.39f * Mathf.Sin(6 * boardTime + id);
-                if (e.kind == 5) drift = Mathf.Sin(4 * boardTime + id) * 53;
-                if (e.kind == 6 && distance < 216) advance = distance < 125 ? -21 : 0;
-                if (e.breed >= 12 && distance > 96) drift += e.breed % 2 == 0 ? 58 : -58;
-                if (e.variant == 1 && distance < 170) advance *= 1.21f;
-                if (e.variant == 2) drift += 36 * Mathf.Cos(2 * boardTime + id);
-            }
+            if (distance > 890 && !e.captain) { e.hp = 0; return; }
+            if (distance > 450) advance += 91;
+            if (e.kind == 4) advance *= 1 + 0.39f * Mathf.Sin(6 * boardTime + id);
+            if (e.kind == 5) drift = Mathf.Sin(4 * boardTime + id) * 53;
+            if (e.kind == 6 && distance < 216) advance = distance < 125 ? -21 : 0;
+            if (e.breed >= 12 && distance > 96) drift += e.breed % 2 == 0 ? 58 : -58;
+            if (e.variant == 1 && distance < 170) advance *= 1.21f;
+            if (e.variant == 2) drift += 36 * Mathf.Cos(2 * boardTime + id);
             if (e.wind > 0)
             {
                 advance = drift = 0;
                 e.wind -= dt;
                 if (e.wind <= 0) Volley(e);
             }
-            else if (e.kind >= 6 && e.clock <= 0 && distance < (e.boss || e.captain ? 341 : 231))
+            else if (e.kind >= 6 && e.clock <= 0 && distance < (e.captain ? 341 : 231))
             {
                 e.aimX = px; e.aimY = py;
-                e.wind = e.boss ? 0.96f - 0.1f * e.stage : e.captain ? 0.8f : 0.5f;
-                e.clock = e.boss ? 2.46f - 0.44f * e.stage : e.captain ? 2.8f : 4.25f;
+                e.wind = e.captain ? 0.8f : 0.5f;
+                e.clock = e.captain ? 2.8f : 4.25f;
             }
             float vx = nx * advance - ny * drift + e.dx;
             float vy = ny * advance + nx * drift + e.dy;
             int home = Cell(e.x, e.y);
-            if (!e.boss)
-                for (int row = -1; row <= 1; row++)
-                    for (int col = -1; col <= 1; col++)
-                        for (int j = heads[home + row * GridWidth + col]; j >= 0; j = links[j])
-                        {
-                            Enemy other = enemies[j];
-                            if (id == j || other.hp <= 0) continue;
-                            float ox = e.x - other.x, oy = e.y - other.y, r = e.radius + other.radius;
-                            if (ox * ox + oy * oy > r * r) continue;
-                            float length = Mathf.Max(0.1f, Mathf.Sqrt(ox * ox + oy * oy));
-                            float push = (r - length) * 6 / length;
-                            vx += length <= 0.1f ? (j < id ? -24 : 24) : ox * push;
-                            vy += oy * push;
-                        }
+            for (int row = -1; row <= 1; row++)
+                for (int col = -1; col <= 1; col++)
+                    for (int j = heads[home + row * GridWidth + col]; j >= 0; j = links[j])
+                    {
+                        Enemy other = enemies[j];
+                        if (id == j || other.hp <= 0) continue;
+                        float ox = e.x - other.x, oy = e.y - other.y, r = e.radius + other.radius;
+                        if (ox * ox + oy * oy > r * r) continue;
+                        float length = Mathf.Max(0.1f, Mathf.Sqrt(ox * ox + oy * oy));
+                        float push = (r - length) * 6 / length;
+                        vx += length <= 0.1f ? (j < id ? -24 : 24) : ox * push;
+                        vy += oy * push;
+                    }
             e.x = Mathf.Clamp(e.x + vx * dt, cave > 0 ? 21 : -1029, cave > 0 ? 411 : 1461);
             e.y = Mathf.Clamp(e.y + vy * dt, cave > 0 ? 129 : -900, cave > 0 ? 708 : 1780);
             e.dx *= 0.876f; e.dy *= 0.876f;
-            if (Dist(px, py, e.x, e.y) <= e.radius + 12) Hurt(e.boss ? 167 : e.elite ? 102 : 65);
+            if (Dist(px, py, e.x, e.y) <= e.radius + 12) Hurt(e.elite ? 102 : 65);
         }
     }
 }

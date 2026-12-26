@@ -48,6 +48,12 @@ namespace DeepRelic
                 UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id <= 39)
                 UiQuad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 72)
+            {
+                int sprite = id - 72;
+                UiQuad(sprite % 9 * GuardianCell + 1, GuardianTop + Mathf.FloorToInt(sprite / 9f) * GuardianCell + 1,
+                    GuardianCell - 2, GuardianCell - 2, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            }
             else if (id >= FirstSkillTile)
             {
                 // Painted skills keep their own colors, including in the pickup animation.

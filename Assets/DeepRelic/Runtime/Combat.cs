@@ -84,7 +84,7 @@ namespace DeepRelic
             for (int i = 0; i < enemies.Length; i++)
             {
                 Enemy e = enemies[i];
-                if (e.hp <= 0 || (ignore >= 0 && hitSerial[i] == ignore)) continue;
+                if (e.hp <= 0 || Sheltered(e) || (ignore >= 0 && hitSerial[i] == ignore)) continue;
                 float d = Dist(x, y, e.x, e.y) - e.radius;
                 if (d < range) { range = d; best = i; }
             }
@@ -132,24 +132,10 @@ namespace DeepRelic
         private void Hit(int index, float power, float push)
         {
             Enemy e = enemies[index];
-            if (e.hp <= 0) return;
+            if (e.hp <= 0 || Sheltered(e)) return;
             bool critical = Roll(100) < 5 + 8 * abilities[8];
             int damage = Mathf.Max(1, Mathf.RoundToInt(power * (critical ? 1.5f : 1)));
-            if (e.boss && e.plates > 0)
-            {
-                damage = Mathf.Max(1, Mathf.RoundToInt(damage * 0.77f));
-                e.ward -= damage;
-                if (e.ward <= 0)
-                {
-                    e.plates--;
-                    e.ward = e.maxHp * 0.12f;
-                    e.wind = 0;
-                    e.chill = 0.85f;
-                    Sound(42);
-                    Burst(e.x, e.y, Gold, 15);
-                    Tell("部位破壊！   攻撃のチャンス");
-                }
-            }
+            if (e.boss && e.pattern == Scarab && stagger > 0) damage = Mathf.RoundToInt(damage * 1.5f);
             if (sourceId < 7)
             {
                 if (oreBuff[0] > 0) e.burn = 2;
@@ -179,6 +165,16 @@ namespace DeepRelic
                 e.dy += push * (e.y - py) / l;
             }
             if (e.hp > 0) { Sound(critical ? 34 : 10); return; }
+            if (e.echo)
+            {
+                Burst(e.x, e.y, 0xff8738, 8);
+                return;
+            }
+            if (!e.boss && !e.captain && cave == 0)
+            {
+                remains[fallen % 6] = e.kind;
+                fallen++;
+            }
             Sound(e.boss ? 32 : e.captain ? 42 : 12);
             if (oreBuff[3] > 0) hp = Mathf.Min(maximum, hp + maximum * 0.009f);
             if (!e.boss) Fx(11, e.x, e.y, e.x < px ? -105 : 105, -108, e.radius, MonsterArt(e), 0.23f);
@@ -205,7 +201,7 @@ namespace DeepRelic
             if (e.captain || down % 48 == 0) runBooks++;
             if (down % 32 == 0) hp = Mathf.Min(maximum, hp + maximum * 0.05f);
             if (cave == 0 && !e.boss) floorKills++;
-            if (e.boss) { bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; CollectAll(); Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
+            if (e.boss) { EndGuardian(e); bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; CollectAll(); Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
         }
 
         private const int Impact = 6, Blades = 7, Vortex = 8, Sunburst = 9;

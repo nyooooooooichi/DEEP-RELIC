@@ -11,7 +11,7 @@ for (let m of all.matchAll(/public sealed (?:partial )?class (\w+)\n    \{([\s\S
 function convert(t) {
  return t.replace(/\bint\[\] (\w+) = new int\[(\w+)\]/g,'let $1 = Array($2).fill(0)').replace(/\b(\d+(?:\.\d+)?)[fL]\b/g,'$1').replace(/\.Length\b/g,'.length').replace(/\.IndexOf\(/g,'.indexOf(')
  .replace(/\(int\)/g,'').replace(/new \w+\[\] \{([^{}]*)\}/g,'[$1]').replace(/new \w+\[(\d+)\]/g,'Array($1).fill(0)')
- .replace(/\b(?:int|float|bool|string|long|Enemy|Effect|Shot|Journal|IRelicInk)\s+([A-Za-z][\w]*)/g,'let $1');
+ .replace(/\b(?:int|float|bool|string|long|Enemy|Effect|Shot|GuardianZone|Journal|IRelicInk)\s+([A-Za-z][\w]*)/g,'let $1');
 }
 // Resolve simple member references at build time. Dynamic scope lookups in
 // the inner loops get expensive with hundreds of enemies and pickups.
@@ -56,7 +56,7 @@ for(let [name,src] of Object.entries(groups)){
 }
 fs.mkdirSync('public',{recursive:true});
 let s=fs.readFileSync('Web/player.html','utf8').replace('/* MODEL */',()=>prog);
-for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics.png','SkillIcons.png','CombatArt.png','Return.jpg','Lantern.jpg','Descent.jpg']){
+for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics.png','SkillIcons.png','CombatArt.png','Guardians.png','Return.jpg','Lantern.jpg','Descent.jpg']){
   fs.copyFileSync(dir+file,'public/'+file);
   s=s.replace('FILE'+file,file);
 }

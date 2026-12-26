@@ -169,7 +169,7 @@ namespace DeepRelic
                         for (int j = heads[cell + row * GridWidth + col]; j >= 0 && b.age > 0; j = links[j])
                         {
                             Enemy e = enemies[j];
-                            if (e.hp <= 0 || j == b.last || Dist(b.x, b.y, e.x, e.y) > b.radius + e.radius) continue;
+                            if (e.hp <= 0 || Sheltered(e) || j == b.last || Dist(b.x, b.y, e.x, e.y) > b.radius + e.radius) continue;
                             Hit(j, b.power, 65);
                             if (b.style == 2 || b.style == 4) Nova(b.x, b.y, b.style == 2 ? 58 : 85, b.power * 0.7f, 34, Gold, 16);
                             b.last = j;

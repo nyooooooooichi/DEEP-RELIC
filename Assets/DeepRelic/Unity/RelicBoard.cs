@@ -6,13 +6,13 @@ namespace DeepRelic
     // One atlas and a single UI mesh for sprites, effects and Japanese lettering.
     public sealed class RelicBoard : MaskableGraphic, IRelicInk
     {
-        private const int AtlasWidth = 2048, AtlasHeight = Expedition.ArtTop + Expedition.ArtCell * 3;
+        private const int AtlasWidth = 2048, AtlasHeight = Expedition.GuardianTop + Expedition.GuardianCell * 4;
         private Expedition model;
         private Texture atlas;
         private VertexHelper mesh;
         public override Texture mainTexture => atlas ? atlas : base.mainTexture;
 
-        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art)
+        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art, Texture2D guardians)
         {
             model = state;
             // UVs count from the top. ReadPixels and SetPixels32 count from the bottom.
@@ -25,10 +25,11 @@ namespace DeepRelic
             {
                 Graphics.Blit(sheet, copy);
                 RenderTexture.active = copy;
-                combined.ReadPixels(new Rect(0, 0, 2048, 2048), 0, extra.height + skills.height + art.height, false);
-                combined.SetPixels32(0, skills.height + art.height, extra.width, extra.height, extra.GetPixels32());
-                combined.SetPixels32(0, 0, art.width, art.height, art.GetPixels32());
-                combined.SetPixels32(0, art.height, skills.width, skills.height, skills.GetPixels32());
+                combined.ReadPixels(new Rect(0, 0, 2048, 2048), 0, extra.height + skills.height + art.height + guardians.height, false);
+                combined.SetPixels32(0, skills.height + art.height + guardians.height, extra.width, extra.height, extra.GetPixels32());
+                combined.SetPixels32(0, 0, guardians.width, guardians.height, guardians.GetPixels32());
+                combined.SetPixels32(0, guardians.height, art.width, art.height, art.GetPixels32());
+                combined.SetPixels32(0, art.height + guardians.height, skills.width, skills.height, skills.GetPixels32());
                 combined.Apply(false, true);
                 atlas = combined;
             }

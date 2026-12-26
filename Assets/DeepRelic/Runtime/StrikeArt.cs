@@ -39,6 +39,16 @@ namespace DeepRelic
             float x = b.x, y = b.y;
             if (b.hostile)
             {
+                if (b.style >= 11 && b.style <= 13)
+                {
+                    int sprite = b.style == 11 ? 97 : b.style == 12 ? 101 : 104;
+                    Tile(34, x, y, 22, 22, 0x260921);
+                    if (b.style == 12) Tile(sprite, x - u * 12, y - v * 12, 52, 29, White, 1, angle);
+                    else Tile(sprite, x, y, 37, 37, White, 1, boardTime * 4);
+                    Tile(34, x, y, 10, 10, Coral);
+                    Tile(34, x, y, 6, 6, Sun);
+                    return;
+                }
                 // A dark outline keeps hostile shots distinct even over a white impact.
                 Tile(34, x, y, 18, 18, 0x540923);
                 Brush(Ember, x - u * 8, y - v * 8, 33, 23, angle);

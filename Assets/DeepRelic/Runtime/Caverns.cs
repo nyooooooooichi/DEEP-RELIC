@@ -6,7 +6,7 @@ namespace DeepRelic
     {
         private int MonsterArt(Enemy e)
         {
-            return e.boss ? bossIcons[e.pattern] : e.variant == 0 ? e.kind : 44 + (e.variant - 1) * 4 + e.kind - 4;
+            return e.boss ? bossIcons[e.pattern] + (e.stage > 0 ? 12 : 0) : e.variant == 0 ? e.kind : 44 + (e.variant - 1) * 4 + e.kind - 4;
         }
 
         private void Tracks(float y)

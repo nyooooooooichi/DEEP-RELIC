@@ -16,6 +16,7 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
+const guardians=new Image();guardians.src="FILEGuardians.png";
 const combatArt=new Image();combatArt.src="FILECombatArt.png";
 const skillIcons=new Image();skillIcons.src="FILESkillIcons.png";
 const armory=new Image();armory.src="FILEArmory.jpg";
@@ -52,6 +53,10 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
  w=Math.abs(w);h=Math.abs(h);
  if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
+ if(sy>=game.GuardianTop){
+  ctx.drawImage(guardians,sx,sy-game.GuardianTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
  if(sy>=game.ArtTop){
   ctx.drawImage(combatArt,sx,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
   return;
@@ -283,7 +288,8 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),rail.decode().catch(()=>{})]);
+  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),rail.decode().catch(()=>{})]);
+  if(guardians.naturalWidth!==game.GuardianCell*9 || guardians.naturalHeight!==game.GuardianCell*4) throw Error("Guardian atlas");
   if(combatArt.naturalWidth!==game.ArtCell*8 || combatArt.naturalHeight!==game.ArtCell*3)
    throw Error('Invalid combat effects sheet');
   if(skillIcons.naturalWidth!==game.SkillCell*game.SkillCount || skillIcons.naturalHeight!==game.SkillCell)

@@ -4,7 +4,7 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        private int[] bossIcons = new int[] { 8, 9, 52, 53, 54, 55, 53, 54, 9, 55, 8, 52 };
+        private int[] bossIcons = new int[] { 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83 };
         private string[] bossNames = new string[] { "晶石の守護者", "深淵の魔王", "黄金の甲虫王", "氷獄の竜", "古樹の王", "虚空の三頭竜", "蒼炎の竜王", "灰燼の古樹", "幻影の魔王", "雷獄の三頭竜", "星夜の守護者", "深淵の甲虫王" };
         public string[] oreNames = new string[] { "銅鉱石", "鉄鉱石", "銀鉱石", "金鉱石", "プラチナ", "ルビー", "サファイア", "エメラルド", "アメジスト", "ダイヤモンド鉱石", "ミスリル", "オリハルコン", "スターダスト", "ヴォイド鉱石", "神秘結晶", "魔力結晶", "古代の破片", "深淵結晶", "ボスコア", "魔獣鉱石" };
         private int[] specimens = new int[] { 11, 56, 56, 11, 56, 58, 10, 10, 59, 57, 56, 11, 57, 59, 10, 58, 11, 59, 58, 56 };

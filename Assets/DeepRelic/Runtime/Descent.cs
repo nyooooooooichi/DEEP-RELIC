@@ -297,7 +297,7 @@ namespace DeepRelic
             landing -= dt;
             if (cave == 0) chargeTime -= dt;
             elapsed += dt;
-            if (cave == 0 && !bossDead && (!StrataMode() || broken < required || bossOut)) { sourceId = 31; Rockfall(dt); }
+            if (cave == 0 && !bossDead && !bossOut && (!StrataMode() || broken < required)) { sourceId = 31; Rockfall(dt); }
             if (hp <= 0) { Finish(false); return; }
             boardTime += dt;
             safe -= dt;
@@ -322,12 +322,11 @@ namespace DeepRelic
             float speed = (171 + abilities[10] * 17) * (mining < 0 ? 1 : 0.54f);
             moving = distance > 0.09f;
             float beforeX = px, beforeY = py;
-            if (moving)
-            {
-                px += axisX * dt * speed / Mathf.Max(1, distance);
-                py += axisY * dt * speed / Mathf.Max(1, distance);
-                if (Mathf.Abs(axisX) > 0.05f) face = axisX > 0 ? 1 : -1;
-            }
+            float vx = moving ? axisX * speed / Mathf.Max(1, distance) : 0;
+            float vy = moving ? axisY * speed / Mathf.Max(1, distance) : 0;
+            if (bossOut && !bossDead && cave == 0) TerrainStep(dt, vx, vy);
+            else { px += vx * dt; py += vy * dt; }
+            if (moving && Mathf.Abs(axisX) > 0.05f) face = axisX > 0 ? 1 : -1;
             WalkMap();
             px = Mathf.Clamp(px, cave > 0 ? 34 : -1004, cave > 0 ? 398 : 1436);
             py = Mathf.Clamp(py, cave > 0 ? 149 : -880, cave > 0 ? 696 : 1760);
