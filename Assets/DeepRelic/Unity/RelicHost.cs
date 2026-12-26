@@ -99,16 +99,19 @@ namespace DeepRelic
             // A single small set of boot assets is needed to draw the very first frame.
             Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
             Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
-            if (!sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
+            Texture2D art = Resources.Load<Texture2D>("DeepRelic/CombatArt");
+            if (!art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
+                !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
                 skills.height != Expedition.SkillCell)
             {
-                Debug.LogError("Check DeepRelic/Relics.png and the readable DeepRelic/SkillIcons.png strip.");
+                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons and CombatArt textures.");
                 sheetMissing = true;
                 backdrop.enabled = false;
                 yield break;
             }
             sheetMissing = false;
-            surface.Attach(model, sheet, skills);
+            surface.Attach(model, sheet, skills, art);
+            Resources.UnloadAsset(art);
             Resources.UnloadAsset(skills);
             loadingArt = Resources.Load<Texture2D>("DeepRelic/Railway");
             Draw();

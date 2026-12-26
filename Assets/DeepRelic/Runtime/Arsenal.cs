@@ -81,6 +81,7 @@ namespace DeepRelic
             if (weapon == 0 || weapon == 3 || weapon == 4)
             {
                 Sound(weapon == 0 ? 1 : weapon == 3 ? 55 : 56);
+                handSign = -handSign;
                 slash = 0.19f;
                 float range = reaches[weapon] + (evolved ? 48 : 3);
                 int hits = 0;
@@ -144,6 +145,15 @@ namespace DeepRelic
                         b.dy += ((aim.y - b.y) * 420 / d - b.dy) * dt * 12;
                     }
                 }
+                // Two lagging points preserve the curve of a homing shot without allocating trails.
+                if (b.style == 3 || b.style == 4)
+                {
+                    float follow = Mathf.Min(1, dt * 24);
+                    b.tailX += (b.wakeX - b.tailX) * follow;
+                    b.tailY += (b.wakeY - b.tailY) * follow;
+                    b.wakeX += (b.x - b.wakeX) * follow;
+                    b.wakeY += (b.y - b.wakeY) * follow;
+                }
                 b.x += b.dx * dt;
                 b.y += b.dy * dt;
                 b.age -= dt;
@@ -161,7 +171,7 @@ namespace DeepRelic
                             Enemy e = enemies[j];
                             if (e.hp <= 0 || j == b.last || Dist(b.x, b.y, e.x, e.y) > b.radius + e.radius) continue;
                             Hit(j, b.power, 65);
-                            if (b.style == 2 || b.style == 4) Nova(b.x, b.y, b.style == 2 ? 58 : 85, b.power * 0.7f, 34, Gold);
+                            if (b.style == 2 || b.style == 4) Nova(b.x, b.y, b.style == 2 ? 58 : 85, b.power * 0.7f, 34, Gold, 16);
                             b.last = j;
                             if (b.passes-- <= 0) b.age = 0;
                         }

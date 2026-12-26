@@ -13,7 +13,7 @@ namespace DeepRelic
         private float touchX = 0, touchY = 0, touchAge = 1;
         private float trail = 1, xpFill = 0, moneyPulse = 0, xpPulse = 0;
         private int lastGold = 0, lastXp = 0, lastLevel = 1;
-        private int rewardIcon = 0;
+        private int rewardIcon = 0, boostId = -1;
         private float rewardAge = 1, rewardY = 0;
 
         private float EaseOut(float t)
@@ -155,9 +155,10 @@ namespace DeepRelic
                 float x = 80 + (ScreenX(px) - 80) * t + 136 * t * (1 - t);
                 float y = rewardY + (ScreenY(py) - rewardY) * t - 195 * t * (1 - t);
                 float size = 84 - 65 * t;
-                Tile(35, x, y, 1.8f * size, 1.8f * size, Gold, 0.79f);
+                Tile(35, x, y, 1.8f * size, 1.8f * size, boostId >= 0 ? BoostColor() : Gold, 0.79f);
                 Tile(rewardIcon, x, y, size, size, White, 1 - t * t, 0.13f * Mathf.Sin(t * Mathf.PI));
             }
+            if (boostId >= 0) return;
             float p = Mathf.Clamp((rewardAge - 0.34f) / 0.51f, 0, 1);
             if (p <= 0) return;
             float ring = 48 + EaseOut(p) * 101;

@@ -101,13 +101,14 @@ namespace DeepRelic
         public float x, y, dx, dy, age, power, radius;
         public bool hostile, shard;
         public int source, style;
+        public float wakeX, wakeY, tailX, tailY;
         public int passes, last;
     }
 
     public sealed class Effect
     {
         public float x, y, dx, dy, left, duration, size;
-        public int color, type;
+        public int color, type, source;
         public string label;
     }
 
@@ -140,7 +141,7 @@ namespace DeepRelic
         public int[] cards = new int[3];
         public Enemy[] enemies = new Enemy[288];
         public Shot[] shots = new Shot[240];
-        public Effect[] effects = new Effect[300];
+        public Effect[] effects = new Effect[384];
         public float[] veinsX = new float[7];
         public float[] veinsY = new float[7];
         public bool[] exhausted = new bool[7];
@@ -315,6 +316,7 @@ namespace DeepRelic
             mining = -1;
             progress = 0;
             slash = 0;
+            handSign = 1;
             ClearTransients();
             quake = 0;
             danger = 0;

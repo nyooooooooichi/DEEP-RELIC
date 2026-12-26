@@ -146,8 +146,16 @@ namespace DeepRelic
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);
 
-            if (!digging && WeaponId() >= 3) RelicWeapon(side, handX, handY, angle);
-            else Attach(digging ? 3 : save.weapon, side, handX, handY, angle);
+            float gripAngle = angle;
+            if (!display && !digging && action > 0)
+            {
+                int weapon = WeaponId();
+                if (weapon == 0 || weapon == 3 || weapon == 4)
+                    gripAngle += side * handSign * (1.2f - 2.1f * action) * Mathf.Min(1, action * 4) * (weapon == 4 ? 1.17f : 0.93f);
+                else if (weapon == 2 || weapon == 6) gripAngle -= 0.20f * action;
+            }
+            if (!digging && WeaponId() >= 3) RelicWeapon(side, handX, handY, gripAngle);
+            else Attach(digging ? 3 : save.weapon, side, handX, handY, gripAngle);
             Part(5, side, handX, handY, 11.7f, 10.4f, angle + 0.24f, front);
 
             Part(2, side, neckX + 1, rootY - 0.8f, 25.5f, 13.6f, lean * 0.5f, front);
@@ -161,20 +169,6 @@ namespace DeepRelic
             Limb(4, side, rootX - 7.3f, rootY + 2.4f, elbowX, elbowY, 10.3f, front);
             Part(5, side, elbowX + 0.8f + 4.2f * stride, elbowY + 3.3f - 2.7f * pace,
                 11.7f, 10.8f, 0.87f - stride * 0.75f - aim * 0.5f, front);
-            if (display) return;
-            AttackEffects();
-        }
-
-        private void AttackEffects()
-        {
-            if (slash > 0)
-            {
-                float t = 1 - slash / 0.19f;
-                Tile(39, px, py, 194, 189, 0x3ddcfe, 1 - t, tilt - 0.74f + t * 1.65f);
-                Tile(39, px, py, 171, 164, 0xf7fff6, 1 - t, tilt - 0.49f + t * 1.41f);
-            }
-            if (strike > 0 && WeaponId() > 0)
-                Tile(37, px + 31 * Mathf.Cos(tilt), py + 31 * Mathf.Sin(tilt), 24, 24, Gold, strike * 5);
         }
     }
 }

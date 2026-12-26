@@ -7,16 +7,24 @@ public class RelicChecks : IRelicInk
 {
     private static int checks, frames, peak;
     private static readonly RelicChecks Sink = new RelicChecks();
-    private int quads, skillMask;
+    private int quads, skillMask, artMask;
     private float skillSize;
 
     public void Quad(float sx, float sy, float sw, float sh, float x, float y,
         float w, float h, float radians, int color, float alpha)
     {
         if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 &&
-              sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : Expedition.SkillTop + Expedition.SkillCell)))
+              sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : Expedition.ArtTop + Expedition.ArtCell * 3)))
             throw new Exception("UV outside atlas");
-        if (sy >= Expedition.SkillTop)
+        if (sy >= Expedition.ArtTop)
+        {
+            int col = (int)sx / Expedition.ArtCell, row = ((int)sy - Expedition.ArtTop) / Expedition.ArtCell;
+            if (col >= 8 || sx != col * Expedition.ArtCell + 1 || sy != Expedition.ArtTop + row * Expedition.ArtCell + 1 ||
+                sw != Expedition.ArtCell - 2 || sh != sw || color != 0xffffff)
+                throw new Exception("Invalid attack artwork");
+            if (alpha > 0) artMask |= 1 << (row * 8 + col);
+        }
+        else if (sy >= Expedition.SkillTop)
         {
             int cell = (int)sx / Expedition.SkillCell;
             if (cell >= Expedition.SkillCount || sx != cell * Expedition.SkillCell + 1 || sy != Expedition.SkillTop + 1 ||
@@ -1590,8 +1598,99 @@ public class RelicChecks : IRelicInk
         }
     }
 
+    private static void AttackArtwork()
+    {
+        // Exercise the actual trigger, trail and impact for each source, including awakenings.
+        int[] weapons = { 0, 11, 3, 17, 16, 13, 21 };
+        int[] spells = { 6, 0, 1, 20, 7, 16, 4, 5, 3, 15, 8, 12, 21, 23, 14, 10, 17, 9 };
+        int seen = 0;
+        for (int sample = 0; sample < 14 + spells.Length; sample++)
+        {
+            bool magic = sample >= 14;
+            int id = sample - 14;
+            if (id >= 6) id += 6;
+            int w = magic ? 0 : sample % 7;
+            Expedition g = Start();
+            g.save.discovered = 15;
+            g.save.weapon = w < 3 ? w : w + 5;
+            g.Begin(Expedition.Normal, 1, false);
+            g.needed = 999999;
+            g.safe = g.spawn = 99;
+            g.level = sample >= 7 && !magic ? 6 : 4;
+            foreach (Enemy enemy in g.enemies) enemy.hp = 0;
+            Enemy target = g.enemies[0];
+            target.hp = target.maxHp = 50000;
+            target.kind = 4;
+            target.radius = 15;
+            target.x = g.px + 74; target.y = g.py;
+            target.speed = target.arrival = target.wind = 0;
+            target.clock = 99;
+            if (magic)
+            {
+                g.reload = 99;
+                g.slots[0] = id;
+                g.abilities[id] = 3;
+                g.recharge[0] = 0;
+            }
+            else g.reload = 0;
+            Sink.artMask = 0;
+            for (int frame = 0; frame < 32; frame++)
+            {
+                Step(g, 1);
+                int seed = g.seed;
+                Draw(g);
+                if (g.seed != seed) throw new Exception("Drawing changed combat randomness");
+            }
+            int signature = magic ? spells[sample - 14] : weapons[w];
+            string title = magic ? "skill " + id : "weapon " + w + " level " + g.level;
+            Verify((Sink.artMask & (1 << signature)) != 0, "missing signature for " + title);
+            seen |= Sink.artMask;
+            if (!magic) Verify(g.dealt[w] > 0, "weapon hit " + title);
+            if (magic && id == 18)
+            {
+                Verify((Sink.skillMask & (1 << 6)) != 0, "guardian visible at shot origin");
+                foreach (Effect f in g.effects)
+                    if (f.left > 0 && f.type == 12) throw new Exception("Guardian used hero clone");
+            }
+            g.PauseGame();
+            float at = g.boardTime;
+            Step(g, 10);
+            Verify(g.boardTime == at, "paused effect clock " + title);
+        }
+        int[] boostArt = { 18, 0, 1, 19, 21, 23 };
+        for (int id = 6; id < 12; id++)
+        {
+            Expedition g = Start();
+            g.Begin(Expedition.Normal, 1, false);
+            g.spawn = g.reload = 60;
+            g.page = Expedition.Choice;
+            g.cards[0] = id;
+            g.Pick(0);
+            Step(g, 36);
+            Sink.artMask = 0;
+            Draw(g);
+            Verify(g.abilities[id] == 1 && (Sink.artMask & (1 << boostArt[id - 6])) != 0, "boost pickup " + g.skill[id]);
+            Step(g, 25);
+            Sink.artMask = 0;
+            Draw(g);
+            Verify(Sink.artMask == 0, "boost fades " + g.skill[id]);
+        }
+        Expedition fight = Start();
+        fight.Begin(Expedition.Normal, 1, false);
+        Shot hostile = fight.shots[0];
+        hostile.hostile = true;
+        hostile.x = fight.px + 64; hostile.y = fight.py;
+        hostile.age = 1;
+        Sink.artMask = 0;
+        Draw(fight);
+        Verify((Sink.artMask & (1 << 18)) != 0, "hostile projectile");
+        seen |= Sink.artMask;
+        Verify(seen == 0xffffff, "all 24 combat sprites, mask " + seen.ToString("X"));
+    }
+
     public static void Main()
     {
+        AttackArtwork();
         SkillArtwork();
         OwnedEquipment();
         DepthBalance();

@@ -62,7 +62,7 @@ namespace DeepRelic
                 int nearest = Closest(x, y, 500);
                 if (nearest < 0) continue;
                 Enemy e = enemies[nearest];
-                Fx(12, x, y, 0, 0, 61, 0x8bbcff, 0.46f);
+                if (sourceId != 25) Fx(12, x, y, e.x < x ? -1 : 1, 0, 61, 0x8bbcff, 0.46f);
                 float a = Mathf.Atan2(e.y - y, e.x - x);
                 if (abilities[19] > 0 || WeaponId() == 6) Ray(x, y, a, 532, 12, power, Aqua);
                 else Fire(x, y, a, 560, power, 1, false, 3, true);
@@ -95,8 +95,7 @@ namespace DeepRelic
                     e.burn = 2.3f;
                     Hit(i, value * 1.5f, 64);
                 }
-                for (int k = -3; k <= 3; k++)
-                    Fx(10, px, py, px + 214 * Mathf.Cos(a + k * 0.22f), py + 214 * Mathf.Sin(a + k * 0.22f), 22, tint, 0.31f);
+                Fx(13, px, py, Mathf.Cos(a), Mathf.Sin(a), 243, tint, 0.42f);
                 if (life[13] > 0) { Nova(fieldX[13], fieldY[13], 165, value * 2.2f, 120, tint, Impact); life[13] = 0; }
             }
             if (id == 13 || id == 15 || id == 16 || id == 18 || id == 23)
@@ -184,28 +183,5 @@ namespace DeepRelic
             }
         }
 
-        private void FieldArt()
-        {
-            for (int id = 12; id < life.Length; id++)
-            {
-                if (life[id] <= 0) continue;
-                float x = fieldX[id], y = fieldY[id], radius = 95 + abilities[id] * 9;
-                float alpha = Mathf.Min(1, life[id] * 3);
-                int col = SkillTint(id);
-                if (id == 18) { Tile(31, x - 44, y - 45 + 5 * Mathf.Sin(boardTime * 6), 37, 37, col, alpha); continue; }
-                Tile(35, x, y, 3 * radius, 3 * radius, col, alpha * 0.64f);
-                if (id == 16) Tile(34, x, y, 100, 100, Dark, alpha);
-                Tile(36, x, y, radius * 2, radius * 2, col, alpha * 0.61f);
-                for (int k = 0; k < 8; k++)
-                {
-                    float a = boardTime * (id == 15 ? 5 : 1.7f) + k * 0.7854f;
-                    float r = id == 16 ? radius * (1 - (boardTime * 1.3f + k * 0.29f) % 1) : radius;
-                    float xx = x + r * Mathf.Cos(a), yy = y + r * Mathf.Sin(a);
-                    if (id == 23) Line(xx, yy, x + r * Mathf.Cos(a + 2.356f), y + r * Mathf.Sin(a + 2.356f), 2, col, 0.64f * alpha);
-                    if (id == 15) Tile(12, xx, yy, 34, 34, col, alpha, a + 0.8f);
-                    else Tile(id == 13 ? 35 : 37, xx, yy, id == 13 ? 128 : 17, id == 13 ? 128 : 17, col, 0.66f * alpha, a);
-                }
-            }
-        }
     }
 }

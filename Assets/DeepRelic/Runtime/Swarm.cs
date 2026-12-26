@@ -86,6 +86,8 @@ namespace DeepRelic
             if (e.kind == 7 || e.kind == 8)
             {
                 float lunge = e.boss ? 1500 : e.captain ? 1160 : 460;
+                Fx(14, e.x, e.y, Mathf.Cos(angle), Mathf.Sin(angle), e.boss ? 200 : e.captain ? 150 : 65,
+                    e.boss || e.captain ? Coral : Gold, 0.30f);
                 e.dx = Mathf.Cos(angle) * lunge;
                 e.dy = Mathf.Sin(angle) * lunge;
             }
@@ -100,6 +102,7 @@ namespace DeepRelic
                 }
                 if (e.boss && e.pattern >= 6)
                     for (int j = 0; j < 6; j++) Fire(e.x, e.y, angle + j * 1.0472f + 0.52f, 85, 98, 5, true, 0);
+                Fx(17, e.x, e.y, 0, 0, e.radius * 2, Coral, 0.32f);
                 Sound(41);
             }
             if (e.kind == 6 || e.kind == 9)

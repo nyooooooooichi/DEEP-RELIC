@@ -100,6 +100,7 @@ namespace DeepRelic
             if (c == 25) runGold += 50;
             if (c == 26) runBooks += 2;
             rewardIcon = CardIcon(c);
+            boostId = c >= 6 && c < 12 ? c : -1;
             rewardY = 237 + index * 162;
             rewardAge = 0;
             page = Field;
@@ -110,7 +111,7 @@ namespace DeepRelic
             if (level == 6) { Sound(39); Tell(awaken[WeaponId()] + "   覚醒！"); }
             else if (c < 24 && abilities[c] == 5) Sound(39);
             else Sound(15);
-            Fx(2, px, py, 0, 0, 85, 0xffdd66, 0.4f);
+            Fx(2, px, py, 0, 0, 85, boostId >= 0 ? BoostColor() : 0xffdd66, 0.4f);
         }
 
         private void MineStep(float dt)

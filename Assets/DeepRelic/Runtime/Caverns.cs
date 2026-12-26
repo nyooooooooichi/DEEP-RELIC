@@ -136,23 +136,6 @@ namespace DeepRelic
             }
         }
 
-        private void CombatFx(Effect f)
-        {
-            float a = f.left / f.duration;
-            if (f.type == 10)
-            {
-                Line(f.x, f.y, f.dx, f.dy, f.size * 2, f.color, a * 0.28f);
-                Line(f.x, f.y, f.dx, f.dy, f.size * 1.2f, f.color, a * 0.87f);
-                Line(f.x, f.y, f.dx, f.dy, f.size * 0.51f, White, a);
-            }
-            if (f.type == 11)
-            {
-                float t = 1 - a;
-                Tile(f.color, f.x + f.dx * 0.45f * t, f.y + f.dy * 0.37f * t, f.size * 3 * a, f.size * 3 * a, White, a, 2 * t);
-            }
-            if (f.type == 12) Tile(0, f.x, f.y, f.size, f.size, f.color, a * 0.81f);
-        }
-
         private void Radar()
         {
             if (cave > 0) return;
