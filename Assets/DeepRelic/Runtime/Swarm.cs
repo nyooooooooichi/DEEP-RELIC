@@ -6,13 +6,14 @@ namespace DeepRelic
     {
         // World partition. Each actor is linked once per fixed step, with a spare border
         // of cells so queries for nearby bodies never have to wrap to the next row.
-        private int[] heads = new int[1156], links = new int[240];
+        private const int GridWidth = 42;
+        private int[] heads = new int[1764], links = new int[288];
         private float packAngle = 0;
 
         private int Cell(float x, float y)
         {
-            return Mathf.Clamp(Mathf.FloorToInt((x + 900) / 72), 1, 32) +
-                34 * Mathf.Clamp(Mathf.FloorToInt((y + 760) / 72), 1, 32);
+            return Mathf.Clamp(Mathf.FloorToInt((x + 1260) / 72), 1, 40) +
+                GridWidth * Mathf.Clamp(Mathf.FloorToInt((y + 1050) / 72), 1, 40);
         }
 
         private void IndexEnemies()
@@ -45,7 +46,7 @@ namespace DeepRelic
                     captain ? 7 : 4 + (wave < 10 && floor == 1 ? wave % 2 : e.breed % 4);
                 e.radius = boss ? 39 : captain ? 29 : e.elite ? 20 : e.kind == 5 ? 12 : 14;
                 float hpBase = e.kind == 4 ? 75 : e.kind == 5 ? 57 : e.kind == 6 ? 99 : 125;
-                float scale = FloorScale(1.085f) * (mode == Hard ? 1.6f : 1);
+                float scale = FloorScale() * (mode == Hard ? 1.6f : 1) * (StrataMode() && !trainingRun ? 1.06f : 1);
                 e.hp = e.maxHp = scale * (boss ? 9200 + 820 * e.pattern : captain ? 1060 :
                     hpBase * (e.elite ? 2.5f : 1) * (e.breed >= 12 ? 0.82f : 1));
                 e.speed = (boss ? 52 : captain ? 79 : e.kind == 5 ? 99 : e.kind == 6 ? 59 : 71) +
@@ -60,8 +61,8 @@ namespace DeepRelic
                 {
                     float a = pack < 0 || j > 0 ? Roll(360) * 0.0174533f : packAngle + pack * 0.078f;
                     float radius = boss ? 249 : cave > 0 ? 213 : wave < 12 ? 159 + Roll(125) : 332 + Roll(95);
-                    e.x = Mathf.Clamp(px + Mathf.Cos(a) * radius, cave > 0 ? 25 : -770, cave > 0 ? 407 : 1202);
-                    e.y = Mathf.Clamp(py + Mathf.Sin(a) * radius * (boss ? 1 : 1.28f), cave > 0 ? 135 : -650, cave > 0 ? 710 : 1530);
+                    e.x = Mathf.Clamp(px + Mathf.Cos(a) * radius, cave > 0 ? 25 : -1014, cave > 0 ? 407 : 1446);
+                    e.y = Mathf.Clamp(py + Mathf.Sin(a) * radius * (boss ? 1 : 1.28f), cave > 0 ? 135 : -900, cave > 0 ? 710 : 1780);
                     if (Dist(px, py, e.x, e.y) > radius * 0.83f) break;
                     if (j == 11) e.x = px < 216 ? px + 178 : px - 178;
                 }
@@ -178,7 +179,7 @@ namespace DeepRelic
             if (!e.boss)
                 for (int row = -1; row <= 1; row++)
                     for (int col = -1; col <= 1; col++)
-                        for (int j = heads[home + row * 34 + col]; j >= 0; j = links[j])
+                        for (int j = heads[home + row * GridWidth + col]; j >= 0; j = links[j])
                         {
                             Enemy other = enemies[j];
                             if (id == j || other.hp <= 0) continue;
@@ -189,8 +190,8 @@ namespace DeepRelic
                             vx += length <= 0.1f ? (j < id ? -24 : 24) : ox * push;
                             vy += oy * push;
                         }
-            e.x = Mathf.Clamp(e.x + vx * dt, cave > 0 ? 21 : -785, cave > 0 ? 411 : 1217);
-            e.y = Mathf.Clamp(e.y + vy * dt, cave > 0 ? 129 : -650, cave > 0 ? 708 : 1530);
+            e.x = Mathf.Clamp(e.x + vx * dt, cave > 0 ? 21 : -1029, cave > 0 ? 411 : 1461);
+            e.y = Mathf.Clamp(e.y + vy * dt, cave > 0 ? 129 : -900, cave > 0 ? 708 : 1780);
             e.dx *= 0.876f; e.dy *= 0.876f;
             if (Dist(px, py, e.x, e.y) <= e.radius + 12) Hurt(e.boss ? 167 : e.elite ? 102 : 65);
         }

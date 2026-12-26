@@ -56,9 +56,9 @@ namespace DeepRelic
             return minutes < 5 ? 0 : 1 + Mathf.FloorToInt(minutes / 30f);
         }
 
-        private int EarnRank(int minutes)
+        private int IdleKeys(int minutes)
         {
-            return minutes < 60 ? -1 : minutes < 360 ? 0 : minutes < 720 ? 1 : 2;
+            return Mathf.FloorToInt(minutes / 360f);
         }
 
         private void UpdateIdle(int seconds)
@@ -68,7 +68,7 @@ namespace DeepRelic
             idleGold = EarnGold(idleMinutes);
             idleBooks = EarnBooks(idleMinutes);
             idleGems = Mathf.FloorToInt(idleMinutes / 240f);
-            idleRank = EarnRank(idleMinutes);
+            idleKeys = IdleKeys(idleMinutes);
         }
 
         private void CloseIdleOverlay()
@@ -109,15 +109,14 @@ namespace DeepRelic
             }
             else if (idleView != 0 || idleMinutes < 5) return;
             int minutes = quick ? QuickMinutes : idleMinutes;
-            int rank = EarnRank(minutes);
-            int copies = rank < 0 ? 0 : 1 << rank;
+            int keys = IdleKeys(minutes);
             int gold = EarnGold(minutes);
             int books = EarnBooks(minutes);
-            int iron = Mathf.FloorToInt(minutes / 15f);
+            int iron = Mathf.FloorToInt(minutes / 45f);
             int gems = Mathf.FloorToInt(minutes / 240f);
             if (save.gold > 2147483647 - gold || save.books > 2147483647 - books ||
                 save.stock[1] > 2147483647 - iron || save.gems > 2147483647 - gems ||
-                save.copies[save.weapon] > 2147483647 - copies)
+                save.keys > 2147483647 - keys)
             {
                 CloseIdleOverlay();
                 Tell("所持上限です");
@@ -137,7 +136,7 @@ namespace DeepRelic
             save.books += books;
             save.stock[1] += iron;
             save.gems += gems;
-            save.copies[save.weapon] += copies;
+            save.keys += keys;
             changed = true;
             receiptMinutes = minutes;
             receiptAge = 0;
@@ -239,15 +238,11 @@ namespace DeepRelic
         {
             IdleItem(22, EarnGold(minutes), 81, y);
             IdleItem(30, EarnBooks(minutes), 171, y);
-            IdleItem(56, Mathf.FloorToInt(minutes / 15f), 261, y);
+            IdleItem(56, Mathf.FloorToInt(minutes / 45f), 261, y);
             IdleItem(57, Mathf.FloorToInt(minutes / 240f), 351, y);
-            int rank = EarnRank(minutes);
-            if (rank >= 0)
-            {
-                Tile(icons[save.weapon], 81, y + 79, 37, 37);
-                Label(weapons[save.weapon] + "   N ×" + (1 << rank), 226, y + 79, 16, Gold, 0, 245);
-            }
-            else Label("1時間で武器を獲得", 216, y + 79, 15, Mist);
+            int keys = IdleKeys(minutes);
+            Tile(23, 92, y + 79, 34, 34);
+            Label(keys > 0 ? "装備の宝箱のカギ   ×" + keys : "6時間ごとにカギを獲得", 235, y + 79, 15, keys > 0 ? Gold : Mist, 0, 246);
         }
 
         private void Earnings()

@@ -328,8 +328,8 @@ namespace DeepRelic
                 if (Mathf.Abs(axisX) > 0.05f) face = axisX > 0 ? 1 : -1;
             }
             WalkMap();
-            px = Mathf.Clamp(px, cave > 0 ? 34 : -760, cave > 0 ? 398 : 1192);
-            py = Mathf.Clamp(py, cave > 0 ? 149 : -630, cave > 0 ? 696 : 1510);
+            px = Mathf.Clamp(px, cave > 0 ? 34 : -1004, cave > 0 ? 398 : 1436);
+            py = Mathf.Clamp(py, cave > 0 ? 149 : -880, cave > 0 ? 696 : 1760);
             Travel(px - beforeX, py - beforeY, dt);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);

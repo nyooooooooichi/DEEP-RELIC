@@ -9,6 +9,33 @@ namespace DeepRelic
         public int version = 1;
         public int depth = 1;
         public int weapon = 0, form = 0;
+        // Slots 0–7 keep their original meanings. Bits 0–3 record ownership of slots 8–11.
+        public int discovered = 0;
+
+        public bool Owns(int item)
+        {
+            if (item < 0 || item >= 12) return false;
+            return item < 8 || (discovered & (1 << (item - 8))) != 0;
+        }
+
+        public void MigrateGear()
+        {
+            // A legacy cosmetic form was never a separate item. Keep the real equipped copy.
+            form = 0;
+            if (ranks.Length != 8) return;
+            int[] newRanks = new int[12];
+            int[] newLevels = new int[12];
+            int[] newCopies = new int[12];
+            for (int i = 0; i < 8; i++)
+            {
+                newRanks[i] = ranks[i];
+                newLevels[i] = levels[i];
+                newCopies[i] = copies[i];
+            }
+            ranks = newRanks;
+            levels = newLevels;
+            copies = newCopies;
+        }
         public int portrait = 0;
         public int gold = 0;
         public int books = 0;
@@ -21,11 +48,11 @@ namespace DeepRelic
         public int mined = 0;
         public int streak = 0;
         public int rings = 0;
-        public int[] ranks = new int[8];
-        public int[] copies = new int[8];
+        public int[] ranks = new int[12];
+        public int[] copies = new int[12];
         // Untouched N weapons stay counted in copies. Each customized spare stores type, rank, level.
         public int[] spares = new int[0];
-        public int[] levels = new int[8];
+        public int[] levels = new int[12];
         public bool sound = true;
         public bool musicMuted = false;
         public bool shake = true;
@@ -39,17 +66,18 @@ namespace DeepRelic
         public bool Valid()
         {
             if (portrait < 0 || portrait > 7) portrait = 0;
-            if (version != 1 || depth < 1 || depth > 1000000 || weapon < 0 || weapon > 2 || form < 0 || form > 4 || rings < 0 || rings > 3) return false;
-            if (ranks == null || copies == null || levels == null || ranks.Length != 8 || copies.Length != 8 || levels.Length != 8) return false;
-            for (int i = 0; i < 8; i++)
+            if (version != 1 || depth < 1 || depth > 1000000 || !Owns(weapon) || (weapon >= 3 && weapon < 8) || discovered < 0 || discovered > 15 || rings < 0 || rings > 3) return false;
+            if (ranks == null || copies == null || levels == null || (ranks.Length != 8 && ranks.Length != 12) || copies.Length != ranks.Length || levels.Length != ranks.Length || (ranks.Length == 8 && discovered != 0)) return false;
+            for (int i = 0; i < ranks.Length; i++)
             {
+                if (!Owns(i) && (ranks[i] != 0 || levels[i] != 0 || copies[i] != 0)) return false;
                 if (ranks[i] < 0 || ranks[i] > 7 || levels[i] < 0 || levels[i] > 1000000 || copies[i] < 0) return false;
             }
             if (spares == null) spares = new int[0];
             if (spares.Length % 3 != 0) return false;
             for (int i = 0; i < spares.Length; i += 3)
             {
-                if (spares[i] < 0 || spares[i] > 2 || spares[i + 1] < 0 || spares[i + 1] > 7 ||
+                if (!Owns(spares[i]) || (spares[i] >= 3 && spares[i] < 8) || spares[i + 1] < 0 || spares[i + 1] > 7 ||
                     spares[i + 2] < 0 || spares[i + 2] > 1000000) return false;
             }
             if (stock == null || stock.Length != 20 || playerLv < 1 || playerLv > 100 || playerXP < 0) return false;
@@ -96,7 +124,7 @@ namespace DeepRelic
         public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 90;
         public int cave = 0, down = 0, floorKills = 0, phase = 0, target = -1;
         public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
-        public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleRank = -1;
+        public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleKeys = -1;
         public int record = 0, mining = -1, face = 1, pendingFloor = 1;
         public float time = 0, clock = 0, caveTime = 0, px = 216, py = 423, hp = 0, maximum = 0;
         public float axisX = 0, axisY = 0;
@@ -110,7 +138,7 @@ namespace DeepRelic
         public int[] abilities = new int[24];
         public float[] recharge = new float[6];
         public int[] cards = new int[3];
-        public Enemy[] enemies = new Enemy[240];
+        public Enemy[] enemies = new Enemy[288];
         public Shot[] shots = new Shot[240];
         public Effect[] effects = new Effect[300];
         public float[] veinsX = new float[7];
@@ -122,7 +150,7 @@ namespace DeepRelic
         public int specimen = 1, earnedXP = 0;
         public int veinCount = 0, cursor = 0, seed = 1;
         public string[] weapons = new string[] { "風切の刀", "月影の弓", "散弾銃" };
-        public string[] parts = new string[] { "風切の刀", "月影の弓", "散弾銃", "星夜のフード", "守護の鎧", "革のベルト", "真鍮の手甲", "旅人の靴" };
+        public string[] parts = new string[] { "風切の刀", "月影の弓", "散弾銃", "星夜のフード", "守護の鎧", "革のベルト", "真鍮の手甲", "旅人の靴", "双剣", "大剣", "魔法杖", "レーザー砲" };
         public string[] rarity = new string[] { "N", "R", "SR", "SSR", "SSR+1", "SSR+2", "SSR+3", "LR" };
         public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生", "氷獄", "毒霧", "火炎放射", "旋回魔剣", "ブラックホール", "追尾ミサイル", "守護精霊", "反射レーザー", "雷神の槍", "地震", "分身", "巨大魔法陣" };
         public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復", "周囲の敵を凍らせる", "毒の霧で継続ダメージ", "前方を炎で焼き払う", "魔剣が周囲を斬る", "敵を一点に引き寄せる", "敵を追って爆発する", "精霊が近くの敵を攻撃", "壁で反射する光線", "雷の槍が敵を貫く", "地面を揺らして敵を止める", "分身が追撃する", "陣の中の敵に連続攻撃" };
@@ -132,6 +160,8 @@ namespace DeepRelic
         public void Init(Journal data, int randomSeed, int away)
         {
             save = data;
+            if (save.ranks.Length == 8 || save.form != 0) changed = true;
+            save.MigrateGear();
             if (save.spares == null) save.spares = new int[0];
             gearCopy = Primary;
             // The host stamps savedAt before the curtain lifts. Capture the first visit here.
@@ -167,7 +197,7 @@ namespace DeepRelic
 
         private int EquipmentBonus(int level, int rank)
         {
-            return level * 4 + (1 << rank) * 3 - 3;
+            return level * 4 + rankBonus[rank];
         }
 
         public int Attack()
@@ -203,6 +233,7 @@ namespace DeepRelic
 
         public void Enhance()
         {
+            if (!save.Owns(selected)) return;
             int level = ItemLevel(selected, gearCopy);
             if (level >= 1000000) { Tell("上限です"); return; }
             int cost = 100 + level * 50;
@@ -220,6 +251,7 @@ namespace DeepRelic
 
         public void Fuse()
         {
+            if (!save.Owns(selected)) return;
             int rank = ItemRank(selected, gearCopy);
             if (rank >= 7) { Tell("最高レアリティです"); return; }
             int donor = MergeSource(selected, gearCopy);
@@ -253,8 +285,9 @@ namespace DeepRelic
             }
             if (recipe == 1)
             {
-                if (save.stock[1] < 3) { Tell("鉄鉱石が3個必要です"); return; }
-                save.stock[1] -= 3;
+                if (!ArmorSlot(selected)) { Tell("鍛冶で作れるのは防具の素材です"); return; }
+                if (save.stock[1] < ArmorCost) { Tell("鉄鉱石が" + ArmorCost + "個必要です"); return; }
+                save.stock[1] -= ArmorCost;
                 save.copies[selected]++;
                 Tell(parts[selected] + "  +1");
             }
@@ -397,8 +430,7 @@ namespace DeepRelic
             {
                 runGold += 100 + 10 * floor;
                 runBooks += mode == Hard ? 4 : 2;
-                rewardSlot = Roll(8);
-                save.copies[rewardSlot] += mode == Hard ? 2 : 1;
+                rewardSlot = GrantDrop(mode == Hard ? 2 : 1);
                 save.keys++;
                 if (mode == Normal || mode == Hard)
                 {

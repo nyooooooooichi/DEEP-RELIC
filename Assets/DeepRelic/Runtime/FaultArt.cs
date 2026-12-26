@@ -96,7 +96,8 @@ namespace DeepRelic
             bool active = drilling == i;
             float beat = active ? Mathf.Clamp((pulseTime - 0.38f) / 0.19f, 0, 1) : 0;
             float pulse = (1 + Mathf.Sin(boardTime * 4 + i * 3)) * 0.5f;
-            int tint = twins[i] >= 0 ? 0xffbd46 : 0x51f9ff;
+            int tint = SeamColor(i);
+            int kind = SeamKind(i);
             if (active || focus == i)
             {
                 float r = active ? 227 : 209 + pulse * 13;
@@ -113,7 +114,13 @@ namespace DeepRelic
             Tile(36, x, y + 5, 112, 56, tint, 0.86f);
             Tile(35, x, y - 21, 191, 165, tint, 0.43f + pulse * 0.19f + beat * 0.28f);
             float size = 95 + beat * 14 + pulse * 2;
-            Tile(10, x, y - 19, size, size);
+            Tile(kind == 2 ? 59 : kind == 3 ? 58 : 10, x, y - 19, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            if (kind > 0)
+            {
+                Medal(x - 36, y - 42, 26, Navy);
+                Medal(x - 36, y - 42, 22, tint);
+                Label(kind == 1 ? "速" : kind == 2 ? "硬" : "爆", x - 36, y - 42, 14, Dark);
+            }
             if (integrity[i] < 1)
                 for (int k = 0; k < 4; k++)
                     Fissure(x, y + 5, k * 1.57f + 0.21f, 106 * (1 - integrity[i]), 3.6f, 1, k + i, 0.8f);
@@ -134,8 +141,10 @@ namespace DeepRelic
             if (active || integrity[i] < 1)
             {
                 Rect(x - 32, y + 32, 64, 12, Navy);
-                for (int k = 0; k < 4; k++)
-                    Rect(x - 30 + 15 * k, y + 34, 14, 8, integrity[i] * 4 > k ? tint : Rim);
+                int hits = SeamHits(i);
+                float width = 60f / hits;
+                for (int k = 0; k < hits; k++)
+                    Rect(x - 30 + width * k, y + 34, width - 1, 8, integrity[i] * hits > k + 0.01f ? tint : Rim);
             }
             else if (focus == i)
             {
@@ -152,7 +161,7 @@ namespace DeepRelic
             int left = Mathf.Max(0, required - broken);
             int c = 3 * left <= required ? 0xff8c49 : Gold;
             Rounded(46, 70, 340, 42, 13, Dark, 0.89f);
-            Label("地層耐久", 62, 85, 14, c, -1, 94);
+            Label(strataNames[(floor - 1) % 5], 62, 85, 14, c, -1, 78);
             Label("鉱脈  " + Mathf.Min(broken, required) + " / " + required, 369, 85, 14, White, 1, 132);
             Label("" + Mathf.CeilToInt(100f * left / required) + "%", 152, 85, 15, c);
             Meter(60, 96, 312, 10, 1f * left / required, c);
@@ -161,6 +170,12 @@ namespace DeepRelic
             if (chargeTime > 0) GlowText("採掘加速  " + Mathf.CeilToInt(chargeTime), 77, 153, 14, Gold);
             if (lastBlast >= 3 && shockAge < 1.08f)
                 GlowText("巻き込み " + lastBlast + " 体", 216, 226 - 22 * shockAge, 20, Sun, Mathf.Min(1, 3 * (1.08f - shockAge)));
+            else if (!bossOut && focus >= 0 && SeamKind(focus) > 0 && chargeTime <= 0)
+            {
+                int kind = SeamKind(focus);
+                Rounded(103, 139, 226, 32, 12, Dark, 0.82f);
+                GlowText(kind == 1 ? "緑の鉱脈で採掘加速" : kind == 2 ? "硬晶は6打で 24 XP" : "赤い鉱脈で広範囲を爆破", 216, 155, 15, SeamColor(focus));
+            }
             else if (broken == 0 && drilling >= 0 && twins[drilling] >= 0)
                 GlowText("金の線で連鎖破壊！", 216, 155, 17, Sun);
             else if (broken == 0 && drilling < 0 && clock < 12)

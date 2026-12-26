@@ -177,12 +177,12 @@ public class RelicChecks : IRelicInk
     {
         Expedition g = Start(10080);
         g.SyncIdle(1800000000, 20000);
-        Verify(g.page == Expedition.Home && g.idleMinutes == 1440 && g.idleRank == 2, "offline cap and SR max");
+        Verify(g.page == Expedition.Home && g.idleMinutes == 1440 && g.idleKeys == 4, "offline cap and four keys");
         Tap(g, 65, 638);
         Verify(g.page == Expedition.Offline && g.save.gold == 0, "preview is not an automatic payout");
         Tap(g, 217, 541);
         Draw(g);
-        Verify(g.save.stock[1] == 96 && g.save.gold == 4320 && g.save.copies[0] == 4, "offline payout");
+        Verify(g.save.stock[1] == 32 && g.save.gold == 4320 && g.save.copies[0] == 0 && g.save.keys == 4, "offline payout");
         Verify(Start(4).save.gold == 0, "no payout on immediate reload");
         g.save.gold = 100;
         g.Enhance();
@@ -196,10 +196,10 @@ public class RelicChecks : IRelicInk
         g.Forge(0);
         g.Forge(1);
         g.Forge(2);
-        Verify(g.save.rings == 0 && g.save.books == 51 && g.save.copies[0] == 1, "recipes");
+        Verify(g.save.rings == 0 && g.save.books == 51 && g.save.copies[0] == 0 && g.save.stock[1] == 32, "weapon forging disabled");
         g.save.stock[16] = 1;
         g.Forge(2);
-        Verify(g.save.rings == 1 && g.save.stock[16] == 0 && g.save.stock[1] == 88, "boss-only material");
+        Verify(g.save.rings == 1 && g.save.stock[16] == 0 && g.save.stock[1] == 27, "boss-only material");
         g.save.keys = 1;
         Tap(g, 212, 549);
         Tap(g, 41, 39);
@@ -312,28 +312,28 @@ public class RelicChecks : IRelicInk
         g.reload = 60;
         foreach (Enemy e in g.enemies) e.hp = 0;
         Step(g, 60);
-        Verify(g.broken == 0 && g.required == 8 && g.floor == 1 && g.fall == 0, "no timed floor skips");
+        Verify(g.broken == 0 && g.required == 16 && g.floor == 1 && g.fall == 0, "no timed floor skips");
         g.ClearSounds();
-        g.px = g.seamX[17]; g.py = g.seamY[17];
+        g.px = g.seamX[31]; g.py = g.seamY[31];
         Step(g, 20);
-        Verify(g.integrity[17] == .75f && Heard(g, 59), "first hit");
+        Verify(g.integrity[31] == .75f && Heard(g, 59), "first hit");
         g.px = 216; g.py = 440;
         Step(g, 70);
-        Verify(g.integrity[17] == .75f && g.drilling < 0, "partial progress is saved");
-        g.px = g.seamX[17]; g.py = g.seamY[17];
+        Verify(g.integrity[31] == .75f && g.drilling < 0, "partial progress is saved");
+        g.px = g.seamX[31]; g.py = g.seamY[31];
         Enemy victim = g.enemies[0];
-        victim.x = g.seamX[16]; victim.y = g.seamY[16];
+        victim.x = g.seamX[30]; victim.y = g.seamY[30];
         victim.hp = victim.maxHp = 1;
         victim.speed = 0;
         for (int j = 0; j < 140 && g.broken < 1; j++) Step(g, 1);
-        Verify(g.broken == 1 && g.xp == 1 && Heard(g, 60) && victim.hp > 0, "only first seam hit");
+        Verify(g.broken == 1 && g.xp == 10 && Heard(g, 60) && victim.hp > 0, "only first seam hit");
         Step(g, 42);
-        Verify(g.broken == 2 && g.xp == 2 && Heard(g, 61) && victim.hp <= 0, "delayed chain damages enemies");
+        Verify(g.broken == 2 && g.xp == 21 && Heard(g, 61) && victim.hp <= 0, "delayed chain damages enemies");
         g.EnterCave(1);
         PassThrough(g);
         g.LeaveCave();
         PassThrough(g);
-        Verify(g.integrity[17] == 0 && g.broken == 2, "side cave preserves seams");
+        Verify(g.integrity[31] == 0 && g.broken == 2, "side cave preserves seams");
         g.ClearSounds();
         g.broken = g.required;
         for (int i = 0; i < 120 && !g.Shattering(); i++) Step(g, 1);
@@ -347,7 +347,7 @@ public class RelicChecks : IRelicInk
         Verify(g.fall == time && g.save.keys == 0, "suspension stops the fall");
         g.page = Expedition.Field;
         Step(g, 180);
-        Verify(g.floor == 2 && g.save.keys == 1 && g.xp == 2 && g.required == 10 && g.safe > 0 &&
+        Verify(g.floor == 2 && g.save.keys == 1 && g.xp == 21 && g.required == 20 && g.safe > 0 &&
             !g.Shattering() && Heard(g, 63), "single landing with grace time and correct carry");
         g.Begin(Expedition.Practice, 1, false);
         Step(g, 60);
@@ -423,8 +423,8 @@ public class RelicChecks : IRelicInk
         for (int w = 0; w < 7; w++)
         {
             Expedition g = Start();
-            g.save.weapon = w < 3 ? w : 0;
-            g.save.form = w < 3 ? 0 : w - 2;
+            g.save.discovered = 15;
+            g.save.weapon = w < 3 ? w : w + 5;
             g.Begin(Expedition.Normal, 1, false);
             for (int t = 0; t < 7200 && g.floor == 1 && g.page != Expedition.Result; t++)
             {
@@ -475,7 +475,7 @@ public class RelicChecks : IRelicInk
         x.trainingRun = true;
         x.broken = x.required;
         Step(x, 180);
-        Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] >= 2, "hard rewards");
+        Verify(x.rewardSlot >= 0 && x.save.copies[x.rewardSlot] + (x.rewardSlot >= 8 ? 1 : 0) >= 2, "hard rewards");
     }
 
     // Capture the actual quads that go to the renderer. Body geometry must not depend on the item.
@@ -557,7 +557,7 @@ public class RelicChecks : IRelicInk
         }
         Verify(attached, "all three grips stay on the hand in both directions");
         Verify(sameBody, "shared animation across 720 weapon samples");
-        g.px = 1192;
+        g.px = 1436;
         g.axisX = 1;
         float atWall = g.walk;
         Step(g, 16);
@@ -886,7 +886,7 @@ public class RelicChecks : IRelicInk
             foreach (Enemy e in g.enemies) e.hp = 0;
             Enemy a = g.enemies[0]; a.hp = a.maxHp = 10000; a.x = g.px + 40; a.y = g.py; a.speed = 0;
             Step(g, 1);
-            float expected = (w == 0 ? .43f : w == 1 ? .36f : .8f) / 1.36f;
+            float expected = (w == 0 ? .43f : w == 1 ? .36f : .72f) / 1.36f;
             Verify(Near(g.reloadDuration, expected) && Near(g.reload, expected), "actual attack interval for weapon " + w);
             p = new MeterProbe(); g.Paint(p);
             Verify(p.weaponBars == 0, "cooldown starts empty");
@@ -958,7 +958,7 @@ public class RelicChecks : IRelicInk
             Tap(g, 205, 550);
         }
         Tap(g, 212, 685);
-        Verify(g.idleView == 0 && g.save.quickUsed == 4 && g.seed == seed && g.save.stock[1] == 32, "four per day and no game RNG");
+        Verify(g.idleView == 0 && g.save.quickUsed == 4 && g.seed == seed && g.save.stock[1] == 8 && g.save.copies[0] == 0, "four per day and no game RNG");
         g.SyncIdle(stamp + 4500, 20834);
         Verify(g.save.quickUsed == 0 && g.save.energy == 30 && g.idleMinutes == 70, "JST reset preserves idle stash");
         g.SyncIdle(stamp + 3911, 20833);
@@ -1098,7 +1098,7 @@ public class RelicChecks : IRelicInk
         Expedition g = Start();
         g.save.spares = null;
         Verify(g.save.Valid() && g.save.spares.Length == 0, "legacy journal");
-        g.save.ranks = new int[] { 2, 1, 4, 0, 7, 3, 1, 5 };
+        g.save.ranks = new int[] { 2, 1, 4, 0, 7, 3, 1, 5, 0, 0, 0, 0 };
         g.save.levels[0] = 3;
         g.save.copies[0] = 2;
         g.save.copies[1] = 1;
@@ -1336,39 +1336,133 @@ public class RelicChecks : IRelicInk
         Verify(g.MusicTrack() == "Home", "never play victory cue on defeat");
     }
 
+    private static void OwnedEquipment()
+    {
+        Journal prior = new Journal { weapon = 2, form = 4, ranks = new int[8], copies = new int[8], levels = new int[8],
+            gold = 2928, books = 135, depth = 11, spares = new int[] { 2, 1, 5 } };
+        prior.ranks[2] = 6; prior.levels[2] = 4; prior.copies[2] = 3;
+        Verify(prior.Valid(), "legacy gear save accepted");
+        Expedition g = new Expedition();
+        g.Init(prior, 10021, 0);
+        Verify(g.save.Valid() && g.save.form == 0 && g.save.weapon == 2 && g.save.ranks.Length == 12 &&
+            g.save.ranks[2] == 6 && g.save.levels[2] == 4 && g.save.copies[2] == 3 && g.save.spares[2] == 5 &&
+            g.save.books == 135 && g.save.depth == 11 && g.save.gold == 2928 && g.save.discovered == 0, "migrate real gear once, ignore borrowed form");
+        int rating = g.Power();
+        Tap(g, 42, 766);
+        Tap(g, 216, 318); Draw(g);
+        Verify(g.save.weapon == 2 && !g.gearDetail && g.Power() == rating && g.rackItems[0] == 2, "no form picker");
+        g.save.stock[1] = 120;
+        for (int i = 0; i < 12; i++)
+        {
+            if (i >= 3 && i < 8) continue;
+            g.selected = i;
+            int before = g.save.copies[i];
+            g.Forge(1);
+            Verify(g.save.stock[1] == 120 && g.save.copies[i] == before, "cannot craft weapon " + i);
+        }
+        for (int item = 8; item < 12; item++)
+        {
+            g = Start();
+            g.save.weapon = 2;
+            g.save.ranks[2] = 6; g.save.levels[2] = 4;
+            g.save.gold = 100; g.save.books = 1; g.save.keys = 2;
+            g.selected = item;
+            g.Enhance();
+            Verify(g.save.gold == 100 && !g.save.Owns(item), "locked gear is not upgradable");
+            Tap(g, 130, 766);
+            g.seed = (7 * item) % 12;
+            Tap(g, 348, 604);
+            Verify(g.save.Owns(item) && g.save.copies[item] == 0 && g.save.keys == 1 && g.save.Valid(), "first drop fills primary slot " + item);
+            Step(g, 50);
+            Tap(g, 315, 590);
+            Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == item && g.save.weapon == 2 && g.Power() == rating, "inspect only");
+            Tap(g, 314, 682);
+            Verify(g.save.weapon == item && g.Power() == 1000 && g.Attack() == 100, "new drop cannot borrow power");
+            Tap(g, 115, 610);
+            Verify(g.save.levels[item] == 1 && g.save.levels[2] == 4 && g.Power() == 1020, "independent growth");
+            Tap(g, 130, 764);
+            g.seed = (7 * item) % 12;
+            Tap(g, 348, 604); Step(g, 50);
+            Verify(g.save.copies[item] == 1 && g.save.keys == 0, "second drop is one spare");
+            Tap(g, 315, 590); Tap(g, 312, 612);
+            Verify(g.save.ranks[item] == 1 && g.save.copies[item] == 0 && g.save.ranks[2] == 6, "matching spare only");
+            Expedition resumed = new Expedition();
+            resumed.Init(g.save, 7129, 0);
+            Verify(resumed.save.Valid() && resumed.Power() == 1035 && resumed.save.weapon == item, "special weapon persists");
+            resumed.Begin(Expedition.Normal, 1, false);
+            Step(resumed, 12); Draw(resumed);
+        }
+        g = Start();
+        g.save.weapon = 8;
+        Verify(!g.save.Valid(), "reject equipping a locked weapon");
+    }
+
+    private static void DepthBalance()
+    {
+        Expedition g = Start(); g.save.depth = 100;
+        for (int f = 1; f <= 36; f++)
+        {
+            g.Begin(0, f, false);
+            Verify(g.required == 16 + (f - 1) % 5 * 4 + Math.Min(12, (f - 1) / 5 * 2) &&
+                g.required < g.integrity.Length && g.Suggested(f + 1, false) > g.Suggested(f, false), "rising quota and recommendation");
+            for (int i = 0; i < g.integrity.Length; i++)
+                if (g.seamX[i] < -1004 || g.seamX[i] > 1436 || g.seamY[i] < -880 || g.seamY[i] > 1760)
+                    throw new Exception("unreachable seam");
+        }
+        for (int f = 2; f <= 4; f++)
+        {
+            g.Begin(0, f, false);
+            g.spawn = g.safe = g.reload = 100;
+            foreach (Enemy e in g.enemies) e.hp = 0;
+            int id = 0;
+            while (id < g.integrity.Length && g.SeamKind(id) != f - 1) id++;
+            Verify(id < g.integrity.Length, "special deposit per layer");
+            g.px = g.seamX[id]; g.py = g.seamY[id];
+            Enemy target = g.enemies[0];
+            target.x = g.px + 305; target.y = g.py; target.hp = target.maxHp = 1; target.speed = 0;
+            Step(g, 125); Draw(g);
+            if (f == 3)
+            {
+                Verify(g.broken == 0 && g.integrity[id] > 0, "hard crystal survives four hits");
+                Step(g, 86);
+            }
+            Verify(g.broken == 1 && g.xp == (f == 3 ? 24 : f == 4 ? 11 : 10), "layer XP and blast reach " + f + " xp " + g.xp + " broken " + g.broken);
+        }
+    }
+
     private static void WorkshopAndSkills()
     {
         Expedition g = Start();
         g.save.keys = 2;
         g.save.stock[0] = 2;
-        g.save.stock[1] = 3;
+        g.save.stock[1] = 6;
         Tap(g, 216, 486);
         Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == g.save.weapon, "home weapon shortcut");
         Tap(g, 129, 770);
-        for (int i = 0; i < 8; i++)
+        for (int i = 3; i < 8; i++)
         {
-            Tap(g, 48 + i * 48, 387);
-            Verify(g.page == Expedition.Workshop && g.selected == i && g.save.stock[1] == 3, "choose recipe without payment " + i);
+            Tap(g, 68 + (i - 3) * 74, 387);
+            Verify(g.page == Expedition.Workshop && g.selected == i && g.save.stock[1] == 6, "choose armor without payment " + i);
         }
-        Tap(g, 144, 387);
+        Tap(g, 68, 387);
         Tap(g, 345, 306);
-        Verify(g.save.stock[1] == 0 && g.save.copies[2] == 1 && g.save.weapon == 0, "craft just the selected weapon");
+        Verify(g.save.stock[1] == 0 && g.save.copies[3] == 1 && g.save.weapon == 0, "craft armor material only");
         Tap(g, 345, 590);
         Verify(g.page == Expedition.Workshop && g.save.keys == 2, "second tap cannot skip the reveal");
         Step(g, 40);
         Draw(g);
-        Verify(g.hitCount == 2 && g.save.copies[2] == 1, "receipt blocks other buttons");
+        Verify(g.hitCount == 2 && g.save.copies[3] == 1, "receipt blocks other buttons");
         Tap(g, 300, 590);
-        Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == 2 && g.save.weapon == 0, "preview base item for fusion without equipping");
+        Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == 3 && g.save.weapon == 0, "preview armor for fusion without equipping");
         Tap(g, 319, 615);
-        Verify(g.save.ranks[2] == 1 && g.save.copies[2] == 0, "use one dropped weapon for fusion");
+        Verify(g.save.ranks[3] == 1 && g.save.copies[3] == 0, "use one armor material for fusion");
         Tap(g, 129, 770);
         Tap(g, 344, 605);
         int seed = g.seed;
         for (int i = 0; i < 66; i++) { Step(g, 1); Draw(g); }
         int count = 0;
         foreach (int copies in g.save.copies) count += copies;
-        Verify(count == 1 && g.save.keys == 1 && g.seed == seed, "single chest grant across reveal frames");
+        Verify(count + (g.save.discovered > 0 ? 1 : 0) == 1 && g.save.keys == 1 && g.seed == seed, "single chest grant across reveal frames");
         Tap(g, 15, 110);
         Draw(g);
         Verify(g.page == Expedition.Workshop && g.hitCount > 8 && g.save.keys == 1, "backdrop dismisses reward in place");
@@ -1415,18 +1509,18 @@ public class RelicChecks : IRelicInk
         captain.y = g.py;
         captain.hp = captain.maxHp = 1;
         Step(g, 1);
-        Verify(g.down == 1 && g.xp == 0, "XP waits for collection");
+        Verify(g.down == 1 && g.xp == 12 && g.broken == 0, "captain grants immediate XP without advancing the quota");
         Step(g, 30);
-        Verify(g.level == 1 && g.xp == 0 && g.needed == 3 && g.magnet <= 0, "captain cannot bypass mining");
-        g.xp += 8;
+        Verify(g.level == 1 && g.xp == 12 && g.needed == 90 && g.magnet <= 0, "captain cannot bypass mining");
+        g.xp += 198;
         Step(g, 1);
-        Verify(g.page == Expedition.Choice && g.needed == 5 && g.xp == 5, "carry excess XP");
+        Verify(g.page == Expedition.Choice && g.needed == 120 && g.xp == 120, "carry excess XP");
         Step(g, 60);
         g.Pick(0);
         Step(g, 330);
         Verify(g.level == 2 && g.page == Expedition.Field, "breathing room after a big drop");
         Step(g, 45);
-        Verify(g.level == 3 && g.page == Expedition.Choice && g.xp == 0 && g.needed == 7, "banked XP eventually awarded");
+        Verify(g.level == 3 && g.page == Expedition.Choice && g.xp == 0 && g.needed == 150, "banked XP eventually awarded");
         Verify(g.RequiredXP() == 700, "persistent advancement adjusted for larger hordes");
         for (int start = 0; start < 24; start += 6)
         {
@@ -1456,6 +1550,8 @@ public class RelicChecks : IRelicInk
 
     public static void Main()
     {
+        OwnedEquipment();
+        DepthBalance();
         StageRides();
         CavernCycle();
         Strata();

@@ -286,13 +286,13 @@ namespace DeepRelic
             Tile(33, 216, 48, 432, -96, Dark);
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
-            Label("Lv." + level, 85, 28, 15, Gold, -1);
+            Label("Lv." + level, 76, 28, 15, Gold, -1, 46);
             Label(cave > 0 ? bgNames[cave] : StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
             float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
             Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
             Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
             Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
-            if (StrataMode()) Label("" + xp + "/" + needed, 142, 28, 12, Aqua, 0, 44);
+            if (StrataMode()) Label("" + xp + "/" + needed, 148, 28, 12, Aqua, 0, 53);
             ExperienceMeter();
             if (openingLesson) { MovementLesson(); return; }
             Tile(34, 389, 37, 36, 36, 0x28435a);
@@ -350,7 +350,7 @@ namespace DeepRelic
             else if (elapsed < 6 || (danger > 0 && floor == 1))
             {
                 GlowText(danger > 0 ? "落石の円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
-                GlowText(danger > 0 ? "敵を巻き込もう" : StrataMode() ? "鉱脈を破壊してレベルアップ" : "攻撃は自動", 216, 772, 13, Mist);
+                GlowText(danger > 0 ? "敵を巻き込もう" : StrataMode() ? "敵の撃破と鉱脈の破壊で XP 獲得" : "攻撃は自動", 216, 772, 13, Mist);
             }
             else
             {

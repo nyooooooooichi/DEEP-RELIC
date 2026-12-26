@@ -161,22 +161,22 @@ namespace DeepRelic
                 for (int i = 0; i < integrity.Length; i++)
                 {
                     if (integrity[i] <= 0) continue;
-                    Medal(370 + (seamX[i] - 216) * 0.04f, 760 + (seamY[i] - 440) * 0.035f, i == focus ? 6 : 3,
-                        i == focus ? Gold : Aqua, i == focus ? 1 : 0.55f);
+                    Medal(370 + (seamX[i] - 216) * 0.033f, 760 + (seamY[i] - 440) * 0.028f, i == focus ? 6 : 3,
+                        i == focus ? Gold : SeamColor(i), i == focus ? 1 : 0.55f);
                 }
             for (int i = 0; i < props.Length; i++)
             {
                 if (props[i] != 4 && props[i] != 5) continue;
                 if (props[i] == 4 && Dist(propX[i], propY[i], px, py) > 211) continue;
-                Medal(370 + (propX[i] - 216) * 0.04f, 760 + (propY[i] - 440) * 0.035f, 4, props[i] == 4 ? Gold : Aqua);
+                Medal(370 + (propX[i] - 216) * 0.033f, 760 + (propY[i] - 440) * 0.028f, 4, props[i] == 4 ? Gold : Aqua);
             }
             for (int i = 0; i < enemies.Length; i++)
             {
                 Enemy e = enemies[i];
                 if (e.hp <= 0 || (!e.boss && !e.captain)) continue;
-                Medal(370 + (e.x - 216) * 0.04f, 760 + (e.y - 440) * 0.035f, 8, Coral);
+                Medal(370 + (e.x - 216) * 0.033f, 760 + (e.y - 440) * 0.028f, 8, Coral);
             }
-            float x = 370 + (px - 216) * 0.04f, y = 760 + (py - 440) * 0.035f;
+            float x = 370 + (px - 216) * 0.033f, y = 760 + (py - 440) * 0.028f;
             Tile(35, x, y, 23, 23, Aqua);
             Tile(34, x, y, 7, 7, White);
         }

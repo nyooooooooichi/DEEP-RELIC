@@ -19,7 +19,7 @@ namespace DeepRelic
 
         private void OpenSmithy()
         {
-            if (page != Gear && page != Collection) selected = save.weapon;
+            if (!ArmorSlot(selected)) selected = 3;
             smithItem = lastRecipe = -1;
             page = Workshop;
         }
@@ -47,7 +47,7 @@ namespace DeepRelic
                 }
                 return;
             }
-            if (action >= SmithSlot && action < SmithSlot + 8)
+            if (action >= SmithSlot + 3 && action < SmithSlot + 8)
             {
                 selected = action - SmithSlot;
                 recipeAge = toast = 0;
@@ -57,8 +57,7 @@ namespace DeepRelic
             {
                 if (save.keys <= 0) { Tell("階を突破してカギを集めよう"); return; }
                 save.keys--;
-                int item = Roll(8);
-                save.copies[item]++;
+                int item = GrantDrop(1);
                 changed = true;
                 Sound(22);
                 ShowFind(item, true);
@@ -123,19 +122,19 @@ namespace DeepRelic
 
             SmithPlate(262, 165, icons[selected], Sun, 1);
             Label(parts[selected], 115, 286, 20, Gold, -1, 166);
-            Label(selected < 3 ? "武器  N  Lv.1" : "防具の合成素材", 115, 313, 14, White, -1);
-            Ingredient(56, iron, 3, 129, 340);
+            Label("防具の合成素材", 115, 313, 14, White, -1);
+            Ingredient(56, iron, ArmorCost, 129, 340);
             Label("鉄鉱石", 233, 340, 14, Mist);
-            Button(Craft + 1, "作る", 289, 279, 113, 56, iron >= 3 ? 0 : 2, 17);
-            for (int i = 0; i < 8; i++)
+            Button(Craft + 1, "作る", 289, 279, 113, 56, iron >= ArmorCost ? 0 : 2, 17);
+            for (int i = 3; i < 8; i++)
             {
-                float x = 48 + 48 * i, y = 387 + 3 * PressDepth(SmithSlot + i);
+                float x = 68 + 74 * (i - 3), y = 387 + 3 * PressDepth(SmithSlot + i);
                 bool on = selected == i;
-                Rounded(x - 22, y - 25, 44, 54, 7, on ? Sun : Rim);
-                Rounded(x - 20, y - 23, 40, 50, 6, on ? 0x874a15 : Navy);
+                Rounded(x - 32, y - 25, 64, 54, 7, on ? Sun : Rim);
+                Rounded(x - 30, y - 23, 60, 50, 6, on ? 0x874a15 : Navy);
                 Tile(icons[i], x, y - 6, 36, 36);
                 Label(slotNames[i], x, y + 17, 13, on ? Sun : White);
-                Zone(SmithSlot + i, x - 23.5f, 355, 47, 68);
+                Zone(SmithSlot + i, x - 34, 355, 68, 68);
             }
 
             bool full = save.rings >= 3;
@@ -167,7 +166,7 @@ namespace DeepRelic
             Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.85f);
             DismissOutside(CloseFind, 28, 149, 376, 504);
             int item = smithItem;
-            bool weapon = item < 3;
+            bool weapon = !ArmorSlot(item);
             int rank = save.ranks[item];
             bool fusion = MergeSource(item, Primary) != Missing;
             float t = EaseOut((smithAge - 0.16f) / 0.54f);
@@ -182,7 +181,7 @@ namespace DeepRelic
             if (t < 1) Tile(fromChest ? 15 : 21, 216, 323, 131, 131, 0xffffff, 1 - t, 0.18f * Mathf.Sin(smithAge * 30));
             StarBurst(216, 320, smithAge - 0.15f, Sun);
             RewardRays(216, 320, smithAge - 0.12f);
-            Tile(icons[item], 216, 319, radius, radius, 0xffffff, t, -0.5f * (1 - t));
+            ItemArt(item, 216, 319, radius, t, -0.5f * (1 - t));
             Pop(fromChest ? "宝箱を開いた！" : "作製完了！", 216, 201, 28, Sun, 323, 2);
             Label(parts[item] + "  ×1", 216, 422, 23, White, 0, 335, t);
             Label(weapon ? "武器  N  Lv.1" : "防具の合成素材", 216, 458, 16, Mist, 0, 326, t);

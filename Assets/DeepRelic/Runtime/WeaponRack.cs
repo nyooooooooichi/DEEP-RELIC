@@ -76,13 +76,13 @@ namespace DeepRelic
             int rank = ItemRank(item, handle);
             if (rank == 7) return Missing;
             // Never spend an equipped item, the selected item, or any item with level investment.
-            if (item < 3 && rank > 0)
+            if (!ArmorSlot(item) && rank > 0)
             {
                 for (int i = 0; i < save.spares.Length; i += 3)
                     if (i != handle && save.spares[i] == item && save.spares[i + 1] == rank && save.spares[i + 2] == 0) return i;
             }
             if (FreeCopies(item, handle) >= (1 << rank)) return Plain;
-            if (item < 3 && item != save.weapon && handle != Primary &&
+            if (!ArmorSlot(item) && item != save.weapon && handle != Primary &&
                 save.ranks[item] == rank && save.levels[item] == 0) return Primary;
             return Missing;
         }
@@ -110,8 +110,10 @@ namespace DeepRelic
             {
                 for (int rank = 7; rank >= 0; rank--)
                 {
-                    for (int item = 0; item < 3; item++)
+                    for (int w = 0; w < 7; w++)
                     {
+                        int item = WeaponSlot(w);
+                        if (!save.Owns(item)) continue;
                         if (save.ranks[item] == rank) ListCopies(item, Primary, 1);
                         for (int i = 0; i < save.spares.Length; i += 3)
                             if (save.spares[i] == item && save.spares[i + 1] == rank) ListCopies(item, i, 1);

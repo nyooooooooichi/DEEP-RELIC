@@ -153,7 +153,7 @@ namespace DeepRelic
             Rounded(47, 112, 338, 110, 18, Dark, 0.92f * appear);
             GlowText("画面をドラッグして移動", 216, 140 + 10 * (1 - appear), 22, Gold, appear);
             Label("光る鉱脈に近づくと自動で採掘", 216, 174, 16, White, 0, 319, appear);
-            Label("鉱脈を3つ壊すとレベルアップ！", 216, 200, 14, Aqua, 0, 319, appear);
+            Label("敵を倒しても鉱脈を壊しても XP 獲得！", 216, 200, 14, Aqua, 0, 319, appear);
             Rounded(114, 641, 204, 64, 32, Dark, 0.79f);
             Line(149, 673, 283, 673, 2, Aqua, 0.5f);
             for (int i = -1; i <= 1; i += 2)

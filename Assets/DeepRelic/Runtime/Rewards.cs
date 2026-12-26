@@ -119,7 +119,7 @@ namespace DeepRelic
             StarBurst(216, cy, uiAge, Gold);
             Pop(level == 6 ? "武器覚醒！" : "LEVEL UP", 216, cy, 25 + 15 * t + 13 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
             Ornament(127, 142);
-            Label(level == 6 ? awaken[WeaponId()] : "Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "    次は鉱脈 " + needed + " 個" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
+            Label(level == 6 ? awaken[WeaponId()] : "Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
             for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
             Label(lesson ? "好きなカードをタップしよう" : "技 Lv.4  +  対応能力  →  進化", 216, 690, 16, Gold);
@@ -185,7 +185,7 @@ namespace DeepRelic
             if (reveal > 0)
             {
                 float size = 68 + 63 * reveal + 32 * Mathf.Sin(reveal * Mathf.PI);
-                Tile(icons[rewardSlot], 216, 176 + 22 * (1 - reveal), size, size, White, reveal, -0.35f * (1 - reveal));
+                ItemArt(rewardSlot, 216, 176 + 22 * (1 - reveal), size, reveal, -0.35f * (1 - reveal));
                 StarBurst(216, 177, uiAge - 0.63f, Sun);
             }
             if (rewardSlot >= 0 && reveal > 0)
@@ -219,7 +219,7 @@ namespace DeepRelic
             Line(51, 497, 381, 497, 1, Rim);
             if (rewardSlot >= 0)
             {
-                Tile(icons[rewardSlot], 65, 535, 44, 44);
+                ItemArt(rewardSlot, 65, 535, 44);
                 Label(parts[rewardSlot] + (mode == Hard ? " ×2" : " ×1") + "    カギ +1" + (runCores > 0 ? "    専用素材 +1" : ""), 100, 534, 16, Aqua, -1, 287);
             }
             else Label(training ? "訓練のため報酬なし" : "獲得した素材を持ち帰りました", 216, 535, 16, Aqua);

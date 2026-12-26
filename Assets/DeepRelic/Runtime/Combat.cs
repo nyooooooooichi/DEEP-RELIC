@@ -5,7 +5,7 @@ namespace DeepRelic
     public sealed partial class Expedition
     {
         private int serial = 0;
-        private int[] hitSerial = new int[240];
+        private int[] hitSerial = new int[288];
         public float hitStop = 0, boardTime = 0, choiceLock = 0;
         public int wave = 0;
 
@@ -75,7 +75,7 @@ namespace DeepRelic
         {
             if (safe > 0 || hp <= 0) return;
             float defense = 20 * (1 + (save.playerLv - 1) * 0.01f) * (mining < 0 ? 1 : 0.8f);
-            float incoming = damage * FloorScale(1.075f) * (mode == Hard ? 1.6f : 1);
+            float incoming = damage * FloorScale() * (mode == Hard ? 1.6f : 1);
             int amount = Mathf.Max(1, Mathf.RoundToInt(incoming / (1 + defense / 100)));
             hp = Mathf.Max(mode == Practice || trainingRun ? 1 : 0, hp - amount);
             safe = 0.62f;
@@ -145,11 +145,18 @@ namespace DeepRelic
             int roll = Roll(1000);
             int type = e.boss ? 4 : e.captain || e.elite ? 3 : roll < 138 ? 2 : 1;
             if (e.captain && (floor % 5 == 4 || floor % 5 == 0)) type = 4;
-            Drop(e.x, e.y, type);
+            if (StrataMode())
+            {
+                int award = e.boss ? 35 : e.captain ? 12 : e.elite ? 4 : 1;
+                xp += award;
+                if (e.boss || e.elite || down % 12 == 1)
+                    Fx(0, e.x, e.y - 22, 0, -38, 13, Aqua, 0.62f, "+" + award + " XP");
+            }
+            else Drop(e.x, e.y, type);
             if (e.captain || down % 45 == 0) Drop(e.x + 8, e.y, 5);
-            runGold += e.boss ? 220 : e.elite ? 30 : 6 + Mathf.Min(30, floor);
+            runGold += e.boss ? 220 : e.elite ? 12 : 1 + Mathf.Min(5, Mathf.FloorToInt(floor / 5f));
             if (e.elite || down % 4 == 0) LootTrail(e.x, e.y, false);
-            if (e.elite || down % 25 == 0) runBooks++;
+            if (e.captain || down % 48 == 0) runBooks++;
             if (down % 32 == 0) hp = Mathf.Min(maximum, hp + maximum * 0.05f);
             if (cave == 0 && !e.boss) floorKills++;
             if (e.boss) { bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; CollectAll(); Fx(9, e.x, e.y, 0, 0, 235, Gold, 0.42f); }

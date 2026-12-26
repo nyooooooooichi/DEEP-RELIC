@@ -323,6 +323,7 @@ namespace DeepRelic
             Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, White, 308, 2.4f);
             uiAlpha = 1;
             uiSlide = -0.45f * menuPad;
+            PowerStrip(181);
             Shortcut(OpenForge, 15, "宝箱", 47, 182, save.keys > 0);
             Shortcut(Catalog, 10, "図鑑", 47, 276, false);
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
@@ -410,7 +411,7 @@ namespace DeepRelic
         private void Challenges()
         {
             Header("挑戦");
-            Label("地下 " + floor + " 階   ・   " + weapons[save.weapon], 216, 116, 17, Aqua);
+            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 116, 17, Aqua);
             for (int i = 1; i <= 4; i++)
             {
                 float y = 141 + 132 * (i - 1);
@@ -422,7 +423,8 @@ namespace DeepRelic
                 Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 59 + 10 * settle,
                     iconSize, iconSize, 0xffffff, 1, -0.24f * settle);
                 Label(modes[i], 133, y + 37, 22, color, -1);
-                Label(submode[i], 133, y + 81, 15, White, -1, 252);
+                Label(submode[i], 133, y + (i == Hard ? 66 : 81), 15, White, -1, 252);
+                if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 133, y + 94, 14, Gold, -1);
                 Medal(377, y + 37, 8, color);
                 Zone(PlayMode + i, 23, y, 386, 119);
             }
@@ -465,7 +467,7 @@ namespace DeepRelic
             Label("遊び方", 216, 519, 18, Gold);
             Ornament(519, 51);
             Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
-            Label("鉱脈を壊すと技が育ち、地層が崩れる。", 216, 580, 15, White);
+            Label("討伐と採掘で XP 獲得。鉱脈を壊して次の階へ。", 216, 580, 15, White);
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
             Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
             Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);

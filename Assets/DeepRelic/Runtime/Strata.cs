@@ -5,9 +5,9 @@ namespace DeepRelic
     public sealed partial class Expedition
     {
         // Persistent per-floor deposits. Ordinary caves keep their own timed mining rules.
-        public float[] seamX = new float[42], seamY = new float[42], integrity = new float[42];
-        private float[] splitAt = new float[42];
-        private int[] twins = new int[42];
+        public float[] seamX = new float[72], seamY = new float[72], integrity = new float[72];
+        private float[] splitAt = new float[72];
+        private int[] twins = new int[72];
         public int broken = 0, required = 0, focus = -1, drilling = -1;
         private int fuse = -1, lastSeam = -1, lastBlast = 0;
         private float fuseTime = 0, pulseTime = 0, shockAge = 1, chargeTime = 0, landing = 0;
@@ -22,14 +22,41 @@ namespace DeepRelic
         private int Milestone()
         {
             if (!StrataMode()) return Mathf.Min(310, 90 + 16 * (level - 1));
-            if (level < 4) return 2 * level + 1;
-            return Mathf.Min(16, 10 + (level - 4) * 3);
+            return Mathf.Min(520, 90 + 30 * (level - 1));
+        }
+
+        // Five-floor expeditions have a rising quota. Extra deposits remain available
+        // as weapons during guardian fights. No clock can force or delay a descent.
+        public int Quota(int depth)
+        {
+            return 16 + 4 * ((depth - 1) % 5) + Mathf.Min(12, 2 * Mathf.FloorToInt((depth - 1) / 5f));
+        }
+
+        private string[] strataNames = new string[] { "通常層", "加速層", "硬晶層", "爆裂層", "混合層" };
+
+        // Keep pairs predictable. Isolated colored crystals reward a change of route.
+        public int SeamKind(int i)
+        {
+            if (twins[i] >= 0 || (i + floor) % 4 != 0) return 0;
+            int layer = (floor - 1) % 5;
+            return layer == 4 ? 1 + i % 3 : layer;
+        }
+
+        private int SeamHits(int i)
+        {
+            return SeamKind(i) == 2 ? 6 : 4;
+        }
+
+        private int SeamColor(int i)
+        {
+            int kind = SeamKind(i);
+            return twins[i] >= 0 ? 0xffbd46 : kind == 1 ? 0x71ff88 : kind == 2 ? 0xd3a2ff : kind == 3 ? 0xff755d : 0x51f9ff;
         }
 
         private void LaySeams()
         {
             broken = 0;
-            required = 8 + 2 * ((floor - 1) % 5);
+            required = Quota(floor);
             drilling = focus = lastSeam = fuse = -1;
             pulseTime = chargeTime = fall = landing = 0;
             shockAge = 1;
@@ -37,12 +64,12 @@ namespace DeepRelic
             if (!StrataMode()) return;
             for (int i = 0; i < seamX.Length; i++)
             {
-                int row = Mathf.FloorToInt(i / 7f);
-                seamX[i] = -622 + 274 * (i % 7) + Roll(69) - 34;
-                seamY[i] = -451 + 352 * row + Roll(91) - 45;
+                int row = Mathf.FloorToInt(i / 9f);
+                seamX[i] = -896 + 278 * (i % 9) + Roll(69) - 34;
+                seamY[i] = -736 + 336 * row + Roll(91) - 45;
                 integrity[i] = 1;
                 twins[i] = -1;
-                if (i % 7 == (row + floor - 1) % 5 + 1)
+                if (i % 9 == (row + floor - 1) % 7 + 1)
                 {
                     twins[i] = i - 1;
                     twins[i - 1] = i;
@@ -51,10 +78,10 @@ namespace DeepRelic
             // A visible first target and a linked pair within reach of the spawn.
             if (floor == 1)
             {
-                seamX[17] = 328; seamY[17] = 302;
-                seamX[18] = 537; seamY[18] = 204;
-                seamX[16] = 66; seamY[16] = 238;
-                seamX[24] = 165; seamY[24] = 629;
+                seamX[31] = 328; seamY[31] = 302;
+                seamX[32] = 537; seamY[32] = 204;
+                seamX[30] = 66; seamY[30] = 238;
+                seamX[40] = 165; seamY[40] = 629;
             }
             for (int i = 0; i < props.Length; i++)
             {
@@ -85,19 +112,23 @@ namespace DeepRelic
             integrity[i] = 0;
             splitAt[i] = boardTime;
             broken++;
-            xp++;
-            runGold += 15 + floor;
+            int kind = SeamKind(i);
+            int award = kind == 2 ? 24 : 10;
+            xp += award;
+            if (kind == 1) chargeTime = 9;
+            runGold += 8 + Mathf.Min(25, floor);
             lastSeam = i;
             shockAge = 0;
             sourceId = 31;
             int before = down;
-            int accent = linked ? 0xffba3a : 0x59fff2;
+            int accent = SeamColor(i);
             // A fissure strikes enemies caught over the seam, including the guardian.
-            Nova(x, y, linked ? 285 : 218, Attack() * (linked ? 9 : 6), 290, accent, Sunburst);
+            Nova(x, y, kind == 3 ? 345 : linked ? 285 : 218, Attack() * (kind == 3 ? 12 : linked ? 9 : 6), 290, accent, Sunburst);
             lastBlast = down - before;
             Burst(x, y, accent, 26);
             Fx(5, ScreenX(x), ScreenY(y), 0, 0, 9, accent, 0.52f);
-            Fx(0, x, y - 58, 0, -46, 21, linked ? Gold : White, 0.84f, linked ? "連鎖破壊！" : "鉱脈破壊！");
+            string result = linked ? "連鎖破壊" : kind == 1 ? "採掘加速" : kind == 2 ? "硬晶破壊" : kind == 3 ? "爆裂" : "鉱脈破壊";
+            Fx(0, x, y - 58, 0, -46, 18, kind > 0 || linked ? accent : White, 0.89f, result + "  +" + award + " XP");
             quake = linked ? 7 : 5;
             hitStop = 0.057f;
             Sound(linked ? 61 : 60);
@@ -149,12 +180,13 @@ namespace DeepRelic
             pulseTime -= dt * (1 + Mathf.Min(0.38f, (Attack() - 100) * 0.002f) + (chargeTime > 0 ? 0.65f : 0));
             if (pulseTime > 0) return;
             pulseTime = 0.57f;
-            if (integrity[i] <= 0.251f)
+            float cut = 1f / SeamHits(i);
+            if (integrity[i] <= cut + 0.001f)
             {
                 BreakSeam(i, false);
                 return;
             }
-            integrity[i] -= 0.25f;
+            integrity[i] -= cut;
             Burst(x, y - 12, Gold, 8);
             Sound(59);
             quake = Mathf.Max(quake, 1.4f);

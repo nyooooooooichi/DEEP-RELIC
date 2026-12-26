@@ -17,10 +17,12 @@ namespace DeepRelic
             return 700 + 300 * (save.playerLv - 1);
         }
 
-        private float FloorScale(float factor)
+        private float FloorScale()
         {
-            // Continue linearly after the 30 authored floors to keep endless mode finite.
-            return Mathf.Pow(factor, Mathf.Min(29, floor - 1)) * (1 + Mathf.Max(0, floor - 30) * 0.04f);
+            // Track the same depth curve as the recommendation, never the player's gear.
+            // The extra guardian warning is a margin, not another enemy multiplier.
+            float regular = Suggested(floor, false) - (floor % 5 == 0 ? 100 : 0);
+            return 1 + (regular - 1000) * 0.00087f;
         }
 
         private int FirstCore()
@@ -74,7 +76,7 @@ namespace DeepRelic
             OreIcon(specimen, 81, 573, 82);
             Label(oreNames[specimen], 137, 552, 20, Gold, -1, 247);
             Label(grades[grade] + "  ・  " + (grade == 5 ? "守護者の宝窟限定" : "洞窟で採掘"), 137, 590, 15, Mist, -1, 245);
-            string use = specimen == 0 ? "強化本・指輪" : specimen == 1 ? "合成素材・指輪" : grade == 5 ? "指輪を作製" : "換金用";
+            string use = specimen == 0 ? "強化本・指輪" : specimen == 1 ? "防具素材・指輪" : grade == 5 ? "指輪を作製" : "換金用";
             Label(use, 46, 644, 15, Aqua, -1);
             if (grade < 5) Button(Trade, "1個売却  " + sale[grade] + " G", 202, 617, 187, 53, 0, 15);
             Button(OpenForge, "鍛冶へ", 101, 747, 230, 57, 2);

@@ -7,7 +7,7 @@ namespace DeepRelic
         private const int ShowAll = 260, ShowWeapons = 261, ShowArmor = 262, CloseGear = 263, Wear = 264;
         private const int RackItem = 270, RackPrev = 265, RackNext = 266, ExplainRanks = 267;
         private bool rankGuide = false;
-        private string[] slotNames = new string[] { "刀", "弓", "銃", "頭", "体", "腰", "手", "足" };
+        private string[] slotNames = new string[] { "刀", "弓", "銃", "頭", "体", "腰", "手", "足", "双剣", "大剣", "杖", "砲" };
         public bool gearDetail = false;
         public int gearFilter = 0;
         private float gearAge = 0;
@@ -43,11 +43,13 @@ namespace DeepRelic
                 gearAge = 0;
                 return true;
             }
-            if ((action >= Slot && action < Slot + 8) || (action >= RackItem && action < RackItem + 8))
+            if ((action >= Slot && action < Slot + 12) || (action >= RackItem && action < RackItem + 8))
             {
                 int cell = action - RackItem;
                 if (cell >= rackCount) return true;
-                selected = cell >= 0 ? rackItems[cell] : action - Slot;
+                int chosenItem = cell >= 0 ? rackItems[cell] : action - Slot;
+                if (!save.Owns(chosenItem)) return true;
+                selected = chosenItem;
                 gearCopy = cell >= 0 ? rackCopies[cell] : Primary;
                 rankGuide = false;
                 gearDetail = true;
@@ -55,7 +57,7 @@ namespace DeepRelic
                 return true;
             }
             if (!gearDetail) return false;
-            if (action == Wear && selected < 3 && (save.weapon != selected || gearCopy != Primary))
+            if (action == Wear && !ArmorSlot(selected) && save.Owns(selected) && (save.weapon != selected || gearCopy != Primary))
             {
                 EquipCopy();
                 save.form = 0;
@@ -104,7 +106,7 @@ namespace DeepRelic
             float left = x - w / 2, top = y - h / 2;
             int action = rack ? RackItem + cell : Slot + item;
             bool highlighted = !rack && gearDetail && selected == item && gearCopy == Primary;
-            bool worn = handle == Primary && (item == save.weapon || item >= 3);
+            bool worn = handle == Primary && (item == save.weapon || ArmorSlot(item));
             float push = contact == action ? (menuAction >= 0 ? 1 : Smooth(pressTime / ReleaseTime)) : 0;
             if (highlighted) Tile(35, x, y, 148, 148, Gold, 0.75f);
             Rounded(left - 2, top - 2, w + 4, h + 6, 12, 0x020b17);
@@ -113,7 +115,7 @@ namespace DeepRelic
             Rounded(left + 3, top + 10, w - 6, h - 30, 6, tint, 0.19f);
             Tile(35, x, y, w, h * 0.93f, tint, 0.65f);
             float size = (rack ? 55 : 45) * (1 - 0.09f * push);
-            Tile(icons[item], x, y + 1 + push * 2, size, size);
+            ItemArt(item, x, y + 1 + push * 2, size);
             float band = rack ? 21 : 18;
             Rect(left + 2, top + 9, w - 4, band - 9, tint);
             Label(rarity[rank], x, top + band * 0.5f, rack ? 16 : 14, Navy, 0, w - 12);
@@ -166,9 +168,9 @@ namespace DeepRelic
                 GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), -1);
             }
             Rounded(122, 301, 188, 34, 16, Dark, 0.91f);
-            WeaponIcon(WeaponId(), 144, 318, 27);
-            Label(armNames[WeaponId()] + "  変更", 228, 318, 15, White, 0, 139);
-            Zone(ToggleForms, 120, 293, 192, 48);
+            Medal(145, 318, 12, Gold);
+            Label("総合戦力", 190, 318, 15, White);
+            Label("" + Power(), 264, 318, 19, Gold, 0, 78);
             GearStats();
 
             Rect(0, 404, 432, 416, 0x09182c);
@@ -184,7 +186,6 @@ namespace DeepRelic
             else Inventory();
             EndFloat();
             Navigation(0);
-            if (formsOpen) Forms();
         }
 
         private void Inventory()
@@ -241,21 +242,21 @@ namespace DeepRelic
             int item = selected, rank = ItemRank(item, gearCopy);
             int level = ItemLevel(item, gearCopy);
             int donor = MergeSource(item, gearCopy);
-            bool attack = item < 3 || item == 5 || item == 6;
-            bool worn = gearCopy == Primary && (item == save.weapon || item >= 3);
+            bool attack = !ArmorSlot(item) || item == 5 || item == 6;
+            bool worn = gearCopy == Primary && (item == save.weapon || ArmorSlot(item));
             int multiplier = attack ? 1 : 10;
             int stat = EquipmentBonus(level, rank) * multiplier;
             int price = 100 + level * 50;
             int books = 1 + Mathf.FloorToInt(level / 10f);
             float pulse = Mathf.Sin(Mathf.PI * Mathf.Clamp(mergeTime / 1.28f, 0, 1));
             Tile(35, 72, 469, 122 + pulse * 22, 128 + pulse * 20, swatch[rank], 0.5f + 0.48f * pulse);
-            Tile(icons[item], 72, 470, 81 + pulse * 9, 81 + pulse * 9);
+            ItemArt(item, 72, 470, 81 + pulse * 9);
             if (mergeTime > 0) StarBurst(72, 469, 1.28f - mergeTime, Gold);
             Label(parts[item], 130, 444, 22, White, -1, 220);
             Rounded(131, 463, 71, 26, 6, swatch[rank]);
             Label(rarity[rank], 166, 476, 16, Navy, 0, 65);
             Label("Lv." + (level + 1), 210, 476, 15, White, -1, 56);
-            Label(item < 3 ? style[item] : "防具  ・  " + slotNames[item], 395, 476, 14, Mist, 1, 124);
+            Label(!ArmorSlot(item) ? armNotes[CombatIndex(item)] : "防具  ・  " + slotNames[item], 395, 476, 14, Mist, 1, 124);
             Tile(34, 389, 440, 34, 34, 0x304968);
             Line(383, 434, 395, 446, 2.5f, White);
             Line(383, 446, 395, 434, 2.5f, White);
@@ -269,7 +270,7 @@ namespace DeepRelic
             Label("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64);
             Tile(30, 152, 567, 27, 27);
             Label("×" + books, 173, 567, 15, save.books >= books ? White : Coral, -1, 40);
-            string need = (item < 3 ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
+            string need = (!ArmorSlot(item) ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
             if (donor >= 0 || donor == Primary) need = "同じ武器 " + rarity[rank] + " ×1";
             Label(rank == 7 ? "最高レアリティ" : need, 314, 567, 15, donor != Missing ? Aqua : Mist, 0, 182);
             Button(Upgrade, "強化", 21, 587, 189, 60, CanEnhance(item, gearCopy) ? 0 : 2, 18);
@@ -277,8 +278,9 @@ namespace DeepRelic
             else Label("LR", 316, 617, 21, Gold);
             if (!worn)
             {
-                Label("装備時の攻撃力", 112, 669, 13, Mist);
-                Label(Attack() + "  →  " + current, 112, 693, 18, current < Attack() ? Coral : Aqua, 0, 176);
+                Label("装備時の戦力", 112, 669, 13, Mist);
+                int preview = Power() + (current - Attack()) * 5;
+                Label(Power() + "  →  " + preview, 112, 693, 18, preview < Power() ? Coral : Aqua, 0, 176);
                 Button(Wear, "装備する", 222, 653, 189, 57, 0, 18);
             }
             else
@@ -288,6 +290,11 @@ namespace DeepRelic
                     int after = current - stat + EquipmentBonus(level, rank + 1) * multiplier;
                     Label("合成で  " + attribute, 112, 669, 13, Gold);
                     Label(current + "  →  " + after, 112, 693, 18, Aqua, 0, 176);
+                }
+                else if (!ArmorSlot(item))
+                {
+                    Label("探索Lv.6で覚醒", 114, 669, 14, Mist);
+                    Label(awaken[CombatIndex(item)], 114, 693, 16, Gold);
                 }
                 else Label("装備中", 114, 681, 17, Aqua);
                 Button(CloseGear, "一覧に戻る", 222, 653, 189, 57, 2, 16);

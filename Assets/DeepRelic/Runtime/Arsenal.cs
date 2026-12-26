@@ -4,36 +4,19 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        // Extra weapon forms borrow the equipped item's progression. They never replace save slots.
-        private const int ToggleForms = 360, PickForm = 361, ToggleStats = 370;
-        private bool formsOpen = false, statsOpen = false;
+        private const int ToggleStats = 370;
+        private bool statsOpen = false;
         private string[] armNames = new string[] { "風切の刀", "月影の弓", "散弾銃", "双剣", "大剣", "魔法杖", "レーザー砲" };
         private string[] awaken = new string[] { "神速居合", "天弓の雨", "爆裂散弾", "分身乱舞", "地割れ", "魔力暴走", "極光レーザー" };
         private string[] armNotes = new string[] { "広範囲を斬る", "貫通する矢", "近くの敵に散弾", "素早い連続斬り", "重い衝撃波", "追尾する魔法弾", "一直線に貫通" };
-        private float[] interval = new float[] { 0.43f, 0.36f, 0.80f, 0.19f, 0.88f, 0.52f, 0.62f };
-        private int[] reaches = new int[] { 95, 430, 211, 81, 139, 385, 453 };
+        private float[] interval = new float[] { 0.43f, 0.36f, 0.72f, 0.19f, 0.88f, 0.52f, 0.62f };
+        private int[] reaches = new int[] { 95, 430, 211, 90, 139, 385, 453 };
         private int[] weaponTint = new int[] { 0x75edff, 0x6ff9aa, 0xffbe52, 0xf692ff, 0xff8c4c, 0xad84ff, 0x69ffff };
         public float beamTime = 0;
 
         private int WeaponId()
         {
-            return save.form > 0 ? 2 + save.form : save.weapon;
-        }
-
-        private bool FormAction(int action)
-        {
-            if (action == ToggleForms) { formsOpen = !formsOpen; hitCount = 0; return true; }
-            if (!formsOpen) return false;
-            if (action >= PickForm && action <= PickForm + 4)
-            {
-                save.form = action - PickForm;
-                formsOpen = false;
-                hitCount = 0;
-                changed = true;
-                Tell(armNames[WeaponId()] + "   装備中");
-                Sound(15);
-            }
-            return true;
+            return CombatIndex(save.weapon);
         }
 
         private void WeaponIcon(int w, float x, float y, float size)
@@ -48,31 +31,6 @@ namespace DeepRelic
                 Tile(59, x + size * 0.2f, y - size * 0.2f, size * 0.62f, size * 0.62f);
             }
             else Tile(w == 6 ? 14 : 12, x, y, size, size * (w == 4 ? 1.2f : 1), tint);
-        }
-
-        private void Forms()
-        {
-            hitCount = 0;
-            Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.88f);
-            Panel(20, 102, 392, 602, 0xf9bf62, 0x0e203b, 18);
-            DismissOutside(ToggleForms, 20, 102, 392, 602);
-            Pop("戦闘武器", 216, 144, 26, Gold, 254);
-            Label("装備中の攻撃力を引き継ぐ", 216, 183, 16, White);
-            Label("探索 Lv.6 で覚醒", 216, 210, 15, Aqua);
-            for (int i = 0; i < 5; i++)
-            {
-                int w = i == 0 ? save.weapon : i + 2;
-                float y = 271 + i * 79;
-                bool active = i == save.form;
-                Rounded(36, y - 35, 360, 70, 11, active ? Gold : Rim);
-                Rounded(38, y - 33, 356, 66, 9, active ? 0x624025 : 0x172f50);
-                WeaponIcon(w, 77, y, 56);
-                Label(armNames[w], 115, y - 12, 18, White, -1, 150);
-                Label(armNotes[w], 115, y + 14, 13, Mist, -1, 145);
-                Label(awaken[w], 380, y, 15, active ? Sun : Aqua, 1, 119);
-                Zone(PickForm + i, 36, y - 36, 360, 72);
-            }
-            Button(ToggleForms, "戻る", 134, 633, 164, 53, 2, 16);
         }
 
         private void RelicWeapon(int side, float x, float y, float angle)
@@ -133,7 +91,7 @@ namespace DeepRelic
                     float d = Dist(px, py, e.x, e.y);
                     float dot = (e.x - px) * Mathf.Cos(tilt) + (e.y - py) * Mathf.Sin(tilt);
                     if (d >= range + e.radius || (!evolved && dot < -0.48f * d && d > 42)) continue;
-                    Hit(j, power * (weapon == 0 ? 1.36f : weapon == 3 ? 0.93f : 2.5f), weapon == 4 ? 260 : 125);
+                    Hit(j, power * (weapon == 0 ? 1.36f : weapon == 3 ? 1.00f : 2.5f), weapon == 4 ? 260 : 125);
                     hits++;
                 }
                 if (hits > 0 && weapon != 3) hitStop = Mathf.Max(hitStop, weapon == 4 ? 0.042f : 0.018f);
@@ -151,7 +109,7 @@ namespace DeepRelic
             else if (weapon == 2)
             {
                 Sound(8);
-                for (int j = -2; j <= 2; j++) Fire(px, py, tilt + j * 0.16f, 525, power * 0.91f, 0.52f, false, 0, false, evolved ? 2 : 0);
+                for (int j = -2; j <= 2; j++) Fire(px, py, tilt + j * 0.16f, 525, power * 1.04f, 0.52f, false, evolved ? 0 : 1, false, evolved ? 2 : 0);
                 quake = 2.4f;
             }
             else if (weapon == 5)
@@ -198,7 +156,7 @@ namespace DeepRelic
                 int cell = Cell(b.x, b.y);
                 for (int row = -1; row <= 1 && b.age > 0; row++)
                     for (int col = -1; col <= 1 && b.age > 0; col++)
-                        for (int j = heads[cell + row * 34 + col]; j >= 0 && b.age > 0; j = links[j])
+                        for (int j = heads[cell + row * GridWidth + col]; j >= 0 && b.age > 0; j = links[j])
                         {
                             Enemy e = enemies[j];
                             if (e.hp <= 0 || j == b.last || Dist(b.x, b.y, e.x, e.y) > b.radius + e.radius) continue;

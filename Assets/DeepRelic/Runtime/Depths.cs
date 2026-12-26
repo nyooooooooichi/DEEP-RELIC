@@ -19,12 +19,12 @@ namespace DeepRelic
 
         public float ParallaxX()
         {
-            return IsBoard() && cave == 0 ? (216 - px) * 0.083f : 0;
+            return IsBoard() && cave == 0 ? (216 - px) * 0.069f : 0;
         }
 
         public float ParallaxY()
         {
-            return IsBoard() && cave == 0 ? (440 - py) * 0.12f : 0;
+            return IsBoard() && cave == 0 ? (440 - py) * 0.11f : 0;
         }
 
         private bool Visible(float x, float y, float extra)
@@ -32,8 +32,8 @@ namespace DeepRelic
             return Mathf.Abs(ScreenX(x) - 216) < 216 + extra && Mathf.Abs(ScreenY(y) - 410) < 410 + extra;
         }
 
-        private float[] propX = new float[86], propY = new float[86];
-        private int[] props = new int[86];
+        private float[] propX = new float[120], propY = new float[120];
+        private int[] props = new int[120];
         private float[] dropX = new float[512], dropY = new float[512];
         private int[] drops = new int[512];
         private bool[] attracted = new bool[512];
@@ -78,8 +78,8 @@ namespace DeepRelic
             for (int i = 0; i < props.Length; i++)
             {
                 int col = i % 10, row = Mathf.FloorToInt(i / 10f);
-                propX[i] = -734 + col * 207 + Roll(86);
-                propY[i] = -565 + row * 241 + Roll(75);
+                propX[i] = -953 + col * 251 + Roll(86);
+                propY[i] = -835 + row * 220 + Roll(75);
                 props[i] = i % 11 == 5 ? 5 : i % 7 == 1 ? 4 : 1 + Roll(3);
                 if (Dist(propX[i], propY[i], px, py) < 120) props[i] = 0;
             }
@@ -197,7 +197,7 @@ namespace DeepRelic
             if (trainingRun) { Finish(true); return; }
             // Settle this floor once, but keep the player's controls, run stats and loadout.
             save.keys++;
-            save.copies[Roll(8)] += mode == Hard ? 2 : 1;
+            int found = GrantDrop(mode == Hard ? 2 : 1);
             runGold += 100 + 10 * floor;
             runBooks += mode == Hard ? 4 : 2;
             completed++;
@@ -211,14 +211,14 @@ namespace DeepRelic
             ResetStage();
             portal = 0;
             magnet = StrataMode() ? 0 : 2;
-            Tell("地下 " + floor + " 階    カギ +1   HP +25%");
+            Tell("地下 " + floor + " 階   " + parts[found] + "   カギ +1   HP +25%");
         }
 
         private void Horde()
         {
             int alive = 0;
             for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0) alive++;
-            int cap = cave > 0 ? 5 : Mathf.Min(226, 56 + 26 * ((floor - 1) % 5) + Mathf.FloorToInt(clock * 1.4f));
+            int cap = cave > 0 ? 5 : Mathf.Min(260, 64 + 28 * ((floor - 1) % 5) + Mathf.FloorToInt(clock * 1.4f));
             if (mode == Practice) cap = 180;
             if (cave == 0 && !captainSent && (clock >= 21 || (StrataMode() && broken * 2 >= required)))
             {
@@ -230,7 +230,7 @@ namespace DeepRelic
             if (cave == 0 && clock >= nextHorde)
             {
                 packAngle = Roll(36) * 0.174533f;
-                int size = Mathf.Min(cap - alive, 14 + ((floor - 1) % 5) * 6 + Mathf.Min(floor, 12));
+                int size = Mathf.Min(cap - alive, 17 + ((floor - 1) % 5) * 6 + Mathf.Min(floor, 12));
                 // One wave on the guardian floor leaves a path open behind the player.
                 bool surge = floor % 5 == 0 && nextHorde == 20 && mode != Practice;
                 if (surge) size = Mathf.Min(cap - alive, 150);
@@ -242,7 +242,10 @@ namespace DeepRelic
             else
             {
                 if (alive < cap) Spawn(false);
-                spawn = cave > 0 ? 3.3f : Mathf.Max(0.095f, 0.32f - Mathf.Min(8, floor - 1) * 0.034f);
+                // A fresh deep-floor start has no skills yet. Pack pressure rises as the run develops.
+                float tempo = Mathf.Max(0.105f, 0.32f - Mathf.Min(8, floor - 1) * 0.034f);
+                if (StrataMode()) tempo = Mathf.Max(tempo, 0.25f - Mathf.Min(1, elapsed / 65f) * 0.145f);
+                spawn = cave > 0 ? 3.3f : tempo;
             }
         }
     }

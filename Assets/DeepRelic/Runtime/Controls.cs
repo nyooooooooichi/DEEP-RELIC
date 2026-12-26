@@ -7,7 +7,7 @@ namespace DeepRelic
         private const int GoHome = 100, StartRun = 101, Previous = 102, Next = 103,
             OpenGear = 104, OpenForge = 105, OpenModes = 106, OpenRecord = 107,
             OpenSettings = 108, ChangeSound = 109, ChangeShake = 110, Upgrade = 111,
-            Merge = 112, Slot = 120, Craft = 130, PlayMode = 140, SelectCard = 150,
+            Merge = 112, Slot = 118, Craft = 130, PlayMode = 140, SelectCard = 150,
             Stop = 160, Resume = 161, GiveUp = 162, Leave = 163, Continue = 164,
             Visit = 165, OpenChest = 169, Catalog = 170, Inspect = 180, Trade = 201;
         public int holding = -1;
@@ -94,7 +94,7 @@ namespace DeepRelic
             if ((fall > 0 || passage > 0 || harvestTime > 0) && page == Field) return;
             if (returningHome && page == Result) return;
             if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
-            if (page == Gear && !formsOpen && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
+            if (page == Gear && !gearDetail && !rankGuide && gearPages > 1 && y >= 461 && y <= 661)
             {
                 if (menuAction >= 0 || pressTime > 0.08f || swipingRack) return;
                 rackPointer = pointer;
@@ -228,7 +228,6 @@ namespace DeepRelic
             CancelPress();
             if (ride > 0 && page != Pause && page != Retreat) { SkipRide(); return; }
             if (launching || (page == Result && returningHome)) return;
-            if (page == Gear && formsOpen) { formsOpen = false; return; }
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
             if (page == Workshop && smithItem >= 0) { SmithAction(CloseFind); return; }
             if (page == Shop && buyingKey) { buyingKey = false; return; }
@@ -258,7 +257,6 @@ namespace DeepRelic
         private void Act(int action)
         {
             if (action == ToggleStats) { statsOpen = !statsOpen; return; }
-            if (page == Gear && FormAction(action)) return;
             if (page == Workshop && (smithItem >= 0 || action == OpenChest ||
                 (action >= Craft && action < Craft + 3) || (action >= SmithSlot && action < SmithSlot + 8)))
             {

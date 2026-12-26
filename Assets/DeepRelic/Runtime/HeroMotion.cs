@@ -146,7 +146,7 @@ namespace DeepRelic
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);
 
-            if (!digging && save.form > 0) RelicWeapon(side, handX, handY, angle);
+            if (!digging && WeaponId() >= 3) RelicWeapon(side, handX, handY, angle);
             else Attach(digging ? 3 : save.weapon, side, handX, handY, angle);
             Part(5, side, handX, handY, 11.7f, 10.4f, angle + 0.24f, front);
 
