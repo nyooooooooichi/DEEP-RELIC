@@ -6,7 +6,6 @@ namespace DeepRelic
     {
         private float[] fieldX = new float[24], fieldY = new float[24], life = new float[24], tick = new float[24];
         private float beamTick = 0;
-        private int[] spellArt = new int[] { 10, 29, 24, 12, 28, 14, 31, 27, 26, 56, 0, 59 };
         private int[] spellTint = new int[] { 0x73ecff, 0x81ef66, 0xff6f31, 0xffafde, 0xab65ff, 0xffba42, 0x79ffd9, 0x36fff4, 0xffed7a, 0xeaaf85, 0x95aeff, 0xf983ff };
 
         private int SkillTint(int id)

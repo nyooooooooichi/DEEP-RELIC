@@ -98,15 +98,18 @@ namespace DeepRelic
             model.save.musicMuted = data.musicMuted;
             // A single small set of boot assets is needed to draw the very first frame.
             Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
-            if (!sheet)
+            Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
+            if (!sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
+                skills.height != Expedition.SkillCell)
             {
-                Debug.LogError("Missing Assets/Resources/DeepRelic/Relics.png");
+                Debug.LogError("Check DeepRelic/Relics.png and the readable DeepRelic/SkillIcons.png strip.");
                 sheetMissing = true;
                 backdrop.enabled = false;
                 yield break;
             }
             sheetMissing = false;
-            surface.Attach(model, sheet);
+            surface.Attach(model, sheet, skills);
+            Resources.UnloadAsset(skills);
             loadingArt = Resources.Load<Texture2D>("DeepRelic/Railway");
             Draw();
             yield return null;

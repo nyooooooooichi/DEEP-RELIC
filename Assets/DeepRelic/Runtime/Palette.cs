@@ -11,6 +11,9 @@ namespace DeepRelic
     // All drawing and hit areas use the same 432 by 820 safe playfield.
     public sealed partial class Expedition
     {
+        // SkillIcons.png is a strip beneath the sprite sheet and the extra glyphs.
+        public const int SkillTop = 2192, SkillCell = 160, SkillCount = 12;
+        private const int FirstSkillTile = 60;
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
         private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
@@ -45,6 +48,12 @@ namespace DeepRelic
                 UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id <= 39)
                 UiQuad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= FirstSkillTile)
+            {
+                // Painted skills keep their own colors, including in the pickup animation.
+                UiQuad((id - FirstSkillTile) * SkillCell + 1, SkillTop + 1, SkillCell - 2, SkillCell - 2,
+                    x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            }
             else if (id >= 52)
                 UiQuad((id - 52) * 240 + 1, 1809, 238, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 44)

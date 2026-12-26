@@ -56,7 +56,7 @@ for(let [name,src] of Object.entries(groups)){
 }
 fs.mkdirSync('public',{recursive:true});
 let s=fs.readFileSync('Web/player.html','utf8').replace('/* MODEL */',()=>prog);
-for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics.png','Return.jpg','Lantern.jpg','Descent.jpg']){
+for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics.png','SkillIcons.png','Return.jpg','Lantern.jpg','Descent.jpg']){
   fs.copyFileSync(dir+file,'public/'+file);
   s=s.replace('FILE'+file,file);
 }

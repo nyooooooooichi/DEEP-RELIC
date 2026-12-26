@@ -275,7 +275,7 @@ namespace DeepRelic
             int tint = rank == 5 ? Coral : SkillTint(active);
             Tile(34, x, y, 32, 32, tint);
             Tile(34, x, y, 29, 29, Dark);
-            Tile(CardIcon(active), x, y, 28, 28, active >= 12 ? tint : 0xffffff, 0.48f + charged * 0.52f);
+            Tile(CardIcon(active), x, y, 28, 28, 0xffffff, 0.48f + charged * 0.52f);
             Rect(x - 14, y + 18, 28, 5, Outline);
             Rect(x - 13, y + 19, charged * 26, 3, tint);
             Pop("" + rank, x + 9, y + 10, 11, White, 12, 1);

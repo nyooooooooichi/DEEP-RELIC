@@ -16,6 +16,7 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
+const skillIcons=new Image();skillIcons.src="FILESkillIcons.png";
 const armory=new Image();armory.src="FILEArmory.jpg";
 const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
 const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
@@ -50,6 +51,10 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
  w=Math.abs(w);h=Math.abs(h);
  if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
+ if(sy>=game.SkillTop){
+  ctx.drawImage(skillIcons,sx,sy-game.SkillTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
  let img=sy>=2048?extraType:atlas;
  const source=img, row=sy>=2048?sy-2048:sy;
  if(rgb!==16777215){
@@ -273,7 +278,9 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),extraType.decode(),rail.decode().catch(()=>{})]);
+  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),rail.decode().catch(()=>{})]);
+  if(skillIcons.naturalWidth!==game.SkillCell*game.SkillCount || skillIcons.naturalHeight!==game.SkillCell)
+   throw Error('Invalid skill icon strip');
  }catch(e){
   fallback.textContent='読み込みに失敗しました。タップで再試行';
   fallback.onclick=()=>location.reload();

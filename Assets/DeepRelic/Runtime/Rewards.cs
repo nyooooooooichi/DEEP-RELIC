@@ -7,7 +7,7 @@ namespace DeepRelic
         private int CardIcon(int id)
         {
             if (id >= 24) return id == 24 ? 31 : id == 25 ? 22 : 30;
-            if (id >= 12) return spellArt[id - 12];
+            if (id >= 12) return FirstSkillTile + id - 12;
             return id < 6 ? 24 + id : 16 + id - 6;
         }
 
@@ -54,7 +54,7 @@ namespace DeepRelic
             Rounded(31, y + 13, 95, 115, 8, edge);
             Tile(35, 78, y + 60, 112, 120, border, 0.94f);
             float size = (extra ? 88 : 81) * (0.75f + 0.25f * t + 0.15f * Mathf.Sin(Mathf.PI * t));
-            Tile(CardIcon(id), 78, y + (extra ? 70 : 57), size, size, id >= 12 && id < 24 ? SkillTint(id) : 0xffffff);
+            Tile(CardIcon(id), 78, y + (extra ? 70 : 57), size, size);
             if (!extra)
             {
                 int steps = attack ? 5 : 4;
@@ -138,7 +138,7 @@ namespace DeepRelic
                 int tint = levelA == 5 ? Coral : levelA >= 4 && abilities[Partner(id)] > 0 ? Sun : levelA > 0 ? 0x5abeff : Rim;
                 Rounded(x - 25, y - 22, 50, detailed ? 117 : 77, 9, tint);
                 Rounded(x - 23, y - 20, 46, detailed ? 113 : 73, 8, Navy);
-                if (id >= 0) Tile(CardIcon(id), x, y, 36, 36, id >= 12 ? SkillTint(id) : White);
+                if (id >= 0) Tile(CardIcon(id), x, y, 36, 36, White);
                 else Medal(x, y, 10, Rim);
                 Tile(CardIcon(support), x, y + (detailed ? 57 : 37), 31, 31, White, levelB > 0 ? 1 : 0.25f);
                 if (detailed)

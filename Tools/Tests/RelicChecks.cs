@@ -7,13 +7,23 @@ public class RelicChecks : IRelicInk
 {
     private static int checks, frames, peak;
     private static readonly RelicChecks Sink = new RelicChecks();
-    private int quads;
+    private int quads, skillMask;
+    private float skillSize;
 
     public void Quad(float sx, float sy, float sw, float sh, float x, float y,
         float w, float h, float radians, int color, float alpha)
     {
-        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 && sy + sh <= 2192))
+        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 &&
+              sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : Expedition.SkillTop + Expedition.SkillCell)))
             throw new Exception("UV outside atlas");
+        if (sy >= Expedition.SkillTop)
+        {
+            int cell = (int)sx / Expedition.SkillCell;
+            if (cell >= Expedition.SkillCount || sx != cell * Expedition.SkillCell + 1 || sy != Expedition.SkillTop + 1 ||
+                sw != Expedition.SkillCell - 2 || sw != sh || color != 0xffffff)
+                throw new Exception("Invalid skill artwork or tint");
+            if (alpha > 0) { skillMask |= 1 << cell; skillSize = w; }
+        }
         if (float.IsNaN(x + y + w + h + radians + alpha) || float.IsInfinity(x + y + w + h + radians + alpha))
             throw new Exception("Non-finite geometry");
         if (alpha < -0.0001f || alpha > 1.0001f) throw new Exception("Opacity " + alpha + " at " + x + "," + y);
@@ -28,7 +38,7 @@ public class RelicChecks : IRelicInk
 
     private static void Draw(Expedition g)
     {
-        Sink.quads = 0;
+        Sink.quads = Sink.skillMask = 0;
         g.Paint(Sink);
         frames++;
         peak = Math.Max(peak, Sink.quads);
@@ -1548,8 +1558,41 @@ public class RelicChecks : IRelicInk
         Verify(g.px > 432 && g.ScreenX(g.px) == 216, "camera follows movement outside the original arena");
     }
 
+    private static void SkillArtwork()
+    {
+        for (int id = 12; id < 24; id++)
+        {
+            Expedition g = Start();
+            g.Begin(Expedition.Normal, 1, false);
+            g.xp = g.needed;
+            Step(g, 75);
+            int mask = 1 << (id - 12);
+            g.cards[0] = id;
+            g.cards[1] = 6;
+            g.cards[2] = 0;
+            Draw(g);
+            Verify(g.page == Expedition.Choice && Sink.skillMask == mask, "card " + g.skill[id]);
+            g.Pick(0);
+            Draw(g);
+            Verify(g.abilities[id] == 1 && Sink.skillMask == mask, "pickup " + g.skill[id]);
+            g.elapsed = 8;
+            Step(g, 60);
+            Draw(g);
+            Verify(Sink.skillSize == 28 && Sink.skillMask == mask, "cooldown " + g.skill[id]);
+            g.PauseGame();
+            Step(g, 45);
+            Draw(g);
+            Verify(Sink.skillSize == 36 && Sink.skillMask == mask, "pause " + g.skill[id]);
+            g.dealt[7 + id] = 900;
+            Tap(g, 216, 90);
+            Draw(g);
+            Verify(Sink.skillSize == 42 && Sink.skillMask == mask, "damage ranking " + g.skill[id]);
+        }
+    }
+
     public static void Main()
     {
+        SkillArtwork();
         OwnedEquipment();
         DepthBalance();
         StageRides();
