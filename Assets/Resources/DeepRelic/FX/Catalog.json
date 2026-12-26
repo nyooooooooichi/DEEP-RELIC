@@ -1190,6 +1190,56 @@
           "length": 16960
         }
       ]
+    },
+    {
+      "id": 68,
+      "name": "lift_latch",
+      "gain": 0.73,
+      "gap": 0.2,
+      "priority": 6,
+      "pitch": 0.013,
+      "takes": [
+        {
+          "start": 1918784,
+          "length": 25600
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "lift_chain",
+      "gain": 0.34,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.039,
+      "takes": [
+        {
+          "start": 1944384,
+          "length": 5760
+        },
+        {
+          "start": 1950144,
+          "length": 5760
+        },
+        {
+          "start": 1955904,
+          "length": 5760
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "lift_brake",
+      "gain": 0.72,
+      "gap": 0.25,
+      "priority": 6,
+      "pitch": 0.011,
+      "takes": [
+        {
+          "start": 1961664,
+          "length": 27520
+        }
+      ]
     }
   ]
 }

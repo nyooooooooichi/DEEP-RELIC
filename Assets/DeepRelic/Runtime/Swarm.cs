@@ -70,7 +70,7 @@ namespace DeepRelic
                     e.x = px; e.y = py < 440 ? py + 258 : py - 258;
                     bossOut = true;
                     safe = 1.55f;
-                    Sound(20);
+                    if (ride <= 0) Sound(20);
                     toast = 0;
                 }
                 wave++;

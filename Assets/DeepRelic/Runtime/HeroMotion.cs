@@ -99,7 +99,7 @@ namespace DeepRelic
         {
             // Only fixed-step simulation state drives the pose. Rendering, pause and card
             // selection cannot advance animation, consume random numbers or change hitboxes.
-            bool lobby = lobbyScale > 0;
+            bool lobby = lobbyScale > 0 || liftScale > 0;
             bool demo = idleScale > 0;
             bool display = lobby || demo;
             bool digging = demo ? idleDigging : !lobby && mining >= 0;
@@ -127,6 +127,7 @@ namespace DeepRelic
 
             float flutter = (display ? time : boardTime) * 6.5f + Mathf.Sin(phase) * 0.42f;
             float stream = pace * 0.57f + tuck * 0.81f;
+            if (liftScale > 0) stream += 0.65f * Mathf.Sin(Mathf.PI * Mathf.Clamp((ride - SealTime) / (BrakeTime - SealTime), 0, 1));
             Scarf(8, side, neckX - 6, rootY + 1, 28, -0.64f + stream + 0.14f * Mathf.Sin(flutter - 1.4f), back);
             Scarf(3, side, neckX - 5, rootY, 27, -0.31f + stream * 0.77f + 0.15f * Mathf.Sin(flutter), front);
 

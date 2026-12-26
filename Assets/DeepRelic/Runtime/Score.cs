@@ -19,6 +19,7 @@ namespace DeepRelic
         public float MusicVolume()
         {
             if (page == Pause || page == Retreat || page == Choice) return 0.12f;
+            if (ride > 0) return 0.17f;
             if (page == Story) return 0.19f;
             return 0.26f;
         }

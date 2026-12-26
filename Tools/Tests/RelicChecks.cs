@@ -56,6 +56,58 @@ public class RelicChecks : IRelicInk
         Draw(g);
         g.Down(3, x, y);
         g.Up(3);
+        Arrive(g);
+    }
+
+    private static void Arrive(Expedition g)
+    {
+        if (g.ride == 0) return;
+        for (int i = 0; i < 180 && g.ride > 0; i++)
+        {
+            Step(g, 1);
+            if (i % 7 == 0) Draw(g);
+        }
+        Verify(g.ride == 0, "lift exits within three seconds");
+        Draw(g);
+    }
+
+    private static void StageRides()
+    {
+        Expedition g = Start();
+        int seed = g.seed;
+        Draw(g); g.Down(1, 216, 665); g.Up(1);
+        Step(g, 12); Draw(g);
+        g.Down(2, 216, 665); g.Up(2); g.Back();
+        Verify(g.page == Expedition.Home && g.ride > 0 && g.ride < .3f && g.seed == seed && g.hitCount == 0, "seal over home, swallow double tap");
+        Step(g, 47); Draw(g);
+        Verify(g.page == Expedition.Field && g.ride > 0 && g.hitCount == 0 && Heard(g, 68) && Heard(g, 69), "shaft after seal");
+        seed = g.seed;
+        g.PauseGame();
+        float at = g.ride;
+        Step(g, 90); Draw(g);
+        Verify(g.ride == at && g.page == Expedition.Pause && g.elapsed == 0, "suspend on the lift");
+        g.Back(); Arrive(g);
+        Verify(g.elapsed == 0 && g.hp == g.maximum && g.clock == 0 && g.seed == seed && Heard(g, 70), "arrival before combat and no new rolls");
+        g.Down(3, 115, 540); g.Drag(3, 175, 540); Step(g, 9); g.Up(3);
+        Verify(g.px > 216 && g.elapsed > 0, "movement on arrival");
+        for (int i = 1; i <= 4; i++)
+        {
+            g = Start();
+            Tap(g, 303, 775); Step(g, 30); Draw(g);
+            Verify(g.page == Expedition.Modes, "challenge tab");
+            g.Down(1, 150, 200 + 132 * (i - 1)); g.Up(1);
+            Step(g, 62); Draw(g);
+            Verify(g.mode == i && g.ride > 0 && g.hitCount == 0 && g.elapsed == 0, "challenge entrance " + i);
+            g.Down(2, 216, 410); g.Drag(2, 292, 418); g.Up(2);
+            Step(g, 46); Draw(g);
+            Verify(g.ride == 0 && g.page == Expedition.Field && !g.stick && g.px == 216, "skip without a stray input");
+            if (i == Expedition.Mine) Verify(g.cave == 3 && g.passage == 0 && g.remaining == 7 && g.caveTime > 299.9f, "one intro, seven deposits and full time");
+            if (i == Expedition.Rush) Verify(g.bossOut && Heard(g, 20), "guardian after brake");
+        }
+        g = Start(); g.save.sound = false;
+        Draw(g); g.Down(1, 216, 665); g.Up(1); Step(g, 38);
+        g.PauseGame(); g.Finish(false); Step(g, 200); Draw(g);
+        Verify(g.ride == 0 && g.page == Expedition.Result && g.soundCount == 0, "retreat cancels muted ride");
     }
 
     private static void Controls()
@@ -596,6 +648,7 @@ public class RelicChecks : IRelicInk
         g.save.savedAt = 1;
         g.FinishLoading(true);
         Step(g, 100);
+        Arrive(g);
         Draw(g);
         return g;
     }
@@ -1403,6 +1456,7 @@ public class RelicChecks : IRelicInk
 
     public static void Main()
     {
+        StageRides();
         CavernCycle();
         Strata();
         CombatPacing();

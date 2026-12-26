@@ -79,8 +79,7 @@ namespace DeepRelic
                 save.introStep = titles.Length;
                 changed = true;
             }
-            Begin(Normal, 1, false);
-            openingLesson = trainingRun = true;
+            BoardLift(Normal, 1, false, true);
         }
 
         private void StoryInput(int action)

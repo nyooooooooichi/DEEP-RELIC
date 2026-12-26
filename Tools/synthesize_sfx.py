@@ -387,6 +387,26 @@ def make(i,d):
         add(y,1.05*thud(x,117)+.50*noise(x,90,1680)*env(x,.003,.143),.475)
         y+=.22*noise(x,180,2100)*np.interp(x,[0,.42,1,1.9,2.55,d],[0,0,.49,.26,.83,0])
         y+=.14*sweep(x,718,119,1.4)*np.sin(np.pi*x/d)**2
+    elif i==68: # Steel catches engage, then the shaft opens into rushing air.
+        y=.68*impact(d,150,.128,.39)+.34*modes(x,528*f,.117,[1,1.41,2.76,4.22])
+        add(y,impact(.35,230,.095,.46),.053,.55)
+        add(y,cut(.64,.62,462),.125,.39)
+        y+=noise(x,74,450)*np.interp(x,[0,.12,.31,.55,d],[0,0,.21,.24,0])
+        debris(y,.044,.23,7,.16,True)
+        return master(y,i,d)
+    elif i==69: # Paired links on the pulley, a little different on each pass.
+        y=.43*impact(d,275,.04,.48)+.46*modes(x,889*f,.042,[1,1.55,2.61,4.13])
+        add(y,metal(.14,623*f,.034),.028,.59)
+        add(y,noise(x,620,3390)*env(x,.012,.029),.014,.16)
+        return master(y,i,d)
+    elif i==70: # Brake shoe, secondary floor impact and short pressure release.
+        y=.62*noise(x,310,2760)*env(x,.056,.067)+.28*cut(d,.55,640)
+        y+=.27*sweep(x,812,182,.111)*env(x,.035,.08)
+        add(y,impact(.61,122,.152,.38),.143,.94)
+        add(y,modes(x,356*f,.131,[1,1.32,2.7,4.2]),.156,.43)
+        add(y,impact(.44,207,.092,.31),.213,.35)
+        debris(y,.21,.36,10,.16,True)
+        return master(y,i,d)
     # The door latch, completed harvest and chest cues (64–67) are entirely
     # material sounds. The other events also have the dry layer above.
     return master(sculpt(y,i,d,f),i,d)
@@ -415,6 +435,8 @@ specs += [(59,'vein_strike',.23,3,.54,.13,3,.055),(60,'vein_break',.68,2,.78,.18
           (63,'stratum_landing',.70,1,.82,.25,7,.012)]
 specs += [(64,'stone_seal',.88,1,.84,.21,7,.008),(65,'mine_complete',.83,1,.77,.26,6,.015),
           (66,'next_floor',.86,1,.74,.3,6,.012),(67,'loot_scatter',.53,2,.68,.2,5,.035)]
+specs += [(68,'lift_latch',.80,1,.73,.20,6,.013),(69,'lift_chain',.18,3,.34,.12,3,.039),
+          (70,'lift_brake',.86,1,.72,.25,6,.011)]
 lengths={1:.33,2:.29,4:.36,8:.55,10:.19,11:1.05,12:.22,13:.53,16:1.07,18:.73,19:.72,20:1.29,23:.77,
          24:.29,32:1.32,35:.59,36:.57,55:.34,56:.51,58:.47,59:.33,60:.78,61:1.04}
 variations={1:5,2:4,4:3,8:4,10:6,12:5,13:3,24:5,34:4,42:3,55:4,56:3,57:3,58:3,59:5,60:3,61:3,63:2}

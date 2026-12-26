@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-22
+Updated 2026-12-26
 
 ## Project identity
 
@@ -24,11 +24,13 @@ All five main tabs share the bottom navigation. The workshop links to the ore ca
 
 Skill cards preview cast intervals or bonuses and show the corresponding evolution partner. There are 18 active techniques with six slots, six support abilities and five skill combinations. Home links to the equipped weapon. The workshop offers eight direct item selectors and links its reward preview to the matching equipment type. Opening a preview never equips or consumes a duplicate. The results screen shows the item and player XP progress.
 
-Combat uses a scrolling mine, nearby collision queries and timed waves. In Normal and Hard, break mineral veins to gain expedition levels and collapse the floor. Linked deposits detonate in sequence. Every fifth floor requires defeating its guardian before the fall. Practice retains XP pickups. Only captains and guardians telegraph in red. Four alternate weapon forms share the equipped item's stats and all seven weapons awaken at expedition level six. The original images and music remain in place. The effects bank contains 130 takes for 67 events. The web and Unity mixers reduce low-priority collisions during prominent cues.
+Combat uses a scrolling mine, nearby collision queries and timed waves. In Normal and Hard, break mineral veins to gain expedition levels and collapse the floor. Linked deposits detonate in sequence. Every fifth floor requires defeating its guardian before the fall. Practice retains XP pickups. Only captains and guardians telegraph in red. Four alternate weapon forms share the equipped item's stats and all seven weapons awaken at expedition level six. The original images and music remain in place. The effects bank contains 135 takes for 70 events. The web and Unity mixers reduce low-priority collisions during prominent cues.
+
+The story, home start, retries and four challenges use a 2.64-second lift ride with the equipped weapon and destination objective. A tap after 0.55 seconds skips to braking. The ride suspends combat and timers. Mining challenge entry loads the seven deposits directly to avoid playing two entrances. Ordinary floor collapses show the next floor, area and guardian route within the existing fall. The three new effects use the shared effects bank. No new dependency or save format change is required.
 
 A cave visit has seven single-use deposits, including the one dedicated material in a guardian vault. Finishing all seven, leaving voluntarily or reaching the time limit closes the visit. Side caves restore the position on the same floor. Every fifth successful floor in Normal or Hard settles its rewards, shows them for 5.2 seconds and returns home with the next floor selected. The home start button begins a new expedition. Defeats, practice, mining challenges and boss rush keep their normal results controls.
 
-The updated rules and draw-command tests passed on .NET 8. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
+The .NET 8 harness passed 530 checks across 3,554 draws. A mobile Chromium simulation exercised lift entry, cave entry and exit, fifth-floor payout and returning to the sixth floor from home. All 70 effects passed the Web Audio playback check. Unity Editor compilation, device runs and store builds have not been verified. No production backend, payments or monetized balances are connected. The player data here belongs to the playtest.
 
 ## Workflow and constraints
 

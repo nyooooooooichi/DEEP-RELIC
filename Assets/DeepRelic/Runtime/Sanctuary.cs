@@ -18,6 +18,12 @@ namespace DeepRelic
                 return;
             }
             SyncPage();
+            if (ride >= SealTime && ride < RideEnd - 0.40f && page == Field)
+            {
+                DrawRide();
+                ink = null;
+                return;
+            }
             if (page == Story) StoryBook();
             else if (page == Guide) LaunchScreen();
             else if (IsBoard())
@@ -79,6 +85,11 @@ namespace DeepRelic
             if (page == Result && returningHome)
                 Rect(0, 0, 432, 820, Navy, Smooth((homeTime - 4.75f) / 0.45f));
             if (reveal > 0) Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, reveal * reveal);
+            if (ride > 0 && page != Pause && page != Retreat)
+            {
+                hitCount = 0;
+                DrawRide();
+            }
             ink = null;
         }
 
@@ -252,7 +263,14 @@ namespace DeepRelic
                 float s = active ? 49 : 37;
                 if (active)
                 {
+                    float pick = Smooth(routeAge / 0.46f);
+                    s += 5 * Mathf.Sin(pick * Mathf.PI);
                     float q = (uiAge * 0.54f) % 1;
+                    if (pick < 1)
+                    {
+                        Tile(36, x, y, 43 + 45 * pick, 43 + 45 * pick, White, 1 - pick);
+                        Tile(35, x, y, 140, 108, Gold, 1 - pick);
+                    }
                     float d = 50 + 31 * q;
                     Tile(36, x, y, d, d, Gold, 0.65f * (1 - q));
                     if (homeTime >= 5.2f) StarBurst(x, y, uiAge - 0.12f, Gold);
@@ -299,8 +317,11 @@ namespace DeepRelic
             uiSlide = -0.85f * menuPad;
             HomeBar();
             uiSlide = -0.63f * menuPad;
-            Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216, 94, 20, Sun, 216);
-            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216, 130, 31, White, 308, 2.4f);
+            float sweep = 1 - EaseOut(routeAge / 0.44f);
+            uiAlpha = 1 - 0.54f * sweep;
+            Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216 + routeSide * 37 * sweep, 94, 20, Sun, 216);
+            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, White, 308, 2.4f);
+            uiAlpha = 1;
             uiSlide = -0.45f * menuPad;
             Shortcut(OpenForge, 15, "宝箱", 47, 182, save.keys > 0);
             Shortcut(Catalog, 10, "図鑑", 47, 276, false);
@@ -363,6 +384,11 @@ namespace DeepRelic
                 Rounded(x - 42, top, 84, 39, active ? 10 : 2, active ? 0x31bcfb : 0x355982);
                 Rect(x - 42, top + 7, 84, 32, active ? 0x31bcfb : 0x355982);
                 Rect(x - 38, top + 1, 76, 3, active ? 0x99faff : 0x52789b);
+                if (active && uiAge < 0.85f)
+                {
+                    float sweep = Smooth((uiAge - 0.14f) / 0.70f);
+                    Tile(37, x - 35 + 70 * sweep, top + 2, 25, 25, White, Mathf.Sin(sweep * Mathf.PI), sweep * 2);
+                }
                 float size = (active ? 54 + 12 * enter : 51) - 4 * push;
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 if (i == 4) ShopSign(x, y, size);
@@ -391,7 +417,10 @@ namespace DeepRelic
                 int color = i == 1 ? Aqua : i == 2 ? Coral : i == 3 ? Gold : 0xcb93ff;
                 Panel(23, y, 386, 119, color);
                 Tile(35, 78, y + 59, 115, 115, color, 0.37f);
-                Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 59, 88, 88);
+                float settle = 1 - EaseOut((uiAge - i * 0.07f) / 0.44f);
+                float iconSize = 88 - 27 * settle;
+                Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 59 + 10 * settle,
+                    iconSize, iconSize, 0xffffff, 1, -0.24f * settle);
                 Label(modes[i], 133, y + 37, 22, color, -1);
                 Label(submode[i], 133, y + 81, 15, White, -1, 252);
                 Medal(377, y + 37, 8, color);

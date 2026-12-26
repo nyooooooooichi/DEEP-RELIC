@@ -257,6 +257,11 @@ namespace DeepRelic
             mergeTime = Mathf.Max(0, mergeTime - dt);
             toast = Mathf.Max(0, toast - dt);
             choiceLock -= dt;
+            if (ride > 0)
+            {
+                if (page != Pause && page != Retreat) LiftStep(dt);
+                return;
+            }
             if (page == Result && returningHome) { HomecomingStep(dt); return; }
             if (page == Story) { StoryStep(dt); return; }
             if (page != Field) return;

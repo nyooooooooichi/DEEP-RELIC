@@ -89,6 +89,7 @@ namespace DeepRelic
         // Gestures are owned by one pointer.
         public void Down(int pointer, float x, float y)
         {
+            if (ride > 0 && page != Pause && page != Retreat) { SkipRide(); return; }
             if (launching) { LoadingTap(x, y); return; }
             if ((fall > 0 || passage > 0 || harvestTime > 0) && page == Field) return;
             if (returningHome && page == Result) return;
@@ -225,6 +226,7 @@ namespace DeepRelic
         public void Back()
         {
             CancelPress();
+            if (ride > 0 && page != Pause && page != Retreat) { SkipRide(); return; }
             if (launching || (page == Result && returningHome)) return;
             if (page == Gear && formsOpen) { formsOpen = false; return; }
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
@@ -242,6 +244,15 @@ namespace DeepRelic
             else if (page == Retreat) page = Pause;
             else if (page == Pause) page = Field;
             else if (page != Choice && page != Home) Act(GoHome);
+        }
+
+        private void SelectDepth(int next)
+        {
+            toast = 0;
+            if (next == floor) return;
+            routeSide = next > floor ? 1 : -1;
+            routeAge = 0;
+            floor = next;
         }
 
         private void Act(int action)
@@ -269,7 +280,7 @@ namespace DeepRelic
                     changed = true;
                 }
                 openingLesson = trainingRun = false;
-                if (page == Result) floor = pendingFloor;
+                if (page == Result) { floor = pendingFloor; reveal = 1; }
                 page = Home;
                 return;
             }
@@ -277,13 +288,12 @@ namespace DeepRelic
             {
                 int chosen = floor - (floor - 1) % 5 + action - FloorSlot;
                 if (chosen > save.depth) Tell("地下" + save.depth + "階を突破しよう");
-                else { floor = chosen; toast = 0; }
+                else SelectDepth(chosen);
                 return;
             }
-            if (action == Previous || action == Next) toast = 0;
-            if (action == Previous) floor = Mathf.Max(1, floor - 1);
-            if (action == Next) floor = Mathf.Min(save.depth, floor + 1);
-            if (action == StartRun) Begin(Normal, floor, false);
+            if (action == Previous) SelectDepth(Mathf.Max(1, floor - 1));
+            if (action == Next) SelectDepth(Mathf.Min(save.depth, floor + 1));
+            if (action == StartRun) BoardLift(Normal, floor, false);
             if (action == OpenGear) { page = Gear; gearFilter = gearPage = 0; ShowRack(); }
             if (action == OpenForge) OpenSmithy();
             if (action == OpenShop) { OpenMarket(); return; }
@@ -317,14 +327,14 @@ namespace DeepRelic
             if (action == ChangeMusic) { save.musicMuted = !save.musicMuted; changed = true; }
             if (action == ChangeSound) { save.sound = !save.sound; ClearSounds(); changed = true; }
             if (page == Gear && GearAction(action)) return;
-            if (action >= PlayMode + 1 && action <= PlayMode + 4) Begin(action - PlayMode, floor, false);
+            if (action >= PlayMode + 1 && action <= PlayMode + 4) BoardLift(action - PlayMode, floor, false);
             if (action >= SelectCard && action < SelectCard + 3) Pick(action - SelectCard);
             if (action == Stop) PauseGame();
             if (action == Resume) page = Field;
             if (action == GiveUp) page = Retreat;
             if (action == CancelRetreat && page == Retreat) page = Pause;
             if (action == Leave) Finish(cave == 2 || mode == Mine);
-            if (action == Continue && !returningHome) Begin(mode, pendingFloor, success && (mode == Normal || mode == Hard));
+            if (action == Continue && !returningHome) BoardLift(mode, pendingFloor, success && (mode == Normal || mode == Hard));
             if (action == Visit)
             {
                 if (cave > 0) LeaveCave();

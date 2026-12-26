@@ -335,10 +335,10 @@ namespace DeepRelic
             intro = 1.4f;
             pendingFloor = floor;
             completed = 0;
-            if (mode == Mine) { EnterCave(3); intro = 0; }
+            if (mode == Mine) { if (ride > 0) LoadCave(3); else EnterCave(3); intro = 0; }
             else if (mode == Rush) Spawn(true);
             else for (int i = 0; i < 12; i++) Spawn(false);
-            if (mode != Mine && mode != Rush) Sound(33);
+            if (ride <= 0 && mode != Mine && mode != Rush) Sound(33);
             ResetMeters();
         }
 
@@ -381,6 +381,7 @@ namespace DeepRelic
         public void Finish(bool won)
         {
             if (page != Field && page != Retreat && page != Pause) return;
+            ride = 0;
             ResetPassage();
             statsOpen = false;
             fall = 0;

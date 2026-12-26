@@ -156,6 +156,11 @@ namespace DeepRelic
             {
                 uiAlpha = revealDepth;
                 Pop(bossDead ? "守護者の宝窟" : trainingRun ? "地下1階 突破" : "地下 " + (floor + 1) + " 階", 216, 292, 32, White, 312);
+                if (!bossDead && !trainingRun)
+                {
+                    GlowText(zones[Mathf.FloorToInt(floor / 5f) % 6], 216, 333, 19, Gold);
+                    DepthPath(floor + 1, 378, LiftTint(), revealDepth);
+                }
                 uiAlpha = 1;
             }
             Tile(35, 216, 749, 720, 800, 0xffc358, light);

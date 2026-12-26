@@ -6,6 +6,7 @@ namespace DeepRelic
     {
         // Effects have their own clock. They never consume combat RNG or trigger rewards.
         private float lobbyScale = 0;
+        private float routeAge = 1, routeSide = 1;
         private int shownPage = -1;
         public float uiAge = 0;
         private float uiSlide = 0, uiAlpha = 1;
@@ -49,6 +50,7 @@ namespace DeepRelic
         {
             SyncPage();
             uiAge += dt;
+            routeAge = Mathf.Min(1, routeAge + dt);
             touchAge += dt;
             if (page != Field || maximum <= 0) return;
             rewardAge += dt;
@@ -69,7 +71,14 @@ namespace DeepRelic
         private void UiQuad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
             float angle, int rgb, float alpha)
         {
-            if (idleScale > 0)
+            if (liftScale > 0)
+            {
+                cx = liftX + (cx - px) * liftScale;
+                cy = liftY + (cy - py) * liftScale;
+                w *= liftScale;
+                h *= liftScale;
+            }
+            else if (idleScale > 0)
             {
                 cx = idleX + (cx - px) * idleScale;
                 cy = idleY + (cy - py) * idleScale;
