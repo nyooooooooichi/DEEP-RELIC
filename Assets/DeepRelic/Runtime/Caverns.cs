@@ -70,13 +70,7 @@ namespace DeepRelic
                     }
                     if (p == 2)
                     {
-                        Rect(x - 20, y - 22, 40, 45, 0x391f18);
-                        Rect(x - 18, y - 20, 36, 40, 0x915332);
-                        for (int k = -1; k <= 1; k += 2)
-                        {
-                            Line(x - 16, y - k * 18, x + 16, y + k * 18, 4, 0xe5994c);
-                            Rect(x - 20, y + k * 17, 40, 4, 0xefbb68);
-                        }
+                        Tile(PackArt, x, y, 51, 51);
                     }
                     if (p == 3)
                     {
@@ -87,15 +81,14 @@ namespace DeepRelic
                     if (p == 4)
                     {
                         float visibility = Dist(x, y, px, py) < 143 ? 1 : 0.38f;
-                        Tile(15, x, y, 60, 60, White, visibility);
+                        Tile(ChestArt, x, y, 60, 60, White, visibility);
                         Tile(37, x - 5, y - 18, 21, 21, Gold, 1, time);
                     }
                     if (p == 5)
                     {
                         Tile(35, x, y, 97, 97, 0x52ffa4, 0.65f);
                         Tile(36, x, y, 49, 49, 0x55ff98);
-                        Rect(x - 4, y - 13, 8, 26, 0x64ff94);
-                        Rect(x - 13, y - 4, 26, 8, 0x64ff94);
+                        Tile(PotionArt, x, y, 41, 41);
                     }
                 }
             }
@@ -103,36 +96,19 @@ namespace DeepRelic
             {
                 int n = drops[i];
                 if (n == 0 || !Visible(dropX[i], dropY[i], 20)) continue;
-                float x = dropX[i], y = dropY[i] + Mathf.Sin(i + boardTime * 4) * 2;
+                float age = Mathf.Min(1, dropAge[i] / 0.26f);
+                float x = dropX[i], y = dropY[i] + Mathf.Sin(i + boardTime * 4) * 2 - Mathf.Sin(age * Mathf.PI) * 14;
                 if (n == 5)
                 {
-                    if (StrataMode())
-                    {
-                        Tile(35, x, y, 54, 54, 0xffac35, 0.73f);
-                        Tile(34, x, y, 26, 26, Navy);
-                        Tile(36, x, y, 28, 28, Gold);
-                        Tile(24, x, y, 21, 21, Gold);
-                        continue;
-                    }
-                    Tile(34, x, y, 35, 35, Navy);
-                    Tile(36, x, y, 36, 36, Aqua);
-                    Tile(35, x, y, 58, 58, Aqua, 0.52f);
-                    for (int j = -1; j <= 1; j += 2)
-                    {
-                        Rect(x + j * 7 - 3, y - 8, 6, 13, 0xff554b);
-                        Rect(x + j * 7 - 3, y - 10, 6, 5, White);
-                        Line(x + j * 7, y + 4, x + j * 3, y + 9, 6, 0xff554b);
-                    }
-                    Rect(x - 4, y + 6, 8, 6, 0xff554b);
+                    Tile(35, x, y, 56, 56, Gold, 0.66f);
+                    Tile(MagnetArt, x, y, 34, 34);
                     continue;
                 }
-                int c = gemTint[n - 1];
-                float size = 8 + n * 2;
-                Tile(35, x, y, size * 3, size * 3, c, 0.66f);
-                Medal(x, y, size + 2, Navy);
-                Medal(x, y, size, c);
-                Medal(x - 1, y - 2, size * 0.45f, White);
-                if (n > 2) Tile(37, x + 3, y - 5, 13, 13, White, 1, boardTime);
+                int tint = gemTint[n - 1];
+                float size = (14 + n * 4 + (dropCount[i] > 1 ? 5 : 0)) * (0.55f + 0.45f * EaseOut(age));
+                Tile(35, x, y, size * 2, size * 2, tint, attracted[i] ? 0.82f : 0.44f);
+                Tile(n == 4 ? GoldGem : GemArt + n - 1, x, y, size, size, White, 1, (1 - age) * 1.8f);
+                if (n > 2) Tile(37, x + 6, y - 7, 14, 14, White, 1, boardTime);
             }
         }
 

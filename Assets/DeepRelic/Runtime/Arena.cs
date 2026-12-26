@@ -104,7 +104,7 @@ namespace DeepRelic
             if (page != Field) return;
             Hud(boss);
             if (StrataMode() && cave == 0 && !openingLesson) Bearing();
-            if (magnet > 0 && !openingLesson) GlowText("結晶回収", 216, 670, 16, Aqua);
+            if (magnet > 0 && !openingLesson) GlowText(StrataMode() ? "結晶回収  +  採掘加速" : "結晶回収", 216, 670, 16, Aqua);
             if (endSlow > 0) VictoryCut();
             int n = 0;
             for (int i = 0; i < oreBuff.Length; i++)
@@ -266,15 +266,14 @@ namespace DeepRelic
             {
                 float hint = 712 + 5 * Mathf.Sin(5 * boardTime);
                 Tile(35, 216, hint, 79, 63, Aqua, 0.62f);
-                Line(207, hint - 5, 216, hint + 4, 3, Aqua);
-                Line(225, hint - 5, 216, hint + 4, 3, Aqua);
+                Tile(Chevron, 216, hint, 19, 19, White, 1, 1.5708f);
             }
             if ((portal > 0 && fuse < 0) || cave > 0)
                 Button(Visit, cave == 1 ? "探索に戻る" : cave > 0 ? "帰還する" : "洞窟へ  " + Mathf.CeilToInt(portal), 126, 731, 180, 58, 0, 17);
             else if (elapsed < 6 || (danger > 0 && floor == 1))
             {
                 GlowText(danger > 0 ? "落石の円から離れよう" : "ドラッグで移動", 216, 746, 16, danger > 0 ? Gold : White);
-                GlowText(danger > 0 ? "敵を巻き込もう" : StrataMode() ? "敵の撃破と鉱脈の破壊で XP 獲得" : "攻撃は自動", 216, 772, 13, Mist);
+                GlowText(danger > 0 ? "敵を巻き込もう" : StrataMode() ? "結晶の回収と鉱脈の破壊で XP 獲得" : "攻撃は自動", 216, 772, 13, Mist);
             }
             else
             {

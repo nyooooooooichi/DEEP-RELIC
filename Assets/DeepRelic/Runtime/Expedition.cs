@@ -22,6 +22,12 @@ namespace DeepRelic
         {
             // A legacy cosmetic form was never a separate item. Keep the real equipped copy.
             form = 0;
+            if (rings > 0 && ringBook == 0)
+            {
+                for (int i = 0; i < rings; i++) ringBook |= 1 << (3 * i);
+                wornRings = ringBook;
+                rings = 0;
+            }
             if (ranks.Length != 8) return;
             int[] newRanks = new int[12];
             int[] newLevels = new int[12];
@@ -47,7 +53,14 @@ namespace DeepRelic
         public int kills = 0;
         public int mined = 0;
         public int streak = 0;
-        public int rings = 0;
+        // rings is the old sequential unlock count, read only during migration.
+        public int rings = 0, ringBook = 0, wornRings = 0;
+        public int RingCount(int mask)
+        {
+            int n = 0;
+            for (int i = 0; i < 9; i++) if ((mask & (1 << i)) != 0) n++;
+            return n;
+        }
         public int[] ranks = new int[12];
         public int[] copies = new int[12];
         // Untouched N weapons stay counted in copies. Each customized spare stores type, rank, level.
@@ -67,6 +80,8 @@ namespace DeepRelic
         {
             if (portrait < 0 || portrait > 7) portrait = 0;
             if (version != 1 || depth < 1 || depth > 1000000 || !Owns(weapon) || (weapon >= 3 && weapon < 8) || discovered < 0 || discovered > 15 || rings < 0 || rings > 3) return false;
+            if (ringBook < 0 || ringBook > 511 || wornRings < 0 || (wornRings & ~ringBook) != 0 ||
+                RingCount(wornRings) > 3 || (ringBook != 0 && rings != 0)) return false;
             if (ranks == null || copies == null || levels == null || (ranks.Length != 8 && ranks.Length != 12) || copies.Length != ranks.Length || levels.Length != ranks.Length || (ranks.Length == 8 && discovered != 0)) return false;
             for (int i = 0; i < ranks.Length; i++)
             {
@@ -122,7 +137,7 @@ namespace DeepRelic
         public int page = Home, mode = Normal, floor = 1, selected = 0;
         public int[] soundQueue = new int[40];
         public int soundCount = 0;
-        public int cue = 0, rewardSlot = -1, combo = 0, level = 1, xp = 0, needed = 90;
+        public int cue = 0, runKeys = 0, combo = 0, level = 1, xp = 0, needed = 90;
         public int cave = 0, down = 0, floorKills = 0, phase = 0, target = -1;
         public int runGold = 0, runIron = 0, runOther = 0, runBooks = 0, runCores = 0;
         public int idleMinutes = 0, idleGold = 0, idleBooks = 0, idleGems = 0, idleKeys = -1;
@@ -161,7 +176,7 @@ namespace DeepRelic
         public void Init(Journal data, int randomSeed, int away)
         {
             save = data;
-            if (save.ranks.Length == 8 || save.form != 0) changed = true;
+            if (save.ranks.Length == 8 || save.form != 0 || save.rings > 0) changed = true;
             save.MigrateGear();
             if (save.spares == null) save.spares = new int[0];
             gearCopy = Primary;
@@ -204,12 +219,12 @@ namespace DeepRelic
 
         public int Attack()
         {
-            return 100 + save.playerLv - 1 + Bonus(save.weapon) + Bonus(5) + Bonus(6) + save.rings * 12;
+            return 100 + save.playerLv - 1 + Bonus(save.weapon) + Bonus(5) + Bonus(6) + RingStat(true);
         }
 
         public int Health()
         {
-            return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10;
+            return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10 + RingStat(false);
         }
 
         // One of each sound per drain, so area hits never pile up identical waves.
@@ -285,25 +300,7 @@ namespace DeepRelic
                 save.books += 3;
                 Tell("強化本  +3");
             }
-            if (recipe == 1)
-            {
-                if (!ArmorSlot(selected)) { Tell("鍛冶で作れるのは防具の素材です"); return; }
-                if (save.stock[1] < ArmorCost) { Tell("鉄鉱石が" + ArmorCost + "個必要です"); return; }
-                save.stock[1] -= ArmorCost;
-                save.copies[selected]++;
-                Tell(parts[selected] + "  +1");
-            }
-            if (recipe == 2)
-            {
-                int core = FirstCore();
-                if (save.rings >= 3) { Tell("指輪は3種類とも作製済みです"); return; }
-                if (core < 0 || save.stock[1] < 5 || save.stock[0] < 2) { Tell("素材が足りません"); return; }
-                save.stock[core]--;
-                save.stock[1] -= 5;
-                save.stock[0] -= 2;
-                save.rings++;
-                Tell("指輪完成   攻撃力 +12");
-            }
+            else return;
             changed = true;
             Sound(21);
         }
@@ -356,6 +353,7 @@ namespace DeepRelic
             cave = 0;
             clock = 0;
             phase = 0;
+            recovered = 0;
             runGold = runBooks = runIron = runOther = runCores = 0;
             down = floorKills = combo = record = earnedXP = 0;
             for (int i = 0; i < bag.Length; i++) bag[i] = 0;
@@ -364,7 +362,7 @@ namespace DeepRelic
             portal = chain = reload = reloadDuration = walk = strike = toast = 0;
             face = 1;
             success = bossOut = bossDead = offered = false;
-            rewardSlot = -1;
+            runKeys = 0;
             ResetStage();
             elapsed = boardTime = hitStop = 0;
             wave = 0;
@@ -382,7 +380,6 @@ namespace DeepRelic
 
         private void LoadCave(int kind)
         {
-            CollectAll();
             returnX = px;
             returnY = py;
             ClearField();
@@ -406,7 +403,6 @@ namespace DeepRelic
 
         private void ReturnToFloor()
         {
-            CollectAll();
             cave = 0;
             ClearField();
             zoom = 0.80f;
@@ -435,8 +431,7 @@ namespace DeepRelic
             {
                 runGold += 100 + 10 * floor;
                 runBooks += mode == Hard ? 4 : 2;
-                rewardSlot = GrantDrop(mode == Hard ? 2 : 1);
-                save.keys++;
+                AwardKeys();
                 if (mode == Normal || mode == Hard)
                 {
                     pendingFloor = floor + 1;
@@ -446,7 +441,7 @@ namespace DeepRelic
             save.gold += runGold;
             for (int i = 0; i < bag.Length; i++) save.stock[i] += bag[i];
             save.books += runBooks;
-            earnedXP = (down + runIron + runOther + runCores) * 4;
+            earnedXP = (recovered + runIron + runOther + runCores) * 4;
             if (save.playerLv < 100) save.playerXP += earnedXP;
             while (save.playerLv < 100 && save.playerXP >= RequiredXP())
             {

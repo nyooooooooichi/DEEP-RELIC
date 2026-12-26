@@ -133,7 +133,7 @@ namespace DeepRelic
         {
             Enemy e = enemies[index];
             if (e.hp <= 0 || Sheltered(e)) return;
-            bool critical = Roll(100) < 5 + 8 * abilities[8];
+            bool critical = Roll(100) < BaseCrit() + 8 * abilities[8];
             int damage = Mathf.Max(1, Mathf.RoundToInt(power * (critical ? 1.5f : 1)));
             if (e.boss && e.pattern == Scarab && stagger > 0) damage = Mathf.RoundToInt(damage * 1.5f);
             if (sourceId < 7)
@@ -187,21 +187,15 @@ namespace DeepRelic
             int roll = Roll(1000);
             int type = e.boss ? 4 : e.captain || e.elite ? 3 : roll < 138 ? 2 : 1;
             if (e.captain && (floor % 5 == 4 || floor % 5 == 0)) type = 4;
-            if (StrataMode())
-            {
-                int award = e.boss ? 35 : e.captain ? 12 : e.elite ? 4 : 1;
-                xp += award;
-                if (e.boss || e.elite || down % 12 == 1)
-                    Fx(0, e.x, e.y - 22, 0, -38, 13, Aqua, 0.62f, "+" + award + " XP");
-            }
-            else Drop(e.x, e.y, type);
+            if (StrataMode()) type = e.boss ? 4 : e.captain ? 3 : e.elite ? 2 : 1;
+            Drop(e.x, e.y, type);
             if (e.captain || down % 45 == 0) Drop(e.x + 8, e.y, 5);
             runGold += e.boss ? 220 : e.elite ? 12 : 1 + Mathf.Min(5, Mathf.FloorToInt(floor / 5f));
             if (e.elite || down % 4 == 0) LootTrail(e.x, e.y, false);
             if (e.captain || down % 48 == 0) runBooks++;
             if (down % 32 == 0) hp = Mathf.Min(maximum, hp + maximum * 0.05f);
             if (cave == 0 && !e.boss) floorKills++;
-            if (e.boss) { EndGuardian(e); bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; CollectAll(); Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
+            if (e.boss) { EndGuardian(e); bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
         }
 
         private const int Impact = 6, Blades = 7, Vortex = 8, Sunburst = 9;

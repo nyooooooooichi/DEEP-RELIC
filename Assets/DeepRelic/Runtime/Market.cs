@@ -17,8 +17,7 @@ namespace DeepRelic
             Tile(35, 70, y + 36, 71, 71, 0x53b5dc, 0.49f);
             Tile(icon, 70, y + 36, 52, 52);
             Label(title, 113, y + 36, 18, White, -1);
-            Line(365, y + 29, 372, y + 36, 3, Gold);
-            Line(372, y + 36, 365, y + 43, 3, Gold);
+            Tile(Chevron, 368, y + 36, 21, 21);
             Zone(action, 29, y, 374, 72);
         }
 
@@ -44,27 +43,12 @@ namespace DeepRelic
             Button(SavePortrait, "保存する", 74, 683, 284, 72, 0, 20);
         }
 
-        private void ShopSign(float x, float y, float size)
-        {
-            float u = size / 50;
-            Rounded(x - 20*u, y - 11*u, 40*u, 30*u, 4*u, 0x47212a);
-            Rect(x - 17*u, y - 6*u, 34*u, 21*u, 0xa95c29);
-            Rect(x - 14*u, y - 5*u, 28*u, 15*u, 0x382437);
-            Rounded(x - 22*u, y + 10*u, 44*u, 6*u, 2*u, 0xffbb57);
-            Tile(22, x, y + 4*u, 23*u, 23*u);
-            for (int i = 0; i < 5; i++)
-            {
-                float c = x + (i - 2) * 9*u;
-                int color = i % 2 == 0 ? 0xf24c32 : 0xffe7a0;
-                Line(x + (i - 2) * 7*u, y - 17*u, c, y - 6*u, 9.4f*u, color);
-                Tile(34, c, y - 6*u, 9.4f*u, 9.4f*u, color);
-            }
-            Rounded(x - 19*u, y - 20*u, 38*u, 4*u, 2*u, Gold);
-        }
-
         private void OpenMarket()
         {
             page = Shop;
+            selling = confirmFive = false;
+            drawCount = 0;
+            smithAge = 0;
             buyingKey = false;
             if (specimen < 0 || specimen >= 15 || save.stock[specimen] == 0)
             {
@@ -90,27 +74,138 @@ namespace DeepRelic
             return true;
         }
 
+        private const int CloseFind = 321, InspectFind = 322, ShowDraw = 323, ShowTrade = 324,
+            DrawFive = 325, AgreeFive = 326, CancelFive = 327, FindAt = 330;
+        private int drawCount = 0, findAt = 0;
+        private int[] finds = new int[5];
+        private bool selling = false, confirmFive = false;
+
+        // Normal key draws are the sole source of new gear. Apply the batch once, before animating.
+        private void DrawItems(int count)
+        {
+            if ((count != 1 && count != 5) || save.keys < count || drawCount > 0) return;
+            int startSeed = seed;
+            for (int i = 0; i < count; i++)
+            {
+                int item = Roll(12);
+                finds[i] = item;
+                int amount = 1;
+                for (int j = 0; j < i; j++) if (finds[j] == item) amount++;
+                if (save.copies[item] > 2147483647 - amount)
+                {
+                    seed = startSeed;
+                    Tell("所持上限です");
+                    return;
+                }
+            }
+            save.keys -= count;
+            for (int i = 0; i < count; i++)
+            {
+                int item = finds[i];
+                if (!save.Owns(item)) save.discovered |= 1 << (item - 8);
+                else save.copies[item]++;
+            }
+            changed = true;
+            drawCount = count;
+            findAt = hitCount = 0;
+            smithAge = toast = 0;
+            Sound(22);
+        }
+
+        private bool ShopDraw(int action)
+        {
+            if (buyingKey) { KeyOrder(action); return true; }
+            if (drawCount > 0)
+            {
+                if (action >= FindAt && action < FindAt + drawCount) findAt = action - FindAt;
+                if (action == CloseFind || action == InspectFind)
+                {
+                    drawCount = hitCount = 0;
+                    if (action == InspectFind) InspectBase(finds[findAt]);
+                }
+                return true;
+            }
+            if (confirmFive)
+            {
+                if (action == CancelFive || action == AgreeFive)
+                {
+                    confirmFive = false;
+                    if (action == AgreeFive) DrawItems(5);
+                }
+                return true;
+            }
+            if (action == ShowDraw || action == ShowTrade)
+            {
+                selling = action == ShowTrade;
+                toast = 0;
+                hitCount = 0;
+                return true;
+            }
+            if (!selling && (action == OpenChest || action == DrawFive))
+            {
+                if (save.keys < (action == DrawFive ? 5 : 1)) Tell("カギが足りません");
+                else if (action == DrawFive) { confirmFive = true; toast = 0; }
+                else DrawItems(1);
+                return true;
+            }
+            return false;
+        }
+
+        private void DrawCounter()
+        {
+            Panorama(true, 228, 134);
+            float bounce = 4 * Mathf.Sin(time * 2.5f);
+            Tile(35, 216, 298, 215, 156, Sun, 0.68f);
+            Tile(ChestArt, 216, 283 + bounce, 131, 131);
+            Tile(37, 261, 256 + bounce, 23, 23, White, 0.7f, time);
+            Label("武器7種・防具5種    各 1/12", 216, 390, 17, White);
+            Label("すべて N    同じ装備は合成に使用", 216, 419, 14, Mist);
+            Button(OpenChest, "1回  カギ ×1", 22, 445, 185, 66, save.keys >= 1 ? 1 : 2, 18);
+            Button(DrawFive, "5回  カギ ×5", 225, 445, 185, 66, save.keys >= 5 ? 0 : 2, 18);
+            Panel(20, 532, 392, 120, 0x967249, 0x24233e);
+            Tile(35, 73, 593, 125, 110, 0xffb254, 0.68f);
+            Tile(KeyArt, 73, 593, 71, 71);
+            Label("通常カギ  ×1", 122, 572, 18, Gold, -1);
+            Tile(57, 140, 612, 30, 30);
+            Label("" + KeyPrice, 164, 612, 20, Aqua, -1);
+            Button(ReviewKey, "購入", 261, 563, 131, 60, save.gems >= KeyPrice ? 0 : 2, 17);
+            if (toast <= 0) Label("カギは各階の初突破・守護者討伐・放置報酬で入手", 216, 684, 14, Mist, 0, 389);
+        }
+
         private void Market()
         {
             Header("ショップ");
             Currency(22, save.gold, 19, 110, 148);
             Currency(57, save.gems, 177, 110, 114);
-            Currency(23, save.keys, 301, 110, 112);
-            Panel(20, 147, 392, 125, 0xd5a053, 0x36233c);
-            Tile(35, 85, 209, 160, 150, 0xf0852e, 0.66f);
-            Tile(15, 74, 212, 91, 91);
-            Tile(23, 105, 225 + 3 * Mathf.Sin(time * 2), 63, 63);
-            Label("通常カギ", 144, 183, 20, Gold, -1);
-            Label("装備の宝箱用", 144, 215, 15, White, -1);
-            Label("1個", 144, 243, 14, Mist, -1);
-            Tile(57, 310, 186, 32, 32);
-            Label("" + KeyPrice, 352, 186, 21, Aqua);
-            Button(ReviewKey, "購入", 270, 206, 125, 51, save.gems >= KeyPrice ? 0 : 2, 17);
-            Label("鉱石買取", 216, 306, 19, Gold);
-            Ornament(306, 60);
+            Currency(KeyArt, save.keys, 301, 110, 112);
+            Button(ShowDraw, "装備ガシャ", 19, 146, 192, 58, selling ? 2 : 0);
+            Button(ShowTrade, "鉱石買取", 221, 146, 192, 58, selling ? 0 : 2);
+            if (selling) TradeCounter();
+            else DrawCounter();
+            EndFloat();
+            Navigation(4);
+            if (drawCount > 0) { FindPanel(); return; }
+            if (!buyingKey && !confirmFive) return;
+            hitCount = 0;
+            Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.83f);
+            DismissOutside(confirmFive ? CancelFive : CancelKey, 30, 237, 372, 337);
+            Panel(30, 237, 372, 337, Gold);
+            Label(confirmFive ? "装備ガシャ  5回" : "購入確認", 216, 280, 22, Gold);
+            Tile(confirmFive ? ChestArt : KeyArt, 216, 351, 85, 85);
+            Label(confirmFive ? "通常カギを5個使います" : "通常カギ  ×1", 216, 415, 19, White);
+            Label(confirmFive ? "カギ  " + save.keys + "  →  " + (save.keys - 5) :
+                "ダイヤ  " + save.gems + "  →  " + (save.gems - KeyPrice), 216, 454, 17, Aqua);
+            Button(confirmFive ? CancelFive : CancelKey, "キャンセル", 49, 490, 157, 60, 2, 16);
+            Button(confirmFive ? AgreeFive : BuyKey, confirmFive ? "5回引く" : "購入する", 226, 490, 157, 60, 0, 17);
+        }
+
+        private void TradeCounter()
+        {
+            Label("売却する鉱石を選択", 216, 266, 18, Gold);
+            Ornament(266, 96);
             for (int i = 0; i < 15; i++)
             {
-                float x = 22 + i % 5 * 79, y = 336 + Mathf.FloorToInt(i / 5f) * 80;
+                float x = 22 + i % 5 * 79, y = 307 + Mathf.FloorToInt(i / 5f) * 82;
                 bool active = i == specimen;
                 Panel(x, y, 71, 71, active ? Gold : Rim, active ? 0x51381c : 0x11263f, 9);
                 OreIcon(i, x + 35.5f, y + 25, 46);
@@ -123,19 +218,43 @@ namespace DeepRelic
             Label("" + sale[Mathf.FloorToInt(specimen / 3f)] + " G", 76, 655, 17, Gold, -1);
             if (save.stock[specimen] > 0) Button(Trade, "1個売却", 244, 610, 150, 59, 1, 17);
             else Label("未所持", 320, 639, 16, Mist);
-            EndFloat();
-            Navigation(4);
-            if (!buyingKey) return;
+        }
+
+        private void FindPanel()
+        {
             hitCount = 0;
-            Rect(0, 0, 432, 820, Dark, 0.83f);
-            DismissOutside(CancelKey, 30, 237, 372, 337);
-            Panel(30, 237, 372, 337, Gold);
-            Label("購入確認", 216, 280, 22, Gold);
-            Tile(23, 216, 351, 85, 85);
-            Label("通常カギ  ×1", 216, 415, 19, White);
-            Label("ダイヤ  " + save.gems + "  →  " + (save.gems - KeyPrice), 216, 454, 17, Aqua);
-            Button(CancelKey, "キャンセル", 49, 490, 157, 60, 2, 16);
-            Button(BuyKey, "購入する", 226, 490, 157, 60, 0, 17);
+            Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.86f);
+            if (smithAge > 0.65f) DismissOutside(CloseFind, 18, 124, 396, 560);
+            Panel(18, 124, 396, 560, 0xffbd56, 0x112342, 21);
+            int item = finds[findAt];
+            float t = EaseOut((smithAge - 0.23f) / 0.67f);
+            Pop("装備獲得！", 216, 175, 30, Sun, 323, 2);
+            Tile(35, 216, 291, 351, 272, Gold, 0.67f);
+            if (t < 1) Tile(OpenArt, 216, 291, 132, 132, White, 1 - t, 0.14f * Mathf.Sin(smithAge * 28));
+            RewardRays(216, 291, smithAge - 0.23f);
+            StarBurst(216, 291, smithAge - 0.23f, Sun);
+            ItemArt(item, 216, 291, 70 + t * 64 + 20 * Mathf.Sin(t * Mathf.PI), t);
+            Label(parts[item], 216, 389, 23, White, 0, 335, t);
+            Label(ArmorSlot(item) ? "防具  N  ×1" : "武器  N  Lv.1", 216, 424, 16, Aqua, 0, 335, t);
+            if (drawCount == 5)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    float x = 72 + i * 72, y = 493 + (1 - EaseOut((smithAge - 0.26f - 0.06f * i) / 0.35f)) * 13;
+                    Panel(x - 32, y - 33, 64, 66, i == findAt ? Gold : Rim, i == findAt ? 0x654125 : Navy, 9);
+                    ItemArt(finds[i], x, y, 48, t);
+                    Zone(FindAt + i, x - 34, y - 34, 68, 68);
+                }
+                Label("装備をタップして詳細を確認", 216, 550, 14, Mist);
+            }
+            else
+            {
+                bool fusion = MergeSource(item, Primary) != Missing;
+                Label(fusion ? "合成できます" : "所持品に追加しました", 216, 503, 18, Gold, 0, 322, t);
+            }
+            Button(CloseFind, "ショップへ", 37, 590, 170, 62, 2, 17);
+            Button(InspectFind, "装備詳細へ", 223, 590, 170, 62, 0, 17);
+            if (smithAge < 0.65f) hitCount = 0;
         }
     }
 }

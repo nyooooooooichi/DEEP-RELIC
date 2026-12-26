@@ -87,12 +87,7 @@ namespace DeepRelic
 
         private void UpgradeMarker(float x, float y, bool fuse)
         {
-            int c = fuse ? 0xffcf5b : 0x61ed9c;
-            Tile(34, x, y, 22, 22, 0x07172c);
-            Tile(34, x, y, 18, 18, c);
-            Line(x - 5, y + 1, x, y - 4, 2.7f, Navy);
-            Line(x, y - 4, x + 5, y + 1, 2.7f, Navy);
-            Line(x, y - 3, x, y + 5, 2.7f, Navy);
+            Tile(fuse ? MergeArt : UpgradeArt, x, y, 24, 24);
         }
 
         // Upper slots show equipped pieces. Lower tiles are the full inventory.
@@ -124,8 +119,7 @@ namespace DeepRelic
             if (rack && worn)
             {
                 Tile(34, left + w - 12, top + 32, 20, 20, Navy);
-                Line(left + w - 18, top + 32, left + w - 14, top + 36, 2.6f, Aqua);
-                Line(left + w - 14, top + 36, left + w - 7, top + 28, 2.6f, Aqua);
+                Tile(CheckArt, left + w - 12, top + 32, 20, 20);
             }
             if (!rack)
             {
@@ -155,7 +149,7 @@ namespace DeepRelic
             Arrow(GoHome, 37, 32, -1, true);
             Label("装備", 100, 32, 23, Gold);
             Currency(22, save.gold, 151, 32, 143);
-            Currency(30, save.books, 303, 32, 113);
+            Currency(TomeArt, save.books, 303, 32, 113);
             Pollen(14, Gold);
             float enter = EaseOut(uiAge / 0.56f);
             lobbyScale = 2.64f - 0.18f * (1 - enter);
@@ -258,8 +252,7 @@ namespace DeepRelic
             Label("Lv." + (level + 1), 210, 476, 15, White, -1, 56);
             Label(!ArmorSlot(item) ? armNotes[CombatIndex(item)] : "防具  ・  " + slotNames[item], 395, 476, 14, Mist, 1, 124);
             Tile(34, 389, 440, 34, 34, 0x304968);
-            Line(383, 434, 395, 446, 2.5f, White);
-            Line(383, 446, 395, 434, 2.5f, White);
+            Tile(CloseArt, 389, 440, 33, 33);
             Zone(CloseGear, 364, 416, 50, 48);
             string attribute = attack ? "攻撃力" : "最大HP";
             int current = attack ? Attack() : Health();
@@ -268,7 +261,7 @@ namespace DeepRelic
             Line(26, 536, 406, 536, 1, Rim);
             Tile(22, 45, 567, 27, 27);
             Label("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64);
-            Tile(30, 152, 567, 27, 27);
+            Tile(TomeArt, 152, 567, 27, 27);
             Label("×" + books, 173, 567, 15, save.books >= books ? White : Coral, -1, 40);
             string need = (!ArmorSlot(item) ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
             if (donor >= 0 || donor == Primary) need = "同じ武器 " + rarity[rank] + " ×1";

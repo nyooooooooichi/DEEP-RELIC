@@ -10,7 +10,7 @@ namespace DeepRelic
         private string[] awaken = new string[] { "神速居合", "天弓の雨", "爆裂散弾", "分身乱舞", "地割れ", "魔力暴走", "極光レーザー" };
         private string[] armNotes = new string[] { "広範囲を斬る", "貫通する矢", "近くの敵に散弾", "素早い連続斬り", "重い衝撃波", "追尾する魔法弾", "一直線に貫通" };
         private float[] interval = new float[] { 0.43f, 0.36f, 0.72f, 0.19f, 0.88f, 0.52f, 0.62f };
-        private int[] reaches = new int[] { 95, 430, 211, 90, 139, 385, 453 };
+        private int[] reaches = new int[] { 95, 430, 211, 102, 139, 385, 453 };
         private int[] weaponTint = new int[] { 0x75edff, 0x6ff9aa, 0xffbe52, 0xf692ff, 0xff8c4c, 0xad84ff, 0x69ffff };
         public float beamTime = 0;
 
@@ -22,15 +22,7 @@ namespace DeepRelic
         private void WeaponIcon(int w, float x, float y, float size)
         {
             if (w < 3) { Tile(icons[w], x, y, size, size); return; }
-            int tint = weaponTint[w];
-            Tile(35, x, y, size * 1.4f, size * 1.4f, tint, 0.68f);
-            if (w == 3) Tile(12, x, y, -size * 0.88f, size * 0.88f, tint);
-            if (w == 5)
-            {
-                Line(x - size * 0.26f, y + size * 0.35f, x + size * 0.22f, y - size * 0.25f, size * 0.094f, Gold);
-                Tile(59, x + size * 0.2f, y - size * 0.2f, size * 0.62f, size * 0.62f);
-            }
-            else Tile(w == 6 ? 14 : 12, x, y, size, size * (w == 4 ? 1.2f : 1), tint);
+            Tile(BladeArt + w - 3, x, y, size, size);
         }
 
         private void RelicWeapon(int side, float x, float y, float angle)
@@ -38,18 +30,11 @@ namespace DeepRelic
             int w = WeaponId();
             float a = angle - 0.45f;
             float cx = px + side * x, cy = py + y;
-            if (w == 5)
-            {
-                float ex = cx + side * 26 * Mathf.Cos(a), ey = cy + 26 * Mathf.Sin(a);
-                Line(cx, cy, ex, ey, 4, Gold);
-                Tile(35, ex, ey, 44, 44, weaponTint[w], 0.9f);
-                Tile(59, ex, ey, 21, 21);
-                return;
-            }
-            if (w == 3) Tile(12, px - side * 24, cy - 7, -side * 32, 32, weaponTint[w], 1, -side * (a + 0.74f));
-            float length = w == 4 ? 56 : 36;
-            Tile(w == 6 ? 14 : 12, cx + side * length * 0.27f * Mathf.Cos(a), cy + length * 0.27f * Mathf.Sin(a),
-                side * length, length, weaponTint[w], 1, side * (a + 0.72f));
+            if (w == 3) Tile(TwinArt, px - side * 24, cy - 7, -side * 32, 32, White, 1, -side * (a + 0.74f));
+            float length = w == 4 ? 53 : w == 5 ? 46 : 38;
+            float grip = length * (w == 6 ? 0.34f : 0.47f);
+            Tile(w == 3 ? TwinArt : BladeArt + w - 3, cx + side * grip * Mathf.Cos(a), cy + grip * Mathf.Sin(a),
+                side * length, length, White, 1, side * (a + (w == 6 ? 0.62f : 0.7854f)));
         }
 
         private void Ray(float x, float y, float a, float length, float width, float power, int color)

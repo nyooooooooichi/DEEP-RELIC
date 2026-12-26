@@ -47,6 +47,7 @@ namespace DeepRelic
                 Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
                 FloatIn();
                 if (page == Workshop) Smith();
+                if (page == RingPage) RingScreen();
                 if (page == Modes) Challenges();
                 if (page == Options) Settings();
                 if (page == Profile) ProfileScreen();
@@ -55,16 +56,13 @@ namespace DeepRelic
                 if (page == Offline) Earnings();
                 if (page == Collection) Encyclopedia();
                 EndFloat();
-                if (page == Workshop)
-                {
-                    Navigation(1);
-                    if (smithItem >= 0) FindPanel();
-                }
+                if (page == Workshop || page == RingPage) Navigation(1);
                 if (page == Modes) Navigation(3);
+                if (page == RingPage && replacingRing) SwapPanel();
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 306 : page == Workshop ? 686 : 721;
+                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 : page == Shop ? 685 : page == Workshop || page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -135,7 +133,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != Workshop)) return 0;
+            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Workshop)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -193,18 +191,7 @@ namespace DeepRelic
         {
             Rounded(x, 19, w, 30, 9, 0x4e6d8d);
             Rounded(x, 17, w, 30, 9, Outline);
-            if (icon == -1)
-            {
-                // Energy for the two daily quick claims.
-                for (int i = 0; i < 2; i++)
-                {
-                    int c = i == 0 ? Outline : Sun;
-                    float t = i == 0 ? 11 : 7;
-                    Line(x + 17, 17, x + 6, 33, t, c);
-                    Line(x + 4, 32, x + 21, 32, t, c);
-                    Line(x + 20, 31, x + 9, 47, t, c);
-                }
-            }
+            if (icon == -1) Tile(EnergyArt, x + 14, 32, 36, 36);
             else Tile(icon, x + 14, 32, 38, 38);
             Label(amount, x + w / 2 + 14, 32, 16, White, 0, w - 41);
         }
@@ -238,14 +225,7 @@ namespace DeepRelic
         {
             int action = dir < 0 ? Previous : Next;
             float y = 552 + 4 * PressDepth(action);
-            for (int i = 0; i < 2; i++)
-            {
-                int c = i == 0 ? Outline : enabled ? Sun : 0x8393ab;
-                float w = i == 0 ? 15 : 9;
-                Line(x - dir * 7, y - 14, x + dir * 7, y, w, c);
-                Line(x - dir * 7, y + 14, x + dir * 7, y, w, c);
-                Tile(34, x + dir * 7, y, w, w, c);
-            }
+            Tile(Chevron, x, y, dir * 41, 41, White, enabled ? 1 : 0.27f);
             if (enabled) Zone(action, x - 32, 520, 64, 64);
         }
 
@@ -280,7 +260,7 @@ namespace DeepRelic
                 Tile(34, x, y + 1, s - 7, s - 7, active ? 0xffaf20 : 0x203555);
                 if (i == 4)
                 {
-                    Tile(9, x, y - 6, s + 2, s + 2, open ? 0xffffff : 0xabbbd7);
+                    Tile(bossIcons[Mathf.FloorToInt((n - 1) / 5f) % 12], x, y - 6, s + 2, s + 2, White, open ? 1 : 0.75f);
                     Pop("" + n, x, y + 15, 15, White, 44);
                 }
                 else Pop("" + n, x, y - 1, active ? 23 : 17, open ? White : Mist, s - 6);
@@ -324,10 +304,10 @@ namespace DeepRelic
             uiAlpha = 1;
             uiSlide = -0.45f * menuPad;
             PowerStrip(181);
-            Shortcut(OpenForge, 15, "宝箱", 47, 182, save.keys > 0);
+            Shortcut(OpenShop, ChestArt, "ガシャ", 47, 182, save.keys > 0);
             Shortcut(Catalog, 10, "図鑑", 47, 276, false);
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
-            Shortcut(BrowseHints, 30, "ヒント", 385, 276, false);
+            Shortcut(BrowseHints, BookArt, "ヒント", 385, 276, false);
             uiSlide = 0;
             for (int j = 0; j < 12; j++)
             {
@@ -355,8 +335,7 @@ namespace DeepRelic
             if (merge || CanEnhance(item, Primary)) UpgradeMarker(354, y, merge);
             else
             {
-                Line(348, y - 7, 355, y, 3, White);
-                Line(348, y + 7, 355, y, 3, White);
+                Tile(Chevron, 351, y, 19, 19);
             }
             Zone(ViewWeapon, 52, 463, 328, 50);
             uiSlide = RouteOffset();
@@ -392,10 +371,9 @@ namespace DeepRelic
                 }
                 float size = (active ? 54 + 12 * enter : 51) - 4 * push;
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
-                if (i == 4) ShopSign(x, y, size);
-                else Tile(badges[i], x, y, size, size);
+                Tile(badges[i], x, y, size, size);
                 Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
-                if (!active) Zone(action, x - 43, 728, 86, 92 + menuPad);
+                if (!active || (i == 1 && page == RingPage)) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
         }
@@ -462,12 +440,12 @@ namespace DeepRelic
                 Button(i == 0 ? ChangeMusic : i == 1 ? ChangeSound : ChangeShake, on ? "ON" : "OFF", 264, y + 5, 121, 55, on ? 1 : 2);
             }
             MenuRow(OpenProfile, save.portrait, "プロフィール設定", 317);
-            MenuRow(OpenRecord, 30, "探索記録", 401);
+            MenuRow(OpenRecord, BookArt, "探索記録", 401);
             Panel(29, 493, 374, 196);
             Label("遊び方", 216, 519, 18, Gold);
             Ornament(519, 51);
             Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
-            Label("討伐と採掘で XP 獲得。鉱脈を壊して次の階へ。", 216, 580, 15, White);
+            Label("結晶を拾って XP 獲得。鉱脈を壊して次の階へ。", 216, 580, 15, White);
             Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
             Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
             Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);

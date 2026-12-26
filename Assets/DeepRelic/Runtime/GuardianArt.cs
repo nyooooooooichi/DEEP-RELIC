@@ -93,8 +93,7 @@ namespace DeepRelic
                 {
                     float d = (0.22f + 0.19f * (i + 1 - e.wind)) * length;
                     float x = e.x + d * Mathf.Cos(a), y = e.y + d * Mathf.Sin(a);
-                    for (int k2 = -1; k2 <= 1; k2 += 2)
-                        Line(x, y, x - 17 * Mathf.Cos(a + k2 * 0.76f), y - 17 * Mathf.Sin(a + k2 * 0.76f), 4, 0xffc084);
+                    Tile(Chevron, x, y, 24, 24, White, 1, a);
                 }
             }
         }

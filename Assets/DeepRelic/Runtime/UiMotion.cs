@@ -171,7 +171,7 @@ namespace DeepRelic
             }
         }
 
-        // These are visual pickups. The existing kill/mining logic owns the actual award.
+        // Currency and ore trails are decorative. Crystals are handled by Collect.
         private void LootTrail(float x, float y, bool experience)
         {
             Fx(4, ScreenX(x), ScreenY(y), 0, 0, 18, Gold, 0.55f);

@@ -14,19 +14,28 @@ namespace DeepRelic
         // SkillIcons.png is a strip beneath the sprite sheet and the extra glyphs.
         public const int SkillTop = 2192, SkillCell = 160, SkillCount = 12;
         private const int FirstSkillTile = 60;
+        // Treasury.png occupies the last 270 pixels of the 4094px combined atlas.
+        public const int TrayTop = 3824, TrayCell = 90, OreLeft = 1536, OreCell = 112;
+        private const int OreArt = 156;
+        private const int RingArt = 108, GemArt = 120, MagnetArt = 123,
+            Chevron = 124, NavArrow = 125, UpgradeArt = 126, MergeArt = 127,
+            DirectionArt = 128, CloseArt = 129, CheckArt = 130, LockArt = 131,
+            KeyArt = 132, ChestArt = 133, OpenArt = 134, AnvilArt = 135,
+            PackArt = 136, CushionArt = 137, OreBag = 138, TomeArt = 139,
+            SupportArt = 140, ShopArt = 146, PotionArt = 147, BladeArt = 148,
+            TwinArt = 152, GoldGem = 153, EnergyArt = 154, BookArt = 155;
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
         private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
         private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
         private int[] icons = new int[] { 12, 13, 14, 16, 17, 18, 19, 20 };
-        private int[] badges = new int[] { 17, 21, 0, 9, 15 };
+        private int[] badges = new int[] { 17, AnvilArt, 0, 9, ShopArt };
         private string[] bottom = new string[] { "装備", "鍛冶", "ホーム", "挑戦", "ショップ" };
         private string[] bgNames = new string[] { "", "蒼晶洞窟", "守護者の宝窟", "静寂の鉱床" };
         private string[] stats = new string[] { "最深到達階", "討伐数", "最大連続撃破", "採掘数", "所持ゴールド", "強化本" };
         private string[] style = new string[] { "近距離・範囲斬り", "遠距離・貫通矢", "中距離・5発散弾" };
-        private string[] submode = new string[] { "", "敵のいない鉱床で7か所を採掘。制限5分", "6体の守護者と連続で戦う", "倒れずに武器を試せる。報酬なし", "敵の強さが1.6倍。装備の報酬も倍" };
+        private string[] submode = new string[] { "", "敵のいない鉱床で7か所を採掘。制限5分", "6体の守護者と連続で戦う", "倒れずに武器を試せる。報酬なし", "敵の強さが1.6倍。カギの報酬も倍" };
         private string[] bonusTitle = new string[] { "全回復", "ゴールド +50", "強化本 +2" };
-        private string[] rings = new string[] { "蒼晶の指輪", "幻影の指輪", "深淵の指輪" };
         public IRelicInk ink;
         public float offsetX = 0, offsetY = 0;
         public int hitCount = 0, layoutPage = -1;
@@ -48,6 +57,17 @@ namespace DeepRelic
                 UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id <= 39)
                 UiQuad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= OreArt)
+            {
+                int slot = id - OreArt;
+                UiQuad(OreLeft + slot % 4 * OreCell + 1, ArtTop + Mathf.FloorToInt(slot / 4f) * OreCell + 1, OreCell - 2, OreCell - 2, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            }
+            else if (id >= RingArt)
+            {
+                int cell = id - RingArt;
+                UiQuad(cell % 16 * TrayCell + 1, TrayTop + Mathf.FloorToInt(cell / 16f) * TrayCell + 1,
+                    TrayCell - 2, TrayCell - 2, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            }
             else if (id >= 72)
             {
                 int sprite = id - 72;
@@ -193,11 +213,8 @@ namespace DeepRelic
 
         private void Arrow(int action, float x, float y, int dir, bool enabled)
         {
-            int color = enabled ? Gold : Rim;
-            float size = page == Home ? 52 : 38;
-            Tile(34, x, y, size, size, Navy, enabled ? 0.94f : 0.64f);
-            Line(x - dir * 3, y - 7, x + dir * 4, y, 2.6f, color);
-            Line(x - dir * 3, y + 7, x + dir * 4, y, 2.6f, color);
+            float size = (page == Home ? 52 : 41) - 3 * PressDepth(action);
+            Tile(NavArrow, x, y, dir * size, size, White, enabled ? 1 : 0.32f);
             if (enabled && page == Home) Zone(action, x - 34, y - 34, 68, 68);
             else if (enabled) Zone(action, x - 23, y - 23, 46, 46);
         }

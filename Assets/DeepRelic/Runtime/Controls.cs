@@ -229,7 +229,10 @@ namespace DeepRelic
             if (ride > 0 && page != Pause && page != Retreat) { SkipRide(); return; }
             if (launching || (page == Result && returningHome)) return;
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
-            if (page == Workshop && smithItem >= 0) { SmithAction(CloseFind); return; }
+            if (page == Shop && drawCount > 0) { ShopDraw(CloseFind); return; }
+            if (page == Shop && confirmFive) { confirmFive = false; return; }
+            if (page == RingPage && replacingRing) { replacingRing = false; hitCount = 0; return; }
+            if (page == RingPage) { OpenSmithy(); return; }
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
             if (page == Collection && catalogFromWorkshop) { page = Workshop; return; }
@@ -257,12 +260,10 @@ namespace DeepRelic
         private void Act(int action)
         {
             if (action == ToggleStats) { statsOpen = !statsOpen; return; }
-            if (page == Workshop && (smithItem >= 0 || action == OpenChest ||
-                (action >= Craft && action < Craft + 3) || (action >= SmithSlot && action < SmithSlot + 8)))
-            {
-                SmithAction(action);
-                return;
-            }
+            if (page == Shop && ShopDraw(action)) return;
+            if (page == Workshop && action == Craft) { Forge(0); smithAge = 0; return; }
+            if (page == Workshop && action == ChooseRings) { OpenRings(); return; }
+            if (page == RingPage && RingAction(action)) return;
             if (page == Home && action == ViewWeapon) { InspectBase(save.weapon); return; }
             if (action == OpenIdle) { page = Offline; idleView = 0; idleAge = 0; return; }
             if (page == Offline && action != GoHome) { IdleAction(action); return; }

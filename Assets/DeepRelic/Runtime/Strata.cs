@@ -177,7 +177,7 @@ namespace DeepRelic
             }
             int i = drilling;
             float x = seamX[i], y = seamY[i];
-            pulseTime -= dt * (1 + Mathf.Min(0.38f, (Attack() - 100) * 0.002f) + (chargeTime > 0 ? 0.65f : 0));
+            pulseTime -= dt * (1 + (Wearing(2) ? 0.12f : 0) + Mathf.Min(0.38f, (Attack() - 100) * 0.002f) + (chargeTime > 0 ? 0.65f : 0));
             if (pulseTime > 0) return;
             pulseTime = 0.57f;
             float cut = 1f / SeamHits(i);
@@ -207,6 +207,7 @@ namespace DeepRelic
 
         private void FallStep(float dt)
         {
+            if (fall < 0.48f) Collect(dt, true);
             fall += dt;
             boardTime += dt;
             if (fall < FallDuration) return;

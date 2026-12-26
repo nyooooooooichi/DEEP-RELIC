@@ -149,10 +149,7 @@ namespace DeepRelic
             else if (focus == i)
             {
                 float top = y - 89 + pulse * 8;
-                Line(x - 12, top, x, top + 9, 6, Navy);
-                Line(x, top + 9, x + 12, top, 6, Navy);
-                Line(x - 12, top, x, top + 9, 3, Sun);
-                Line(x, top + 9, x + 12, top, 3, Sun);
+                Tile(Chevron, x, top + 3, 21, 21, White, 1, 1.5708f);
             }
         }
 
@@ -192,12 +189,7 @@ namespace DeepRelic
             float a = Mathf.Atan2(dy, dx), r = 106 + 5 * Mathf.Sin(boardTime * 5);
             float x = 216 + r * dx / d, y = 440 + r * dy / d;
             Tile(35, x, y, 58, 58, 0xffaa20, 0.72f);
-            for (int k = -1; k <= 1; k += 2)
-            {
-                float ex = x - 16 * Mathf.Cos(a + k * 0.62f), ey = y - 16 * Mathf.Sin(a + k * 0.62f);
-                Line(x, y, ex, ey, 10, Navy);
-                Line(x, y, ex, ey, 5, Sun);
-            }
+            Tile(DirectionArt, x, y, 33, 33, White, 1, a + 1.5708f);
         }
     }
 }

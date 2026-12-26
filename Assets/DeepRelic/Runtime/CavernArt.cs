@@ -130,7 +130,7 @@ namespace DeepRelic
             y += (89 - y) * q - 121 * q * (1 - q) - 55 * (1 - q) * EaseOut(t * 5);
             float a = 1 - Smooth((t - 0.74f) / 0.18f);
             Tile(35, x, y, 131, 131, tint, a);
-            Tile(specimens[kind], x, y, 62 - 42 * q, 62 - 42 * q, mineralColors[kind], a, (1 - q) * 0.3f);
+            Tile(OreArt + kind, x, y, 62 - 42 * q, 62 - 42 * q, White, a, (1 - q) * 0.3f);
         }
 
         private void DrawHarvest()

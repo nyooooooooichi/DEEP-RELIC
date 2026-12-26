@@ -67,6 +67,7 @@ namespace DeepRelic
 
         private void PassageStep(float dt)
         {
+            if (gateAge < DoorClosed) Collect(dt, true);
             float previous = gateAge;
             gateAge += dt;
             if (previous < DoorClosed && gateAge >= DoorClosed)

@@ -101,18 +101,24 @@ namespace DeepRelic
             Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
             Texture2D art = Resources.Load<Texture2D>("DeepRelic/CombatArt");
             Texture2D guardians = Resources.Load<Texture2D>("DeepRelic/Guardians");
-            if (!guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
+            Texture2D treasury = Resources.Load<Texture2D>("DeepRelic/Treasury");
+            Texture2D ores = Resources.Load<Texture2D>("DeepRelic/Ores");
+            if (!ores || !ores.isReadable || ores.width != Expedition.OreCell * 4 || ores.height != Expedition.OreCell * 5 ||
+                !treasury || !treasury.isReadable || treasury.width != 2048 || treasury.height != Expedition.TrayCell * 3 ||
+                !guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
                 guardians.height != Expedition.GuardianCell * 4 || !art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
                 !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
                 skills.height != Expedition.SkillCell)
             {
-                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt and Guardians textures.");
+                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt, Guardians, Ores and Treasury textures.");
                 sheetMissing = true;
                 backdrop.enabled = false;
                 yield break;
             }
             sheetMissing = false;
-            surface.Attach(model, sheet, skills, art, guardians);
+            surface.Attach(model, sheet, skills, art, guardians, treasury, ores);
+            Resources.UnloadAsset(ores);
+            Resources.UnloadAsset(treasury);
             Resources.UnloadAsset(guardians);
             Resources.UnloadAsset(art);
             Resources.UnloadAsset(skills);

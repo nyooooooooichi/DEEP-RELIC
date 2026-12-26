@@ -6,9 +6,9 @@ namespace DeepRelic
     {
         private int CardIcon(int id)
         {
-            if (id >= 24) return id == 24 ? 31 : id == 25 ? 22 : 30;
+            if (id >= 24) return id == 24 ? PotionArt : id == 25 ? 22 : TomeArt;
             if (id >= 12) return FirstSkillTile + id - 12;
-            return id < 6 ? 24 + id : 16 + id - 6;
+            return id < 6 ? 24 + id : SupportArt + id - 6;
         }
 
         private string Seconds(float value)
@@ -29,7 +29,7 @@ namespace DeepRelic
             int step = id == 9 ? 15 : id == 8 ? 8 : id == 11 ? 1 : id == 10 ? 10 : 18;
             string stat = id == 6 ? "攻撃力" : id == 7 ? "攻撃速度" : id == 8 ? "会心率" :
                 id == 9 ? "最大HP" : id == 10 ? "移動速度" : "毎秒回復";
-            int baseValue = id == 8 ? 5 : 0;
+            int baseValue = id == 8 ? BaseCrit() : id == 10 && Wearing(5) ? 7 : 0;
             string sign = id == 8 ? "" : "+";
             return stat + "  " + (next == 1 ? "" : sign) + (baseValue + (next - 1) * step) + "% → " + sign + (baseValue + next * step) + "%";
         }
@@ -68,7 +68,7 @@ namespace DeepRelic
             }
             Label(extra ? bonusTitle[id - 24] : skill[id], 142, y + 26, 21, Outline, -1, 158);
             Rounded(309, y + 12, 90, 27, 8, edge);
-            Label(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? "新規" : "Lv." + rank, 354, y + 25, 15, White, 0, 84);
+            Label(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? (attack ? "攻撃" : "補助") : "Lv." + rank, 354, y + 25, 15, White, 0, 84);
             if (extra) Label("探索ボーナス", 142, y + 76, 16, 0x694422, -1);
             else
             {
@@ -77,7 +77,7 @@ namespace DeepRelic
                 int partner = Partner(id);
                 int owned = abilities[partner];
                 bool ready = attack ? rank == 4 && owned > 0 : owned == 4 && rank == 1;
-                string hint = (attack ? "進化条件  " : "対応技  ") + skill[partner];
+                string hint = (attack ? "進化条件  " : "進化例  ") + skill[partner];
                 string state = owned > 0 ? "Lv." + owned : "未獲得";
                 if (ready) state = "進化へ";
                 int comboWith = Link(id);
@@ -117,34 +117,33 @@ namespace DeepRelic
                 Tile(37, 216 + r * Mathf.Cos(a), cy + r * Mathf.Sin(a), 24, 24, Gold, 1 - burst, a);
             }
             StarBurst(216, cy, uiAge, Gold);
-            Pop(level == 6 ? "武器覚醒！" : "LEVEL UP", 216, cy, 25 + 15 * t + 13 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
+            Pop("LEVEL UP", 216, cy, 25 + 15 * t + 13 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
             Ornament(127, 142);
-            Label(level == 6 ? awaken[WeaponId()] : "Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
+            Label("Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
             for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
-            Label(lesson ? "好きなカードをタップしよう" : "技 Lv.4  +  対応能力  →  進化", 216, 690, 16, Gold);
+            Label(lesson ? "好きなカードをタップしよう" : "探索スキルを1つ選択", 216, 684, 17, Gold);
             SkillStrip(737, false);
         }
 
-        // Show each owned ability once, including those shared by multiple skills.
+        // Separate rows avoid implying that a support is paired with the slot above.
         private void SkillStrip(float y, bool detailed)
         {
-            for (int i = 0; i < 6; i++)
+            for (int row = 0; row < 2; row++)
             {
-                int id = SlotSkill(i);
-                int support = 6 + i;
-                int levelA = id < 0 ? 0 : abilities[id], levelB = abilities[support];
-                float x = 71 + i * 58;
-                int tint = levelA == 5 ? Coral : levelA >= 4 && abilities[Partner(id)] > 0 ? Sun : levelA > 0 ? 0x5abeff : Rim;
-                Rounded(x - 25, y - 22, 50, detailed ? 117 : 77, 9, tint);
-                Rounded(x - 23, y - 20, 46, detailed ? 113 : 73, 8, Navy);
-                if (id >= 0) Tile(CardIcon(id), x, y, 36, 36, White);
-                else Medal(x, y, 10, Rim);
-                Tile(CardIcon(support), x, y + (detailed ? 57 : 37), 31, 31, White, levelB > 0 ? 1 : 0.25f);
-                if (detailed)
+                float cy = y + row * (detailed ? 60 : 45) - (detailed ? 0 : 11);
+                Label(row == 0 ? "攻撃" : "補助", 51, cy, 14, row == 0 ? 0x78caff : Aqua);
+                for (int i = 0; i < 6; i++)
                 {
-                    Label(levelA == 0 ? "-" : "Lv." + levelA, x, y + 27, 13, levelA == 5 ? Coral : White);
-                    Label(levelB == 0 ? "-" : "Lv." + levelB, x, y + 83, 13, levelB > 0 ? Aqua : Mist);
+                    int id = row == 0 ? SlotSkill(i) : 6 + i;
+                    int rank = id < 0 ? 0 : abilities[id];
+                    float x = 98 + i * 57;
+                    int tint = rank == 0 ? Rim : rank == 5 ? Coral : row == 0 ? 0x5abeff : Aqua;
+                    Rounded(x - 23, cy - 20, 46, 40, 8, tint);
+                    Rounded(x - 21, cy - 18, 42, 36, 6, Navy);
+                    if (rank > 0) Tile(CardIcon(id), x, cy, 34, 34);
+                    else Medal(x, cy, 8, Rim);
+                    if (detailed && rank > 0) Label("Lv." + rank, x, cy + 28, 13, tint);
                 }
             }
         }
@@ -180,18 +179,14 @@ namespace DeepRelic
                 StarBurst(216, 177, uiAge - 0.08f, Gold);
                 RewardRays(216, 179, uiAge - 0.45f);
             }
-            float reveal = rewardSlot >= 0 ? EaseOut((uiAge - 0.62f) / 0.63f) : 0;
-            Tile(success ? 15 : 1, 216, 179, chest, chest, White, 1 - reveal, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
+            float reveal = runKeys > 0 ? EaseOut((uiAge - 0.62f) / 0.63f) : 0;
+            Tile(success ? ChestArt : 1, 216, 179, chest, chest, White, 1 - reveal, 0.14f * Mathf.Sin(2 * Mathf.PI * pop));
             if (reveal > 0)
             {
                 float size = 68 + 63 * reveal + 32 * Mathf.Sin(reveal * Mathf.PI);
-                ItemArt(rewardSlot, 216, 176 + 22 * (1 - reveal), size, reveal, -0.35f * (1 - reveal));
-                StarBurst(216, 177, uiAge - 0.63f, Sun);
-            }
-            if (rewardSlot >= 0 && reveal > 0)
-            {
-                Tile(15, 276, 209, 64, 64, White, reveal);
-                Tile(37, 297, 189, 33, 33, White, reveal, time);
+                Tile(OpenArt, 216, 212, 120, 120, White, reveal);
+                Tile(KeyArt, 216, 145 + 35 * (1 - reveal), size, size, White, reveal, -0.35f * (1 - reveal));
+                StarBurst(216, 164, uiAge - 0.63f, Sun);
             }
             bool graduation = trainingRun && cleared;
             Label(graduation ? "チュートリアル完了" : training ? "訓練終了" : mode == Mine ? "採掘完了" : success ? "探索成功" : "探索終了", 216, 66, graduation ? 26 : 30, Gold);
@@ -211,16 +206,16 @@ namespace DeepRelic
                 float x = 83 + i * 89;
                 float t = EaseOut((uiAge - 0.16f - 0.11f * i) / 0.57f);
                 float iconSize = 23 + 31 * t + 20 * Mathf.Sin(t * Mathf.PI);
-                Tile(i == 0 ? 22 : i == 1 ? 56 : i == 2 ? 59 : 30, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
+                Tile(i == 0 ? 22 : i == 1 ? OreArt + 1 : i == 2 ? OreBag : TomeArt, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
                 Label(i == 0 ? "ゴールド" : i == 1 ? "鉄鉱石" : i == 2 ? "他の鉱石" : "強化本", x, 440, 13, Mist);
                 int amount = i == 0 ? runGold : i == 1 ? runIron : i == 2 ? runOther : runBooks;
                 Label("+" + Mathf.RoundToInt(amount * t), x, 471, 17, Gold, 0, 83, t);
             }
             Line(51, 497, 381, 497, 1, Rim);
-            if (rewardSlot >= 0)
+            if (runKeys > 0 || runCores > 0)
             {
-                ItemArt(rewardSlot, 65, 535, 44);
-                Label(parts[rewardSlot] + (mode == Hard ? " ×2" : " ×1") + "    カギ +1" + (runCores > 0 ? "    専用素材 +1" : ""), 100, 534, 16, Aqua, -1, 287);
+                Tile(runKeys > 0 ? KeyArt : OreArt + 15, 65, 535, 44, 44);
+                Label((runKeys > 0 ? "装備ガシャのカギ  +" + runKeys : "") + (runCores > 0 ? "    専用素材 +" + runCores : ""), 100, 534, 16, Aqua, -1, 287);
             }
             else Label(training ? "訓練のため報酬なし" : "獲得した素材を持ち帰りました", 216, 535, 16, Aqua);
             if (returningHome) { Homecoming(); return; }

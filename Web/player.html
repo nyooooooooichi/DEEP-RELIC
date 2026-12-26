@@ -16,6 +16,8 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
+const ores=new Image();ores.src="FILEOres.png";
+const treasury=new Image();treasury.src="FILETreasury.png";
 const guardians=new Image();guardians.src="FILEGuardians.png";
 const combatArt=new Image();combatArt.src="FILECombatArt.png";
 const skillIcons=new Image();skillIcons.src="FILESkillIcons.png";
@@ -53,8 +55,16 @@ const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
  w=Math.abs(w);h=Math.abs(h);
  if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
+ if(sy>=game.TrayTop){
+  ctx.drawImage(treasury,sx,sy-game.TrayTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
  if(sy>=game.GuardianTop){
   ctx.drawImage(guardians,sx,sy-game.GuardianTop,sw,sh,-w*.5,-h*.5,w,h);
+  return;
+ }
+ if(sy>=game.ArtTop && sx>=game.OreLeft){
+  ctx.drawImage(ores,sx-game.OreLeft,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
   return;
  }
  if(sy>=game.ArtTop){
@@ -288,7 +298,9 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),rail.decode().catch(()=>{})]);
+  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),treasury.decode(),ores.decode(),rail.decode().catch(()=>{})]);
+  if(ores.naturalWidth!==game.OreCell*4 || ores.naturalHeight!==game.OreCell*5) throw Error("Ore atlas");
+  if(treasury.naturalWidth!==2048 || treasury.naturalHeight!==game.TrayCell*3) throw Error("Treasury atlas");
   if(guardians.naturalWidth!==game.GuardianCell*9 || guardians.naturalHeight!==game.GuardianCell*4) throw Error("Guardian atlas");
   if(combatArt.naturalWidth!==game.ArtCell*8 || combatArt.naturalHeight!==game.ArtCell*3)
    throw Error('Invalid combat effects sheet');

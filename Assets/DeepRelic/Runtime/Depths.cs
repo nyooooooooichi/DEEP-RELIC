@@ -35,15 +35,18 @@ namespace DeepRelic
         private float[] propX = new float[120], propY = new float[120];
         private int[] props = new int[120];
         private float[] dropX = new float[512], dropY = new float[512];
-        private int[] drops = new int[512];
+        private int[] drops = new int[512], dropValue = new int[512], dropCount = new int[512];
+        private float[] dropAge = new float[512];
+        private int recovered = 0;
         private bool[] attracted = new bool[512];
         private int dropIndex = 0;
         public int[] oreBuff = new int[5];
         public float magnet = 0, levelRest = 0, endSlow = 0;
         private int[] oreTints = new int[] { 0xff8142, 0x75eaff, 0xffdd44, 0xff699f, 0xae80ff };
         private string[] oreSpells = new string[] { "炎上", "凍結", "落雷", "吸血", "引き寄せ" };
-        private int[] gemTint = new int[] { 0x52ffa4, 0x5dbdff, 0xd786ff, 0xffd643 };
+        private int[] gemTint = new int[] { 0x5dbdff, 0x52ffa4, 0xd786ff, 0xffd643 };
         private int[] gemXP = new int[] { 1, 5, 20, 50 };
+        private int[] strataXP = new int[] { 1, 4, 12, 35 };
         private bool captainSent = false;
         private float nextHorde = 0;
         private int completed = 0;
@@ -123,44 +126,58 @@ namespace DeepRelic
                     runGold += prop == 4 ? 45 : 8;
                     Sound(prop == 4 ? 22 : 24);
                     if (prop == 4) { runBooks++; Drop(x + 9, y, 5); Tell("隠し宝箱   強化本 +1"); }
-                    Drop(x, y, prop == 4 ? 3 : 2);
+                    if (!StrataMode()) Drop(x, y, prop == 4 ? 3 : 2);
                 }
             }
         }
 
-        // Type 5 speeds up mining in strata mode and attracts gems in training. A full pool banks the oldest gem with no lost XP.
+        // Merge two loose crystals under pool pressure. Only contact pays XP.
+        private int DropSlot()
+        {
+            int first = -1, second = -1;
+            for (int i = 0; i < drops.Length; i++)
+            {
+                int at = dropIndex;
+                dropIndex = (dropIndex + 1) % drops.Length;
+                if (drops[at] == 0) return at;
+                if (drops[at] == 5) continue;
+                if (first < 0) first = at;
+                else if (second < 0) second = at;
+            }
+            if (second < 0) return drops[dropIndex] == 5 ? dropIndex : (dropIndex + 1) % drops.Length;
+            dropValue[second] += dropValue[first];
+            dropCount[second] += dropCount[first];
+            drops[second] = Mathf.Max(drops[first], drops[second]);
+            return first;
+        }
+
         private void Drop(float x, float y, int type)
         {
-            if (StrataMode() && type != 5) return;
-            int at = dropIndex;
-            dropIndex = (dropIndex + 1) % drops.Length;
-            if (drops[at] > 0 && drops[at] <= 4) xp += gemXP[drops[at] - 1];
+            int at = DropSlot();
             dropX[at] = x; dropY[at] = y; drops[at] = type;
+            dropValue[at] = type == 5 ? 0 : StrataMode() ? strataXP[type - 1] : gemXP[type - 1];
+            dropCount[at] = type == 5 ? 0 : 1;
+            dropAge[at] = 0;
             attracted[at] = false;
         }
 
-        private void CollectAll()
-        {
-            for (int i = 0; i < drops.Length; i++)
-            {
-                if (drops[i] > 0 && drops[i] <= 4) xp += gemXP[drops[i] - 1];
-                drops[i] = 0;
-            }
-        }
-
-        private void Collect(float dt)
+        private void Collect(float dt, bool sweep = false)
         {
             magnet -= dt;
+            float reach = Wearing(3) ? 136 : 96;
             for (int i = 0; i < drops.Length; i++)
             {
                 int type = drops[i];
                 if (type == 0) continue;
+                dropAge[i] += dt;
+                if (dropAge[i] < (sweep ? 0.09f : 0.26f)) continue;
                 float x = dropX[i], y = dropY[i], d = Dist(x, y, px, py);
-                if (magnet > 0 || d <= 117) attracted[i] = true;
+                if (type == 5 && sweep) continue;
+                if ((type != 5 && (sweep || magnet > 0)) || d <= reach) attracted[i] = true;
                 if (!attracted[i]) continue;
-                if (d > 21)
+                if (d > 19)
                 {
-                    float step = Mathf.Min(1, dt * (490 + d * 3) / d);
+                    float step = Mathf.Min(1, dt * (sweep ? 1100 + d * 16 : 460 + d * 3) / d);
                     dropX[i] += (px - x) * step;
                     dropY[i] += (py - y) * step;
                     continue;
@@ -168,19 +185,16 @@ namespace DeepRelic
                 drops[i] = 0;
                 if (type == 5)
                 {
-                    if (StrataMode())
-                    {
-                        chargeTime = 6;
-                        Fx(0, px, py - 38, 0, -31, 16, Gold, 0.9f, "採掘速度 UP");
-                    }
-                    else magnet = 3;
+                    if (StrataMode()) chargeTime = Mathf.Max(6, chargeTime);
+                    magnet = 3;
                     Sound(38);
                     continue;
                 }
-                xp += gemXP[type - 1];
+                xp += dropValue[i];
+                recovered += dropCount[i];
                 Sound(type >= 3 ? 23 : 37);
-                if (type >= 3) Fx(0, px, py - 35, 0, -46, 17, gemTint[type - 1], 0.73f, "+" + gemXP[type - 1] + " XP");
-                if (type > 1) Fx(5, ScreenX(px), ScreenY(py), 0, 0, 9, gemTint[type - 1], 0.43f);
+                if (type >= 3) Fx(0, px, py - 35, 0, -46, 17, gemTint[type - 1], 0.73f, "+" + dropValue[i] + " XP");
+                if (type > 1 || recovered % 4 == 1) Fx(5, ScreenX(px), ScreenY(py), 0, 0, 9, gemTint[type - 1], 0.43f);
             }
         }
 
@@ -188,7 +202,6 @@ namespace DeepRelic
         {
             if (floor % 5 == 0)
             {
-                CollectAll();
                 ClearField();
                 portal = 0;
                 Spawn(true);
@@ -196,8 +209,7 @@ namespace DeepRelic
             }
             if (trainingRun) { Finish(true); return; }
             // Settle this floor once, but keep the player's controls, run stats and loadout.
-            save.keys++;
-            int found = GrantDrop(mode == Hard ? 2 : 1);
+            int gained = AwardKeys();
             runGold += 100 + 10 * floor;
             runBooks += mode == Hard ? 4 : 2;
             completed++;
@@ -211,7 +223,7 @@ namespace DeepRelic
             ResetStage();
             portal = 0;
             magnet = StrataMode() ? 0 : 2;
-            Tell("地下 " + floor + " 階   " + parts[found] + "   カギ +1   HP +25%");
+            Tell("地下 " + floor + " 階" + (gained > 0 ? "   カギ +" + gained : "") + "   HP +25%");
         }
 
         private void Horde()

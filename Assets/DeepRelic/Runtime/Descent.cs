@@ -130,7 +130,7 @@ namespace DeepRelic
             face = px < veinsX[found] ? 1 : -1;
             int kind = rock[found];
             float previousProgress = progress;
-            progress += dt * (kind >= 15 ? 0.5f : 0.84f);
+            progress += dt * (Wearing(2) ? 1.12f : 1) * (kind >= 15 ? 0.5f : 0.84f);
             if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1)
             {
                 Sound(24);
@@ -251,7 +251,7 @@ namespace DeepRelic
             time += dt;
             MotionStep(dt);
             if (page == Offline) IdleStep(dt);
-            if (page == Workshop) { smithAge += dt; recipeAge += dt; }
+            if (page == Workshop || page == RingPage || page == Shop) smithAge += dt;
             if (page == Gear) gearAge += dt;
             pressTime -= dt;
             if (pressTime <= 0 && menuAction < 0) contact = -1;
@@ -282,6 +282,7 @@ namespace DeepRelic
             if (hitStop > 0) { hitStop -= dt; return; }
             if (endSlow > 0)
             {
+                Collect(dt, true);
                 endSlow -= dt;
                 boardTime += dt * 0.24f;
                 for (int i = 0; i < effects.Length; i++)
@@ -319,7 +320,7 @@ namespace DeepRelic
                 f.y += f.dy * dt;
             }
             float distance = Dist(0, 0, axisX, axisY);
-            float speed = (171 + abilities[10] * 17) * (mining < 0 ? 1 : 0.54f);
+            float speed = (171 + abilities[10] * 17 + (Wearing(5) ? 12 : 0)) * (mining < 0 ? 1 : 0.54f);
             moving = distance > 0.09f;
             float beforeX = px, beforeY = py;
             float vx = moving ? axisX * speed / Mathf.Max(1, distance) : 0;
@@ -356,7 +357,7 @@ namespace DeepRelic
                 if (e.hp > 0) StepEnemy(e, i, dt);
             }
             if (hp <= 0) { Finish(cave == 2); return; }
-            Collect(dt);
+            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required));
             if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0 &&
                 (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut)))) Offer();
         }

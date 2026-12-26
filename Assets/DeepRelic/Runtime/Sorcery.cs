@@ -64,7 +64,7 @@ namespace DeepRelic
                 Enemy e = enemies[nearest];
                 if (sourceId != 25) Fx(12, x, y, e.x < x ? -1 : 1, 0, 61, 0x8bbcff, 0.46f);
                 float a = Mathf.Atan2(e.y - y, e.x - x);
-                if (abilities[19] > 0 || WeaponId() == 6) Ray(x, y, a, 532, 12, power, Aqua);
+                if (abilities[19] > 0) Ray(x, y, a, 532, 12, power, Aqua);
                 else Fire(x, y, a, 560, power, 1, false, 3, true);
             }
         }

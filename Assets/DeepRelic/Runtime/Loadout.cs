@@ -4,7 +4,6 @@ namespace DeepRelic
 {
     public sealed partial class Expedition
     {
-        private const int ArmorCost = 6;
         // Smooth the late rarity curve. The material requirements are unchanged.
         private int[] rankBonus = new int[] { 0, 3, 9, 21, 38, 60, 88, 124 };
 
@@ -23,19 +22,14 @@ namespace DeepRelic
             return item < 3 ? item : item - 5;
         }
 
-        // Equipment is rolled only on floor clear or when a key is spent.
-        // The first drop of a new type fills its primary slot. Further copies stack.
-        private int GrantDrop(int count)
+        // Floor rewards never roll gear. Repeat clears pay keys only for guardians.
+        private int AwardKeys()
         {
-            int item = Roll(12);
-            if (!save.Owns(item))
-            {
-                save.discovered |= 1 << (item - 8);
-                count--;
-            }
-            save.copies[item] += count;
-            changed = true;
-            return item;
+            if (mode != Rush && floor < save.depth && floor % 5 != 0) return 0;
+            int count = Mathf.Min(mode == Hard ? 2 : 1, 2147483647 - save.keys);
+            save.keys += count;
+            runKeys += count;
+            return count;
         }
 
         private void ItemArt(int item, float x, float y, float size, float opacity = 1, float angle = 0)
