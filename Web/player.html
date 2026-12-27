@@ -49,7 +49,11 @@ function save(){
  game.changed=false;
 }
 function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
-const ink={Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
+const ink={ClipY(top,bottom){
+ if(bottom<=top){ctx.restore();return}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);
+ ctx.beginPath();ctx.rect(0,(top+game.menuPad)*scale,canvas.width,(bottom-top)*scale);ctx.clip();
+},Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
  if(!w||!h||a<=0)return;
  let co=Math.cos(angle)*scale,si=Math.sin(angle)*scale;
  ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
@@ -129,7 +133,7 @@ function paint(){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#09182c';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
- if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset,canvas.width,canvas.width)}
+ if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset-game.GearLift()*scale,canvas.width,canvas.width)}
  else if(bg.complete && bg.naturalWidth){
   if(game.Shattering()){
    ctx.fillStyle='#030919';ctx.fillRect(0,inset,canvas.width,h);
@@ -261,6 +265,13 @@ function pointer(e){
  else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
+canvas.addEventListener('wheel',e=>{
+ if(!initialized || game.page!==game.Gear || !e.deltaY || e.ctrlKey)return;
+ const r=canvas.getBoundingClientRect(),unit=(820+2*game.menuPad)/r.height;
+ const delta=e.deltaY*(e.deltaMode===1?28:e.deltaMode===2?game.rackBottom-game.rackTop:unit);
+ game.ScrollRack((e.clientX-r.left)*432/r.width,(e.clientY-r.top)*unit-game.menuPad,delta);
+ e.preventDefault();
+},{passive:false});
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('resize',layout);

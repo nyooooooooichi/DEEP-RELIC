@@ -60,9 +60,28 @@ namespace DeepRelic
             mesh = null;
         }
 
+        private float clipTop, clipBottom;
+
+        public void ClipY(float top, float bottom)
+        {
+            clipTop = top;
+            clipBottom = bottom;
+        }
+
         public void Quad(float sx, float sy, float sw, float sh, float cx, float cy,
             float w, float h, float angle, int rgb, float opacity)
         {
+            if (clipBottom > clipTop)
+            {
+                // Inventory tiles are axis-aligned. Trim both the geometry and its atlas coordinates.
+                float y = cy - h * 0.5f;
+                float first = Mathf.Max(y, clipTop), last = Mathf.Min(y + h, clipBottom);
+                if (last <= first) return;
+                sy += (first - y) * sh / h;
+                sh *= (last - first) / h;
+                h = last - first;
+                cy = (first + last) * 0.5f;
+            }
             int start = mesh.currentVertCount;
             Color32 c = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb,
                 (byte)(Mathf.Clamp01(opacity) * 255 + 0.5f));

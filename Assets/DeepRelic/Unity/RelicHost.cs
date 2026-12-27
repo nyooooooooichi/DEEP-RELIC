@@ -210,6 +210,8 @@ namespace DeepRelic
             else if (Input.GetMouseButton(0) || Input.GetMouseButtonUp(0))
                 Pointer(-2, Input.mousePosition, Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0));
 #if UNITY_EDITOR
+            if (model.page == Expedition.Gear && Input.mouseScrollDelta.y != 0)
+                model.ScrollRack((Input.mousePosition.x - topLeft.x) / scale, (topLeft.y - Input.mousePosition.y) / scale, -Input.mouseScrollDelta.y * 56);
             if (model.page != Expedition.Field) return;
             if (!model.stick)
             {
@@ -231,8 +233,9 @@ namespace DeepRelic
             float pad = model.menuPad;
             bool expand = !dressing && pad > 0;
             float crop = expand ? 432 * pad / 820 : 0;
-            backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad);
-            backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0));
+            float lift = dressing ? model.GearLift() : 0;
+            backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad + lift);
+            backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0) + lift);
             if (model.IsBoard() && model.cave == 0)
             {
                 Vector2 shift = new Vector2(model.ParallaxX(), -model.ParallaxY());

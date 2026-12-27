@@ -8,9 +8,94 @@ namespace DeepRelic
         // Nonnegative handles point to a type/rank/level triple in the save.
         private const int Primary = -1, Plain = -2, Missing = -3;
         private int gearCopy = Primary;
-        public int gearPage = 0, gearPages = 1, rackCount = 0;
-        public int[] rackItems = new int[8], rackCopies = new int[8];
-        private long listed = 0;
+        private const int RackColumns = 5, RackStride = 84, RackStart = 458;
+        // At most six rows intersect the viewport, even on tall screens.
+        public int[] rackItems = new int[30], rackCopies = new int[30];
+        public int rackCount = 0;
+        public float rackScroll = 0, rackLimit = 0;
+        private float rackTop = 0, rackBottom = 0, rackInset = 0;
+        private long rackFirst = 0, rackEnd = 0, listed = 0;
+
+        private int rackPointer = -1;
+        private bool rackDragging = false, rackThumb = false;
+        private float rackStartX = 0, rackStartY = 0, rackLastY = 0, rackMovedAt = 0;
+        private float rackSpeed = 0, thumbGrab = 0;
+
+        private bool InRack(float x, float y)
+        {
+            return page == Gear && layoutPage == Gear && !gearDetail && !rankGuide &&
+                x >= 0 && x <= 432 && y >= rackTop && y <= rackBottom;
+        }
+
+        private float ThumbHeight()
+        {
+            float h = rackBottom - rackTop;
+            return Mathf.Max(34, h * h / (h + rackLimit));
+        }
+
+        private void SeekRack(float y)
+        {
+            float travel = rackBottom - rackTop - ThumbHeight();
+            rackScroll = Mathf.Clamp((y - rackTop - thumbGrab) / travel, 0, 1) * rackLimit;
+        }
+
+        // Track the entire viewport, including the spaces between cards.
+        // A tap on a moving list stops the flick without selecting an item.
+        private bool StartRackTouch(int pointer, float x, float y)
+        {
+            rackPointer = pointer;
+            rackStartX = x;
+            rackStartY = rackLastY = y;
+            rackMovedAt = time;
+            rackDragging = false;
+            rackThumb = rackLimit > 0 && x >= 415;
+            bool braking = Mathf.Abs(rackSpeed) > 50;
+            rackSpeed = 0;
+            if (rackThumb)
+            {
+                float thumb = ThumbHeight();
+                float bar = rackTop + (rackBottom - rackTop - thumb) * rackScroll / rackLimit;
+                thumbGrab = y >= bar && y <= bar + thumb ? y - bar : thumb / 2;
+                SeekRack(y);
+            }
+            return rackThumb || braking;
+        }
+
+        private void DragRack(float x, float y)
+        {
+            if (rackThumb) { SeekRack(y); return; }
+            if (!rackDragging)
+            {
+                if (Mathf.Abs(y - rackStartY) < 8 && Mathf.Abs(x - rackStartX) < 12) return;
+                // Cancel only the pending item tap. Keep ownership until release or cancel.
+                menuAction = menuPage = contact = -1;
+                touchAge = 1;
+                rackDragging = true;
+            }
+            if (y == rackLastY) return;
+            float old = rackScroll;
+            rackScroll = Mathf.Clamp(old + rackLastY - y, 0, rackLimit);
+            float elapsedTouch = Mathf.Max(1f / 60, time - rackMovedAt);
+            float speed = Mathf.Clamp((rackScroll - old) / elapsedTouch, -1850, 1850);
+            rackSpeed = speed * rackSpeed <= 0 ? speed : speed * 0.5f + rackSpeed * 0.5f;
+            rackMovedAt = time;
+            rackLastY = y;
+        }
+
+        private void ScrollStep(float dt)
+        {
+            if (rackPointer != -1 || rackSpeed == 0 || gearDetail || rankGuide) return;
+            rackScroll = Mathf.Clamp(rackScroll + rackSpeed * dt, 0, rackLimit);
+            rackSpeed *= Mathf.Max(0, 1 - 7.5f * dt);
+            if (rackScroll <= 0 || rackScroll >= rackLimit || Mathf.Abs(rackSpeed) < 8) rackSpeed = 0;
+        }
+
+        public void ScrollRack(float x, float y, float delta)
+        {
+            if (!InRack(x, y) || rackPointer != -1 || menuAction >= 0) return;
+            rackSpeed = 0;
+            rackScroll = Mathf.Clamp(rackScroll + delta, 0, rackLimit);
+        }
 
         private int ItemRank(int item, int handle)
         {
@@ -87,13 +172,12 @@ namespace DeepRelic
             return Missing;
         }
 
-        // Only materialize the eight visible cells, even for a large legacy stack.
+        // Intersect a run of identical items with the visible rows. Never expand an N stack.
         private void ListCopies(int item, int handle, int count)
         {
-            long first = gearPage * 8L;
             long last = listed + count;
-            long pos = listed < first ? first : listed;
-            while (pos < last && pos < first + 8)
+            long pos = listed < rackFirst ? rackFirst : listed;
+            while (pos < last && pos < rackEnd)
             {
                 rackItems[rackCount] = item;
                 rackCopies[rackCount] = handle;
@@ -105,12 +189,45 @@ namespace DeepRelic
 
         private void FillRack()
         {
+            rackTop = RackStart + uiSlide;
+            float height = 710 - RackStart + 0.86f * menuPad + GearLift();
+            // Avoid showing a sliver of a rarity label below the last full row.
+            float remainder = height % RackStride;
+            if (remainder < 18) height -= remainder;
+            rackBottom = RackStart - GearLift() + height;
+            long total = gearFilter == 1 ? 0 : 5;
+            if (gearFilter != 2)
+            {
+                total += save.spares.Length / 3;
+                for (int w = 0; w < 7; w++)
+                {
+                    int item = WeaponSlot(w);
+                    if (save.Owns(item)) total += 1L + save.copies[item];
+                }
+            }
+            long lastRow = total - 1 - (total - 1) % RackColumns;
+            rackLimit = Mathf.Max(0, (lastRow / RackColumns + 1) * RackStride - height);
+            rackScroll = Mathf.Clamp(rackScroll, 0, rackLimit);
+            // Anchor the final row to the bottom even when a huge stack exceeds float pixel precision.
+            if (rackLimit > 0 && rackScroll == rackLimit)
+            {
+                int rows = Mathf.CeilToInt(height / RackStride);
+                rackFirst = lastRow - (rows - 1) * RackColumns;
+                rackInset = rows * RackStride - height;
+            }
+            else
+            {
+                rackFirst = Mathf.FloorToInt(rackScroll / RackStride) * 5L;
+                rackInset = rackScroll % RackStride;
+            }
+            int visible = Mathf.CeilToInt((rackBottom - rackTop + rackInset) / RackStride);
+            rackEnd = rackFirst + Mathf.Min(rackItems.Length, visible * RackColumns);
             listed = rackCount = 0;
             if (gearFilter != 2)
             {
-                for (int rank = 7; rank >= 0; rank--)
+                for (int rank = 7; rank >= 0 && listed < rackEnd; rank--)
                 {
-                    for (int w = 0; w < 7; w++)
+                    for (int w = 0; w < 7 && listed < rackEnd; w++)
                     {
                         int item = WeaponSlot(w);
                         if (!save.Owns(item)) continue;
@@ -124,12 +241,6 @@ namespace DeepRelic
             // The current armor catalog has one piece per slot, already in body order.
             if (gearFilter != 1)
                 for (int i = 3; i < 8; i++) ListCopies(i, Primary, 1);
-            gearPages = Mathf.CeilToInt(listed / 8f);
-            if (gearPage >= gearPages && gearPage > 0)
-            {
-                gearPage = Mathf.Max(0, gearPages - 1);
-                FillRack();
-            }
         }
     }
 }

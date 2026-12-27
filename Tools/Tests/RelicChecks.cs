@@ -9,11 +9,27 @@ public class RelicChecks : IRelicInk
     private static readonly RelicChecks Sink = new RelicChecks();
     private int quads, skillMask, artMask;
     private float skillSize;
+    private bool clipping;
+
+    public void ClipY(float top, float bottom)
+    {
+        if (bottom > top)
+        {
+            if (clipping || top < 376 || bottom > 796 || bottom - top < 230) throw new Exception("Bad inventory bounds");
+            clipping = true;
+        }
+        else
+        {
+            if (!clipping || bottom != 0 || top != 0) throw new Exception("Unbalanced clip");
+            clipping = false;
+        }
+    }
     private readonly bool[] observed = new bool[36];
 
     public void Quad(float sx, float sy, float sw, float sh, float x, float y,
         float w, float h, float radians, int color, float alpha)
     {
+        if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
         if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 &&
               sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : sy < Expedition.GuardianTop ? Expedition.GuardianTop : sy < Expedition.TrayTop ? Expedition.TrayTop : Expedition.TrayTop + 3 * Expedition.TrayCell)))
             throw new Exception("UV outside atlas");
@@ -69,6 +85,7 @@ public class RelicChecks : IRelicInk
     {
         Sink.quads = Sink.skillMask = 0;
         g.Paint(Sink);
+        if (Sink.clipping) throw new Exception("Inventory clip leaked onto other screens");
         frames++;
         peak = Math.Max(peak, Sink.quads);
         if (Sink.quads < 8 || Sink.quads * 4 >= 65000) throw new Exception("Invalid mesh vertex count");
@@ -526,6 +543,7 @@ public class RelicChecks : IRelicInk
         private readonly float[] u = { 0.277f, 0.360f, 0.215f, 0.335f };
         private readonly float[] v = { 0.746f, 0.457f, 0.592f, 0.700f };
 
+        public void ClipY(float top, float bottom) { }
         public void Quad(float sx, float sy, float sw, float sh, float x, float y, float w,
             float h, float radians, int color, float alpha)
         {
@@ -880,6 +898,7 @@ public class RelicChecks : IRelicInk
         public int hpBars = 0, weaponBars = 0;
         public float hpX, hpY, hpW, weaponX, weaponY, weaponW;
         public int hpColor;
+        public void ClipY(float top, float bottom) { }
         public void Quad(float sx, float sy, float sw, float sh, float x, float y,
             float w, float h, float radians, int rgb, float opacity)
         {
@@ -1133,6 +1152,74 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Home, "return via center");
     }
 
+    private static void ScrollInventory()
+    {
+        Expedition g = Start();
+        g.save.copies[0] = 42; // 50 items, 10 rows. The five armor pieces are the final row.
+        Tap(g, 45, 764);
+        Step(g, 35); Draw(g);
+        Verify(g.rackCount == 15 && g.rackLimit == 7 * 84, "five columns and three full rows");
+        int seed = g.seed;
+        g.ClearSounds();
+        g.Down(11, 212, 644);
+        Step(g, 3);
+        g.Drag(11, 212, 560);
+        Draw(g);
+        Verify(g.rackScroll == 84 && !g.gearDetail && g.contact == -1, "finger moves one row and cancels the tap");
+        g.Down(12, 380, 765); g.Up(12);
+        Verify(g.page == Expedition.Gear, "second finger cannot change tabs mid-scroll");
+        g.Up(11); Step(g, 5); Draw(g);
+        Verify(g.rackScroll > 84 && g.rackScroll < 588 && g.soundCount == 0, "silent flick continues after release");
+        float y = g.rackScroll;
+        g.Down(12, 212, 543); g.Up(12); Step(g, 32);
+        Verify(g.rackScroll == y && !g.gearDetail, "touch moving grid to brake");
+        g.Down(12, 212, 540); g.Drag(12, 212, 582); g.CancelPointer(12); g.Up(12); Step(g, 32);
+        Verify(Near(g.rackScroll, y - 42) && !g.gearDetail, "cancel pointer stops momentum and selection");
+        y = g.rackScroll;
+        g.Down(9, 89, 558); g.Drag(9, 89, 487); Step(g, 10); g.Up(9); Step(g, 30);
+        Verify(Near(g.rackScroll, y + 71), "drag from a gap and hold to avoid a flick");
+        g.ScrollRack(212, 301, 300);
+        Verify(Near(g.rackScroll, y + 71), "wheel outside list leaves inventory alone");
+        g.ScrollRack(88, 581, 10000); Draw(g);
+        Verify(g.rackScroll == 588 && g.rackItems[14] == 7, "wheel stops at the feet slot");
+        g.Down(5, 376, 666); g.Drag(5, 374, 663); g.Up(5);
+        Verify(g.gearDetail && g.selected == 7, "tap after a small finger movement selects the correct item");
+        g.ScrollRack(212, 620, -5000);
+        g.Back(); Step(g, 36); Draw(g);
+        Verify(g.rackScroll == 588 && g.rackItems[14] == 7, "details preserve the position");
+        Tap(g, 64, 433); g.Back(); Step(g, 36); Draw(g);
+        Verify(g.rackScroll == 588, "rarity guide preserves the position");
+        g.Down(2, 130, 654); g.Drag(2, 130, 735); g.Up(2);
+        Step(g, 70); Draw(g);
+        Verify(g.page == Expedition.Gear && !g.gearDetail && g.rackScroll < 507, "drag onto tab area never activates it");
+        Tap(g, 373, 433); Step(g, 34); Draw(g);
+        Verify(g.gearFilter == 2 && g.rackScroll == 0 && g.rackLimit == 0 && g.rackCount == 5, "filter starts at top");
+        g.Down(8, 48, 500); g.Drag(8, 48, 466); g.Up(8);
+        Verify(!g.gearDetail && g.rackScroll == 0, "short list still rejects a vertical swipe as a tap");
+        Tap(g, 184, 433); Step(g, 34); Draw(g);
+        Verify(g.gearFilter == 0 && g.seed == seed && g.save.copies[0] == 42, "scrolling never mutates inventory or random state");
+        g.menuPad = g.MenuPadding(935);
+        Draw(g);
+        Verify(g.rackCount == 20 && g.rackLimit == 504, "four rows on phone portrait");
+        g.menuPad = g.MenuPadding(1020);
+        Draw(g);
+        Verify(g.rackCount == 25 && g.rackLimit == 420, "five rows at max height");
+        g.ScrollRack(170, 550, 33);
+        Draw(g);
+        int visible = 0;
+        for (int i = 0; i < g.hitCount; i++)
+            if (g.actions[i] >= 500 && g.actions[i] < 530)
+            {
+                visible++;
+                Verify(g.hotY[i] >= 376 && g.hotY[i] + g.hotH[i] <= 796, "partial row hit areas stay inside the list");
+            }
+        Verify(visible == 30 && g.hitCount < g.actions.Length, "tall viewport with partial rows at both ends");
+        g.ScrollRack(130, 620, 5000);
+        g.save.copies[0] = 8;
+        Draw(g);
+        Verify(g.rackScroll == 0 && g.rackCount == 16, "shrinking content clamps offset");
+    }
+
     private static void WeaponCopies()
     {
         Expedition g = Start();
@@ -1148,29 +1235,22 @@ public class RelicChecks : IRelicInk
         Draw(g);
         int[] order = new int[] { 2, 0, 1, 0, 0, 1, 3, 4 };
         for (int i = 0; i < 8; i++) Verify(g.rackItems[i] == order[i], "rarity then armor slot " + i);
-        Verify(g.gearPages == 2 && g.rackCount == 8, "multiple pages");
+        Verify(g.rackCount == 11 && g.rackLimit == 0 && g.rackItems[10] == 7, "eleven items fit in three compact rows");
         Step(g, 30);
         Draw(g);
-        g.Down(8, 234, 510);
-        g.Drag(8, 209, 510);
-        g.Drag(8, 160, 510);
+        g.Down(8, 212, 510);
         g.Drag(8, 80, 510);
         g.Up(8);
-        Verify(g.gearPage == 1 && !g.gearDetail, "swipe once without opening an item");
-        Tap(g, 240, 689);
-        Verify(g.gearPage == 0, "previous page");
-        Tap(g, 392, 689);
-        Draw(g);
-        Verify(g.rackCount == 3 && g.rackItems[0] == 5 && g.rackItems[1] == 6 && g.rackItems[2] == 7, "belt hands feet");
-        Tap(g, 100, 689);
+        Verify(g.rackScroll == 0 && !g.gearDetail, "horizontal drag neither pages nor opens an item");
+        Tap(g, 63, 433);
         Draw(g);
         g.Back();
-        Verify(g.page == Expedition.Gear && g.gearPage == 1, "rarity guide back");
+        Verify(g.page == Expedition.Gear && g.rackScroll == 0, "rarity guide back");
         Tap(g, 273, 434);
         Draw(g);
-        Verify(g.gearPage == 0 && g.rackCount == 6, "filter resets pages");
+        Verify(g.rackScroll == 0 && g.rackCount == 6, "weapons filter");
         int attack = g.Attack();
-        Tap(g, 372, 507);
+        Tap(g, 294, 501);
         Tap(g, 111, 616);
         Verify(g.save.levels[0] == 3 && g.save.copies[0] == 1 && g.save.spares[2] == 1 && g.Attack() == attack,
             "individual enhancement");
@@ -1203,14 +1283,17 @@ public class RelicChecks : IRelicInk
         Verify(g.save.spares.Length == 6 && g.save.spares[4] == 1 && g.save.spares[5] == 4, "never consume leveled items");
         g.Back();
         g.save.copies[1] = 1000000;
+        Step(g, 30);
         Draw(g);
-        Verify(g.gearPages == 125002 && g.rackCount == 8, "large collection stays paged");
-        g.gearPage = g.gearPages - 1;
+        Verify(g.rackLimit > 16000000 && g.rackCount == 15, "only visible cells of a million-copy stack");
+        g.Down(8, 422, 471);
+        g.Drag(8, 422, 742);
+        g.Up(8);
         Draw(g);
-        Verify(g.rackCount == 3 && g.rackItems[2] == 7, "last slot reachable");
+        Verify(!g.gearDetail && g.rackScroll == g.rackLimit && g.rackItems[g.rackCount - 1] == 7, "jump to final row");
         g.save.copies[1] = 0;
         Draw(g);
-        Verify(g.gearPage == 1 && g.rackCount == 3, "clamp after fusion");
+        Verify(g.rackScroll == 0 && g.rackCount == 11, "clamp after fusion");
         g.save.spares = new int[] { 0, 2 };
         Verify(!g.save.Valid(), "truncated spare data rejected");
         g.save.spares = new int[] { 3, 2, 0 };
@@ -1264,7 +1347,7 @@ public class RelicChecks : IRelicInk
         Verify(g.gearDetail, "open detail");
         Tap(g, 216, 204);
         Verify(!g.gearDetail && g.page == Expedition.Gear && g.save.weapon == 0, "dismiss without equipping");
-        Tap(g, 117, 688);
+        Tap(g, 63, 433);
         Tap(g, 212, 170);
         Tap(g, 166, 510);
         Verify(g.gearDetail && g.selected == 1, "close rarity guide via background");
@@ -1958,6 +2041,7 @@ public class RelicChecks : IRelicInk
         HomeLayout();
         NavigationAndDismissal();
         WeaponCopies();
+        ScrollInventory();
         ShopAndProfile();
         GearAndTouch();
         Startup();

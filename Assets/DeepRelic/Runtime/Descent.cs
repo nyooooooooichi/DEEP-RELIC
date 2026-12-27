@@ -252,7 +252,7 @@ namespace DeepRelic
             MotionStep(dt);
             if (page == Offline) IdleStep(dt);
             if (page == Workshop || page == RingPage || page == Shop) smithAge += dt;
-            if (page == Gear) gearAge += dt;
+            if (page == Gear) { gearAge += dt; ScrollStep(dt); }
             pressTime -= dt;
             if (pressTime <= 0 && menuAction < 0) contact = -1;
             mergeTime = Mathf.Max(0, mergeTime - dt);

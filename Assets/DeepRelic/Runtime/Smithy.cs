@@ -9,7 +9,8 @@ namespace DeepRelic
         private void InspectBase(int item)
         {
             page = Gear;
-            gearFilter = gearPage = 0;
+            gearFilter = 0;
+            rackScroll = 0;
             ShowRack();
             GearAction(Slot + item);
         }

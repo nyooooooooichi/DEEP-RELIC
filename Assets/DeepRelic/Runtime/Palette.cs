@@ -4,6 +4,8 @@ namespace DeepRelic
 {
     public interface IRelicInk
     {
+        // Restrict the unrotated inventory quads to a vertical band. (0, 0) removes it.
+        void ClipY(float top, float bottom);
         void Quad(float sx, float sy, float sw, float sh, float cx, float cy, float w, float h,
             float angle, int rgb, float opacity);
     }
