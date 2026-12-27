@@ -2,9 +2,8 @@
 const fs=require('fs');
 const d='Assets/DeepRelic/Runtime/', dir='Assets/Resources/DeepRelic/';
 const all=fs.readdirSync(d).filter(s=>s.endsWith('.cs')&&s!=='Calc.cs'&&s!=='Glyphs.cs').map(s=>fs.readFileSync(d+s,'utf8')).join('\n');
-const source=fs.readFileSync(d+'Glyphs.cs','utf8');
-const font={glyphs:JSON.parse(source.match(/Characters = (.*);/)[1]),widths:JSON.parse('['+source.match(/Advance = .*?\{(.*?)\}/)[1]+']')};
-let prog='const Glyphs='+JSON.stringify({Characters:font.glyphs,Advance:font.widths,Extra:source.match(/Extra = "(.*?)"/)[1],BattleType:source.match(/BattleType = "(.*?)"/)[1]})+';\n'+
+const glyphs=require('./pixel/glyphs.json');
+let prog='const Glyphs='+JSON.stringify(glyphs)+';\n'+
  'const Mathf={Clamp:(x,a,b)=>Math.min(b,Math.max(a,x)),Min:Math.min,Max:Math.max,Cos:Math.cos,Sin:Math.sin,PI:Math.PI,Pow:Math.pow,FloorToInt:Math.floor,CeilToInt:Math.ceil,RoundToInt:Math.round,Sqrt:Math.sqrt,Atan2:Math.atan2,Abs:Math.abs};\n';
 const groups={};
 for (let m of all.matchAll(/public sealed (?:partial )?class (\w+)\n    \{([\s\S]+?)\n    \}/g)) groups[m[1]]=(groups[m[1]]||'')+m[2]+'\n';
@@ -54,12 +53,24 @@ for(let [name,src] of Object.entries(groups)){
  if(src.replace(/\/\/[^\n]*/g,'').trim())console.log('leftover',src.trim().slice(0,140));
  prog+='function '+name+'(){const obj=this;\n'+bindMembers(head,body)+'}\n';
 }
-fs.mkdirSync('public',{recursive:true});
-let s=fs.readFileSync('Web/player.html','utf8').replace('/* MODEL */',()=>prog);
-for (let file of ['Armory.jpg','Sanctuary.jpg','Vault.jpg','Cavern.jpg','Railway.jpg','Relics.png','SkillIcons.png','CombatArt.png','Guardians.png','Treasury.png','Ores.png','Starfall.png','AmberMine.jpg','StarGate.jpg','Return.jpg','Lantern.jpg','Descent.jpg']){
-  fs.copyFileSync(dir+file,'public/'+file);
-  s=s.replace('FILE'+file,file);
-}
+// Use the same game model and audio assets as Unity. The web view works in
+// logical sprite IDs rather than the coordinates of Unity's texture sheets.
+prog = require('./pixel.cjs')(prog);
+const { createHash } = require('node:crypto');
+const regions = require('./pixel/rect.json');
+const license = fs.readFileSync('Web/pixel/font-license.txt','utf8');
+fs.mkdirSync('public/pixel',{recursive:true});
+let s=fs.readFileSync('Web/player.html','utf8')
+ .replace('/* FONT LICENSE */',()=>license)
+ .replace('/* MODEL */',()=>prog)
+ .replace('/* SPRITES */null',()=>JSON.stringify(regions))
+ .replace(/"pixel\/[a-zA-Z0-9]+\.png"/g,token=>{
+  const file=JSON.parse(token), bytes=fs.readFileSync('Web/'+file);
+  const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
+  const name=file.slice(0,-4)+'-'+version+'.png';
+  fs.writeFileSync('public/'+name,bytes);
+  return JSON.stringify(name);
+ });
 fs.mkdirSync('public/Music',{recursive:true});
 for(const track of ['Title','Opening','Tutorial','Home','Battle','Boss','Depths','Clear']){
  const file='Music/'+track+'.mp3';

@@ -2,33 +2,30 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>DEEP RELIC ｜ 星脈の精霊 ｜ NOVA studios</title>
+<title>DEEP RELIC ｜ 星脈の精霊 ｜ PIXEL EDITION ｜ NOVA studios</title>
 <style>
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#030b1b;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
-canvas{cursor:pointer;display:block}
-strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
+canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+strong{font:bold 24px monospace;letter-spacing:3px;position:absolute}
 </style>
 <body>
+<script type="text/plain" id="bitmap-license">/* FONT LICENSE */</script>
 <strong>DEEP RELIC</strong>
 <canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
 <script>
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
-const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
-const stars=new Image();stars.src="FILEStarfall.png";
-const amberMine=new Image(),starGate=new Image();
-amberMine.src="FILEAmberMine.jpg";starGate.src="FILEStarGate.jpg";
-const ores=new Image();ores.src="FILEOres.png";
-const treasury=new Image();treasury.src="FILETreasury.png";
-const guardians=new Image();guardians.src="FILEGuardians.png";
-const combatArt=new Image();combatArt.src="FILECombatArt.png";
-const skillIcons=new Image();skillIcons.src="FILESkillIcons.png";
-const armory=new Image();armory.src="FILEArmory.jpg";
-const rail=new Image(),mine=new Image(),home=new Image(), field=new Image(), atlas=new Image(), cache=new Map();
-const sources=["FILESanctuary.jpg","FILEVault.jpg","FILECavern.jpg","FILEReturn.jpg","FILELantern.jpg","FILEDescent.jpg"];
+const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),fontAtlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
 const storyArt=[new Image(),new Image(),new Image()];
-rail.src="FILERailway.jpg";atlas.src="FILERelics.png";
+const sources=["pixel/home.png","pixel/field.png","pixel/mine.png","pixel/story0.png","pixel/story1.png","pixel/story2.png"];
+const regions=/* SPRITES */null;
+atlas.src="pixel/art.png";
+fontAtlas.src="pixel/font.png";
+armory.src="pixel/armory.png";
+rail.src="pixel/rail.png";
+starGate.src="pixel/starGate.png";
+amberMine.src="pixel/amberMine.png";
 let initialized=false;
 let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
 const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
@@ -43,8 +40,8 @@ function fitMenu(pad){
  game.menuPad=pad;
  const height=820+2*pad;
  canvas.style.width=ratio*432+'px';canvas.style.height=ratio*height+'px';
- scale=Math.min(2.5,ratio*Math.max(1,devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
- ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ scale=Math.min(2.5,Math.max(2,ratio*devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
+ ctx.imageSmoothingEnabled=false;canvas.style.imageRendering=ratio*devicePixelRatio<scale-.01?'auto':'pixelated';
 }
 function save(){
  if(!initialized)return;
@@ -52,54 +49,156 @@ function save(){
  game.changed=false;
 }
 function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
-const ink={ClipY(top,bottom){
- if(bottom<=top){ctx.restore();return}
- ctx.save();ctx.setTransform(1,0,0,1,0,0);
- ctx.beginPath();ctx.rect(0,(top+game.menuPad)*scale,canvas.width,(bottom-top)*scale);ctx.clip();
-},Quad(sx,sy,sw,sh,cx,cy,w,h,angle,rgb,a){
- if(!w||!h||a<=0)return;
- let co=Math.cos(angle)*scale,si=Math.sin(angle)*scale;
- ctx.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,cx*scale,(cy+game.menuPad)*scale);ctx.globalAlpha=Math.min(1,a);
- w=Math.abs(w);h=Math.abs(h);
- if(sx===1542&&sy===6){ctx.fillStyle=color(rgb);ctx.fillRect(-w*.5,-h*.5,w,h);return}
- if(sy>=game.TrayTop){
-  ctx.drawImage(treasury,sx,sy-game.TrayTop,sw,sh,-w*.5,-h*.5,w,h);
-  return;
- }
- if(sy>=game.GuardianTop){
-  ctx.drawImage(guardians,sx,sy-game.GuardianTop,sw,sh,-w*.5,-h*.5,w,h);
-  return;
- }
- if(sy>=game.ArtTop && sx>=game.OreLeft){
-  ctx.drawImage(ores,sx-game.OreLeft,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
-  return;
- }
- if(sy>=game.ArtTop){
-  ctx.drawImage(combatArt,sx,sy-game.ArtTop,sw,sh,-w*.5,-h*.5,w,h);
-  return;
- }
- if(sy>=game.SkillTop){
-  ctx.drawImage(skillIcons,sx,sy-game.SkillTop,sw,sh,-w*.5,-h*.5,w,h);
-  return;
- }
- const star=sx>=2048;
- let img=star?stars:sy>=2048?extraType:atlas;
- const source=img, row=sy>=2048?sy-2048:sy;
- if(rgb!==16777215){
-  let k=(sy*4096+sx)*16777216+rgb;img=cache.get(k);
-  if(!img){
-   if(cache.size>2000)cache.clear();
-   img=document.createElement("canvas");img.width=sw;img.height=sh;
-   let g=img.getContext("2d");g.drawImage(source,star?sx-2048:sx,row,sw,sh,0,0,sw,sh);
-   g.globalCompositeOperation=star||sy>=2048||sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
-   g.fillStyle=color(rgb);g.fillRect(0,0,sw,sh);
-   if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(source,sx,row,sw,sh,0,0,sw,sh)}
-   cache.set(k,img);
+// Composite the large, articulated character on one native grid prior to enlargement.
+function screenSurface(w,h){
+ const surface=document.createElement('canvas');surface.width=w;surface.height=h;
+ const draw=surface.getContext('2d');draw.imageSmoothingEnabled=false;return draw;
+}
+const avatar=screenSurface(128,112),hudLayers=[];
+let actor=null;
+const ink={
+ beginActor(x,y,s){
+  avatar.setTransform(1,0,0,1,0,0);avatar.clearRect(0,0,128,112);actor={x,y,s};
+ },
+ endActor(){
+  const {x,y,s}=actor;actor=null;
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+  ctx.drawImage(avatar.canvas,Math.round((x-76*s)*scale),Math.round((y+game.menuPad-88*s)*scale),Math.round(160*s*scale),Math.round(140*s*scale));
+ },
+ // Cache only the strip occupied by each static frame. Labels, icons and touch states animate independently.
+ HomeLayer(slide,opacity,slot,top,bottom,key,draw){
+  const y=Math.floor(top),height=Math.ceil(bottom)-y;
+  let entry=hudLayers[slot];
+  if(!entry||entry.g.canvas.height!==height){
+   entry=hudLayers[slot]={key:null,g:screenSurface(432,height)};
   }
-  sx=sy=0;
+  const hud=entry.g;
+  if(entry.key!==key || entry.y!==y){
+    hud.clearRect(0,0,432,height);
+    hud.save();hud.translate(0,-y);hud.lineJoin='miter';draw(hud);hud.restore();
+    entry.key=key;entry.y=y;
+  }
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=opacity;
+  ctx.drawImage(hud.canvas,0,Math.round((y+game.menuPad+slide)*scale),canvas.width,Math.round(height*scale));
+  ctx.restore();
+ },
+ ClipY(top,bottom){
+  if(bottom<=top){ctx.restore();return}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.beginPath();ctx.rect(0,(top+game.menuPad)*scale,canvas.width,(bottom-top)*scale);ctx.clip();
+ },
+ Quad(id,mode,u,v,cx,cy,w,h,angle,rgb,a){
+  if(!w||!h||a<=0)return;
+  const g=actor?avatar:ctx;
+  let k=scale;
+  if(actor){
+   cx=76+(cx-actor.x)/actor.s;cy=88+(cy-actor.y)/actor.s;
+   w/=actor.s;h/=actor.s;k=.8;
+  }else cy+=game.menuPad;
+  g.globalAlpha=Math.min(1,a);
+  let x,y,dw=Math.abs(w)*k,dh=Math.abs(h)*k;
+  if(!angle){
+   let x0=Math.round((cx-w/2)*k),y0=Math.round((cy-h/2)*k);
+   dw=Math.max(1,Math.abs(Math.round((cx+w/2)*k)-x0));dh=Math.max(1,Math.abs(Math.round((cy+h/2)*k)-y0));
+   if(id>=300){dw=Math.round(w*k);dh=Math.round(h*k)}
+   g.setTransform(w<0?-1:1,0,0,h<0?-1:1,x0,y0);
+   x=0;y=0;
+  }else{
+   const co=Math.cos(angle),si=Math.sin(angle);
+   g.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,Math.round(cx*k),Math.round(cy*k));
+   x=-dw*.5;y=-dh*.5;
+  }
+  if(id===32){g.fillStyle=color(rgb);g.fillRect(x,y,dw,dh);return}
+  const letter=id>=300,index=id-300;
+  let frameID=id;
+  if((id>=96&&id<=107)||(id>=220&&id<=243)){
+   const quick=(id===220||id===236||id===237)&&game.slash>0;
+   const frame=quick?Math.max(0,Math.min(3,Math.floor((.19-game.slash)*4/.19))):(Math.floor(game.boardTime*(id>=220?14:9))&3);
+   frameID=id+1024*frame;
+  }
+  let [sx,sy,sw,sh]=letter?[index%32*48,Math.floor(index/32)*48,48,48]:regions[frameID];
+  let img=letter?fontAtlas:atlas;
+  if(rgb!==0xffffff && (letter || id<60 || id>=200&&id<210)){
+   const key=id*16777216+rgb;
+   let variant=cache.get(key);
+   if(!variant){
+    if(cache.size>4096)cache.clear();
+    const m=screenSurface(sw,sh);
+    m.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+    m.globalCompositeOperation=letter||id>=33&&id<40?'source-in':'multiply';
+    m.fillStyle=color(rgb);m.fillRect(0,0,sw,sh);
+    if(m.globalCompositeOperation==='multiply'){m.globalCompositeOperation='destination-in';m.drawImage(img,sx,sy,sw,sh,0,0,sw,sh)}
+    variant=m.canvas;cache.set(key,variant);
+   }
+   img=variant;sx=sy=0;
+  }
+  if(mode===1){sx+=sw*(1-u)*.5;sy+=sh*(1-v)*.5;sw*=u;sh*=v}
+  const small=letter&&dh<43;
+  if(small)g.imageSmoothingEnabled=true;
+  g.drawImage(img,sx,sy,sw,sh,x,y,dw,dh);
+  if(small)g.imageSmoothingEnabled=false;
  }
- ctx.drawImage(img,img===stars?sx-2048:sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
-}};
+};
+// Render the lights in the same 162 x 308 grid as the room, including the safe-area crop.
+const lampPlane=screenSurface(162,308);
+let lampTick=-1;
+function mineLights(padding){
+ const tick=Math.floor(game.time*8);
+ if(tick!==lampTick){
+  lampTick=tick;
+  const g=lampPlane;
+  g.clearRect(0,0,162,308);
+  const pixel=(x,y,w,h,rgb,opacity)=>{
+   g.globalAlpha=opacity;g.fillStyle=rgb;
+   g.fillRect(Math.round(x*.75),Math.round(y*308/410),Math.max(1,Math.round(w*.75)),Math.max(1,Math.round(h*308/410)));
+  };
+  const radiance=(x,y,r,c,a)=>{
+   for(let s=r;s>0;s-=3){
+    const k=Math.floor(s*.67);
+    pixel(x-k,y-s,2*k+1,s-k,c,a);
+    pixel(x-s,y-k,2*s+1,2*k+1,c,a);
+    pixel(x-k,y+k+1,2*k+1,s-k,c,a);
+   }
+  };
+  let index=0;
+  for(const [x,y] of [[108,89],[65,130],[150,130],[207,133],[25,70],[186,79]]){
+   const phase=tick+index++*11;
+   const f=(phase+Math.floor(phase/8))%8;
+   const high=[2,2,3,2,1,2,1,1][f];
+   const t=.5+.5*Math.sin(phase*.54);
+   radiance(x,y,index<4?12:7,'#ff933c',.024+.028*t);
+   if(index<5){
+     pixel(x-1,y-1,3,3,'#ffce33',.40+.3*t);
+     pixel(x,y+1-high,1,high+1,'#fff6a5',.75);
+     pixel(x+(t>.6?1:-1),y-high,1,1,'#fff7b1',.59);
+   }
+   if(index<4)for(let i=0;i<2;i++){
+     let age=(phase+i*13)%27;
+     if(age<14)pixel(x+Math.sin(age*.3+i)*3,y-5-age,1,1,'#ffeaa3',Math.sin(Math.PI*age/14)*.86);
+   }
+  }
+  const t=(Math.sin(tick*.23)+1)*.5;
+  radiance(108,129,13,'#5cffff',.02+.034*t);
+  for(let k=0;k<14;k++){
+   const age=(tick+19*k)%33;
+   const x=108+(k*17%41-20)*(.57+age/80)+1.8*Math.sin(k+age*.18);
+   pixel(x,132-age,1,age<2?2:1,'#bcffff',.88*Math.sin(age*.095));
+  }
+  const gems=[[82,112],[133,113],[108,52],[107,174],[24,199],[191,199],[108,230],[159,105],[7,137],[205,147]];
+  for(let i=0;i<gems.length;i++){
+   const frame=(tick+19*i)%65;
+   if(frame>6)continue;
+   const [x,y]=gems[i],r=[0,1,2,3,2,1,0][frame];
+   pixel(x-r,y,1+2*r,1,'#f5ffff',.22+r*.18);
+   pixel(x,y-r-1,1,3+r*2,'#c9ffff',.16+r*.19);
+   if(r>1)pixel(x-1,y-1,3,3,'#fffac4',.30);
+  }
+  g.globalAlpha=1;
+ }
+ const width=canvas.width*(820+padding*2)/820;
+ ctx.drawImage(lampPlane.canvas,(canvas.width-width)*.5,0,width,canvas.height);
+}
+
 // The stone texture remains registered with the world until each triangle comes loose.
 const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
  const ox=(ax+bx+cx)/3,oy=(ay+by+cy)/3;
@@ -155,6 +254,7 @@ function paint(){
   }else ctx.drawImage(bg,0,inset,canvas.width,h);
  }
  else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ if(bg===home&&game.page===game.Home&&home.naturalWidth>0)mineLights(pad);
  let alpha=game.PreviousOpacity();
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
  game.Paint(ink);
@@ -317,15 +417,10 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),treasury.decode(),ores.decode(),stars.decode(),rail.decode().catch(()=>{})]);
-  if(stars.naturalWidth!==game.StarWidth || stars.naturalHeight!==game.StarHeight) throw Error("Star atlas");
-  if(ores.naturalWidth!==game.OreCell*4 || ores.naturalHeight!==game.OreCell*5) throw Error("Ore atlas");
-  if(treasury.naturalWidth!==2048 || treasury.naturalHeight!==game.TrayCell*3) throw Error("Treasury atlas");
-  if(guardians.naturalWidth!==game.GuardianCell*9 || guardians.naturalHeight!==game.GuardianCell*4) throw Error("Guardian atlas");
-  if(combatArt.naturalWidth!==game.ArtCell*8 || combatArt.naturalHeight!==game.ArtCell*3)
-   throw Error('Invalid combat effects sheet');
-  if(skillIcons.naturalWidth!==game.SkillCell*game.SkillCount || skillIcons.naturalHeight!==game.SkillCell)
-   throw Error('Invalid skill icon strip');
+  await Promise.all([atlas,fontAtlas,rail,armory,starGate,amberMine].map(i=>i.decode()));
+  if(fontAtlas.naturalWidth!==1536 || fontAtlas.naturalHeight<Math.ceil(Glyphs.Characters.length/32)*48)throw Error('Invalid font');
+  for(const [x,y,w,h] of Object.values(regions))
+   if(x<0 || y<0 || x+w>atlas.naturalWidth || y+h>atlas.naturalHeight)throw Error('Invalid sprite');
  }catch(e){
   fallback.textContent='読み込みに失敗しました。タップで再試行';
   fallback.onclick=()=>location.reload();

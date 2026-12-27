@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-27
+Updated 2026-12-28
 
 ## Project identity
 
@@ -10,13 +10,15 @@ Updated 2026-12-27
 
 ## Playtest
 
-The Starfall playtest adds three optional companions, five bond levels, special seams, one skill redraw per run, recipe tracking and sale protection. Save v1 gains additive defaults. The original home art, gear order, seven weapons and shop-only gear acquisition are intact.
+The browser playtest now uses Pixel Edition art and home navigation. Run `node Web/build.cjs` from the repository root. `Web/pixel.cjs` adapts the exported Expedition view, input and back navigation, with checks for changed method names and call sites. `Web/pixel/` contains the textures, sprite rectangles, bitmap type and font license. Unity visuals are unchanged. Both builds still use the C# simulation and the existing audio bank. The browser keeps `DEEP-RELIC.preview.1`.
+
+The Starfall playtest adds three optional companions, five bond levels, special seams, one skill redraw per run, recipe tracking and sale protection. Save v1 gains additive defaults. The original Unity home art, gear order, seven weapons and shop-only gear acquisition are intact.
 
 Eight daily and ten weekly objectives pay once per threshold. The two timed challenges rotate by JST day or Monday and keep separate best times. A trial keeps the selected floor, uses a rotation-specific layout and grants progress through objectives and bonds only. Values are provisional and the client clock is local. Starpath.cs handles settlement and rotation, StarSpirits.cs handles companion behavior and StarHall.cs draws mission and trial screens. Starfall.png includes 16 sprites, three illustrations and supplementary Japanese glyphs. AmberMine.jpg and StarGate.jpg are separate playfields.
 
 The Unity project is present. The configured build scene is `Assets/Scenes/MainGame.unity`. The new runtime entry point assembles the UI and game on Play without editing the imported scenes. See [the Japanese playtest guide](PLAYTEST.md) for controls, tuning assumptions and verification boundaries.
 
-Home uses the original art with a five-floor selector, a dedicated start button and a shared tab bar. The clock and the energy counter open the manual idle-reward screen. Tall screens extend the tab layout around the original playfield without changing combat coordinates. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
+The Unity home uses the original art with a five-floor selector, a dedicated start button and a shared tab bar. The clock and the energy counter open the manual idle-reward screen. Tall screens extend the tab layout around the original playfield without changing combat coordinates. The first two daily quick claims cost 15 energy each. The next two require one full in-game promo each. See the playtest guide for provisional timings and local-only validation.
 
 Menus confirm on release and allow drag-out cancellation. The armory shows equipped slots and a filtered inventory. Weapon changes require confirmation after a stat preview. Combat gestures remain immediate.
 
