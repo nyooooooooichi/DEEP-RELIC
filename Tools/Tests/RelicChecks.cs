@@ -1218,6 +1218,12 @@ public class RelicChecks : IRelicInk
         g.save.copies[0] = 8;
         Draw(g);
         Verify(g.rackScroll == 0 && g.rackCount == 16, "shrinking content clamps offset");
+        g.save.ranks[7] = 7;
+        g.save.ranks[3] = 6;
+        g.save.spares = new int[] { 1, 6, 2 };
+        Draw(g);
+        Verify(g.rackItems[0] == 7 && g.rackItems[1] == 1 && g.rackCopies[1] == 0 && g.rackItems[2] == 3,
+            "LR boots lead the SSR+3 spare bow and matching helm, ahead of all N weapons");
     }
 
     private static void WeaponCopies()
@@ -1233,9 +1239,9 @@ public class RelicChecks : IRelicInk
         g.save.books = 10;
         Tap(g, 39, 762);
         Draw(g);
-        int[] order = new int[] { 2, 0, 1, 0, 0, 1, 3, 4 };
-        for (int i = 0; i < 8; i++) Verify(g.rackItems[i] == order[i], "rarity then armor slot " + i);
-        Verify(g.rackCount == 11 && g.rackLimit == 0 && g.rackItems[10] == 7, "eleven items fit in three compact rows");
+        int[] order = new int[] { 4, 7, 2, 5, 0, 1, 6, 0, 0, 1, 3 };
+        Verify(g.rackCount == order.Length && g.rackLimit == 0, "eleven items fit in three compact rows");
+        for (int i = 0; i < order.Length; i++) Verify(g.rackItems[i] == order[i], "rarity before slot " + i);
         Step(g, 30);
         Draw(g);
         g.Down(8, 212, 510);
@@ -1246,9 +1252,15 @@ public class RelicChecks : IRelicInk
         Draw(g);
         g.Back();
         Verify(g.page == Expedition.Gear && g.rackScroll == 0, "rarity guide back");
+        Tap(g, 368, 434);
+        Draw(g);
+        int[] armor = new int[] { 4, 7, 5, 6, 3 };
+        Verify(g.rackCount == armor.Length, "armor filter excludes weapons and copies");
+        for (int i = 0; i < armor.Length; i++) Verify(g.rackItems[i] == armor[i], "armor rarity order " + i);
         Tap(g, 273, 434);
         Draw(g);
         Verify(g.rackScroll == 0 && g.rackCount == 6, "weapons filter");
+        Verify(g.rackItems[0] == 2 && g.rackItems[1] == 0 && g.rackItems[2] == 1, "weapons keep descending rarity");
         int attack = g.Attack();
         Tap(g, 294, 501);
         Tap(g, 111, 616);

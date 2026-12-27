@@ -223,9 +223,10 @@ namespace DeepRelic
             int visible = Mathf.CeilToInt((rackBottom - rackTop + rackInset) / RackStride);
             rackEnd = rackFirst + Mathf.Min(rackItems.Length, visible * RackColumns);
             listed = rackCount = 0;
-            if (gearFilter != 2)
+            // Rank the whole inventory together. Slot order only breaks ties.
+            for (int rank = rarity.Length - 1; rank >= 0 && listed < rackEnd; rank--)
             {
-                for (int rank = 7; rank >= 0 && listed < rackEnd; rank--)
+                if (gearFilter != 2)
                 {
                     for (int w = 0; w < 7 && listed < rackEnd; w++)
                     {
@@ -237,10 +238,12 @@ namespace DeepRelic
                         if (rank == 0) ListCopies(item, Plain, save.copies[item]);
                     }
                 }
+                if (gearFilter != 1)
+                {
+                    for (int item = 3; item < 8 && listed < rackEnd; item++)
+                        if (save.ranks[item] == rank) ListCopies(item, Primary, 1);
+                }
             }
-            // The current armor catalog has one piece per slot, already in body order.
-            if (gearFilter != 1)
-                for (int i = 3; i < 8; i++) ListCopies(i, Primary, 1);
         }
     }
 }
