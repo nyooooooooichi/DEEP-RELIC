@@ -45,7 +45,13 @@ namespace DeepRelic
             Tile(CushionArt, 83, 290 + Mathf.Sin(time * 2) * 3, 100, 100);
             Label("指輪工房", 151, 267, 24, Gold, -1);
             Label("所持  " + save.RingCount(save.ringBook) + " / 9", 391, 267, 15, White, 1);
-            Label(save.ringBook == 511 ? "すべての指輪を作製済み" : ready > 0 ? "作製できる指輪  " + ready + "種" : "宝窟で専用素材を集めよう", 151, 308, 16, Aqua, -1, 242);
+            if (save.pinned > 0)
+            {
+                int id = save.pinned - 1;
+                Tile(179, 164, 308, 30, 30);
+                Label(jewelNames[id] + "の指輪   " + (CanMake(id) ? "作製可能" : "追跡中"), 184, 308, 16, Aqua, -1, 209);
+            }
+            else Label(save.ringBook == 511 ? "すべての指輪を作製済み" : ready > 0 ? "作製できる指輪  " + ready + "種" : "宝窟で専用素材を集めよう", 151, 308, 16, Aqua, -1, 242);
             Label("装備中", 93, 358, 14, Mist);
             for (int i = 0; i < 3; i++)
             {

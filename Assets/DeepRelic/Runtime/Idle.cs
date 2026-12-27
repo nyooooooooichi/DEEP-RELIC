@@ -19,6 +19,7 @@ namespace DeepRelic
         public void SyncIdle(long stamp, int day)
         {
             if (stamp <= 0 || day <= 0) return;
+            SyncMissions(day);
             if (save.quickDay < day)
             {
                 save.quickDay = day;

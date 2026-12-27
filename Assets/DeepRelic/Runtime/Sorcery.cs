@@ -28,7 +28,7 @@ namespace DeepRelic
             Panel(19, 52, 394, 708, 0xffbf49, 0x0d2038, 21);
             DismissOutside(ToggleStats, 19, 52, 394, 708);
             Pop("ダメージ記録", 216, 108, 26, Sun, 330);
-            Label("地下 " + floor + " 階     " + Timer(elapsed) + "     " + down + " 撃破", 216, 152, 17, Mist);
+            Label((IsTrial() ? modes[mode] : "地下 " + floor + " 階") + "     " + Timer(elapsed) + "     " + down + " 撃破", 216, 152, 17, Mist);
             int total = 0, previous = -1;
             for (int i = 0; i < dealt.Length; i++) total += dealt[i];
             if (total == 0) Label("まだダメージなし", 216, 402, 18, Mist);
@@ -43,10 +43,10 @@ namespace DeepRelic
                 if (top < 0) break;
                 float y = 204 + 59 * row;
                 float pct = 1f * dealt[top] / total;
-                int c = top < 7 ? weaponTint[top] : top == 31 ? Aqua : SkillTint(top - 7);
+                int c = top < 7 ? weaponTint[top] : top == 32 ? 0xff895a : top == 31 ? Aqua : SkillTint(top - 7);
                 if (top < 7) WeaponIcon(top, 66, y, 43);
-                else Tile(top == 31 ? 10 : CardIcon(top - 7), 66, y, 42, 42, c);
-                Label(top < 7 ? armNames[top] : top == 31 ? "鉱脈・落石" : skill[top - 7], 98, y - 11, 16, White, -1, 151);
+                else Tile(top == 32 ? 176 : top == 31 ? 10 : CardIcon(top - 7), 66, y, 42, 42, c);
+                Label(top < 7 ? armNames[top] : top == 32 ? "精霊・焔竜" : top == 31 ? "鉱脈・落石" : skill[top - 7], 98, y - 11, 16, White, -1, 151);
                 Label(dealt[top] + "   " + Mathf.RoundToInt(pct * 100) + "%", 382, y - 11, 15, Gold, 1, 124);
                 Meter(98, y + 7, 284, 11, pct, c);
                 previous = top;

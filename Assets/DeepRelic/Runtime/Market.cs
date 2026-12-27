@@ -209,6 +209,7 @@ namespace DeepRelic
                 bool active = i == specimen;
                 Panel(x, y, 71, 71, active ? Gold : Rim, active ? 0x51381c : 0x11263f, 9);
                 OreIcon(i, x + 35.5f, y + 25, 46);
+                if (ReservedOre(i) > 0) Tile(179, x + 13, y + 13, 24, 24);
                 Label("" + save.stock[i], x + 35, y + 57, 14, save.stock[i] > 0 ? White : Mist, 0, 61);
                 Zone(Inspect + i, x, y, 71, 71);
             }
@@ -216,7 +217,8 @@ namespace DeepRelic
             Label(oreNames[specimen], 40, 619, 18, White, -1, 199);
             Tile(22, 53, 655, 31, 31);
             Label("" + sale[Mathf.FloorToInt(specimen / 3f)] + " G", 76, 655, 17, Gold, -1);
-            if (save.stock[specimen] > 0) Button(Trade, "1個売却", 244, 610, 150, 59, 1, 17);
+            if (save.stock[specimen] > 0 && save.stock[specimen] <= ReservedOre(specimen)) Label("売却保護中", 320, 639, 16, Gold);
+            else if (save.stock[specimen] > 0) Button(Trade, "1個売却", 244, 610, 150, 59, 1, 17);
             else Label("未所持", 320, 639, 16, Mist);
         }
 

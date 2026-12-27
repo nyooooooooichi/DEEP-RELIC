@@ -12,7 +12,11 @@ namespace DeepRelic
             "守護者の赤い攻撃予告から離れよう。",
             "地下5階ごとに守護者が待ち受けている。",
             "カギはショップの装備ガシャで使える。",
-            "技をLv.4まで育て、対応する能力を取ると進化。"
+            "技をLv.4まで育て、対応する能力を取ると進化。",
+            "ホームの精霊から仲間を選んで一緒に探索。",
+            "紫と金の星脈を壊すと精霊の力が満タン！",
+            "指輪工房で追跡すると必要な鉱石に星印。",
+            "限定挑戦の報酬はホームの任務で受け取ろう。"
         };
         public bool launching = false, launchFailed = false, retryLaunch = false;
         public float loadTarget = 0, loadShown = 0, reveal = 0;

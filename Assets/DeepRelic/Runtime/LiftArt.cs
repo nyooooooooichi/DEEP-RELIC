@@ -6,6 +6,7 @@ namespace DeepRelic
     {
         private int LiftTint()
         {
+            if (IsTrial()) return mode == Weekly ? 0xd3a4ff : Gold;
             if (mode == Rush || mode == Hard) return Coral;
             if (mode == Mine) return Gold;
             if (mode == Practice) return 0xb0a0ff;
@@ -209,8 +210,8 @@ namespace DeepRelic
             bool route = mode == Normal || mode == Hard;
             string stage = (floor > 30 ? "無限 " : "地下 ") + floor + " 階";
             string title = trainingRun ? "チュートリアル" : route ? ZoneName() : mode == Mine ? bgNames[3] : modes[mode];
-            string caption = route ? (mode == Hard ? "高難易度   ・   " : "") + stage : mode == Mine ? modes[mode] : ZoneName();
-            string goal = trainingRun ? "移動と採掘を覚えよう" : mode == Mine ? "鉱石 7 か所   ・   制限 5 分" :
+            string caption = IsTrial() ? (mode == Weekly ? "週間   ・   150秒" : "本日   ・   90秒") : route ? (mode == Hard ? "高難易度   ・   " : "") + stage : mode == Mine ? modes[mode] : ZoneName();
+            string goal = IsTrial() ? TrialGoal(mode, trialDay) : trainingRun ? "移動と採掘を覚えよう" : mode == Mine ? "鉱石 7 か所   ・   制限 5 分" :
                 mode == Rush ? "守護者 6 体を倒せ" : mode == Practice ? "武器と技を試そう" :
                 floor % 5 == 0 ? "地層を破り、守護者を倒せ" : "鉱脈を" + required + "本破壊せよ";
             float enter = EaseOut((age - 0.07f) / 0.48f);
@@ -233,7 +234,7 @@ namespace DeepRelic
             Tile(35, 216, baseY, 664, 313, Dark);
             Tile(35, 216, baseY, 592, 317, Dark);
             if (route) DepthPath(floor, baseY - 38, tint, focusIn);
-            else Tile(mode == Mine ? 21 : mode == Rush ? 9 : 12, 216, baseY - 45, 58, 58);
+            else Tile(IsTrial() ? 189 : mode == Mine ? 21 : mode == Rush ? 9 : 12, 216, baseY - 45, 58, 58);
             Pop(goal, 216, baseY + 6, 19, White, 358);
             uiAlpha = Smooth((age - 0.55f) / 0.22f) * (1 - Smooth((ride - BrakeTime) / 0.15f));
             GlowText("タップでスキップ", 216, 766, 14, Mist);

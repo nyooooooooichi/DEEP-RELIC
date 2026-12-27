@@ -16,7 +16,7 @@ namespace DeepRelic
 
         public bool StrataMode()
         {
-            return mode == Normal || mode == Hard;
+            return mode == Normal || mode == Hard || IsTrial();
         }
 
         private int Milestone()
@@ -38,7 +38,7 @@ namespace DeepRelic
         public int SeamKind(int i)
         {
             if (twins[i] >= 0 || (i + floor) % 4 != 0) return 0;
-            int layer = (floor - 1) % 5;
+            int layer = IsTrial() ? 4 : (floor - 1) % 5;
             return layer == 4 ? 1 + i % 3 : layer;
         }
 
@@ -50,13 +50,14 @@ namespace DeepRelic
         private int SeamColor(int i)
         {
             int kind = SeamKind(i);
+            if (StarSeam(i)) return 0xffbaef;
             return twins[i] >= 0 ? 0xffbd46 : kind == 1 ? 0x71ff88 : kind == 2 ? 0xd3a2ff : kind == 3 ? 0xff755d : 0x51f9ff;
         }
 
         private void LaySeams()
         {
             broken = 0;
-            required = Quota(floor);
+            required = IsTrial() ? TrialSeams() : Quota(floor);
             drilling = focus = lastSeam = fuse = -1;
             pulseTime = chargeTime = fall = landing = 0;
             shockAge = 1;
@@ -112,6 +113,9 @@ namespace DeepRelic
             integrity[i] = 0;
             splitAt[i] = boardTime;
             broken++;
+            runVeins++;
+            ChargeSpirit(StarSeam(i) ? 100 : 20);
+            if (StarSeam(i)) magnet = Mathf.Max(magnet, 3);
             int kind = SeamKind(i);
             int award = kind == 2 ? 24 : 10;
             xp += award;
@@ -127,7 +131,7 @@ namespace DeepRelic
             lastBlast = down - before;
             Burst(x, y, accent, 26);
             Fx(5, ScreenX(x), ScreenY(y), 0, 0, 9, accent, 0.52f);
-            string result = linked ? "連鎖破壊" : kind == 1 ? "採掘加速" : kind == 2 ? "硬晶破壊" : kind == 3 ? "爆裂" : "鉱脈破壊";
+            string result = StarSeam(i) ? "星脈解放" : linked ? "連鎖破壊" : kind == 1 ? "採掘加速" : kind == 2 ? "硬晶破壊" : kind == 3 ? "爆裂" : "鉱脈破壊";
             Fx(0, x, y - 58, 0, -46, 18, kind > 0 || linked ? accent : White, 0.89f, result + "  +" + award + " XP");
             quake = linked ? 7 : 5;
             hitStop = 0.057f;

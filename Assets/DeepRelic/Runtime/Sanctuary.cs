@@ -49,6 +49,9 @@ namespace DeepRelic
                 if (page == Workshop) Smith();
                 if (page == RingPage) RingScreen();
                 if (page == Modes) Challenges();
+                if (page == Spirits) SpiritHall();
+                if (page == Missions) TaskHall();
+                if (page == Trials) TrialHall();
                 if (page == Options) Settings();
                 if (page == Profile) ProfileScreen();
                 if (page == Shop) Market();
@@ -57,12 +60,13 @@ namespace DeepRelic
                 if (page == Collection) Encyclopedia();
                 EndFloat();
                 if (page == Workshop || page == RingPage) Navigation(1);
-                if (page == Modes) Navigation(3);
+                if (page == Modes || page == Trials) Navigation(3);
+                if (page == Spirits || page == Missions) Navigation(-1);
                 if (page == RingPage && replacingRing) SwapPanel();
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Workshop || page == RingPage ? 685 : 721;
+                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -133,7 +137,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Workshop)) return 0;
+            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -308,6 +312,8 @@ namespace DeepRelic
             Shortcut(Catalog, 10, "図鑑", 47, 276, false);
             Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
             Shortcut(BrowseHints, BookArt, "ヒント", 385, 276, false);
+            Shortcut(OpenTasks, 188, "任務", 47, 365, CanClaim(false) || CanClaim(true));
+            Shortcut(OpenSpirits, save.spirit == 0 ? 176 : 179, "精霊", 385, 365, false);
             uiSlide = 0;
             for (int j = 0; j < 12; j++)
             {
@@ -318,7 +324,13 @@ namespace DeepRelic
             lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
             Hero();
             lobbyScale = 0;
+            if (save.spirit > 0)
+            {
+                Tile(35, 135, 372, 119, 119, petTint[save.spirit - 1], 0.57f);
+                Tile(175 + save.spirit, 135, 372 + 6 * Mathf.Sin(time * 3), 79, 79);
+            }
             Zone(OpenGear, 95, 232, 242, 230);
+            if (save.spirit > 0) Zone(OpenSpirits, 95, 332, 79, 81);
             Tile(33, 216, 527 + menuPad * 0.5f, 432, 182 + menuPad, Dark);
             Rect(0, 618 + menuPad, 432, 202, Dark);
             uiSlide = 0.30f * menuPad;
@@ -373,7 +385,7 @@ namespace DeepRelic
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
-                if (!active || (i == 1 && page == RingPage)) Zone(action, x - 43, 728, 86, 92 + menuPad);
+                if (!active || (i == 1 && page == RingPage) || (i == 3 && page == Trials)) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
         }
@@ -389,7 +401,11 @@ namespace DeepRelic
         private void Challenges()
         {
             Header("挑戦");
-            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 116, 17, Aqua);
+            StarBanner(2, 109, 386, 50);
+            Tile(189, 53, 109, 47, 47);
+            Pop("限定挑戦   ・   日替わり / 週間", 213, 109, 17, White, 254);
+            Tile(Chevron, 386, 109, 25, 25);
+            Zone(ToTrials, 23, 84, 386, 50);
             for (int i = 1; i <= 4; i++)
             {
                 float y = 141 + 132 * (i - 1);
@@ -403,10 +419,10 @@ namespace DeepRelic
                 Label(modes[i], 133, y + 37, 22, color, -1);
                 Label(submode[i], 133, y + (i == Hard ? 66 : 81), 15, White, -1, 252);
                 if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 133, y + 94, 14, Gold, -1);
-                Medal(377, y + 37, 8, color);
+                Tile(Chevron, 380, y + 37, 21, 21);
                 Zone(PlayMode + i, 23, y, 386, 119);
             }
-            Label("モードを選んで出発", 216, 688, 15, Mist);
+            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 688, 15, Mist);
         }
 
         private void Log()

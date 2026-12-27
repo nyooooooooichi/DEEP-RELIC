@@ -8,7 +8,8 @@ namespace DeepRelic
         {
             if (fall >= 0.48f) { FreeFall(); return; }
             int tone = (Mathf.FloorToInt((floor - 1) / 5f) + 1) % 6;
-            if (cave > 0 || tone != 1)
+            if (IsTrial()) Rect(0, 0, 432, 820, Navy, 0.18f);
+            else if (cave > 0 || tone != 1)
                 Rect(0, 0, 432, 820, cave > 0 ? (cave == 2 ? 0x691060 : 0x007b8b) : elements[tone], 0.16f);
             worldPass = true;
             Ground();
@@ -71,6 +72,7 @@ namespace DeepRelic
                 EclipseArt();
                 worldPass = true;
             }
+            SpiritArt();
             Hero();
             // Keep the name outside both the character silhouette and the deposit.
             if (mining >= 0)
@@ -103,8 +105,11 @@ namespace DeepRelic
             // Leave the frozen arena behind modal pages without a second layer of instructions.
             if (page != Field) return;
             Hud(boss);
-            if (StrataMode() && cave == 0 && !openingLesson) Bearing();
-            if (magnet > 0 && !openingLesson) GlowText(StrataMode() ? "結晶回収  +  採掘加速" : "結晶回収", 216, 670, 16, Aqua);
+            if (boss >= 0) TargetMarker(enemies[boss].x, enemies[boss].y, bossIcons[enemies[boss].pattern], Coral);
+            else if (mode == Daily && broken >= required && trialDay % 3 == 2 && recovered < DailyCrystals) CrystalBearing();
+            else if (StrataMode() && cave == 0 && !openingLesson) Bearing();
+            if (cave == 3 && gust > 0) GlowText("精霊の採掘加速   " + Mathf.CeilToInt(gust), 216, 670, 16, Aqua);
+            else if (cave != 3 && magnet > 0 && !openingLesson) GlowText(gust > 0 || (StrataMode() && chargeTime > 0 && cave == 0) ? "結晶回収  +  採掘加速" : "結晶回収", 216, 670, 16, Aqua);
             if (endSlow > 0) VictoryCut();
             int n = 0;
             for (int i = 0; i < oreBuff.Length; i++)
@@ -135,6 +140,7 @@ namespace DeepRelic
                 float spark = mining == i ? 1 - ((progress * 4) % 1) : 0;
                 float bob = Mathf.Sin(boardTime * 2.9f + i * 2.4f);
                 OreIcon(rock[i], x, y - 4 + 3 * bob, 67 + 9 * spark * spark);
+                if (ReservedOre(rock[i]) > save.stock[rock[i]] + bag[rock[i]]) Tile(179, x + 28, y - 31, 29, 29);
                 Tile(37, x + 7, y - 20, 21, 21, White, 0.55f + Mathf.Sin(time * 3 + i) * 0.42f);
                 if (mining == i)
                 {
@@ -217,11 +223,19 @@ namespace DeepRelic
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
             Label("Lv." + level, 76, 28, 15, Gold, -1, 46);
-            Label(cave > 0 ? bgNames[cave] : StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
-            float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
-            Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
-            Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
-            Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
+            Label(cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
+            if (IsTrial())
+            {
+                float left = Mathf.Max(0, (mode == Daily ? 90 : 150) - elapsed);
+                Label(Timer(Mathf.CeilToInt(left)), 319, 28, 18, left < 15 ? Coral : Gold, 0, 80);
+            }
+            else
+            {
+                float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
+                Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
+                Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
+                Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
+            }
             if (StrataMode()) Label("" + xp + "/" + needed, 148, 28, 12, Aqua, 0, 53);
             ExperienceMeter();
             if (openingLesson) { MovementLesson(); return; }
@@ -231,6 +245,7 @@ namespace DeepRelic
             Zone(Stop, 360, 10, 62, 55);
             if (boss >= 0) GuardianBar(enemies[boss]);
             else if (cave > 0) CaveHud();
+            else if (IsTrial()) TrialHud();
             else if (StrataMode()) FaultHud();
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();
             else

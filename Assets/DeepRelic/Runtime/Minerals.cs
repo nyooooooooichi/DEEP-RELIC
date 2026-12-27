@@ -33,6 +33,7 @@ namespace DeepRelic
         {
             if (specimen >= 15) return;
             if (save.stock[specimen] <= 0) { Tell("この鉱石を持っていません"); return; }
+            if (save.stock[specimen] <= ReservedOre(specimen)) { Tell("追跡中の指輪に必要な素材です"); return; }
             int value = sale[Mathf.FloorToInt(specimen / 3f)];
             if (save.gold > 2000000000 - value) { Tell("ゴールドの所持上限です"); return; }
             save.stock[specimen]--;
@@ -54,6 +55,7 @@ namespace DeepRelic
                 bool active = i == specimen;
                 Panel(x, y, 71, 79, active ? Gold : Rim, active ? 0x47321e : 0x11263f, 9);
                 OreIcon(i, x + 35.5f, y + 29, 50);
+                if (ReservedOre(i) > 0) Tile(179, x + 13, y + 13, 24, 24);
                 Label("" + save.stock[i], x + 35, y + 64, 13, save.stock[i] > 0 ? White : Mist, 0, 60);
                 Zone(Inspect + i, x, y, 71, 79);
             }
@@ -63,8 +65,10 @@ namespace DeepRelic
             Label(oreNames[specimen], 137, 552, 20, Gold, -1, 247);
             Label(grades[grade] + "  ・  " + (grade == 5 ? "守護者の宝窟限定" : "洞窟で採掘"), 137, 590, 15, Mist, -1, 245);
             string use = specimen == 0 ? "強化本・指輪" : "指輪を作製";
+            if (ReservedOre(specimen) > 0) use = "追跡中  必要 " + ReservedOre(specimen) + "個";
             Label(use, 46, 644, 15, Aqua, -1);
-            if (grade < 5) Button(Trade, "1個売却  " + sale[grade] + " G", 202, 617, 187, 53, 0, 15);
+            if (grade < 5 && ReservedOre(specimen) > 0 && save.stock[specimen] <= ReservedOre(specimen)) Label("売却保護中", 296, 644, 16, Gold);
+            else if (grade < 5) Button(Trade, "1個売却  " + sale[grade] + " G", 202, 617, 187, 53, 0, 15);
             Button(OpenForge, "鍛冶へ", 101, 747, 230, 57, 2);
         }
     }

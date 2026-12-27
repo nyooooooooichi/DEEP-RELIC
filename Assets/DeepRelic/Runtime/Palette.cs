@@ -55,7 +55,9 @@ namespace DeepRelic
             float a = 1, float angle = 0)
         {
             if (a <= 0 || w == 0 || h == 0) return;
-            if (id < 32)
+            if (id >= 176)
+                UiQuad(2049 + (id - 176) % 4 * 128, 1 + Mathf.FloorToInt((id - 176) / 4f) * 128, 126, 126, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            else if (id < 32)
                 UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id <= 39)
                 UiQuad(1542 + (id - 32) % 4 * 128, id < 36 ? 6 : 134, 116, 116, x + offsetX, y + offsetY, w, h, angle, color, a);
@@ -155,6 +157,12 @@ namespace DeepRelic
                     int ext = Glyphs.Extra.IndexOf(s[i]);
                     if (ext >= 0) UiQuad(ext % 42 * 48 + 0.5f, 2048.5f + Mathf.FloorToInt(ext / 42f) * 48,
                         47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                    else
+                    {
+                        int glyph = StarGlyphs.IndexOf(s[i]);
+                        if (glyph >= 0) UiQuad(2048.5f + glyph % 10 * 48, 854.5f + Mathf.FloorToInt(glyph / 10f) * 48,
+                            47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                    }
                     x += size;
                     continue;
                 }

@@ -15,7 +15,7 @@ namespace DeepRelic
         private RelicRift rift;
         private RawImage backdrop, previous;
         private readonly Texture[] storyArt = new Texture[3];
-        private Texture arena, home, mine, armory;
+        private Texture arena, home, mine, armory, amberMine, starGate;
         private RelicSounds sounds;
         private RelicMusic music;
         private float scale, accumulator;
@@ -103,20 +103,23 @@ namespace DeepRelic
             Texture2D guardians = Resources.Load<Texture2D>("DeepRelic/Guardians");
             Texture2D treasury = Resources.Load<Texture2D>("DeepRelic/Treasury");
             Texture2D ores = Resources.Load<Texture2D>("DeepRelic/Ores");
-            if (!ores || !ores.isReadable || ores.width != Expedition.OreCell * 4 || ores.height != Expedition.OreCell * 5 ||
+            Texture2D stars = Resources.Load<Texture2D>("DeepRelic/Starfall");
+            if (!stars || !stars.isReadable || stars.width != Expedition.StarWidth || stars.height != Expedition.StarHeight ||
+                !ores || !ores.isReadable || ores.width != Expedition.OreCell * 4 || ores.height != Expedition.OreCell * 5 ||
                 !treasury || !treasury.isReadable || treasury.width != 2048 || treasury.height != Expedition.TrayCell * 3 ||
                 !guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
                 guardians.height != Expedition.GuardianCell * 4 || !art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
                 !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
                 skills.height != Expedition.SkillCell)
             {
-                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt, Guardians, Ores and Treasury textures.");
+                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt, Guardians, Ores, Treasury and Starfall textures.");
                 sheetMissing = true;
                 backdrop.enabled = false;
                 yield break;
             }
             sheetMissing = false;
-            surface.Attach(model, sheet, skills, art, guardians, treasury, ores);
+            surface.Attach(model, sheet, skills, art, guardians, treasury, ores, stars);
+            Resources.UnloadAsset(stars);
             Resources.UnloadAsset(ores);
             Resources.UnloadAsset(treasury);
             Resources.UnloadAsset(guardians);
@@ -153,6 +156,12 @@ namespace DeepRelic
             ResourceRequest gearArt = Resources.LoadAsync<Texture2D>("DeepRelic/Armory");
             yield return gearArt;
             armory = gearArt.asset as Texture2D;
+            ResourceRequest amber = Resources.LoadAsync<Texture2D>("DeepRelic/AmberMine");
+            ResourceRequest gate = Resources.LoadAsync<Texture2D>("DeepRelic/StarGate");
+            yield return amber;
+            yield return gate;
+            amberMine = amber.asset as Texture2D;
+            starGate = gate.asset as Texture2D;
             // Do not touch the save until all required assets have been loaded.
             if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -228,6 +237,11 @@ namespace DeepRelic
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
                 : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            if (!showArtwork && model.IsBoard() && model.IsTrial() && model.cave == 0)
+            {
+                Texture trial = model.mode == Expedition.Daily ? amberMine : starGate;
+                if (trial) next = trial;
+            }
             bool dressing = !model.launching && model.page == Expedition.Gear && armory != null;
             if (dressing) next = armory;
             float pad = model.menuPad;

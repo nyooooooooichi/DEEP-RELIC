@@ -60,12 +60,22 @@ namespace DeepRelic
             return true;
         }
 
+        public int ReservedOre(int ore)
+        {
+            if (save.pinned <= 0) return 0;
+            int start = (save.pinned - 1) * 3;
+            for (int i = start; i < start + 3; i++)
+                if (materials[i] == ore) return quantities[i];
+            return 0;
+        }
+
         private void OpenRings()
         {
             page = RingPage;
             materialHint = 2;
             replacingRing = false;
             smithAge = 2;
+            if (save.pinned > 0) { ringChoice = save.pinned - 1; return; }
             for (int i = 0; i < 9; i++)
                 if (CanMake(i)) { ringChoice = i; break; }
         }
@@ -103,6 +113,13 @@ namespace DeepRelic
                 hitCount = 0;
                 return true;
             }
+            if (action == PinRing && (save.ringBook & (1 << ringChoice)) == 0)
+            {
+                save.pinned = save.pinned == ringChoice + 1 ? 0 : ringChoice + 1;
+                changed = true;
+                Tell(save.pinned > 0 ? "素材に星印を付け、必要な数の売却を防ぎます" : "追跡を解除しました");
+                return true;
+            }
             if (action != MakeRing && action != WearRing && action != TakeOff) return false;
             int i = ringChoice, mask = 1 << i;
             bool full = save.RingCount(save.wornRings) >= 3;
@@ -111,6 +128,7 @@ namespace DeepRelic
                 if (!CanMake(i)) { Tell("必要な素材が足りません"); return true; }
                 for (int k = i * 3; k < i * 3 + 3; k++) save.stock[materials[k]] -= quantities[k];
                 save.ringBook |= mask;
+                if (save.pinned == i + 1) save.pinned = 0;
                 if (!full) save.wornRings |= mask;
                 smithAge = 0;
                 Sound(21);
@@ -177,6 +195,7 @@ namespace DeepRelic
                 Label(rarity[tier], x - 53, y - 34, 12, tint, -1, 25);
                 if (Wearing(i)) Tile(CheckArt, x + 43, y - 31, 24, 24);
                 else if (owned) Label("所持", x + 42, y - 31, 12, Aqua);
+                else if (save.pinned == i + 1) Tile(179, x + 42, y - 30, 26, 26);
                 else if (CanMake(i)) Ping(x + 44, y - 31);
                 Label(jewelNames[i] + "の指輪", x, y + 31, 15, current ? Sun : White);
                 Zone(RingAt + i, x - 62, y - 49, 124, 98);
@@ -185,6 +204,14 @@ namespace DeepRelic
             bool have = (save.ringBook & (1 << id)) != 0;
             Panel(19, 442, 394, 217, Rim, 0x10243e);
             Label(jewelNames[id] + "の指輪", 37, 467, 20, Gold, -1);
+            if (!have)
+            {
+                bool tracking = save.pinned == id + 1;
+                Rounded(173, 449, 108, 35, 11, tracking ? 0x755328 : 0x1b4e78);
+                Tile(179, 194, 466, 27, 27);
+                Label(tracking ? "追跡中" : "追跡", 240, 466, 15, tracking ? Sun : White);
+                Zone(PinRing, 169, 443, 116, 46);
+            }
             Label(Wearing(id) ? "装備中" : have ? "作製済み" : "所持 / 必要", 392, 467, 14, Mist, 1);
             Label(RingEffect(id), 37, 496, 16, Aqua, -1, 357);
             Line(37, 515, 392, 515, 1, Rim);

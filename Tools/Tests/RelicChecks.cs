@@ -30,7 +30,7 @@ public class RelicChecks : IRelicInk
         float w, float h, float radians, int color, float alpha)
     {
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
-        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= 2048 &&
+        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= (sx >= 2048 ? 2048 + Expedition.StarWidth : 2048) && (sx < 2048 || sy + sh <= Expedition.StarHeight) &&
               sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : sy < Expedition.GuardianTop ? Expedition.GuardianTop : sy < Expedition.TrayTop ? Expedition.TrayTop : Expedition.TrayTop + 3 * Expedition.TrayCell)))
             throw new Exception("UV outside atlas");
         if (sy >= Expedition.TrayTop)
@@ -2035,8 +2035,215 @@ public class RelicChecks : IRelicInk
         }
     }
 
+    private static void StarProgress()
+    {
+        Journal old = new Journal { depth = 17, keys = 9, tasks = null, bonds = null, pinned = 18, spirit = -2 };
+        Verify(old.Valid() && old.spirit == 0 && old.pinned == 0 && old.tasks.Length == 20 && old.bonds.Length == 3 &&
+            old.keys == 9 && old.depth == 17, "legacy saves acquire empty star progress without losing gear");
+        Expedition g = Start();
+        g.SyncIdle(1800000000, 21001);
+        Tap(g, 47, 368);
+        Verify(g.page == Expedition.Missions && !g.weekView && g.Points(false) == 0, "home opens daily quests");
+        Tap(g, 307, 112);
+        Verify(g.weekView && g.Points(true) == 0, "weekly tab");
+        Tap(g, 91, 671);
+        Verify(g.page == Expedition.Trials, "missions link to trial board");
+        g.Back();
+        Verify(g.page == Expedition.Modes, "trial back goes to classic challenges");
+        Tap(g, 208, 111);
+        Verify(g.page == Expedition.Trials, "classic challenges link to trial board");
+        Tap(g, 212, 774);
+        Verify(g.page == Expedition.Home, "trial bottom tabs remain active");
+        g.Begin(Expedition.Practice, 1, false);
+        g.down = 99; g.runPicks = 4; g.runVeins = 15;
+        g.Finish(true);
+        Verify(g.Points(false) == 0 && g.save.tasks[10] == 0, "practice cannot earn points");
+        g.Begin(Expedition.Normal, 1, false);
+        g.down = 25; g.runPicks = 2; g.runVeins = 10;
+        g.Finish(false);
+        Verify(g.Points(false) == 35 && g.save.tasks[10] == 25 && g.save.tasks[6] == 0, "failed runs keep progress but not completed floors");
+        g.Finish(false);
+        Verify(g.save.tasks[10] == 25, "one settlement per run");
+        for (int i = 0; i < 20; i++) g.save.tasks[i] = 450;
+        Verify(g.Points(false) == 100 && g.Points(true) == 300, "8 daily and 10 weekly tasks cap at design values");
+        g.Back(); Tap(g, 45, 363); Step(g, 33);
+        Tap(g, 74, 205);
+        Verify(g.save.gold == 100 && g.save.dailyMask == 1 && g.save.keys == 0, "claim a single chest");
+        Tap(g, 74, 205);
+        Verify(g.save.gold == 100, "claimed chest stops accepting touches");
+        Tap(g, 297, 670); Draw(g);
+        Verify(g.save.gold == 300 && g.save.books == 2 && g.save.keys == 1 && g.save.dailyMask == 15, "daily collect remaining");
+        Tap(g, 311, 112); Tap(g, 299, 670); Tap(g, 299, 670);
+        Verify(g.save.gold == 1200 && g.save.books == 8 && g.save.keys == 3 && g.save.weeklyMask == 15, "weekly collect once");
+        g.save.bestDay = g.save.bestWeek = 1234;
+        g.SyncIdle(1800086400, 21002);
+        Verify(g.Points(false) == 0 && g.save.dailyMask == 0 && g.save.bestDay == 0 && g.save.weeklyMask == 15 &&
+            g.save.bestWeek == 1234 && g.Points(true) == 300, "Saturday refresh keeps weekly chests");
+        g.SyncIdle(1800172800, 21003);
+        Verify(g.save.weeklyMask == 15, "Sunday retains week");
+        g.SyncIdle(1800259200, 21004);
+        Verify(g.save.bestWeek == 0 && g.save.weeklyMask == 0 && g.Points(true) == 0, "Monday resets the week");
+        g.save.tasks[10] = g.save.tasks[0] = 12;
+        g.SyncIdle(1800000000, 21001);
+        Verify(g.save.missionDay == 21004 && g.save.tasks[10] == 12 && g.save.tasks[0] == 12, "clock rollback never restores spent chests");
+        for (int i = 0; i < 8; i++) g.save.tasks[i] = 450;
+        g.save.gold = int.MaxValue;
+        Tap(g, 106, 112); Tap(g, 289, 672);
+        Verify(g.save.dailyMask == 0 && g.save.keys == 3 && g.save.gold == int.MaxValue, "reward overflow is atomic");
+    }
+
+    private static void StarCompanions()
+    {
+        Expedition g = Start();
+        Tap(g, 384, 365);
+        Verify(g.page == Expedition.Spirits && g.save.spirit == 0, "pets are opt in");
+        for (int p = 0; p < 3; p++)
+        {
+            Tap(g, 81 + 135 * p, 304); Draw(g);
+            Verify(g.petIndex == p && g.save.spirit == p, "selecting a spirit only previews it");
+            Tap(g, 222, 676);
+            Verify(g.save.spirit == p + 1 && g.save.weapon == 0 && g.save.keys == 0, "free swap without spending keys");
+        }
+        Tap(g, 224, 670);
+        Verify(g.save.spirit == 0, "opt out");
+        for (int pet = 1; pet <= 3; pet++)
+        {
+            g.save.spirit = pet;
+            g.Begin(Expedition.Normal, 1, false);
+            g.safe = g.reload = g.spawn = 50;
+            foreach (Enemy e in g.enemies) e.hp = 0;
+            Enemy dummy = g.enemies[0];
+            dummy.hp = dummy.maxHp = 5000; dummy.x = g.px + 112; dummy.y = g.py; dummy.speed = 0; dummy.clock = 60;
+            g.spiritPower = 100;
+            Step(g, 1); Draw(g);
+            Verify(g.casts == 1 && g.spiritPower == 0 && g.abilities[18] == 0 && g.slots[0] == -1, "passive pet owns no skill slot");
+            if (pet == 1)
+            {
+                Verify(g.flight > 0 && g.dealt[32] == 0, "fireball travels before damage");
+                g.PauseGame(); Step(g, 40);
+                Verify(g.flight > 0 && g.dealt[32] == 0, "pause freezes pet projectile");
+                g.Back(); Step(g, 25); Draw(g);
+                Verify(g.dealt[32] >= 400 && g.dealt[0] == 0, "dragon damage belongs to dragon");
+                g.PauseGame(); Tap(g, 210, 91); Draw(g); g.Back(); g.Back();
+            }
+            if (pet == 2)
+            {
+                Verify(g.shield > 7 && dummy.chill > 0, "fox chills nearby foes");
+                dummy.chill = 0; dummy.x = g.px; dummy.y = g.py; g.safe = 0;
+                Step(g, 1);
+                Verify(g.shield == 0 && g.hp == g.maximum && g.safe > 0, "fox absorbs a hit");
+                g.safe = 0; Step(g, 1);
+                Verify(g.hp < g.maximum, "one fox cast does not prevent a second hit");
+            }
+            if (pet == 3) Verify(g.gust > 3 && g.magnet > 3, "owl wind starts collection");
+            g.runVeins = 11; g.runIron = 1; g.Finish(false); Draw(g);
+            Verify(g.save.bonds[pet - 1] == 12 && g.BondLevel(pet - 1) == 2, "only active companion gains bond");
+            g.Begin(Expedition.Practice, 1, false);
+            g.runVeins = 88; g.Finish(true);
+            Verify(g.save.bonds[pet - 1] == 12, "training cannot farm bonds");
+        }
+        g.save.spirit = 3;
+        g.Begin(Expedition.Normal, 1, false);
+        foreach (Enemy e in g.enemies) e.hp = 0;
+        g.safe = g.reload = g.spawn = 50;
+        int star = 0;
+        while (star < g.integrity.Length && !g.StarSeam(star)) star++;
+        Verify(star < g.integrity.Length && g.SeamKind(star) == 0, "special seams never mask layer mechanics");
+        g.px = g.seamX[star]; g.py = g.seamY[star];
+        Step(g, 131); Draw(g);
+        Verify(g.casts == 1 && g.broken == 1 && g.gust > 0 && g.magnet > 0, "a star vein fills the meter");
+        g.save.bonds[2] = 199; g.runVeins = 17; g.Finish(false);
+        Verify(g.BondLevel(2) == 5 && g.save.bonds[2] == 200, "bond cap");
+        g.save.spirit = 1;
+        g.Begin(Expedition.Mine, 1, false);
+        Step(g, 230); g.spiritPower = 100; Step(g, 1);
+        Verify(g.cave == 3 && g.gust > 0 && g.flight == 0, "all spirits can help in peaceful mines");
+    }
+
+    private static void StarTrials()
+    {
+        Expedition g = Start();
+        g.save.depth = g.floor = 19;
+        g.SyncIdle(1800000000, 21000);
+        Tap(g, 303, 774); Tap(g, 225, 110); Tap(g, 316, 311);
+        Verify(g.mode == Expedition.Daily && g.floor == 1 && g.required == 18 && g.elapsed == 0, "daily enters via lift");
+        float mapX = g.seamX[19];
+        g.PauseGame(); Step(g, 60); Draw(g);
+        Verify(g.elapsed == 0, "pause stops trial clock");
+        g.Back();
+        g.broken = g.required; g.runGold = 500; g.runBooks = 19; g.elapsed = 31;
+        Step(g, 1); Draw(g);
+        int first = g.save.bestDay;
+        Verify(g.page == Expedition.Result && g.success && g.newBest && first > 0 && g.save.tasks[7] == 1 && g.save.tasks[17] == 1, "first daily clear");
+        Verify(g.pendingFloor == 19 && g.save.depth == 19 && g.save.gold == 0 && g.save.books == 0 && g.save.keys == 0 &&
+            !g.returningHome, "trial keeps selected depth and has no repeat loot");
+        Tap(g, 208, 659);
+        Verify(g.mode == Expedition.Daily && g.seamX[19] == mapX, "same-day retries keep layout");
+        g.broken = g.required; g.elapsed = 42; Step(g, 1);
+        Verify(!g.newBest && g.save.bestDay == first && g.save.tasks[17] == 1, "replays do not farm weekly counts");
+        g.Back();
+        Verify(g.floor == 19 && g.page == Expedition.Home, "original exploration floor restored");
+        g.Begin(Expedition.Daily, 19, false); g.elapsed = 15; g.broken = g.required; Step(g, 1);
+        Verify(g.newBest && g.save.bestDay < first && g.save.tasks[17] == 1, "faster retry replaces record only");
+        g.SyncIdle(1800086400, 21001);
+        g.Begin(Expedition.Daily, 19, false);
+        Verify(g.required == 12 && g.seamX[19] != mapX, "daily layout and objective rotate");
+        g.broken = g.required; g.down = 109; Step(g, 1);
+        Verify(g.page == Expedition.Field && g.portal == 0, "hunt requires both objectives");
+        g.down = 110; Step(g, 1);
+        Verify(g.success && g.save.tasks[17] == 2, "new day counts for weekly mission");
+        g.SyncIdle(1800172800, 21002);
+        g.Begin(Expedition.Daily, 19, false); g.broken = g.required; g.down = 500; Step(g, 1);
+        Verify(g.page == Expedition.Field, "kills cannot replace crystal pickups");
+        g.elapsed = 89.999f; Step(g, 1); Draw(g);
+        Verify(!g.success && g.page == Expedition.Result && g.save.bestDay == 0, "daily timeout pays no clear");
+        g.SyncIdle(1800259200, 21003);
+        g.Begin(Expedition.Daily, 19, false);
+        g.SyncIdle(1800345600, 21004);
+        g.broken = g.required; Step(g, 1);
+        Verify(g.staleTrial && g.save.bestDay == 0 && g.save.tasks[17] == 0, "Sunday run cannot win Monday's challenge");
+        g.Begin(Expedition.Weekly, 19, false);
+        g.broken = g.required; Step(g, 1); Draw(g);
+        Verify(g.bossOut && g.enemies[0].pattern == (21004 + 3) / 7 % 12 && g.cave == 0, "weekly guardian rotates on Monday");
+        g.enemies[0].hp = 1; g.enemies[0].arrival = 0; g.enemies[0].x = g.px + 34; g.enemies[0].y = g.py; g.reload = 0;
+        Step(g, 70); Draw(g);
+        Verify(g.success && g.save.bestWeek > 0 && g.save.tasks[19] == 1 && g.save.tasks[18] == 1 && g.save.keys == 0, "guardian kill settles weekly trial without vault");
+        g.Begin(Expedition.Weekly, 19, false); g.elapsed = 149.999f; Step(g, 1);
+        Verify(!g.success && g.page == Expedition.Result && g.pendingFloor == 19, "weekly timeout");
+    }
+
+    private static void StarMenus()
+    {
+        Expedition g = Start();
+        Tap(g, 129, 768); Tap(g, 260, 390); Tap(g, 221, 464);
+        Verify(g.page == Expedition.RingPage && g.save.pinned == 1 && g.ReservedOre(1) == 5 && g.ReservedOre(3) == 0, "pin exact recipe materials");
+        g.save.stock[0] = 3; g.save.stock[1] = 5; g.save.stock[15] = 1;
+        g.Back(); Draw(g); Tap(g, 362, 40); Tap(g, 52, 185);
+        Tap(g, 313, 645); Tap(g, 313, 645);
+        Verify(g.page == Expedition.Collection && g.save.stock[0] == 2 && g.save.gold > 0, "only sell surplus");
+        g.Back(); Tap(g, 266, 388); Draw(g); Tap(g, 302, 604);
+        Verify(g.save.pinned == 0 && g.save.ringBook == 1 && g.ReservedOre(1) == 0, "crafting clears recipe tracking");
+        g.Begin(Expedition.Normal, 1, false); g.xp = 100;
+        Step(g, 60); Draw(g);
+        int a = g.cards[0], b = g.cards[1], c = g.cards[2];
+        Verify(g.page == Expedition.Choice && g.hitCount == 4, "three cards and one free reroll");
+        Tap(g, 321, 682); Step(g, 60); Draw(g);
+        Verify(g.rerolled && g.level == 2 && g.xp == 10 && g.needed == 120 && g.hitCount == 3, "redraw spends no additional XP");
+        foreach (int n in g.cards) Verify(n != a && n != b && n != c, "draw fresh cards when available");
+        Tap(g, 212, 229);
+        Verify(g.runPicks == 1 && g.page == Expedition.Field, "only completed choices count");
+        g.Begin(Expedition.Normal, 1, false); g.xp = 90; g.abilities[0] = 4; g.abilities[6] = 1; g.slots[0] = 0;
+        Step(g, 60); Tap(g, 316, 683);
+        Verify(g.cards[0] == 0 && g.rerolled, "redraw preserves the guaranteed evolution");
+        Verify(Expedition.StarGlyphs.Length <= 120, "star atlas glyph capacity");
+    }
+
     public static void Main()
     {
+        StarProgress();
+        StarCompanions();
+        StarTrials();
+        StarMenus();
         RingBookAndMarket();
         CrystalAndDraft();
         Guardians();

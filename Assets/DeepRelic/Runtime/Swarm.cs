@@ -39,7 +39,7 @@ namespace DeepRelic
                 e.captain = captain;
                 e.elite = captain || (!boss && cave == 0 && wave > 12 && wave % 22 == 0);
                 int tier = Mathf.FloorToInt((floor - 1) / 5f);
-                e.pattern = (mode == Rush ? phase : tier) % 12;
+                e.pattern = (mode == Weekly ? WeekOf(trialDay) : mode == Rush ? phase : tier) % 12;
                 e.breed = (wave + floor + Roll(6)) % (e.elite ? 12 : 24);
                 e.variant = Mathf.FloorToInt(e.breed / 4f) % 3;
                 e.kind = boss ? ((mode == Rush ? phase % 2 == 1 : floor % 10 == 0) ? 9 : 8) :

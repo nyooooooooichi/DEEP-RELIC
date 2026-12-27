@@ -117,6 +117,15 @@ namespace DeepRelic
         private void Hurt(float damage)
         {
             if (safe > 0 || hp <= 0) return;
+            if (shield > 0)
+            {
+                shield = 0;
+                safe = 0.8f;
+                Sound(23);
+                Burst(px, py, 0x70dbff, 18);
+                Fx(0, px, py - 42, 0, -36, 16, Aqua, 0.75f, "氷盾で防御");
+                return;
+            }
             float defense = 20 * (1 + (save.playerLv - 1) * 0.01f) * (mining < 0 ? 1 : 0.8f);
             float incoming = damage * FloorScale() * (mode == Hard ? 1.6f : 1);
             int amount = Mathf.Max(1, Mathf.RoundToInt(incoming / (1 + defense / 100)));
@@ -191,11 +200,11 @@ namespace DeepRelic
             Drop(e.x, e.y, type);
             if (e.captain || down % 45 == 0) Drop(e.x + 8, e.y, 5);
             runGold += e.boss ? 220 : e.elite ? 12 : 1 + Mathf.Min(5, Mathf.FloorToInt(floor / 5f));
-            if (e.elite || down % 4 == 0) LootTrail(e.x, e.y, false);
+            if (!IsTrial() && (e.elite || down % 4 == 0)) LootTrail(e.x, e.y, false);
             if (e.captain || down % 48 == 0) runBooks++;
             if (down % 32 == 0) hp = Mathf.Min(maximum, hp + maximum * 0.05f);
             if (cave == 0 && !e.boss) floorKills++;
-            if (e.boss) { EndGuardian(e); bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
+            if (e.boss) { runGuardians++; EndGuardian(e); bossDead = true; quake = 6; hitStop = 0.045f; endSlow = 0.68f; Fx(Sunburst, e.x, e.y, 0, 0, 235, Gold, 0.42f, "", 31); }
         }
 
         private const int Impact = 6, Blades = 7, Vortex = 8, Sunburst = 9;

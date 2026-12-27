@@ -122,7 +122,12 @@ namespace DeepRelic
             Label("Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
             for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
-            Label(lesson ? "好きなカードをタップしよう" : "探索スキルを1つ選択", 216, 684, 17, Gold);
+            if (CanRedraw())
+            {
+                Label(lesson ? "好きなカードをタップ" : "スキルを1つ選択", 126, 682, 16, Gold);
+                Button(Redraw, "引き直す  1回", 241, 656, 163, 52, 1, 16);
+            }
+            else Label(lesson ? "好きなカードをタップしよう" : "探索スキルを1つ選択", 216, 684, 17, Gold);
             SkillStrip(737, false);
         }
 
@@ -155,12 +160,19 @@ namespace DeepRelic
             if (!leaving) Button(ToggleStats, "ダメージ記録", 124, 65, 184, 52, 2, 16);
             if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
             Label(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Gold);
-            Label(modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
+            Label(IsTrial() ? TrialGoal(mode, trialDay) : modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
             Panel(25, 250, 382, 270);
-            Label("討伐 " + down + "     採掘 " + (runIron + runOther + runCores) + "     " + Timer(elapsed), 216, 278, 17, Aqua);
+            Label("討伐 " + down + (IsTrial() ? "   鉱脈 " + runVeins + "   結晶 " + recovered : "     採掘 " + (runIron + runOther + runCores)) + "     " + Timer(elapsed), 216, 278, 17, Aqua, 0, 347);
             SkillStrip(331, true);
-            Label("技 Lv.4  +  対応能力  →  進化", 216, 451, 15, Gold);
-            Label(mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 489, 15, White, 0, 337);
+            if (save.spirit > 0)
+            {
+                int pet = save.spirit - 1;
+                Tile(176 + pet, 66, 451, 36, 36);
+                Label(petNames[pet] + "    Lv." + BondLevel(pet) + "    発動 " + casts + "回", 93, 451, 15, Gold, -1, 236);
+                Label(spiritPower + "%", 378, 451, 15, petTint[pet], 1, 48);
+            }
+            else Label("技 Lv.4  +  対応能力  →  進化", 216, 451, 15, Gold);
+            Label(IsTrial() ? "限定挑戦の報酬は任務から受け取れます" : mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 489, 15, White, 0, 337);
             Button(Resume, "探索を続ける", 74, 554, 284, 72);
             Button(leaving ? Leave : GiveUp, leaving ? "帰還を確定" : "帰還する", 74, 648, 284, 65, 2);
         }
@@ -168,6 +180,7 @@ namespace DeepRelic
         private void Summary()
         {
             if (statsOpen) { Ranking(); return; }
+            if (IsTrial()) { TrialSummary(); return; }
             bool training = mode == Practice;
             bool cleared = success && (mode == Normal || mode == Hard);
             Pollen(25, Gold);
@@ -217,6 +230,7 @@ namespace DeepRelic
                 Tile(runKeys > 0 ? KeyArt : OreArt + 15, 65, 535, 44, 44);
                 Label((runKeys > 0 ? "装備ガシャのカギ  +" + runKeys : "") + (runCores > 0 ? "    専用素材 +" + runCores : ""), 100, 534, 16, Aqua, -1, 287);
             }
+            else if (save.spirit > 0 && !training) Label(petNames[save.spirit - 1] + "    発動 " + casts + "回    絆 +" + bondGain, 216, 535, 16, Aqua);
             else Label(training ? "訓練のため報酬なし" : "獲得した素材を持ち帰りました", 216, 535, 16, Aqua);
             if (returningHome) { Homecoming(); return; }
             if (graduation) GlowText("青い灯が、さらに下の階を指している。", 216, 599, 15, Aqua);

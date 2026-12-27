@@ -50,7 +50,7 @@ namespace DeepRelic
         private bool captainSent = false;
         private float nextHorde = 0;
         private int completed = 0;
-        public int[] dealt = new int[32];
+        public int[] dealt = new int[33];
         private int sourceId = 0;
 
         private void ClearTransients()
@@ -77,6 +77,9 @@ namespace DeepRelic
             floorKills = 0;
             captainSent = offered = false;
             nextHorde = 8;
+            // Retries share a layout during a rotation. Keep the random stream used by loot separate.
+            int beforeLayout = seed;
+            if (IsTrial()) seed = 1 + (mode == Daily ? 100003 + trialDay % 100000 : 300007 + WeekOf(trialDay) % 100000);
             // A jittered grid leaves the spawn and every passage open.
             for (int i = 0; i < props.Length; i++)
             {
@@ -89,6 +92,7 @@ namespace DeepRelic
             props[0] = 2; propX[0] = 343; propY[0] = 535;
             props[1] = 3; propX[1] = 55; propY[1] = 274;
             LaySeams();
+            if (IsTrial()) seed = beforeLayout;
         }
 
         private void WalkMap()
@@ -125,7 +129,12 @@ namespace DeepRelic
                 {
                     runGold += prop == 4 ? 45 : 8;
                     Sound(prop == 4 ? 22 : 24);
-                    if (prop == 4) { runBooks++; Drop(x + 9, y, 5); Tell("隠し宝箱   強化本 +1"); }
+                    if (prop == 4)
+                    {
+                        Drop(x + 9, y, 5);
+                        if (IsTrial()) Tell("隠し宝箱   結晶を回収");
+                        else { runBooks++; Tell("隠し宝箱   強化本 +1"); }
+                    }
                     if (!StrataMode()) Drop(x, y, prop == 4 ? 3 : 2);
                 }
             }
@@ -186,12 +195,13 @@ namespace DeepRelic
                 if (type == 5)
                 {
                     if (StrataMode()) chargeTime = Mathf.Max(6, chargeTime);
-                    magnet = 3;
+                    magnet = Mathf.Max(3, magnet);
                     Sound(38);
                     continue;
                 }
                 xp += dropValue[i];
                 recovered += dropCount[i];
+                ChargeSpirit(2 * dropCount[i]);
                 Sound(type >= 3 ? 23 : 37);
                 if (type >= 3) Fx(0, px, py - 35, 0, -46, 17, gemTint[type - 1], 0.73f, "+" + dropValue[i] + " XP");
                 if (type > 1 || recovered % 4 == 1) Fx(5, ScreenX(px), ScreenY(py), 0, 0, 9, gemTint[type - 1], 0.43f);

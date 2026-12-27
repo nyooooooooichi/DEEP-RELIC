@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>DEEP RELIC ｜ NOVA studios</title>
+<title>DEEP RELIC ｜ 星脈の精霊 ｜ NOVA studios</title>
 <style>
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#030b1b;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
@@ -16,6 +16,9 @@ strong{font:700 24px Georgia,serif;letter-spacing:3px;position:absolute}
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const extraType=new Image();extraType.src="data:image/png;base64,"+Glyphs.BattleType;
+const stars=new Image();stars.src="FILEStarfall.png";
+const amberMine=new Image(),starGate=new Image();
+amberMine.src="FILEAmberMine.jpg";starGate.src="FILEStarGate.jpg";
 const ores=new Image();ores.src="FILEOres.png";
 const treasury=new Image();treasury.src="FILETreasury.png";
 const guardians=new Image();guardians.src="FILEGuardians.png";
@@ -79,22 +82,23 @@ const ink={ClipY(top,bottom){
   ctx.drawImage(skillIcons,sx,sy-game.SkillTop,sw,sh,-w*.5,-h*.5,w,h);
   return;
  }
- let img=sy>=2048?extraType:atlas;
+ const star=sx>=2048;
+ let img=star?stars:sy>=2048?extraType:atlas;
  const source=img, row=sy>=2048?sy-2048:sy;
  if(rgb!==16777215){
   let k=(sy*4096+sx)*16777216+rgb;img=cache.get(k);
   if(!img){
    if(cache.size>2000)cache.clear();
    img=document.createElement("canvas");img.width=sw;img.height=sh;
-   let g=img.getContext("2d");g.drawImage(source,sx,row,sw,sh,0,0,sw,sh);
-   g.globalCompositeOperation=sy>=2048||sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
+   let g=img.getContext("2d");g.drawImage(source,star?sx-2048:sx,row,sw,sh,0,0,sw,sh);
+   g.globalCompositeOperation=star||sy>=2048||sy>=1060&&sy<1800||sx>=1536&&sy<260?'source-in':'multiply';
    g.fillStyle=color(rgb);g.fillRect(0,0,sw,sh);
    if(g.globalCompositeOperation==='multiply'){g.globalCompositeOperation='destination-in';g.drawImage(source,sx,row,sw,sh,0,0,sw,sh)}
    cache.set(k,img);
   }
   sx=sy=0;
  }
- ctx.drawImage(img,sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
+ ctx.drawImage(img,img===stars?sx-2048:sx,img===extraType?row:sy,sw,sh,-w*.5,-h*.5,w,h);
 }};
 // The stone texture remains registered with the world until each triangle comes loose.
 const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
@@ -133,6 +137,10 @@ function paint(){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#09182c';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
+ if(bg===field && game.IsBoard() && game.IsTrial()){
+  const trial=game.mode===game.Daily?amberMine:starGate;
+  if(trial.complete&&trial.naturalWidth)bg=trial;
+ }
  if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset-game.GearLift()*scale,canvas.width,canvas.width)}
  else if(bg.complete && bg.naturalWidth){
   if(game.Shattering()){
@@ -309,7 +317,8 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),treasury.decode(),ores.decode(),rail.decode().catch(()=>{})]);
+  await Promise.all([atlas.decode(),extraType.decode(),skillIcons.decode(),combatArt.decode(),guardians.decode(),treasury.decode(),ores.decode(),stars.decode(),rail.decode().catch(()=>{})]);
+  if(stars.naturalWidth!==game.StarWidth || stars.naturalHeight!==game.StarHeight) throw Error("Star atlas");
   if(ores.naturalWidth!==game.OreCell*4 || ores.naturalHeight!==game.OreCell*5) throw Error("Ore atlas");
   if(treasury.naturalWidth!==2048 || treasury.naturalHeight!==game.TrayCell*3) throw Error("Treasury atlas");
   if(guardians.naturalWidth!==game.GuardianCell*9 || guardians.naturalHeight!==game.GuardianCell*4) throw Error("Guardian atlas");

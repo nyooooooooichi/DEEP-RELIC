@@ -31,6 +31,27 @@ namespace DeepRelic
 
         private void Offer()
         {
+            xp -= needed;
+            level++;
+            needed = Milestone();
+            Deal(false);
+        }
+
+        private bool CanRedraw()
+        {
+            if (rerolled || choiceLock > 0 || (trainingRun && level == 2)) return false;
+            int free = 0;
+            for (int i = 0; i < 6; i++) if (SlotSkill(i) < 0) free++;
+            for (int i = 0; i < abilities.Length; i++)
+            {
+                if (i == cards[0] || i == cards[1] || i == cards[2] || abilities[i] >= 4) continue;
+                if (free > 0 || abilities[i] > 0 || (i >= 6 && i < 12)) return true;
+            }
+            return false;
+        }
+
+        private void Deal(bool redraw)
+        {
             int count = 0, occupied = 0, guaranteed = -1, match = -1;
             for (int i = 0; i < 6; i++)
             {
@@ -47,9 +68,13 @@ namespace DeepRelic
                 if (!passive && occupied == 6 && abilities[i] == 0) continue;
                 draft[count++] = i;
             }
-            xp -= needed;
-            level++;
-            needed = Milestone();
+            if (redraw)
+            {
+                int left = 3 - (guaranteed >= 0 ? 1 : 0) - (match >= 0 ? 1 : 0);
+                for (int i = 0; i < 3 && count > left; i++)
+                    for (int j = 0; j < count; j++)
+                        if (draft[j] == cards[i]) { draft[j] = draft[--count]; break; }
+            }
             for (int i = 0; i < 3; i++)
             {
                 if (i == 0 && guaranteed >= 0) { cards[i] = guaranteed; continue; }
@@ -90,6 +115,7 @@ namespace DeepRelic
                 slots[targetSlot] = c;
                 recharge[targetSlot] = 0;
             }
+            runPicks++;
             if (c < 24) abilities[c]++;
             if (c == 9)
             {
@@ -130,7 +156,7 @@ namespace DeepRelic
             face = px < veinsX[found] ? 1 : -1;
             int kind = rock[found];
             float previousProgress = progress;
-            progress += dt * (Wearing(2) ? 1.12f : 1) * (kind >= 15 ? 0.5f : 0.84f);
+            progress += dt * (gust > 0 ? 1.6f : 1) * (Wearing(2) ? 1.12f : 1) * (kind >= 15 ? 0.5f : 0.84f);
             if (Mathf.FloorToInt(previousProgress * 4) != Mathf.FloorToInt(progress * 4) && progress < 1)
             {
                 Sound(24);
@@ -139,6 +165,7 @@ namespace DeepRelic
             }
             if (progress < 1) return;
             bag[kind]++;
+            ChargeSpirit(25);
             int affinity = kind % 5;
             if (mode != Mine && oreBuff[affinity] == 0)
             {
@@ -216,7 +243,11 @@ namespace DeepRelic
                     }
                     return;
                 }
-                if (mode != Practice)
+                if (IsTrial())
+                {
+                    if (TrialStep()) return;
+                }
+                else if (mode != Practice)
                 {
                     if (bossDead) { StartFall(); return; }
                     if (bossOut) return;
@@ -251,6 +282,7 @@ namespace DeepRelic
             time += dt;
             MotionStep(dt);
             if (page == Offline) IdleStep(dt);
+            if (page == Missions && prizeAge < 2) prizeAge += dt;
             if (page == Workshop || page == RingPage || page == Shop) smithAge += dt;
             if (page == Gear) { gearAge += dt; ScrollStep(dt); }
             pressTime -= dt;
@@ -320,7 +352,7 @@ namespace DeepRelic
                 f.y += f.dy * dt;
             }
             float distance = Dist(0, 0, axisX, axisY);
-            float speed = (171 + abilities[10] * 17 + (Wearing(5) ? 12 : 0)) * (mining < 0 ? 1 : 0.54f);
+            float speed = (171 + (gust > 0 ? 28 : 0) + abilities[10] * 17 + (Wearing(5) ? 12 : 0)) * (mining < 0 ? 1 : 0.54f);
             moving = distance > 0.09f;
             float beforeX = px, beforeY = py;
             float vx = moving ? axisX * speed / Mathf.Max(1, distance) : 0;
@@ -338,6 +370,7 @@ namespace DeepRelic
             CutSeam(dt);
             float power = Attack() * (1 + 0.18f * abilities[6]);
             IndexEnemies();
+            SpiritStep(dt);
             sourceId = WeaponId();
             if (reload <= 0 && cave != 3) Swing(power);
             if (cave == 3) return;
@@ -357,9 +390,9 @@ namespace DeepRelic
                 if (e.hp > 0) StepEnemy(e, i, dt);
             }
             if (hp <= 0) { Finish(cave == 2); return; }
-            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required));
+            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required && mode != Daily));
             if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0 &&
-                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut)))) Offer();
+                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut || mode == Daily)))) Offer();
         }
     }
 }

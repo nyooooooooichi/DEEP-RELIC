@@ -6,13 +6,13 @@ namespace DeepRelic
     // One atlas and a single UI mesh for sprites, effects and Japanese lettering.
     public sealed class RelicBoard : MaskableGraphic, IRelicInk
     {
-        private const int AtlasWidth = 2048, AtlasHeight = Expedition.TrayTop + Expedition.TrayCell * 3;
+        private const int AtlasWidth = 2048 + Expedition.StarWidth, AtlasHeight = Expedition.TrayTop + Expedition.TrayCell * 3;
         private Expedition model;
         private Texture atlas;
         private VertexHelper mesh;
         public override Texture mainTexture => atlas ? atlas : base.mainTexture;
 
-        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art, Texture2D guardians, Texture2D treasury, Texture2D ores)
+        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art, Texture2D guardians, Texture2D treasury, Texture2D ores, Texture2D stars)
         {
             model = state;
             // UVs count from the top. ReadPixels and SetPixels32 count from the bottom.
@@ -32,6 +32,7 @@ namespace DeepRelic
                 combined.SetPixels32(0, guardians.height + treasury.height, art.width, art.height, art.GetPixels32());
                 combined.SetPixels32(0, art.height + guardians.height + treasury.height, skills.width, skills.height, skills.GetPixels32());
                 combined.SetPixels32(Expedition.OreLeft, AtlasHeight - Expedition.ArtTop - ores.height, ores.width, ores.height, ores.GetPixels32());
+                combined.SetPixels32(2048, AtlasHeight - stars.height, stars.width, stars.height, stars.GetPixels32());
                 combined.Apply(false, true);
                 atlas = combined;
             }

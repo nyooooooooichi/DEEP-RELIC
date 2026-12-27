@@ -114,7 +114,7 @@ namespace DeepRelic
             Tile(36, x, y + 5, 112, 56, tint, 0.86f);
             Tile(35, x, y - 21, 191, 165, tint, 0.43f + pulse * 0.19f + beat * 0.28f);
             float size = 95 + beat * 14 + pulse * 2;
-            Tile(kind == 2 ? 59 : kind == 3 ? 58 : 10, x, y - 19, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            Tile(StarSeam(i) ? 187 : kind == 2 ? 59 : kind == 3 ? 58 : 10, x, y - 19, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
             if (kind > 0)
             {
                 Medal(x - 36, y - 42, 26, Navy);
@@ -167,6 +167,8 @@ namespace DeepRelic
             if (chargeTime > 0) GlowText("採掘加速  " + Mathf.CeilToInt(chargeTime), 77, 153, 14, Gold);
             if (lastBlast >= 3 && shockAge < 1.08f)
                 GlowText("巻き込み " + lastBlast + " 体", 216, 226 - 22 * shockAge, 20, Sun, Mathf.Min(1, 3 * (1.08f - shockAge)));
+            else if (!bossOut && StarSeam(focus) && chargeTime <= 0)
+                GlowText(save.spirit > 0 ? "星脈で結晶回収と精霊の力をチャージ" : "星脈を壊すと結晶を回収", 216, 154, 15, 0xffccff);
             else if (!bossOut && focus >= 0 && SeamKind(focus) > 0 && chargeTime <= 0)
             {
                 int kind = SeamKind(focus);
@@ -178,6 +180,32 @@ namespace DeepRelic
             else if (broken == 0 && drilling < 0 && clock < 12)
                 GlowText("光る鉱脈に近づこう", 216, 155, 17, White);
             else if (left == 1 && !bossOut && fuse < 0 && chargeTime <= 0) GlowText(floor % 5 == 0 ? "あと1つで守護者出現" : "あと1つで地層崩壊", 216, 151, 16, Sun);
+        }
+
+        private void TargetMarker(float tx, float ty, int art, int tint)
+        {
+            float dx = ScreenX(tx) - 216, dy = ScreenY(ty) - 440;
+            if (Mathf.Abs(dx) < 192 && dy > -295 && dy < 242) return;
+            float k = Mathf.Min(166 / Mathf.Max(1, Mathf.Abs(dx)), (dy < 0 ? 242 : 207) / Mathf.Max(1, Mathf.Abs(dy)));
+            float x = 216 + dx * k, y = 440 + dy * k;
+            float a = Mathf.Atan2(dy, dx), r = 31 + 3 * Mathf.Sin(boardTime * 5);
+            Tile(34, x, y, 50, 50, Dark, 0.87f);
+            Tile(36, x, y, 50, 50, tint);
+            Tile(art, x, y, 40, 40);
+            Tile(DirectionArt, x + r * Mathf.Cos(a), y + r * Mathf.Sin(a), 21, 21, White, 1, a + 1.5708f);
+        }
+
+        private void CrystalBearing()
+        {
+            int pick = -1;
+            float best = 1000000;
+            for (int i = 0; i < drops.Length; i++)
+            {
+                if (drops[i] == 0 || drops[i] == 5 || attracted[i]) continue;
+                float distance = Dist(px, py, dropX[i], dropY[i]);
+                if (distance < best) { pick = i; best = distance; }
+            }
+            if (pick >= 0) TargetMarker(dropX[pick], dropY[pick], drops[pick] == 4 ? GoldGem : GemArt + drops[pick] - 1, Aqua);
         }
 
         private void Bearing()
