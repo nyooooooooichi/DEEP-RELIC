@@ -54,11 +54,15 @@ function screenSurface(w,h){
  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
  const draw=surface.getContext('2d');draw.imageSmoothingEnabled=false;return draw;
 }
-const avatar=screenSurface(128,112),hudLayers=[];
+// Refine only the sampling grid. Positions, pivot and display size stay in game units.
+const actorDensity=.9;
+const avatar=screenSurface(160*actorDensity,140*actorDensity),hudLayers=[];
 let actor=null;
 const ink={
  beginActor(x,y,s){
-  avatar.setTransform(1,0,0,1,0,0);avatar.clearRect(0,0,128,112);actor={x,y,s};
+  avatar.setTransform(1,0,0,1,0,0);
+  avatar.clearRect(0,0,avatar.canvas.width,avatar.canvas.height);
+  actor={x,y,s};
  },
  endActor(){
   const {x,y,s}=actor;actor=null;
@@ -93,7 +97,7 @@ const ink={
   let k=scale;
   if(actor){
    cx=76+(cx-actor.x)/actor.s;cy=88+(cy-actor.y)/actor.s;
-   w/=actor.s;h/=actor.s;k=.8;
+   w/=actor.s;h/=actor.s;k=actorDensity;
   }else cy+=game.menuPad;
   g.globalAlpha=Math.min(1,a);
   let x,y,dw=Math.abs(w)*k,dh=Math.abs(h)*k;
@@ -139,18 +143,20 @@ const ink={
   if(small)g.imageSmoothingEnabled=false;
  }
 };
-// Render the lights in the same 162 x 308 grid as the room, including the safe-area crop.
-const lampPlane=screenSurface(162,308);
-let lampTick=-1;
+// The lamp anchors use the original 216 x 410 map. Draw on the room's native
+// grid after the texture loads so every sparkle follows the safe-area crop.
+let lampPlane=null,lampTick=-1;
 function mineLights(padding){
+ if(!lampPlane)lampPlane=screenSurface(home.naturalWidth,home.naturalHeight);
  const tick=Math.floor(game.time*8);
  if(tick!==lampTick){
   lampTick=tick;
   const g=lampPlane;
-  g.clearRect(0,0,162,308);
+  const sx=g.canvas.width/216,sy=g.canvas.height/410;
+  g.clearRect(0,0,g.canvas.width,g.canvas.height);
   const pixel=(x,y,w,h,rgb,opacity)=>{
    g.globalAlpha=opacity;g.fillStyle=rgb;
-   g.fillRect(Math.round(x*.75),Math.round(y*308/410),Math.max(1,Math.round(w*.75)),Math.max(1,Math.round(h*308/410)));
+   g.fillRect(Math.round(x*sx),Math.round(y*sy),Math.max(1,Math.round(w*sx)),Math.max(1,Math.round(h*sy)));
   };
   const radiance=(x,y,r,c,a)=>{
    for(let s=r;s>0;s-=3){
