@@ -4,25 +4,26 @@ obj.Navigation=function(current){
     const p=obj.menuPad, enter=obj.EaseOut(obj.uiAge/.26);
     obj.uiSlide=p;
     obj.LobbyLayer(7,710,824,current,g=>{
-        g.fillStyle='#100b20';g.fillRect(0,726,432,97);
-        g.fillStyle='#60428c';g.fillRect(0,728,432,2);
+        g.fillStyle='#302550';g.fillRect(0,726,432,97);
+        g.fillStyle='#a48ae2';g.fillRect(0,728,432,2);
         for(let i=0;i<5;i++){
             const on=i===current, x=navEdges[i]+2, w=navEdges[i+1]-x-2;
             const y=on?720:733, h=819-y;
-            const edge=on?'#dea2ff':'#5a427e';
-            const outer=on?'#6b36ae':'#231937';
+            const edge=on?'#ffdf7b':'#a99be9';
+            const outer=on?'#7941bc':'#4d4282';
             const panel=[x,y+7,x+7,y,x+w-7,y,x+w,y+7,x+w,814,x,814];
-            obj.Plaque(g,panel,outer,'#0b0717',5);
+            obj.Plaque(g,panel,outer,'#251840',5);
             obj.Plaque(g,panel,null,edge,on?2:1);
-            g.fillStyle=on?'#9857dc':'#35264e';g.fillRect(x+2,y+9,w-4,h-37);
-            g.fillStyle=on?'#b277e7':'#453364';g.fillRect(x+6,y+3,w-12,3);
-            g.fillStyle=on?'#471f7a':'#191126';g.fillRect(x+2,787,w-4,25);
+            g.fillStyle=on?'#a865ed':'#68599e';g.fillRect(x+2,y+9,w-4,h-37);
+            g.fillStyle=on?'#d69cff':'#8c7cca';g.fillRect(x+6,y+3,w-12,3);
+            g.fillStyle=on?'#662995':'#3a3063';g.fillRect(x+2,787,w-4,25);
+            g.fillStyle=on?'#e6b0ff':'#9885d3';g.fillRect(x+3,785,w-6,2);
             if(on){
                 for(let j=0;j<3;j++)for(let k=0;k<Math.floor(w/18);k++){
                     const u=x+10+18*k+(j%2)*6,v=y+17+17*j;
-                    obj.Plaque(g,[u-4,v,u,v-4,u+4,v,u,v+4],'#8746c8');
+                    obj.Plaque(g,[u-4,v,u,v-4,u+4,v,u,v+4],'#9553d9');
                 }
-                g.fillStyle='#ffdc7b';g.fillRect(x+8,813,w-16,3);
+                g.fillStyle='#ffd45e';g.fillRect(x+8,813,w-16,3);
             }
         }
     });
@@ -37,7 +38,7 @@ obj.Navigation=function(current){
         const size=(active?59+enter*6:52)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0xc1a1ff,.54);
         obj.Tile(obj.badges[i],x,y,size,size);
-        obj.Label(obj.bottom[i],x,799,active?17.5:15.5,active?0xffe481:0xefe7ff,0,w-5);
+        obj.Label(obj.bottom[i],x,799,active?17.5:15.5,active?0xffeb8c:0xfffaff,0,w-5);
         if(clickable)obj.Zone(action,left,active?720:728,w,active?100:92);
     }
     obj.uiSlide=0;
