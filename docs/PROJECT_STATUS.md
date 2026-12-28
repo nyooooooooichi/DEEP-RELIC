@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-28
+Updated 2026-12-29
 
 ## Project identity
 
@@ -11,6 +11,8 @@ Updated 2026-12-28
 ## Playtest
 
 The browser playtest now uses Pixel Edition art and home navigation. Run `node Web/build.cjs` from the repository root. `Web/pixel.cjs` adapts the exported Expedition view, input and back navigation, with checks for changed method names and call sites. `Web/pixel/` contains the textures, sprite rectangles, bitmap type and font license. Unity visuals are unchanged. Both builds still use the C# simulation and the existing audio bank. The browser keeps `DEEP-RELIC.preview.1`.
+
+The browser draws Japanese text in the device font and loads the scene textures in parallel. It keeps the original bitmap font files in source only. Home and gear share four anchored idle poses in `Web/pose.js`. The five tabs use common touch boundaries in `Web/menu.js`. `Web/gear.js` renders the filtered equipment list, and `Web/field.js` aligns the combat HUD to the top and bottom of tall screens. Gameplay coordinates and the save format are unchanged.
 
 The Starfall playtest adds three optional companions, five bond levels, special seams, one skill redraw per run, recipe tracking and sale protection. Save v1 gains additive defaults. The original Unity home art, gear order, seven weapons and shop-only gear acquisition are intact.
 

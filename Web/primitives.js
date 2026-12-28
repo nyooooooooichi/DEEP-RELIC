@@ -15,18 +15,24 @@ obj.Rounded=function(x,y,w,h,r,c,a=1){
     obj.Rect(x,y+2*cut,w,h-cut*4,c,a);
 };
 
-obj.Label=function(s,x,y,size,color=0xfff9eb,align=0,limit=422,opacity=1){
-    if(opacity<=0||s.length==0)return;
-    const {Characters,Advance}=Glyphs;
-    let width=0;
-    for(let j=0;j<s.length;j++)width+=(Advance[Characters.indexOf(s[j])]||100)*.01;
-    size=Math.min(size,limit/Math.max(.01,width));
-    if(align===0)x-=width*size*.5;
-    if(align===1)x-=width*size;
-    for(let j=0;j<s.length;j++){
-        const idx=Characters.indexOf(s[j]);
-        const adv=(Advance[idx]||100)*.01*size;
-        if(idx>0)obj.UiQuad(300+idx,0,0,0,x+obj.offsetX+adv*.5,y+obj.offsetY,size,size,0,color,opacity);
-        x+=adv;
+// Match UiQuad's world-to-screen projection for ore labels and damage.
+// Text is intentionally independent of the low-resolution sprite surfaces.
+obj.Typeset=function(s,x,y,size,rgb,align,limit,opacity,rim){
+    if(opacity<=0||s==null||s==='')return;
+    x+=obj.offsetX;y+=obj.offsetY;
+    if(obj.worldPass){
+        x=obj.ScreenX(x); y=obj.ScreenY(y);
+        size*=obj.zoom;limit*=obj.zoom;rim*=obj.zoom;
+        if(x < -limit || x>432+limit || y < -obj.menuPad-size || y>820+obj.menuPad+size)return;
     }
+    obj.ink.Text(String(s),x,y+obj.uiSlide,size,rgb,align,limit,opacity*obj.uiAlpha,rim);
+};
+obj.Label=function(s,x,y,size,color=0xfff9eb,align=0,limit=422,opacity=1){
+    obj.Typeset(s,x,y,size,color,align,limit,opacity,0);
+};
+obj.Pop=function(s,x,y,size,color,limit,rim=1.6){
+    obj.Typeset(s,x,y,size,color,0,limit,1,rim);
+};
+obj.GlowText=function(s,x,y,size,color,opacity=1){
+    obj.Typeset(s,x,y,size,color,0,408,opacity,Math.min(2,size*.085));
 };

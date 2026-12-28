@@ -20,9 +20,16 @@ module.exports = function pixelView(model) {
   for (const k of ['IdleShortcut','PowerStrip','Shortcut','FloorArrow','Balance','HomeBar','FloorRoute','Depart']) method(k);
   method('Front',fs.readFileSync('Web/home.js','utf8'));
   method('RouteOffset','obj.RouteY=function(){\n            return 489 + obj.menuPad * 0.64;\n};\n');
-  change('obj.Navigation=function(current){',`obj.Navigation=function(current){
-            if (current == 2) { obj.HomeNav(); return; }`);
-  change('i == 4 ? obj.OpenShop : i == 2 ? obj.GoHome : i == 3 ? obj.OpenModes : obj.OpenGear + i','obj.TabAction(i)');
+  method('Header');
+  method('Button');
+  method('Navigation',fs.readFileSync('Web/menu.js','utf8'));
+  // A common palette across the browser menus. Leave skill and rarity hues alone.
+  const theme={Mist:'cfc3e5',Navy:'171029',Rim:'594277',Dark:'0b0719',Outline:'10091e',Gold:'ffda82'};
+  for(const [name,rgb] of Object.entries(theme)){
+    const old=model.match(new RegExp('obj\\.'+name+' = 0x[0-9a-f]+;'))[0];
+    change(old,'obj.'+name+' = 0x'+rgb+';');
+  }
+  change('border = 0x476481, fill = 0x0a1b31','border = 0x735798, fill = 0x211834');
   change('let y = obj.page == obj.Home ? 444 :','let y = obj.page == obj.Home ? 222 - 0.55 * obj.menuPad :');
   change('x >= 68 && x <= 364 && y >= 522 + obj.RouteOffset() && y <= 582 + obj.RouteOffset()',
          'x >= 66 && x <= 366 && Mathf.Abs(y - obj.RouteY()) <= 28');
@@ -59,9 +66,59 @@ module.exports = function pixelView(model) {
                 return true;
             }`);
 
+  // Keep the exported rank ordering, clipping and scroll correction.
+  method('GearTile');
+  method('GearStats',fs.readFileSync('Web/gear.js','utf8'));
+  function viewSection(first,last,to){
+    const begin=model.indexOf(first), end=model.indexOf(last,begin);
+    if(begin<0||end<begin)throw Error('Missing view section: '+first);
+    change(model.slice(begin,end),to);
+  }
+  viewSection('obj.Rounded(122, 301, 188, 34,','obj.GearStats();','');
+  viewSection('obj.Rect(0, 404, 432, 416 + obj.menuPad','obj.Medal(216, 405',
+    'obj.RackUnderlay();\n            obj.Line(0,405,432,405,2,0x755199);\n            ');
+  viewSection('obj.Rounded(12, 413, 118, 40','obj.FillRack();','obj.FilterBar();\n            ');
+  change('obj.Pollen(14, obj.Gold);','obj.Rect(0,65,432,280,0x130827,.46);obj.Pollen(7, obj.Gold);');
+  change('obj.lobbyScale = 2.64 - 0.18 * (1 - enter);',
+         'obj.lobbyScale = (obj.WeaponId()>=3?2.48:2.64) - 0.13 * (1 - enter);');
+  change('obj.Arrow(obj.GoHome, 37, 32, -1, true);',
+         'obj.Arrow(obj.gearDetail||obj.rankGuide?obj.CloseGear:obj.GoHome, 37, 32, -1, true);');
+
+  // Extend the two HUD edges without changing world space or touch vectors.
+  method('ExperienceMeter');
+  method('Hud',fs.readFileSync('Web/field.js','utf8'));
+  change('obj.MenuPadding=function(height){',
+    'obj.MenuPadding=function(height){\n            if(!obj.launching&&obj.IsBoard())return Mathf.Clamp((height-820)/2,0,100);');
+  change('cy < -ext || cy > 820 + ext','cy < -obj.menuPad-ext || cy > 820+obj.menuPad+ext');
+  change('obj.Rect(0, 0, 432, 820, obj.Dark, (obj.page == obj.Choice',
+         'obj.Rect(0, -obj.menuPad, 432, 820+2*obj.menuPad, obj.Dark, (obj.page == obj.Choice');
+  change('let goalX = coin ? 288 : 87 + 271 *','let goalX = coin ? 273 : 95 + 174 *');
+  change('let goalY = coin ? 28 : 52;', 'let goalY = (coin ? 22 : 45)-obj.menuPad;');
+  change('obj.Label("" + Mathf.CeilToInt(100 * left / obj.required) + "%", 152, 85, 15, c);',
+         'obj.Label("残り " + left, 195, 85, 14, obj.Mist, 0, 88);');
+  change('obj.Meter(60, 96, 312, 10, 1 * left / obj.required, c);',
+         'obj.Meter(60, 96, 312, 10, 1 - left/obj.required, c);');
+  change('obj.Label(name, 40, 73, 16, obj.White, -1, 184);','obj.Label(name, 40, 81, 16, obj.White, -1, 166);');
+  change('obj.Label(move, 332, 74, 14,','obj.Label(move, 332, 81, 14,');
+  change(' + "%", 390, 74, 14,',' + "%", 390, 81, 14,');
+  change('obj.Rounded(x, y, w, h, h / 2, 0x020b19);',
+         'obj.Rounded(x, y, w, h, h / 2, 0x403353);');
+  // Keep the shared skill preview math and selection logic. The dark panels
+  // use the same colors for offense, support, evolution and bonus rewards.
+  change('obj.Rounded(22, y + 4, 388, 133, 12, evolution ? 0xffebc0 : 0xfff6dc);',
+         'obj.Rounded(21, y+3,390,135,12,evolution?0x41192e:0x211733);');
+  change('obj.Rounded(31, y + 13, 95, 115, 8, edge);',
+         'obj.Rounded(31,y+13,95,115,8,0x100b21); obj.Rounded(31,y+13,95,115,8,border,.12);');
+  change('142, y + 26, 21, obj.Outline, -1, 158','142, y + 26, 21, obj.White, -1, 158');
+  change('142, y + 76, 16, 0x694422','142, y + 76, 16, obj.Gold');
+  change('obj.notes[id], 142, y + 55, 15, 0x394561','obj.notes[id], 142, y + 55, 15.5, 0xe4d8f6');
+  change('obj.Growth(id, rank), 142, y + 81, 16, edge','obj.Growth(id, rank), 142, y + 81, 16, evolution?obj.Gold:border');
+  change('ready || evolution ? 0x872536 : 0x213958','ready || evolution ? 0x872536 : 0x110d23');
   // Replace texture coordinates with atlas IDs for icons, panels and effects.
   method('Rounded');
   method('Label');
+  method('Pop');
+  method('GlowText');
   method('Tile',fs.readFileSync('Web/primitives.js','utf8'));
   change('obj.UiQuad(1442, obj.TrayTop + (vault ? 137 : 2), 604, 131,','obj.UiQuad(vault?245:244,0,0,0,');
   change('obj.UiQuad(2304 - srcW * 0.5, 569 + 114 * kind - srcH * 0.5, srcW, srcH,','obj.UiQuad(246+kind,1,srcW/510,srcH/112,');
@@ -90,18 +147,10 @@ module.exports = function pixelView(model) {
   change('[ 0.746, 0.457, 0.592, 0.700 ]','[ 0.746, 0.457, 0.649, 0.69 ]');
   change('[ 0.79, 2.73, 0.13, 1.067 ]','[ 0.79, 2.59, 0.22, 1.067 ]');
   change('obj.UiQuad(obj.partLeft[id], 923, obj.partWidth[id], obj.partHeight[id],',
-         'obj.UiQuad(id===0 && obj.lobbyScale>0 && obj.time%4.6>4.45 ? 209 : 200+id,0,0,0,');
-  change('(obj.page == obj.Gear ? 206 : 207) + (cx - obj.px)', '(obj.page == obj.Gear ? 206 : 203) + (cx - obj.px)');
-  const start='let lobby = lobbyScale > 0 || liftScale > 0;';
-  const end='0.87 - stride * 0.75 - aim * 0.5, front);';
-  change(start,start+'\n            if(lobbyScale>0)ink.beginActor(page===Gear?206:203,(page===Gear?280:406)+uiSlide,lobbyScale);');
-  change(end,end+'\n            if(lobbyScale>0)ink.endActor();');
-  change('let gripAngle = angle;',`let gripAngle = angle;
-            if(lobbyScale>0 && WeaponId()===1){
-                handX+=3;
-                gripAngle=0.11+breath*.025;
-                Brush(ArrowHead,px+handX+2,py+handY,28,14,-.06,.97);
-            }`);
+         'obj.UiQuad(id===0 && obj.lobbyScale>0 && (obj.time+.7)%3.2>3.06 ? 209 : 200+id,0,0,0,');
+  change('(obj.page == obj.Gear ? 206 : 207) + (cx - obj.px)', '(obj.page == obj.Gear ? 203 : 201) + (cx - obj.px)');
+  const hero='with(obj){obj.Hero=function(){';
+  change(hero,fs.readFileSync('Web/pose.js','utf8')+hero+'\n            if(lobbyScale>0){ Stand(); return; }');
   const arm='Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);';
   const held='if (!digging && WeaponId() >= 3) RelicWeapon';
   change(arm,'');
