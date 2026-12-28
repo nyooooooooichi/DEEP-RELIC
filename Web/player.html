@@ -16,10 +16,24 @@ strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;c
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
+const scout=new Image();
 const storyArt=[new Image(),new Image(),new Image()];
 const sources=["pixel/home.png","pixel/field.png","pixel/mine.png","pixel/story0.png","pixel/story1.png","pixel/story2.png"];
 const regions=/* SPRITES */null;
 atlas.src="pixel/art.png";
+scout.src="pixel/scout.png";
+// Bottom strip of the scout sheet: full figure, joint sprites, HUD portrait and weapons.
+// The upper rows have a column for each weapon. Rows 4–7 carry the blink.
+const scoutRegions={
+ 0:[0,512,68,64], 200:[70,512,51,30], 201:[123,512,28,28],
+ 202:[153,512,27,16], 203:[182,512,34,17], 204:[218,512,14,17],
+ 205:[234,512,12,11], 206:[248,512,12,16], 207:[262,512,16,13],
+ 208:[280,512,33,19], 209:[315,512,51,30], 210:[368,512,52,52],
+ 211:[422,512,38,33], 212:[462,512,34,41], 213:[498,512,43,30],
+ 214:[622,512,30,35], 215:[543,512,34,46], 216:[580,512,39,53],
+ 217:[498,544,42,30]
+};
+for(let i=0;i<56;i++)scoutRegions[400+i]=[i%7*96,Math.floor(i/7)*64,96,64];
 armory.src="pixel/armory.png";
 rail.src="pixel/rail.png";
 starGate.src="pixel/starGate.png";
@@ -47,15 +61,11 @@ function save(){
  game.changed=false;
 }
 function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
-// Composite the large, articulated character on one native grid prior to enlargement.
 function screenSurface(w,h){
  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
  const draw=surface.getContext('2d');draw.imageSmoothingEnabled=false;return draw;
 }
-// Refine only the sampling grid. Positions, pivot and display size stay in game units.
-const actorDensity=.9;
-const avatar=screenSurface(160*actorDensity,140*actorDensity),hudLayers=[];
-let actor=null;
+const hudLayers=[];
 // Draw whole runs in the OS Japanese typeface, directly at screen resolution.
 // Size limits stay in game units, independent of both the pixel atlas and DPR.
 // Only map UI inks. Character, combat and rarity colors are left untouched.
@@ -89,16 +99,6 @@ const ink={
    ctx.fillStyle=color(rgb);
    ctx.fillText(str,tx,ty,width);
  },
- beginActor(x,y,s){
-  avatar.setTransform(1,0,0,1,0,0);
-  avatar.clearRect(0,0,avatar.canvas.width,avatar.canvas.height);
-  actor={x,y,s};
- },
- endActor(){
-  const {x,y,s}=actor;actor=null;
-  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
-  ctx.drawImage(avatar.canvas,Math.round((x-76*s)*scale),Math.round((y+game.menuPad-88*s)*scale),Math.round(160*s*scale),Math.round(140*s*scale));
- },
  // Cache only the strip occupied by each static frame. Labels, icons and touch states animate independently.
  HomeLayer(slide,opacity,slot,top,bottom,key,draw){
   const y=Math.floor(top),height=Math.ceil(bottom)-y;
@@ -123,12 +123,8 @@ const ink={
  },
  Quad(id,mode,u,v,cx,cy,w,h,angle,rgb,a){
   if(!w||!h||a<=0)return;
-  const g=actor?avatar:ctx;
-  let k=scale;
-  if(actor){
-   cx=76+(cx-actor.x)/actor.s;cy=88+(cy-actor.y)/actor.s;
-   w/=actor.s;h/=actor.s;k=actorDensity;
-  }else cy+=game.menuPad;
+  const g=ctx,k=scale;
+  cy+=game.menuPad;
   g.globalAlpha=Math.min(1,a);
   let x,y,dw=Math.abs(w)*k,dh=Math.abs(h)*k;
   if(!angle){
@@ -151,8 +147,9 @@ const ink={
    const frame=quick?Math.max(0,Math.min(3,Math.floor((.19-game.slash)*4/.19))):(Math.floor(game.boardTime*(id>=220?14:9))&3);
    frameID=id+1024*frame;
   }
-  let [sx,sy,sw,sh]=regions[frameID];
-  let img=atlas;
+  const playerSprite=scoutRegions[frameID];
+  let [sx,sy,sw,sh]=playerSprite||regions[frameID];
+  let img=playerSprite?scout:atlas;
   if(rgb!==0xffffff && (id<60 || id>=200&&id<210)){
    const key=id*16777216+rgb;
    let variant=cache.get(key);
@@ -464,9 +461,11 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas,rail,armory,starGate,amberMine].map(i=>i.decode()));
-  for(const [x,y,w,h] of Object.values(regions))
-   if(x<0 || y<0 || x+w>atlas.naturalWidth || y+h>atlas.naturalHeight)throw Error('Invalid sprite');
+  await Promise.all([atlas,scout,rail,armory,starGate,amberMine].map(i=>i.decode()));
+  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions]]){
+   for(const [x,y,w,h] of Object.values(tiles))
+    if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');
+  }
  }catch(e){
   fallback.textContent='読み込みに失敗しました。タップで再試行';
   fallback.onclick=()=>location.reload();

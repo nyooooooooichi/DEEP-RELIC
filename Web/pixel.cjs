@@ -80,7 +80,7 @@ module.exports = function pixelView(model) {
   viewSection('obj.Rounded(12, 413, 118, 40','obj.FillRack();','obj.FilterBar();\n            ');
   change('obj.Pollen(14, obj.Gold);','obj.Rect(0,65,432,280,0x130827,.46);obj.Pollen(7, obj.Gold);');
   change('obj.lobbyScale = 2.64 - 0.18 * (1 - enter);',
-         'obj.lobbyScale = (obj.WeaponId()>=3?2.48:2.64) - 0.13 * (1 - enter);');
+         'obj.lobbyScale = (obj.WeaponId()>=3?2.32:2.43) - 0.13 * (1 - enter);');
   change('obj.Arrow(obj.GoHome, 37, 32, -1, true);',
          'obj.Arrow(obj.gearDetail||obj.rankGuide?obj.CloseGear:obj.GoHome, 37, 32, -1, true);');
 
@@ -141,20 +141,30 @@ module.exports = function pixelView(model) {
             obj.SpiritArt();
             obj.Hero();`);
 
-  // Hand positions refer to the trimmed weapon sprites, in both poses.
-  change('[ 38, 38, 36, 37 ]','[ 38, 43, 38, 37 ]');
-  change('[ 0.277, 0.360, 0.215, 0.335 ]','[ 0.277, 0.295, 0.215, 0.315 ]');
-  change('[ 0.746, 0.457, 0.592, 0.700 ]','[ 0.746, 0.457, 0.649, 0.69 ]');
-  change('[ 0.79, 2.73, 0.13, 1.067 ]','[ 0.79, 2.59, 0.22, 1.067 ]');
+  // Only the pick uses the Unity attachment. The seven weapons share the
+  // same native grid and handedness as the idle frames in scout.png.
+  method('RelicWeapon');
+  change('[ 0.277, 0.360, 0.215, 0.335 ]','[ 0.277, 0.360, 0.215, 0.315 ]');
+  change('[ 0.746, 0.457, 0.592, 0.700 ]','[ 0.746, 0.457, 0.592, 0.69 ]');
   change('obj.UiQuad(obj.partLeft[id], 923, obj.partWidth[id], obj.partHeight[id],',
-         'obj.UiQuad(id===0 && obj.lobbyScale>0 && (obj.time+.7)%3.2>3.06 ? 209 : 200+id,0,0,0,');
-  change('(obj.page == obj.Gear ? 206 : 207) + (cx - obj.px)', '(obj.page == obj.Gear ? 203 : 201) + (cx - obj.px)');
+         'obj.UiQuad(id===0 && obj.liftScale>0 && (obj.time+.7)%3.2>3.06 ? 209 : 200+id,0,0,0,');
+  change('(obj.page == obj.Gear ? 206 : 207) + (cx - obj.px)', '(obj.page == obj.Gear ? 203 : 205) + (cx - obj.px)');
   const hero='with(obj){obj.Hero=function(){';
   change(hero,fs.readFileSync('Web/pose.js','utf8')+hero+'\n            if(lobbyScale>0){ Stand(); return; }');
-  const arm='Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);';
-  const held='if (!digging && WeaponId() >= 3) RelicWeapon';
-  change(arm,'');
-  change(held,arm+'\n            '+held);
+
+  // Widen the resting stance, preserving the original stride at full speed.
+  change('layer * (6.8 - weight * 4.2)', 'layer * (11.6 - weight * 9)');
+  change('43, 31.6, lean * 0.56 + headNod','47, 29, lean * 0.56 + headNod');
+  change('rootX - 11.5 + 5.6 * stride','rootX - 14 + 5.6 * stride');
+  viewSection('if (!digging && WeaponId() >= 3) RelicWeapon', 'Part(5, side, handX',
+    `const held=digging ? -1 : WeaponId();
+            if(digging) Attach(3,side,handX,handY,gripAngle);
+            else Wield(held,side,handX,handY,gripAngle,aim);
+            `);
+  change('Part(5, side, elbowX + 0.8 + 4.2 * stride, elbowY + 3.3 - 2.7 * pace,',
+    `const freeX=elbowX+.8+4.2*stride,freeY=elbowY+3.3-2.7*pace;
+            if(held===3) Wield(held,-side,-freeX,freeY,-.91+.14*stride,1);
+            Part(5, side, freeX, freeY,`);
 
   // Glints line up with the new illustrations.
   change('let lightX = obj.storyIndex == 0 ? 223 : obj.storyIndex == 1 ? 272 : 263;', 'let lightX = [265,301,279][obj.storyIndex];');

@@ -47,7 +47,7 @@ obj.HomeBar=function(){
     obj.Rounded(9,y-26,52,52,10,0xffcd61);
     obj.Rounded(11,y-24,48,48,8,0x342051);
     obj.Tile(35,35,y,62,59,0x3bb5ff,0.8);
-    obj.Tile(save.portrait,35,y,51,51);
+    obj.Tile(save.portrait||210,35,y,47,47);
     obj.Label("探索者",71,y-15,16,obj.White,-1,68);
     obj.Label("Lv."+save.playerLv,71,y+4,15,obj.Gold,-1,68);
     obj.Meter(70,y+14,63,7,save.playerLv==100?1:save.playerXP/obj.RequiredXP(),obj.Aqua);
@@ -163,7 +163,7 @@ obj.LobbyHero=function(){
         obj.Tile(37,x,429-219*u,9,12,j%3===0?obj.Gold:obj.Aqua,0.77*Mathf.Sin(u*Mathf.PI),j+u);
     }
     const heavy=obj.WeaponId()>=3;
-    obj.lobbyScale=(heavy?2.84:3.10)-0.20*(1-obj.EaseOut(obj.uiAge/0.62))-0.06*obj.PressDepth(obj.OpenGear);
+    obj.lobbyScale=(heavy?2.72:2.88)-0.20*(1-obj.EaseOut(obj.uiAge/0.62))-0.06*obj.PressDepth(obj.OpenGear);
     obj.Hero();
     obj.lobbyScale=0;
     obj.Zone(obj.OpenGear,82,219,266,207);

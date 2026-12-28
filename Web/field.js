@@ -10,7 +10,7 @@ obj.Hud=function(boss){
     obj.Rect(0,62,432,2,0x6a478b);
     obj.Rounded(10,8,47,47,9,0x69458f);
     obj.Rounded(12,10,43,43,8,0x241438);
-    obj.Tile(obj.save.portrait,33,31,44,44);
+    obj.Tile(obj.save.portrait||210,33,31,42,42);
     obj.Label("Lv."+obj.level,68,22,17,obj.Gold,-1,48);
     obj.Label(title,187,22,16,obj.White,0,132);
     if(obj.IsTrial()){
