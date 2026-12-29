@@ -24,12 +24,12 @@ module.exports = function pixelView(model) {
   method('Button');
   method('Navigation',fs.readFileSync('Web/menu.js','utf8'));
   // A common palette across the browser menus. Leave skill and rarity hues alone.
-  const theme={Mist:'cfc3e5',Navy:'171029',Rim:'594277',Dark:'0b0719',Outline:'10091e',Gold:'ffda82'};
+  const theme={Mist:'d0d9ff',Navy:'192052',Rim:'696cc2',Dark:'0b0f30',Outline:'090e2b',Gold:'ffda77'};
   for(const [name,rgb] of Object.entries(theme)){
     const old=model.match(new RegExp('obj\\.'+name+' = 0x[0-9a-f]+;'))[0];
     change(old,'obj.'+name+' = 0x'+rgb+';');
   }
-  change('border = 0x476481, fill = 0x0a1b31','border = 0x735798, fill = 0x211834');
+  change('border = 0x476481, fill = 0x0a1b31','border = 0x737fcd, fill = 0x292d5e');
   change('let y = obj.page == obj.Home ? 444 :','let y = obj.page == obj.Home ? 222 - 0.55 * obj.menuPad :');
   change('x >= 68 && x <= 364 && y >= 522 + obj.RouteOffset() && y <= 582 + obj.RouteOffset()',
          'x >= 66 && x <= 366 && Mathf.Abs(y - obj.RouteY()) <= 28');
@@ -76,9 +76,9 @@ module.exports = function pixelView(model) {
   }
   viewSection('obj.Rounded(122, 301, 188, 34,','obj.GearStats();','');
   viewSection('obj.Rect(0, 404, 432, 416 + obj.menuPad','obj.Medal(216, 405',
-    'obj.RackUnderlay();\n            obj.Line(0,405,432,405,2,0x755199);\n            ');
+    'obj.RackUnderlay();\n            obj.Line(0,405,432,405,2,0x8371d0);\n            ');
   viewSection('obj.Rounded(12, 413, 118, 40','obj.FillRack();','obj.FilterBar();\n            ');
-  change('obj.Pollen(14, obj.Gold);','obj.Rect(0,65,432,280,0x130827,.46);obj.Pollen(7, obj.Gold);');
+  change('obj.Pollen(14, obj.Gold);','obj.Rect(0,65,432,280,0x111340,.27);obj.Pollen(7, obj.Gold);');
   change('obj.lobbyScale = 2.64 - 0.18 * (1 - enter);',
          'obj.lobbyScale = (obj.WeaponId()>=3?2.32:2.43) - 0.13 * (1 - enter);');
   change('obj.Arrow(obj.GoHome, 37, 32, -1, true);',
@@ -102,18 +102,18 @@ module.exports = function pixelView(model) {
   change('obj.Label(move, 332, 74, 14,','obj.Label(move, 332, 81, 14,');
   change(' + "%", 390, 74, 14,',' + "%", 390, 81, 14,');
   change('obj.Rounded(x, y, w, h, h / 2, 0x020b19);',
-         'obj.Rounded(x, y, w, h, h / 2, 0x403353);');
+         'obj.Rounded(x, y, w, h, h / 2, 0x3d4779);');
   // Keep the shared skill preview math and selection logic. The dark panels
   // use the same colors for offense, support, evolution and bonus rewards.
   change('obj.Rounded(22, y + 4, 388, 133, 12, evolution ? 0xffebc0 : 0xfff6dc);',
-         'obj.Rounded(21, y+3,390,135,12,evolution?0x41192e:0x211733);');
+         'obj.Rounded(21, y+3,390,135,12,evolution?0x521d42:0x242857);');
   change('obj.Rounded(31, y + 13, 95, 115, 8, edge);',
-         'obj.Rounded(31,y+13,95,115,8,0x100b21); obj.Rounded(31,y+13,95,115,8,border,.12);');
+         'obj.Rounded(31,y+13,95,115,8,0x161947); obj.Rounded(31,y+13,95,115,8,border,.12);');
   change('142, y + 26, 21, obj.Outline, -1, 158','142, y + 26, 21, obj.White, -1, 158');
   change('142, y + 76, 16, 0x694422','142, y + 76, 16, obj.Gold');
   change('obj.notes[id], 142, y + 55, 15, 0x394561','obj.notes[id], 142, y + 55, 15.5, 0xe4d8f6');
   change('obj.Growth(id, rank), 142, y + 81, 16, edge','obj.Growth(id, rank), 142, y + 81, 16, evolution?obj.Gold:border');
-  change('ready || evolution ? 0x872536 : 0x213958','ready || evolution ? 0x872536 : 0x110d23');
+  change('ready || evolution ? 0x872536 : 0x213958','ready || evolution ? 0x872536 : 0x151939');
   // Replace texture coordinates with atlas IDs for icons, panels and effects.
   method('Rounded');
   method('Label');
@@ -166,11 +166,19 @@ module.exports = function pixelView(model) {
             if(held===3) Wield(held,-side,-freeX,freeY,-.91+.14*stride,1);
             Part(5, side, freeX, freeY,`);
 
+  // Draw the cart rails in the same copper and blue-steel palette as the title.
+  change('0x754534 : 0x694231','0x93493a : 0x783c43');
+  change('obj.Rect(x, sy, 110, 6, 0x282735);','obj.Rect(x, sy, 110, 7, 0x111335);');
+  change('obj.Rect(x, sy, 110, 2, 0x95a7b8);',
+    'obj.Rect(x,sy+1,110,4,0x4958a2);obj.Rect(x,sy+1,110,1.5,0x95b5ee);');
+  change('(obj.page == obj.Offline ? 0.16 : 0.58) + 0.28','(obj.page == obj.Offline ? 0.16 : 0.46) + 0.28');
+  change('obj.Rounded(x + 1.25, y + 1.25, w - 2.5, h - 2.5, r - 1, fill);',
+    'obj.Rounded(x+2,y+2,w-4,h-4,r-1,fill);\n            if(w>=140 && h>=50){obj.Rect(x+8,y+3,w-16,3,border,.18);obj.Rect(x+8,y+h-6,w-16,4,obj.Navy,.34);}');
   // Glints line up with the new illustrations.
-  change('let lightX = obj.storyIndex == 0 ? 223 : obj.storyIndex == 1 ? 272 : 263;', 'let lightX = [265,301,279][obj.storyIndex];');
-  change('let lightY = obj.storyIndex == 0 ? 322 : obj.storyIndex == 1 ? 358 : 442;', 'let lightY = [470,420,225][obj.storyIndex];');
-  change('obj.Tile(35, 350, 551, 116, 122,','obj.Tile(35, 345, 595, 116, 122,');
-  change('obj.Tile(37, 360, 267, 18 + pulse','obj.Tile(37, 353, 297, 18 + pulse');
-  change('obj.Tile(37, 215, 66, 12 + pulse','obj.Tile(37, 206, 66, 12 + pulse');
+  change('let lightX = obj.storyIndex == 0 ? 223 : obj.storyIndex == 1 ? 272 : 263;', 'let lightX = [268,315,268][obj.storyIndex];');
+  change('let lightY = obj.storyIndex == 0 ? 322 : obj.storyIndex == 1 ? 358 : 442;', 'let lightY = [499,457,277][obj.storyIndex];');
+  change('obj.Tile(35, 350, 551, 116, 122,','obj.Tile(35, 334, 588, 116, 122,');
+  change('obj.Tile(37, 360, 267, 18 + pulse','obj.Tile(37, 376, 338, 18 + pulse');
+  change('obj.Tile(37, 215, 66, 12 + pulse','obj.Tile(37, 192, 67, 12 + pulse');
   return model;
 };

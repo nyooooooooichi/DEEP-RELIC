@@ -6,10 +6,10 @@ obj.Hud=function(boss){
         obj.StrataMode()?(obj.mode===obj.Hard?"高難易度 ":"地下 ")+obj.floor+" 階":obj.modes[obj.mode];
     obj.uiSlide=-pad;
     obj.Tile(33,216,55,432,-114,obj.Dark);
-    obj.Rect(0,0,432,63,0x110d21,.96);
-    obj.Rect(0,62,432,2,0x6a478b);
-    obj.Rounded(10,8,47,47,9,0x69458f);
-    obj.Rounded(12,10,43,43,8,0x241438);
+    obj.Rect(0,0,432,63,0x171d50,.96);
+    obj.Rect(0,62,432,2,0x5f76d6);
+    obj.Rounded(10,8,47,47,9,0xffc150);
+    obj.Rounded(12,10,43,43,8,0x29368b);
     obj.Tile(obj.save.portrait||210,33,31,42,42);
     obj.Label("Lv."+obj.level,68,22,17,obj.Gold,-1,48);
     obj.Label(title,187,22,16,obj.White,0,132);
@@ -35,8 +35,8 @@ obj.Hud=function(boss){
         obj.MovementLesson();
         return;
     }
-    obj.Rounded(367,10,49,44,10,0x805da3);
-    obj.Rounded(369,12,45,40,9,0x2e1b4a);
+    obj.Rounded(367,10,49,44,10,0x89adff);
+    obj.Rounded(369,12,45,40,9,0x384a99);
     obj.Rect(383,23,6,18,obj.White);obj.Rect(394,23,6,18,obj.White);
     obj.Zone(obj.Stop,358,0,72,64);
     if(boss>=0)obj.GuardianBar(obj.enemies[boss]);
@@ -97,10 +97,10 @@ obj.Hud=function(boss){
 obj.ExperienceMeter=function(){
     const value=Mathf.Clamp(obj.xpFill,0,1);
     obj.Rounded(92,38,180,14,5,0x4c386b);
-    obj.Rounded(94,40,176,10,4,0x0b0719);
+    obj.Rounded(94,40,176,10,4,0x101538);
     const w=174*value;
     if(w>0){
-        obj.Rect(95,41,w,8,0x27d2cc);
+        obj.Rect(95,41,w,8,0x17dce4);
         obj.Rect(95,41,w,2,0xb5fff8);
     }
     if(obj.xpPulse>0)obj.Tile(37,95+w,45,15,15,obj.White,2*obj.xpPulse);
