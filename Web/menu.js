@@ -57,7 +57,7 @@ obj.Header=function(title,backAction=obj.GoHome){
     obj.Rect(14,66,404,2,0x728de9);
     obj.Rect(171,66,90,2,obj.Gold);
     obj.Arrow(backAction,39,40,-1,true);
-    const half=Math.min(114,title.length*11.6+19);
+    const half=obj.save.language===0&&title!=="Language"?Math.min(116,title.length*11.6+23):132;
     for(const d of [-1,1]){
         obj.Medal(216+d*half,40,7,0x6eeaff);
         obj.Medal(216+d*(half+10),40,3,0x7088e6);

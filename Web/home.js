@@ -58,7 +58,7 @@ obj.HomeBar=function(){
     obj.Zone(obj.OpenIdle,150,1,91,49);
     obj.Zone(obj.OpenShop,242,1,190,49);
     obj.Tile(obj.TwinArt,16,82,29,29);
-    obj.Label("戦力",33,82,13,obj.White,-1);
+    obj.Label("戦力",33,82,13,obj.White,-1,25);
     obj.Label(obj.HomeNumber(Math.round(obj.Power())),83,82,16,obj.Gold,0,45);
     obj.Zone(obj.OpenGear,0,63,118,39);
     const cy=82+3*push;
@@ -89,12 +89,13 @@ obj.LobbyStage=function(){
         }
         obj.Plaque(g,[-65,80,65,80,65,104,-65,104],band,'#93cfff',1.4);
     });
-    obj.Label("最高記録",x-18,92,13.5,0xebd3ff);
+    obj.Label("最高記録",x-20,92,13.5,0xebd3ff,0,71);
     obj.Label(best+"/5",x+34,92,16.5,obj.Gold);
     const badge=String(floor);
     const w=Math.max(48,Math.min(82,24+badge.length*14));
     const name=obj.ZoneName(), size=Math.min(30,(250-w)/name.length);
-    const left=x-(name.length*size+w+6)/2;
+    const nameWidth=obj.save.language===0?name.length*size:Math.min(250-w,Math.max(106,name.length*size+40));
+    const left=x-(nameWidth+w+9)/2;
     const bx=left+w/2, by=131;
     obj.LobbyLayer(2,104,160,bx+'-'+guard+'-'+w,g=>{
         g.translate(bx,by);
@@ -105,11 +106,11 @@ obj.LobbyStage=function(){
             null,'#f5c56f',2);
     });
     obj.Pop(badge,bx,by,26,0xffe899,w-9,1.6);
-    obj.Pop(name,left+w+7+name.length*size/2,131,size,obj.White,252-w,2.5);
+    obj.Pop(name,left+w+9+nameWidth/2,131,size,obj.White,nameWidth,2.5);
     const tw=target>=100000?164:144;
     obj.Rounded(x-tw/2,159,tw,27,13,obj.Dark,0.9);
     obj.Tile(12,x-tw/2+14,172,25,25);
-    obj.Label("推奨戦力",x-tw/2+30,172,13.5,0xe7d7f8,-1);
+    obj.Label("推奨戦力",x-tw/2+30,172,13.5,0xe7d7f8,-1,54);
     obj.Label(String(target),x+tw/2-11,172,16,strong?obj.Aqua:obj.Coral,1,tw-98);
     obj.uiAlpha=1;
 };

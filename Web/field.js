@@ -89,7 +89,7 @@ obj.Hud=function(boss){
     obj.uiSlide=0;
     // A floating joystick must remain centered on the finger, even if the
     // fixed deck moved down into the extra space on a tall phone.
-    if(obj.stick){
+    if(obj.stick&&!obj.save.hideStick){
         const x=obj.stickX,y=obj.stickY;
         const fade=Math.hypot(x-obj.ScreenX(obj.px),y-obj.ScreenY(obj.py))<94 ? .42 : .9;
         obj.Tile(34,x,y,92,92,obj.Dark,.46*fade);

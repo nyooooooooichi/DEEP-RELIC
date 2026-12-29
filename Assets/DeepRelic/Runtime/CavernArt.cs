@@ -95,7 +95,7 @@ namespace DeepRelic
                     5 + j % 10, 5 + j % 10, j % 3 == 0 ? gem : Gold, opacity * (1 - u), t + j);
             }
             StarBurst(216, 334, t - DoorClosed, gem);
-            Rect(0, 0, 432, 820, gem, flash * flash * 0.19f);
+            if (!save.reduceFlash) Rect(0, 0, 432, 820, gem, flash * flash * 0.19f);
         }
 
         private void CaveHud()

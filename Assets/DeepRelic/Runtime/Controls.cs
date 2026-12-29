@@ -69,6 +69,7 @@ namespace DeepRelic
 
         public void CancelPress()
         {
+            EndVolume(false);
             menuAction = menuPage = -1;
             contact = -1;
             pressTime = 0;
@@ -79,6 +80,7 @@ namespace DeepRelic
 
         public void CancelPointer(int pointer)
         {
+            if (pointer == audioPointer) EndVolume(false);
             if (pointer == rackPointer || (menuAction >= 0 && pointer == menuPointer)) CancelPress();
             if (pointer == holding || pointer == floorPointer) Up(pointer);
         }
@@ -91,7 +93,7 @@ namespace DeepRelic
             if ((fall > 0 || passage > 0 || harvestTime > 0) && page == Field) return;
             if (returningHome && page == Result) return;
             if (page != layoutPage || x < 0 || y < -menuPad || x > 432 || y > 820 + menuPad) return;
-            if (rackPointer != -1) return;
+            if (audioPointer != -1 || rackPointer != -1) return;
             if (InRack(x, y))
             {
                 if (menuAction >= 0 || pressTime > 0.08f || StartRackTouch(pointer, x, y)) return;
@@ -117,6 +119,13 @@ namespace DeepRelic
                     touchAge = 0;
                     pressTime = ReleaseTime;
                     Perform(contact);
+                    return;
+                }
+                if (actions[i] == SlideMusic || actions[i] == SlideEffects)
+                {
+                    audioPointer = pointer;
+                    audioRow = actions[i];
+                    SlideVolume(x);
                     return;
                 }
                 // Menus commit on release. A finger can slide clear to cancel.
@@ -146,6 +155,7 @@ namespace DeepRelic
 
         public void Drag(int pointer, float x, float y)
         {
+            if (pointer == audioPointer && audioPointer != -1) { SlideVolume(x); return; }
             if (swipingFloor && pointer == floorPointer)
             {
                 if (page != Home || Mathf.Abs(y - floorStartY) > 36) { CancelPress(); return; }
@@ -172,7 +182,8 @@ namespace DeepRelic
             }
             if (!stick || page != Field || pointer != holding) return;
             float dx = x - stickX, dy = y - stickY;
-            float d = Mathf.Max(44, Dist(0, 0, dx, dy));
+            float distance = Dist(0, 0, dx, dy);
+            float d = Mathf.Max(save.sensitivity == 0 ? 64 : save.sensitivity == 2 ? 28 : 44, distance);
             axisX = dx / d;
             axisY = dy / d;
             if (d > 72)
@@ -184,6 +195,7 @@ namespace DeepRelic
 
         public void Up(int pointer)
         {
+            if (pointer == audioPointer && audioPointer != -1) { EndVolume(true); return; }
             if (pointer == floorPointer) swipingFloor = false;
             if (pointer == rackPointer)
             {
@@ -215,6 +227,11 @@ namespace DeepRelic
             CancelPress();
             if (ride > 0 && page != Pause && page != Retreat) { SkipRide(); return; }
             if (launching || (page == Result && returningHome)) return;
+            if ((page == Options || page == Story) && preferenceView != 0)
+            {
+                PreferenceAction(ClosePreference);
+                return;
+            }
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
             if (page == Shop && drawCount > 0) { ShopDraw(CloseFind); return; }
             if (page == Shop && confirmFive) { confirmFive = false; return; }
@@ -249,6 +266,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if ((page == Options || page == Story) && PreferenceAction(action)) return;
             if (GateInput(action) || StarAction(action)) return;
             if (action == ToggleStats) { statsOpen = !statsOpen; return; }
             if (page == Shop && ShopDraw(action)) return;
@@ -308,7 +326,7 @@ namespace DeepRelic
             }
             if (page == Shop && KeyOrder(action)) return;
             if (action == OpenRecord) page = Records;
-            if (action == OpenSettings) page = Options;
+            if (action == OpenSettings) { preferenceView = 0; page = Options; }
             if (action == BrowseHints) { hintsFromHome = page == Home; hintIndex = firstHint; page = Guide; }
             if (action == PrevHint) hintIndex = (hintIndex + entryHints.Length - 1) % entryHints.Length;
             if (action == NextHint) hintIndex = (hintIndex + 1) % entryHints.Length;

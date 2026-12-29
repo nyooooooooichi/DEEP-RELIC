@@ -93,13 +93,13 @@ namespace DeepRelic
             offsetX = offsetY = 0;
             if (fall > 0) { Fracture(); return; }
             if (cave > 0 && haulAge < 0.98f) HaulSpark();
-            if (landing > 0)
+            if (landing > 0 && !save.reduceFlash)
             {
                 float t = landing / 0.72f;
                 Tile(35, 216, 440, 790, 790, 0xffd782, t * t);
                 Rect(0, 0, 432, 820, 0xfff1c5, t * t * t * 0.76f);
             }
-            if (hurt > 0)
+            if (hurt > 0 && !save.reduceFlash)
             {
                 Tile(33, 216, 116, 432, -235, 0xff2b18, hurt * 2);
                 Tile(33, 216, 704, 432, 235, 0xff2b18, hurt * 2);
@@ -189,6 +189,8 @@ namespace DeepRelic
         private void Particles(Effect f)
         {
             float a = f.left / f.duration;
+            if (f.type == HitText && save.hideNumbers) return;
+            if ((f.type == 1 || f.type == 2) && save.simpleArt) return;
             if (f.type == 0 || f.type == HitText) GlowText(f.label, f.x, f.y, f.size * (1 + 0.15f * a), f.color, Mathf.Min(1, a * 3.6f));
             if (f.type == 1) Medal(f.x, f.y, f.size * (0.5f + a), f.color, a);
             if (f.type == 2)
@@ -270,7 +272,7 @@ namespace DeepRelic
                     combo >= 20 ? Sun : Gold, Mathf.Min(1, chain * 2));
             }
             Tile(33, 216, 750, 432, 140, Dark);
-            if (stick)
+            if (stick && !save.hideStick)
             {
                 Tile(34, stickX, stickY, 101, 101, Dark, 0.46f);
                 Tile(36, stickX, stickY, 97, 97, Aqua, 0.5f);

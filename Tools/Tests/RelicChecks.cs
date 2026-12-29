@@ -30,10 +30,17 @@ public class RelicChecks : IRelicInk
         float w, float h, float radians, int color, float alpha)
     {
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
-        if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= (sx >= 2048 ? 2048 + Expedition.StarWidth : 2048) && (sx < 2048 || sy + sh <= Expedition.StarHeight) &&
+        if (sx >= 2048 && sy >= Expedition.StarHeight)
+        {
+            float col = (sx - 2048.5f) / TextCatalog.Cell, row = (sy - Expedition.StarHeight - .5f) / TextCatalog.Cell;
+            if (col < 0 || row < 0 || col != (int)col || row != (int)row || col >= TextCatalog.Columns ||
+                row * TextCatalog.Columns + col >= TextCatalog.GlyphCount || sw != TextCatalog.Cell - 1 || sh != sw ||
+                sy + sh > Expedition.TrayTop + 3 * Expedition.TrayCell) throw new Exception("Invalid language cell");
+        }
+        else if (!(sx >= 0 && sy >= 0 && sw > 0 && sh > 0 && sx + sw <= (sx >= 2048 ? 2048 + Expedition.StarWidth : 2048) && (sx < 2048 || sy + sh <= Expedition.StarHeight) &&
               sy + sh <= (sy < Expedition.SkillTop ? Expedition.SkillTop : sy < Expedition.ArtTop ? Expedition.ArtTop : sy < Expedition.GuardianTop ? Expedition.GuardianTop : sy < Expedition.TrayTop ? Expedition.TrayTop : Expedition.TrayTop + 3 * Expedition.TrayCell)))
             throw new Exception("UV outside atlas");
-        if (sy >= Expedition.TrayTop)
+        else if (sy >= Expedition.TrayTop)
         {
             int cell = Expedition.TrayCell;
             bool banner = sx == 1442 && sw == 604 && sh == 131 &&
@@ -1428,6 +1435,91 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Options, "settings accessible at top edge");
     }
 
+    private static void Preferences()
+    {
+        Journal legacy = new Journal { sound = false, musicMuted = true, shake = false };
+        legacy.language = -1;
+        legacy.sensitivity = 3;
+        legacy.effectsLevel = 0;
+        legacy.musicLevel = 101;
+        Verify(legacy.Valid() && legacy.language == 0 && legacy.sensitivity == 1 && legacy.effectsLevel == 100 &&
+            legacy.musicLevel == 100 && !legacy.sound && legacy.musicMuted && !legacy.shake, "legacy switches and defaults");
+
+        Expedition g = Start();
+        Tap(g, 390, 37);
+        Tap(g, 155, 130);
+        Tap(g, 92, 206);
+        Verify(g.save.musicLevel == 50 && g.save.effectsLevel == 20 &&
+            Math.Abs(g.MusicVolume() - .13f) < .001f && Math.Abs(g.EffectsVolume() - .2f) < .001f, "two independent levels");
+        Tap(g, 50, 130);
+        Verify(g.save.musicMuted && g.MusicVolume() == 0 && g.save.sound, "zero gain mutes only music");
+        Tap(g, 326, 122);
+        Verify(!g.save.musicMuted && g.save.musicLevel == 50, "restore previous volume");
+        Step(g, 10);
+        Draw(g);
+        g.changed = false;
+        g.Down(7, 80, 201);
+        g.Drag(7, 320, 160);
+        g.Down(8, 50, 130);
+        Verify(!g.changed && g.save.effectsLevel == 100 && g.save.musicLevel == 50, "slider capture, clamp and delayed save");
+        g.CancelPointer(7);
+        Verify(g.changed, "slider release on interruption");
+        for (int i = 0; i < 5; i++)
+        {
+            Tap(g, 216, 517);
+            Verify(g.preferenceView == 1, "language picker opens");
+            Tap(g, 216, 286 + 92 * i);
+            Verify(g.preferenceView == 0 && g.save.language == i, "select language");
+        }
+        Tap(g, 111, 600);
+        for (int i = 0; i < 6; i++) Tap(g, 200, 126 + 81 * i);
+        Tap(g, 348, 675);
+        Verify(g.save.simpleArt && g.save.economy && g.save.reduceFlash && g.save.largeText &&
+            g.save.hideNumbers && g.save.hideStick && g.save.sensitivity == 2, "display and input settings");
+        g.Back();
+        Tap(g, 313, 600);
+        Tap(g, 210, 581);
+        Verify(g.preferenceView == 3 && g.storageRequest == 0, "empty snapshot disabled");
+        Tap(g, 210, 500);
+        Tap(g, 217, 665);
+        Verify(g.storageRequest == 0 && g.preferenceView == 3, "cancel save");
+        Tap(g, 210, 500);
+        Tap(g, 217, 580);
+        Verify(g.storageRequest == Expedition.WriteSnapshot, "save confirmation");
+        g.FinishSnapshot(true, g.save);
+        Tap(g, 210, 581);
+        Tap(g, 217, 580);
+        Verify(g.storageRequest == Expedition.SwapSnapshot, "restore confirmation");
+        g.FinishSnapshot(false, null);
+        Verify(g.preferenceView == 3 && g.storageRequest == 0 && g.backupDepth > 0, "restore failure leaves snapshot");
+        int gold = g.save.gold;
+        Tap(g, 212, 710);
+        Tap(g, 217, 580);
+        Verify(g.save.gold == gold && g.save.language == 4 && !g.save.largeText && g.save.sensitivity == 1 &&
+            g.save.musicLevel == 100 && g.backupDepth > 0 && g.preferenceView == 0, "reset preserves journal, language and snapshot");
+
+        const string root = "Assets/Resources/DeepRelic/";
+        if (System.IO.File.Exists(root + "Words.txt"))
+        {
+            string words = System.IO.File.ReadAllText(root + "Words.txt");
+            string letters = System.IO.File.ReadAllText(root + "Alphabet.txt").TrimEnd('\r', '\n');
+            TextCatalog.Load(words, letters);
+            string atlas = Glyphs.Characters + Glyphs.Extra + Expedition.StarGlyphs + letters + "\t\r\n";
+            foreach (char c in words + TextCatalog.Translate("3体", 2) + TextCatalog.Translate("3体", 3) + TextCatalog.Translate("3体", 4))
+                if (atlas.IndexOf(c) < 0) throw new Exception("Missing glyph " + c);
+            Verify(TextCatalog.Glyph(letters[letters.Length - 1]) == letters.Length - 1, "glyph indices");
+            Verify(TextCatalog.Translate("地下 12 階", 1) == "Floor 12" && TextCatalog.Translate("体", 1) == "Coat" &&
+                TextCatalog.Translate("3体", 1) == "3" && TextCatalog.Translate("3体", 2) == "3마리", "numeric localization");
+            for (int i = 0; i < 5; i++)
+            {
+                g.save.language = i;
+                g.save.largeText = true;
+                for (int view = 0; view <= 6; view++) { g.preferenceView = view; Draw(g); }
+                Verify(TextCatalog.Translate("設定", i).Length > 0, "translated preferences");
+            }
+        }
+    }
+
     private static void ScoreRouting()
     {
         Expedition g = Start();
@@ -2379,6 +2471,7 @@ public class RelicChecks : IRelicInk
         CombatPacing();
         WorkshopAndSkills();
         ScoreRouting();
+        Preferences();
         HomeLayout();
         NavigationAndDismissal();
         WeaponCopies();

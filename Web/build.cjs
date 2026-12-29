@@ -79,7 +79,22 @@ for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles
  nativeRects.push(t);
 }
 fs.mkdirSync('public/pixel',{recursive:true});
+const words=fs.readFileSync(dir+'Words.txt','utf8').trimEnd().split(/\r?\n/).map(line=>line.split('\t'));
+if(words.some(row=>row.length!==5||row.some(x=>!x.trim()))||new Set(words.map(row=>row[0])).size!==words.length)
+ throw Error('Check five-column language table');
+// Keep the extra native glyph cells in sync with the same five-column catalog.
+const alphabet=fs.readFileSync(dir+'Alphabet.txt','utf8').trimEnd();
+const atlas=fs.readFileSync(dir+'LanguageType.png');
+const group=[...fs.readFileSync(d+'Glyphs.cs','utf8').matchAll(/const string (?:Characters|Extra) = "([^"]+)"/g)].map(m=>m[1]).join('');
+const charset=new Set(group+all.match(/const string StarGlyphs = "([^"]+)"/)[1]+alphabet);
+if(atlas.readUInt32BE(16)!==504||atlas.readUInt32BE(20)!==24*Math.ceil(alphabet.length/21)||
+   new Set(alphabet).size!==alphabet.length||[...words.flat().join('')+'마리只隻'].some(c=>!charset.has(c))||
+   nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>1430&&t.v<1430+atlas.readUInt32BE(20)))
+ throw Error('Check native language atlas and character coverage');
 let s=fs.readFileSync('Web/player.html','utf8')
+ .replace('/* PREFERENCES */',()=>fs.readFileSync('Web/preferences.js','utf8'))
+ .replace('/* LOCALIZATION */',()=>fs.readFileSync('Web/localization.js','utf8'))
+ .replace('/* WORDS */null',()=>JSON.stringify(words))
  .replace('/* MODEL */',()=>prog)
  .replace('/* SPRITES */null',()=>JSON.stringify(regions))
  .replace('/* PIXEL KIT */null',()=>JSON.stringify(kitRegions))

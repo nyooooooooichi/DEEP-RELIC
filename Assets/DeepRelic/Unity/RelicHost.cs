@@ -9,6 +9,7 @@ namespace DeepRelic
     {
         private const string Key = "NOVA.DeepRelic.Playtest.v1";
         private const string Backup = Key + ".backup";
+        private const string Manual = Key + ".manual";
         private readonly Expedition model = new Expedition();
         private RectTransform playArea;
         private RelicBoard surface;
@@ -46,8 +47,13 @@ namespace DeepRelic
             if (!PlayerPrefs.HasKey(key)) return null;
             try
             {
-                Journal data = JsonUtility.FromJson<Journal>(PlayerPrefs.GetString(key));
-                return data != null && data.Valid() ? data : null;
+                string json = PlayerPrefs.GetString(key);
+                if (!json.Contains("\"version\"") || !json.Contains("\"depth\"")) return null;
+                if (key == Manual && (!json.Contains("\"savedAt\"") || !json.Contains("\"stock\"") ||
+                    !json.Contains("\"levels\"") || !json.Contains("\"copies\"") || !json.Contains("\"ranks\""))) return null;
+                var data = new Journal();
+                JsonUtility.FromJsonOverwrite(json, data);
+                return data.Valid() ? data : null;
             }
             catch (ArgumentException) { return null; }
         }
@@ -56,10 +62,63 @@ namespace DeepRelic
         {
             if (!ready) return;
             model.save.savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (Restore(Key) != null) PlayerPrefs.SetString(Backup, PlayerPrefs.GetString(Key));
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(model.save));
-            PlayerPrefs.Save();
+            try
+            {
+                if (Restore(Key) != null) PlayerPrefs.SetString(Backup, PlayerPrefs.GetString(Key));
+                PlayerPrefs.SetString(Key, JsonUtility.ToJson(model.save));
+                PlayerPrefs.Save();
+                model.storageError = false;
+            }
+            catch (PlayerPrefsException) { model.storageError = true; }
             model.changed = false;
+        }
+
+        private void Snapshot()
+        {
+            bool swap = model.storageRequest == Expedition.SwapSnapshot;
+            Journal next = swap ? Restore(Manual) : null;
+            if ((swap && (next == null || next.prologuePending)) || !model.save.Valid())
+            {
+                model.FinishSnapshot(false, null);
+                return;
+            }
+            string previous = PlayerPrefs.GetString(Manual);
+            string active = PlayerPrefs.GetString(Key);
+            try
+            {
+                model.save.savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                PlayerPrefs.SetString(Manual, JsonUtility.ToJson(model.save));
+                Journal copy = Restore(Manual);
+                if (copy == null) throw new InvalidOperationException();
+                if (swap)
+                {
+                    next.CopyPreferences(model.save);
+                    next.idleSince = Math.Max(next.idleSince, model.save.idleSince);
+                    next.savedAt = model.save.savedAt;
+                    PlayerPrefs.SetString(Key, JsonUtility.ToJson(next));
+                }
+                PlayerPrefs.Save();
+                if (swap)
+                {
+                    model.Init(next, model.seed, 0);
+                    SyncClock();
+                }
+                model.storageError = false;
+                model.FinishSnapshot(true, copy);
+            }
+            catch (Exception ex) when (ex is PlayerPrefsException || ex is InvalidOperationException)
+            {
+                try
+                {
+                    PlayerPrefs.SetString(Key, active);
+                    if (previous.Length > 0) PlayerPrefs.SetString(Manual, previous);
+                    else PlayerPrefs.DeleteKey(Manual);
+                    PlayerPrefs.Save();
+                }
+                catch (PlayerPrefsException) { Debug.LogWarning("Unable to persist the previous save."); }
+                model.storageError = true;
+                model.FinishSnapshot(false, null);
+            }
         }
 
         private Texture loadingArt;
@@ -95,7 +154,8 @@ namespace DeepRelic
             model.StartLoading((int)(DateTime.UtcNow.Ticks % 3600));
             Layout();
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
-            model.save.musicMuted = data.musicMuted;
+            model.save.CopyPreferences(data);
+            model.ReportBackup(Restore(Manual));
             // A single small set of boot assets is needed to draw the very first frame.
             Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
             Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
@@ -292,7 +352,10 @@ namespace DeepRelic
                 model.Tick(1f / 60);
                 accumulator -= 1f / 60;
             }
+            if (ready && model.storageRequest != 0) Snapshot();
             if (model.changed) Save();
+            int target = model.save.economy ? 30 : 60;
+            if (Application.targetFrameRate != target) Application.targetFrameRate = target;
             music.Sync(model);
             if (ready) sounds.Drain(model);
             else model.ClearSounds();

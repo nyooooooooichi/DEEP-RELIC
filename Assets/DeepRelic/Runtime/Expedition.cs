@@ -69,6 +69,35 @@ namespace DeepRelic
         public bool sound = true;
         public bool musicMuted = false;
         public bool shake = true;
+        // Store the last audible levels independently of the two legacy mute switches.
+        public int language = 0, musicLevel = 100, effectsLevel = 100, sensitivity = 1;
+        public bool economy = false, simpleArt = false, reduceFlash = false, largeText = false;
+        public bool hideNumbers = false, hideStick = false;
+
+        public void CheckPreferences()
+        {
+            if (language < 0 || language > 4) language = 0;
+            if (sensitivity < 0 || sensitivity > 2) sensitivity = 1;
+            if (musicLevel < 1 || musicLevel > 100) musicLevel = 100;
+            if (effectsLevel < 1 || effectsLevel > 100) effectsLevel = 100;
+        }
+
+        public void CopyPreferences(Journal source)
+        {
+            language = source.language;
+            musicLevel = source.musicLevel;
+            effectsLevel = source.effectsLevel;
+            musicMuted = source.musicMuted;
+            sound = source.sound;
+            shake = source.shake;
+            economy = source.economy;
+            simpleArt = source.simpleArt;
+            reduceFlash = source.reduceFlash;
+            largeText = source.largeText;
+            hideNumbers = source.hideNumbers;
+            sensitivity = source.sensitivity;
+            hideStick = source.hideStick;
+        }
         // Old saves omit this flag, so existing explorers keep their regular home screen.
         public bool prologuePending = false;
         public int introStep = 0;
@@ -109,6 +138,7 @@ namespace DeepRelic
 
         public bool Valid()
         {
+            CheckPreferences();
             InitStars();
             if (portrait < 0 || portrait > 7) portrait = 0;
             if (version != 1 || depth < 1 || depth > 1000000 || !Owns(weapon) || (weapon >= 3 && weapon < 8) || discovered < 0 || discovered > 15 || rings < 0 || rings > 3) return false;
@@ -209,6 +239,7 @@ namespace DeepRelic
         {
             save = data;
             if (save.ranks.Length == 8 || save.form != 0 || save.rings > 0) changed = true;
+            save.CheckPreferences();
             save.MigrateGear();
             save.InitStars();
             if (save.spares == null) save.spares = new int[0];
@@ -225,6 +256,7 @@ namespace DeepRelic
             for (int i = 0; i < shots.Length; i++) shots[i] = new Shot();
             for (int i = 0; i < effects.Length; i++) effects[i] = new Effect();
             // The first real-time sync migrates older saves using their last timestamp.
+            idleNow = 0;
             initialAway = firstVisit ? 0 : Mathf.Clamp(away, 0, 1440);
             UpdateIdle(initialAway * 60);
         }

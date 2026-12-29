@@ -16,7 +16,17 @@ namespace DeepRelic
             return "Battle";
         }
 
+        public float EffectsVolume()
+        {
+            return save.sound ? save.effectsLevel * 0.01f : 0;
+        }
+
         public float MusicVolume()
+        {
+            return save.musicMuted ? 0 : TrackLevel() * (save.musicLevel * 0.01f);
+        }
+
+        private float TrackLevel()
         {
             if (page == Pause || page == Retreat || page == Choice) return 0.12f;
             if (ride > 0) return 0.17f;

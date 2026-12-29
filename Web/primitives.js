@@ -1,5 +1,6 @@
 // Pixel drawing routines for the web Expedition, using sprite indices.
 obj.Tile=function(id,x,y,w,h,color=0xffffff,a=1,angle=0){
+    if(obj.save.reduceFlash&&(id===35||id===37))a*=.27;
     if(a>0&&w&&h)obj.UiQuad(id,0,0,0,x+obj.offsetX,y+obj.offsetY,w,h,angle,color,a);
 };
 

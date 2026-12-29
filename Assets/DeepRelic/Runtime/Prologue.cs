@@ -98,6 +98,7 @@ namespace DeepRelic
 
         private void StoryStep(float dt)
         {
+            if (preferenceView == LanguageView) return;
             storyAge += dt;
             if (storyIndex == 1)
             {
@@ -136,10 +137,11 @@ namespace DeepRelic
 
         private void StoryBook()
         {
+            if (preferenceView == LanguageView) { LanguageMenu(); return; }
             float blend = 1 - PreviousOpacity();
             float lightX = storyIndex == 0 ? 223 : storyIndex == 1 ? 272 : 263;
             float lightY = storyIndex == 0 ? 322 : storyIndex == 1 ? 358 : 442;
-            if (storyIndex == 1) Signal(lightX, lightY);
+            if (storyIndex == 1 && !save.reduceFlash) Signal(lightX, lightY);
             else
             {
                 float glow = 0.42f + 0.16f * Mathf.Sin(3.8f * time);
@@ -147,7 +149,7 @@ namespace DeepRelic
                 Tile(37, lightX, lightY, 28, 31, White, blend * glow);
             }
             // Motes drift upwards around the light without consuming gameplay random numbers.
-            for (int i = 0; i < 25; i++)
+            for (int i = 0; i < (save.simpleArt ? 6 : 25); i++)
             {
                 float t = (i * 0.137f + storyAge * (0.12f + (i % 4) * 0.028f)) % 1;
                 float x = lightX + (i * 97 % 287 - 143) * (0.16f + 1.55f * t) + 10 * Mathf.Sin(i + storyAge * 1.8f);
@@ -167,6 +169,9 @@ namespace DeepRelic
             Medal(37, 40, 8, automatic ? Aqua : Mist);
             Label(automatic ? "自動送り" : "手動送り", 77, 40, 14, automatic ? Aqua : White);
             Zone(ToggleAuto, 12, 12, 112, 58);
+            Rounded(151, 21, 130, 39, 18, Dark, 0.8f);
+            Label("Language", 216, 40, 15, Gold);
+            Zone(OpenLanguage, 141, 12, 150, 58);
             Rounded(317, 21, 96, 39, 18, Dark, 0.8f);
             Label(replay ? "閉じる" : "スキップ", 365, 40, 15, White);
             Zone(SkipStory, 309, 12, 112, 58);

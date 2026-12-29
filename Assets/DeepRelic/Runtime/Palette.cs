@@ -55,6 +55,7 @@ namespace DeepRelic
             float a = 1, float angle = 0)
         {
             if (a <= 0 || w == 0 || h == 0) return;
+            if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
             if (id >= 176)
                 UiQuad(2049 + (id - 176) % 4 * 128, 1 + Mathf.FloorToInt((id - 176) / 4f) * 128, 126, 126, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
             else if (id < 32)
@@ -140,6 +141,8 @@ namespace DeepRelic
             int align = 0, float limit = 422, float opacity = 1)
         {
             if (opacity <= 0 || s.Length == 0) return;
+            s = TextCatalog.Translate(s, save.language);
+            if (save.largeText && size < 22) size *= 1.14f;
             float width = 0;
             for (int i = 0; i < s.Length; i++)
             {
@@ -159,8 +162,17 @@ namespace DeepRelic
                         47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
                     else
                     {
+                        int supplement = TextCatalog.Glyph(s[i]);
+                        if (supplement >= 0)
+                        {
+                            float cell = TextCatalog.Cell;
+                            UiQuad(2048.5f + supplement % TextCatalog.Columns * cell,
+                                StarHeight + 0.5f + (supplement / TextCatalog.Columns) * cell, cell - 1, cell - 1,
+                                x + offsetX + size / 2, y + offsetY, size * (cell - 1) / TextCatalog.Em,
+                                size * (cell - 1) / TextCatalog.Em, 0, color, opacity);
+                        }
                         int glyph = StarGlyphs.IndexOf(s[i]);
-                        if (glyph >= 0) UiQuad(2048.5f + glyph % 10 * 48, 854.5f + Mathf.FloorToInt(glyph / 10f) * 48,
+                        if (supplement < 0 && glyph >= 0) UiQuad(2048.5f + glyph % 10 * 48, 854.5f + Mathf.FloorToInt(glyph / 10f) * 48,
                             47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
                     }
                     x += size;

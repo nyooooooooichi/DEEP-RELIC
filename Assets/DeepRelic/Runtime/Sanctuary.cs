@@ -70,7 +70,7 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
+                float y = page == Home ? 444 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -101,6 +101,7 @@ namespace DeepRelic
 
         private void Pollen(int count, int color)
         {
+            if (save.simpleArt) return;
             for (int i = 0; i < count; i++)
             {
                 float x = 15 + i * 137 % 395 + 9 * Mathf.Sin(i + time * 0.7f);
@@ -443,32 +444,5 @@ namespace DeepRelic
             }
             Button(Catalog, "鉱石図鑑", 101, 747, 230, 57, 1);
         }
-
-        private void Settings()
-        {
-            Header("設定");
-            for (int i = 0; i < 3; i++)
-            {
-                float y = 88 + i * 74;
-                bool on = i == 0 ? !save.musicMuted : i == 1 ? save.sound : save.shake;
-                Panel(29, y, 374, 65);
-                Label(i == 0 ? "BGM" : i == 1 ? "効果音" : "画面の揺れ", 54, y + 32, 18, White, -1);
-                Button(i == 0 ? ChangeMusic : i == 1 ? ChangeSound : ChangeShake, on ? "ON" : "OFF", 264, y + 5, 121, 55, on ? 1 : 2);
-            }
-            MenuRow(OpenProfile, save.portrait, "プロフィール設定", 317);
-            MenuRow(OpenRecord, BookArt, "探索記録", 401);
-            Panel(29, 493, 374, 196);
-            Label("遊び方", 216, 519, 18, Gold);
-            Ornament(519, 51);
-            Label("画面をドラッグして移動。攻撃は自動。", 216, 551, 15, White);
-            Label("結晶を拾って XP 獲得。鉱脈を壊して次の階へ。", 216, 580, 15, White);
-            Label("洞窟の鉱石に近づくと採掘が始まる。", 216, 609, 15, White);
-            Label("技は対応する能力と組み合わせて進化。", 216, 638, 15, White);
-            Label("5階ごとに守護者が待ち受ける。", 216, 667, 15, Aqua);
-            Button(ReadStory, "序章を読む", 23, 707, 188, 60, 0, 17);
-            Button(BrowseHints, "探索のヒント", 219, 707, 191, 60, 1, 17);
-            Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);
-        }
-
     }
 }

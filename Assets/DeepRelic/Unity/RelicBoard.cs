@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace DeepRelic
 {
-    // One atlas and a single UI mesh for sprites, effects and Japanese lettering.
+    // One atlas and a single UI mesh for sprites, effects and multilingual lettering.
     public sealed class RelicBoard : MaskableGraphic, IRelicInk
     {
         private const int AtlasWidth = 2048 + Expedition.StarWidth, AtlasHeight = Expedition.TrayTop + Expedition.TrayCell * 3;
@@ -34,6 +34,7 @@ namespace DeepRelic
                 combined.SetPixels32(Expedition.OreLeft, AtlasHeight - Expedition.ArtTop - ores.height, ores.width, ores.height, ores.GetPixels32());
                 combined.SetPixels32(2048, AtlasHeight - stars.height, stars.width, stars.height, stars.GetPixels32());
                 InstallPixels(combined);
+                InstallLanguages(combined);
                 combined.Apply(false, true);
                 atlas = combined;
             }
@@ -111,6 +112,36 @@ namespace DeepRelic
             {
                 if (layout) Resources.UnloadAsset(layout);
                 if (sheet) Resources.UnloadAsset(sheet);
+            }
+        }
+
+        // The lower right of the combined texture is reserved for Hangul and
+        // additional Han glyphs. This also works on phones without a CJK font.
+        private static void InstallLanguages(Texture2D combined)
+        {
+            TextAsset words = Resources.Load<TextAsset>("DeepRelic/Words");
+            TextAsset alphabet = Resources.Load<TextAsset>("DeepRelic/Alphabet");
+            Texture2D font = Resources.Load<Texture2D>("DeepRelic/LanguageType");
+            try
+            {
+                string chars = alphabet ? alphabet.text.TrimEnd('\r', '\n') : "";
+                if (!words || chars.Length == 0 || !font || !font.isReadable || font.width > Expedition.StarWidth ||
+                    font.width != TextCatalog.Columns * TextCatalog.Cell ||
+                    font.height != (chars.Length + TextCatalog.Columns - 1) / TextCatalog.Columns * TextCatalog.Cell ||
+                    font.height > AtlasHeight - Expedition.StarHeight)
+                {
+                    Debug.LogError("Missing or invalid DEEP RELIC language resources.");
+                    return;
+                }
+                TextCatalog.Load(words.text, chars);
+                combined.SetPixels32(2048, AtlasHeight - Expedition.StarHeight - font.height,
+                    font.width, font.height, font.GetPixels32());
+            }
+            finally
+            {
+                if (words) Resources.UnloadAsset(words);
+                if (alphabet) Resources.UnloadAsset(alphabet);
+                if (font) Resources.UnloadAsset(font);
             }
         }
 

@@ -43,6 +43,7 @@ amberMine.src="pixel/amberMine.png";
 let initialized=false;
 let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
 const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
+let lowDetail=false,lastDraw=-1,activeLanguage=-1;
 function layout(){
  let st=getComputedStyle(document.body);
  const height=document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
@@ -54,21 +55,19 @@ function fitMenu(pad){
  game.menuPad=pad;
  const height=820+2*pad;
  canvas.style.width=ratio*432+'px';canvas.style.height=ratio*height+'px';
- scale=Math.min(3,Math.max(2,ratio*devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
+ lowDetail=game.save.simpleArt;
+ scale=lowDetail?1.5:Math.min(3,Math.max(2,ratio*devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
  ctx.imageSmoothingEnabled=false;canvas.style.imageRendering='auto';
 }
-function save(){
- if(!initialized)return;
- game.save.savedAt=now();try{localStorage.setItem(idSave,JSON.stringify(game.save))}catch(e){}
- game.changed=false;
-}
+/* PREFERENCES */
+/* LOCALIZATION */
 function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
 function screenSurface(w,h){
  const surface=document.createElement('canvas');surface.width=w;surface.height=h;
  const draw=surface.getContext('2d');draw.imageSmoothingEnabled=false;return draw;
 }
 const hudLayers=[];
-// Draw whole runs in the OS Japanese typeface, directly at screen resolution.
+// Draw whole runs in the selected language typeface, directly at screen resolution.
 // Size limits stay in game units, independent of both the pixel atlas and DPR.
 // Only map UI inks. Character, combat and rarity colors are left untouched.
 const interfaceInk=new Map([
@@ -82,10 +81,12 @@ const interfaceInk=new Map([
  [0x081c33,0x252857],[0x20213e,0x313465],[0x112e4b,0x253771],
  [0x195069,0x205690],[0x10243e,0x29366c],[0x0c2039,0x30346b]
 ]);
-const typeface='system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
+let typeface='system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
 const ink={
  Text(str,x,y,size,rgb,align,limit,alpha,rim){
    if(!str||size<=0||limit<=0||alpha<=0)return;
+   str=translate(str,game.save.language);
+   if(game.save.largeText&&size<22)size*=1.14;
    const px=Math.round(size*scale*2)/2;
    const weight=size>=20||rim>0?800:size>=15?700:600;
    const tx=Math.round(x*scale), ty=Math.round((y+game.menuPad)*scale);
@@ -279,7 +280,17 @@ const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
 }};
 function paint(){
  const pad=game.MenuPadding(room);
- if(game.menuPad!==pad)fitMenu(pad);
+ if(game.menuPad!==pad||lowDetail!==game.save.simpleArt)fitMenu(pad);
+ if(activeLanguage!==game.save.language){
+  activeLanguage=game.save.language;
+  document.documentElement.lang=['ja','en','ko','zh-Hans','zh-Hant'][activeLanguage];
+  document.title='DEEP RELIC ｜ '+translate('深淵の三門',activeLanguage)+' ｜ PIXEL EDITION ｜ NOVA studios';
+  canvas.setAttribute('aria-label','DEEP RELIC '+translate('画面をドラッグして移動。攻撃は自動。',activeLanguage));
+  typeface=['system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif',
+    'system-ui, sans-serif','"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif',
+    '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
+    '"PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif'][activeLanguage];
+ }
  const inset=pad*scale,h=canvas.height-2*inset;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#100b1e';ctx.fillRect(0,0,canvas.width,canvas.height)}
@@ -310,7 +321,7 @@ function paint(){
   }else ctx.drawImage(bg,0,inset,canvas.width,h);
  }
  else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
- if(bg===home&&game.page===game.Home&&home.naturalWidth>0)mineLights(pad);
+ if(bg===home&&game.page===game.Home&&home.naturalWidth>0&&!lowDetail&&!game.save.reduceFlash)mineLights(pad);
  let alpha=game.PreviousOpacity();
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
  game.Paint(ink);
@@ -319,7 +330,7 @@ const soundCatalog=/* SOUND CATALOG */null;
 const bankUrl="FILESfxBank.wav";
 const soundEntries=new Map((soundCatalog?.sounds||[]).map(s=>[s.id,s]));
 const activeVoices=[],soundClips=new Map(),lastTake=new Map(),nextSound=new Map();
-let pcm=null,mixer=null,bankPromise=null,accentUntil=0;
+let pcm=null,mixer=null,effectsBus=null,lastLevel=-1,bankPromise=null,accentUntil=0;
 function loadBank(){
  if(bankPromise)return bankPromise;
  bankPromise=(async()=>{
@@ -348,6 +359,8 @@ function enableSound(){
    audio=new (window.AudioContext||window.webkitAudioContext)();
    mixer=audio.createDynamicsCompressor();mixer.threshold.value=-13;mixer.knee.value=13;mixer.ratio.value=4;
    mixer.attack.value=.006;mixer.release.value=.15;
+   effectsBus=audio.createGain();effectsBus.connect(mixer);
+   lastLevel=effectsBus.gain.value=game.EffectsVolume();
    const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
   }
   if(audio.state!=='running')audio.resume().then(syncMusic).catch(()=>{});
@@ -389,13 +402,17 @@ function play(id){
  gain.gain.value=level;
  source.connect(gain);
  let pan=null;
- if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(mixer)}
- else gain.connect(mixer);
+ if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(effectsBus)}
+ else gain.connect(effectsBus);
  const voice={source,gain,level,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
  activeVoices.push(voice);source.onended=()=>{const i=activeVoices.indexOf(voice);if(i>=0)activeVoices.splice(i,1);source.disconnect();gain.disconnect();if(pan)pan.disconnect()};
  lastTake.set(id,k);nextSound.set(id,now+e.gap);source.start();
 }
 function drainSounds(){
+ if(effectsBus&&lastLevel!==game.EffectsVolume()){
+  lastLevel=game.EffectsVolume();
+  effectsBus.gain.setTargetAtTime(lastLevel,audio.currentTime,.012);
+ }
  if(game.save.sound){
   const pending=game.soundQueue.slice(0,game.soundCount);
   pending.sort((a,b)=>(soundEntries.get(b)?.priority||0)-(soundEntries.get(a)?.priority||0));
@@ -417,8 +434,14 @@ function frame(t){
   game.axisY=+(!!keys.KeyS||!!keys.ArrowDown)-+(!!keys.KeyW||!!keys.ArrowUp);
  }
  while(acc>=1/60){game.Tick(1/60);acc-=1/60}
+ if(game.storageRequest)manualSave();
  if(game.changed)save();
- drainSounds();syncMusic();paint();
+ drainSounds();syncMusic();
+ const period=1000/(game.save.economy?30:60);
+ if(lastDraw<0||t>=lastDraw+period-1||game.page!==game.layoutPage){
+  lastDraw=lastDraw<0||t-lastDraw>period*2?t:lastDraw+period;
+  paint();
+ }
  requestAnimationFrame(frame);
 }
 function pointer(e){
@@ -458,7 +481,9 @@ addEventListener('pagehide',save);
 function loadImageData(image,src){image.src=src;return image.decode()}
 async function prepare(){
  game.StartLoading(Math.floor(Math.random()*game.entryHints.length));
- try{game.save.musicMuted=JSON.parse(localStorage.getItem(idSave))?.musicMuted===true}catch(e){}
+ try{data=readActive()||data}catch(e){game.storageError=true}
+ game.save.CopyPreferences(data);
+ try{game.ReportBackup(loadJournal(snapshotKey,true))}catch(e){game.ReportBackup(null)}
  // Stream optional audio independently of the first frame. Count decoded
  // images, even when a small story background finishes before the home.
  loadBank();
@@ -470,10 +495,6 @@ async function prepare(){
    await loadImageData(img,sources[i]);game.ReportLoad(++done,0);
   }));
  }catch(e){game.FinishLoading(false);return}
- try{
-  let d=Object.assign(new Journal(),JSON.parse(localStorage.getItem(idSave)));
-  if(d.Valid())data=d
- }catch(e){}
  game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
  syncClock();initialized=true;save();game.FinishLoading(true);
 }
@@ -487,7 +508,7 @@ async function boot(){
     if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');
   }
  }catch(e){
-  fallback.textContent='読み込みに失敗しました。タップで再試行';
+  fallback.textContent=translate('読み込みに失敗しました。タップで再試行',game.save.language);
   fallback.onclick=()=>location.reload();
   return;
  }
