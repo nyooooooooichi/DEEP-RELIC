@@ -39,7 +39,7 @@ namespace DeepRelic
                 e.captain = captain;
                 e.elite = captain || (!boss && cave == 0 && wave > 12 && wave % 22 == 0);
                 int tier = Mathf.FloorToInt((floor - 1) / 5f);
-                e.pattern = (mode == Weekly ? WeekOf(trialDay) : mode == Rush ? phase : tier) % 12;
+                e.pattern = (mode == Gates ? save.gateBoss : mode == Weekly ? WeekOf(trialDay) : mode == Rush ? phase : tier) % 12;
                 e.breed = (wave + floor + Roll(6)) % (e.elite ? 12 : 24);
                 e.variant = Mathf.FloorToInt(e.breed / 4f) % 3;
                 e.kind = boss ? ((mode == Rush ? phase % 2 == 1 : floor % 10 == 0) ? 9 : 8) :
@@ -47,6 +47,7 @@ namespace DeepRelic
                 e.radius = boss ? 39 : captain ? 29 : e.elite ? 20 : e.kind == 5 ? 12 : 14;
                 float hpBase = e.kind == 4 ? 75 : e.kind == 5 ? 57 : e.kind == 6 ? 99 : 125;
                 float scale = FloorScale() * (mode == Hard ? 1.6f : 1) * (StrataMode() && !trainingRun ? 1.06f : 1);
+                if (mode == Gates) scale *= (fierce ? 1.35f : 1) * (boss ? 0.72f : 1);
                 e.hp = e.maxHp = scale * (boss ? 9200 + 820 * e.pattern : captain ? 1060 :
                     hpBase * (e.elite ? 2.5f : 1) * (e.breed >= 12 ? 0.82f : 1));
                 e.speed = (boss ? 52 : captain ? 79 : e.kind == 5 ? 99 : e.kind == 6 ? 59 : 71) +

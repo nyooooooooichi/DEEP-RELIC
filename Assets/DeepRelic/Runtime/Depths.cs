@@ -50,7 +50,7 @@ namespace DeepRelic
         private bool captainSent = false;
         private float nextHorde = 0;
         private int completed = 0;
-        public int[] dealt = new int[33];
+        public int[] dealt = new int[34];
         private int sourceId = 0;
 
         private void ClearTransients()
@@ -127,12 +127,12 @@ namespace DeepRelic
                 }
                 else
                 {
-                    runGold += prop == 4 ? 45 : 8;
+                    if (mode != Gates) runGold += prop == 4 ? 45 : 8;
                     Sound(prop == 4 ? 22 : 24);
                     if (prop == 4)
                     {
                         Drop(x + 9, y, 5);
-                        if (IsTrial()) Tell("隠し宝箱   結晶を回収");
+                        if (IsTrial() || mode == Gates) Tell("隠し宝箱   結晶を回収");
                         else { runBooks++; Tell("隠し宝箱   強化本 +1"); }
                     }
                     if (!StrataMode()) Drop(x, y, prop == 4 ? 3 : 2);
@@ -201,6 +201,7 @@ namespace DeepRelic
                 }
                 xp += dropValue[i];
                 recovered += dropCount[i];
+                if (mode == Gates) ChargeLantern(dropCount[i]);
                 ChargeSpirit(2 * dropCount[i]);
                 Sound(type >= 3 ? 23 : 37);
                 if (type >= 3) Fx(0, px, py - 35, 0, -46, 17, gemTint[type - 1], 0.73f, "+" + dropValue[i] + " XP");

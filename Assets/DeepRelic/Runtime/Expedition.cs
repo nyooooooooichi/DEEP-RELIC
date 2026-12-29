@@ -80,8 +80,20 @@ namespace DeepRelic
         public int bestDay = 0, bestWeek = 0;
         public int[] bonds = new int[3], tasks = new int[20];
 
+        // Version 1 is additive. Missing values in a pre-gates journal mean no unlocks.
+        public int starStones = 0, gateBoss = 0, gateWins = 0, gateCrowns = 0, gateClears = 0, bestGates = 0;
+        public int[] gateRanks = new int[3];
+
         public void InitStars()
         {
+            if (gateRanks == null || gateRanks.Length != 3) gateRanks = new int[3];
+            for (int i = 0; i < 3; i++) gateRanks[i] = Mathf.Clamp(gateRanks[i], 0, 5);
+            starStones = Mathf.Max(0, starStones);
+            gateClears = Mathf.Max(0, gateClears);
+            bestGates = Mathf.Clamp(bestGates, 0, 3);
+            gateBoss = Mathf.Clamp(gateBoss, 0, 11);
+            gateWins &= 4095;
+            gateCrowns &= gateWins;
             if (bonds == null || bonds.Length != 3) bonds = new int[3];
             if (tasks == null || tasks.Length != 20) tasks = new int[20];
             if (spirit < 0 || spirit > 3) spirit = 0;
@@ -191,7 +203,7 @@ namespace DeepRelic
         public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生", "氷獄", "毒霧", "火炎放射", "旋回魔剣", "ブラックホール", "追尾ミサイル", "守護精霊", "反射レーザー", "雷神の槍", "地震", "分身", "巨大魔法陣" };
         public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復", "周囲の敵を凍らせる", "毒の霧で継続ダメージ", "前方を炎で焼き払う", "魔剣が周囲を斬る", "敵を一点に引き寄せる", "敵を追って爆発する", "精霊が近くの敵を攻撃", "壁で反射する光線", "雷の槍が敵を貫く", "地面を揺らして敵を止める", "分身が追撃する", "陣の中の敵に連続攻撃" };
         public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
-        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練" };
+        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練", "深淵の三門" };
 
         public void Init(Journal data, int randomSeed, int away)
         {
@@ -352,10 +364,16 @@ namespace DeepRelic
         {
             ResetPassage();
             openingLesson = trainingRun = false;
+            if (kind == Gates && carry && mode == Gates && page == GatePath && gateIndex > 0 && gateIndex < 3)
+            {
+                EnterGateRoom();
+                return;
+            }
             mode = kind;
             floor = Mathf.Clamp(depth, 1, save.depth);
             BeginStars();
-            if (!carry)
+            if (mode == Gates) BeginGates();
+            if (!carry || mode == Gates)
             {
                 ResetRun();
                 fallen = 0;
@@ -437,20 +455,27 @@ namespace DeepRelic
 
         public void Finish(bool won)
         {
-            if (page != Field && page != Retreat && page != Pause) return;
+            if (page != Field && page != Retreat && page != Pause && !(page == GatePath && mode == Gates && gateIndex > 0)) return;
+            if (mode == Gates)
+            {
+                // Closing the run during the guardian animation still counts as a win.
+                if (gateIndex == 3) won = true;
+                else if (won && !(gateIndex == 2 && bossDead)) return;
+            }
             ride = 0;
             ResetPassage();
             statsOpen = false;
             fall = 0;
             success = won;
             page = Result;
-            returningHome = won && StrataMode() && floor % 5 == 0;
+            returningHome = won && mode != Gates && StrataMode() && floor % 5 == 0;
             stick = false;
             toast = 0;
             pendingFloor = floor;
             Sound(won ? 16 : 17);
             if (mode == Practice) { runGold = runIron = runOther = runBooks = runCores = 0; return; }
             SettleStars(won);
+            if (mode == Gates) { SettleGates(won); return; }
             if (IsTrial()) { pendingFloor = trialOrigin; runGold = runBooks = 0; save.kills += down; changed = true; return; }
             if (won && mode != Mine)
             {

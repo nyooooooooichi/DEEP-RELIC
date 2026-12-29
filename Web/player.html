@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>DEEP RELIC ｜ 星脈の精霊 ｜ PIXEL EDITION ｜ NOVA studios</title>
+<title>DEEP RELIC ｜ 深淵の三門 ｜ PIXEL EDITION ｜ NOVA studios</title>
 <style>
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#131437;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
@@ -272,6 +272,9 @@ function paint(){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#100b1e';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
+ if(bg===field && game.IsBoard() && game.mode===game.Gates){
+  bg=[field,amberMine,mine,starGate][game.gateKind];
+ }
  if(bg===field && game.IsBoard() && game.IsTrial()){
   const trial=game.mode===game.Daily?amberMine:starGate;
   if(trial.complete&&trial.naturalWidth)bg=trial;

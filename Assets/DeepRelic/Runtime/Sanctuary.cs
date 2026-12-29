@@ -49,6 +49,10 @@ namespace DeepRelic
                 if (page == Workshop) Smith();
                 if (page == RingPage) RingScreen();
                 if (page == Modes) Challenges();
+                if (page == GateHall) DrawGateHall();
+                if (page == GateBook) DrawGateBook();
+                if (page == GateForge) DrawGateForge();
+                if (page == GatePath) DrawGatePath();
                 if (page == Spirits) SpiritHall();
                 if (page == Missions) TaskHall();
                 if (page == Trials) TrialHall();
@@ -60,7 +64,7 @@ namespace DeepRelic
                 if (page == Collection) Encyclopedia();
                 EndFloat();
                 if (page == Workshop || page == RingPage) Navigation(1);
-                if (page == Modes || page == Trials) Navigation(3);
+                if (page == Modes || page == Trials || GateMenu()) Navigation(3);
                 if (page == Spirits || page == Missions) Navigation(-1);
                 if (page == RingPage && replacingRing) SwapPanel();
             }
@@ -137,7 +141,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop)) return 0;
+            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && !GateMenu() && page != GatePath)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -385,7 +389,7 @@ namespace DeepRelic
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
-                if (!active || (i == 1 && page == RingPage) || (i == 3 && page == Trials)) Zone(action, x - 43, 728, 86, 92 + menuPad);
+                if (!active || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()))) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
         }
@@ -401,16 +405,12 @@ namespace DeepRelic
         private void Challenges()
         {
             Header("挑戦");
-            StarBanner(2, 109, 386, 50);
-            Tile(189, 53, 109, 47, 47);
-            Pop("限定挑戦   ・   日替わり / 週間", 213, 109, 17, White, 254);
-            Tile(Chevron, 386, 109, 25, 25);
-            Zone(ToTrials, 23, 84, 386, 50);
+            GateEntrances();
             for (int i = 1; i <= 4; i++)
             {
-                float y = 141 + 132 * (i - 1);
+                float y = 181 + 122 * (i - 1);
                 int color = i == 1 ? Aqua : i == 2 ? Coral : i == 3 ? Gold : 0xcb93ff;
-                Panel(23, y, 386, 119, color);
+                Panel(23, y, 386, 112, color);
                 Tile(35, 78, y + 59, 115, 115, color, 0.37f);
                 float settle = 1 - EaseOut((uiAge - i * 0.07f) / 0.44f);
                 float iconSize = 88 - 27 * settle;
@@ -420,7 +420,7 @@ namespace DeepRelic
                 Label(submode[i], 133, y + (i == Hard ? 66 : 81), 15, White, -1, 252);
                 if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 133, y + 94, 14, Gold, -1);
                 Tile(Chevron, 380, y + 37, 21, 21);
-                Zone(PlayMode + i, 23, y, 386, 119);
+                Zone(PlayMode + i, 23, y, 386, 112);
             }
             Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 688, 15, Mist);
         }

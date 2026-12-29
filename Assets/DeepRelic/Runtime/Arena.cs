@@ -8,7 +8,8 @@ namespace DeepRelic
         {
             if (fall >= 0.48f) { FreeFall(); return; }
             int tone = (Mathf.FloorToInt((floor - 1) / 5f) + 1) % 6;
-            if (IsTrial()) Rect(0, 0, 432, 820, Navy, 0.18f);
+            if (mode == Gates) Rect(0, -menuPad, 432, 820 + menuPad * 2, fierce ? 0x7c193c : Navy, 0.16f);
+            else if (IsTrial()) Rect(0, 0, 432, 820, Navy, 0.18f);
             else if (cave > 0 || tone != 1)
                 Rect(0, 0, 432, 820, cave > 0 ? (cave == 2 ? 0x691060 : 0x007b8b) : elements[tone], 0.16f);
             worldPass = true;
@@ -28,6 +29,7 @@ namespace DeepRelic
                     else if (f.type == 13 || f.type == 14 || f.type == 16 || f.type == 17) GroundStrike(f);
                 }
             DomainArt();
+            if (mode == Gates && fierce && !bossDead && arcClock != 0) DrawGateSurge();
             if (cave > 0) { CaveLight(); Deposits(); }
             if (danger > 0)
             {
@@ -106,9 +108,11 @@ namespace DeepRelic
             if (page != Field) return;
             Hud(boss);
             if (boss >= 0) TargetMarker(enemies[boss].x, enemies[boss].y, bossIcons[enemies[boss].pattern], Coral);
+            else if (mode == Gates && gateKind == 2 && broken >= required) CrystalBearing();
             else if (mode == Daily && broken >= required && trialDay % 3 == 2 && recovered < DailyCrystals) CrystalBearing();
             else if (StrataMode() && cave == 0 && !openingLesson) Bearing();
-            if (cave == 3 && gust > 0) GlowText("精霊の採掘加速   " + Mathf.CeilToInt(gust), 216, 670, 16, Aqua);
+            if (mode == Gates) GateControl();
+            else if (cave == 3 && gust > 0) GlowText("精霊の採掘加速   " + Mathf.CeilToInt(gust), 216, 670, 16, Aqua);
             else if (cave != 3 && magnet > 0 && !openingLesson) GlowText(gust > 0 || (StrataMode() && chargeTime > 0 && cave == 0) ? "結晶回収  +  採掘加速" : "結晶回収", 216, 670, 16, Aqua);
             if (endSlow > 0) VictoryCut();
             int n = 0;
@@ -223,8 +227,9 @@ namespace DeepRelic
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
             Label("Lv." + level, 76, 28, 15, Gold, -1, 46);
-            Label(cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
-            if (IsTrial())
+            Label(mode == Gates ? GateTitle() : cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
+            if (mode == Gates) GateTime(318, 28);
+            else if (IsTrial())
             {
                 float left = Mathf.Max(0, (mode == Daily ? 90 : 150) - elapsed);
                 Label(Timer(Mathf.CeilToInt(left)), 319, 28, 18, left < 15 ? Coral : Gold, 0, 80);
@@ -245,6 +250,7 @@ namespace DeepRelic
             Zone(Stop, 360, 10, 62, 55);
             if (boss >= 0) GuardianBar(enemies[boss]);
             else if (cave > 0) CaveHud();
+            else if (mode == Gates) GateHud();
             else if (IsTrial()) TrialHud();
             else if (StrataMode()) FaultHud();
             else if (intro > 0 && cave == 0 && mode != Rush) Arrival();

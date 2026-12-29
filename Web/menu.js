@@ -39,7 +39,7 @@ obj.Navigation=function(current){
         const close=i===0&&active&&(obj.gearDetail||obj.rankGuide);
         const action=close?obj.CloseGear:obj.TabAction(i);
         const w=navEdges[i+1]-left,x=left+w/2;
-        const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&obj.page===obj.Trials;
+        const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.GateMenu());
         const push=clickable?obj.PressDepth(action):0;
         const y=(active?755-enter*5:759)+push*3;
         const size=(active?59+enter*6:52)-4*push;

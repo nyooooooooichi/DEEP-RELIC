@@ -237,6 +237,11 @@ namespace DeepRelic
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
                 : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            if (!showArtwork && model.IsBoard() && model.mode == Expedition.Gates)
+            {
+                Texture chamber = model.gateKind == 3 ? starGate : model.gateKind == 2 ? mine : model.gateKind == 1 ? amberMine : arena;
+                if (chamber) next = chamber;
+            }
             if (!showArtwork && model.IsBoard() && model.IsTrial() && model.cave == 0)
             {
                 Texture trial = model.mode == Expedition.Daily ? amberMine : starGate;

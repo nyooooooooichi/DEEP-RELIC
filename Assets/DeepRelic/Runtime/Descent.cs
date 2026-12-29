@@ -79,7 +79,7 @@ namespace DeepRelic
             {
                 if (i == 0 && guaranteed >= 0) { cards[i] = guaranteed; continue; }
                 if (i == 1 && match >= 0) { cards[i] = match; continue; }
-                if (count == 0) { cards[i] = 24 + i; continue; }
+                if (count == 0) { cards[i] = mode == Gates ? 24 : 24 + i; continue; }
                 int p = Roll(count);
                 // Offer an upgrade regularly even while many new techniques are available.
                 if (i == 0 || (i == 1 && level == 2))
@@ -243,7 +243,11 @@ namespace DeepRelic
                     }
                     return;
                 }
-                if (IsTrial())
+                if (mode == Gates)
+                {
+                    if (GateStep(dt)) return;
+                }
+                else if (IsTrial())
                 {
                     if (TrialStep()) return;
                 }
@@ -307,6 +311,7 @@ namespace DeepRelic
                 hitCount = 0;
                 layoutPage = -1;
             }
+            if (mode == Gates && gateSeal > 0) { GateCrossing(dt); return; }
             if (passage > 0) { PassageStep(dt); return; }
             if (haulAge < 2) haulAge += dt;
             if (harvestTime > 0) { HarvestStep(dt); return; }
@@ -330,7 +335,8 @@ namespace DeepRelic
             landing -= dt;
             if (cave == 0) chargeTime -= dt;
             elapsed += dt;
-            if (cave == 0 && !bossDead && !bossOut && (!StrataMode() || broken < required)) { sourceId = 31; Rockfall(dt); }
+            if (mode == Gates && fierce && !bossDead) GateSurge(dt);
+            else if (cave == 0 && !bossDead && !bossOut && (!StrataMode() || broken < required)) { sourceId = 31; Rockfall(dt); }
             if (hp <= 0) { Finish(false); return; }
             boardTime += dt;
             safe -= dt;
@@ -366,7 +372,7 @@ namespace DeepRelic
             Travel(px - beforeX, py - beforeY, dt);
             hp = Mathf.Min(maximum, hp + abilities[11] * dt * maximum * 0.01f);
             Progress(dt);
-            if (page != Field || fall > 0 || passage > 0 || harvestTime > 0) return;
+            if (page != Field || fall > 0 || passage > 0 || harvestTime > 0 || (mode == Gates && gateSeal > 0)) return;
             CutSeam(dt);
             float power = Attack() * (1 + 0.18f * abilities[6]);
             IndexEnemies();
@@ -390,9 +396,9 @@ namespace DeepRelic
                 if (e.hp > 0) StepEnemy(e, i, dt);
             }
             if (hp <= 0) { Finish(cave == 2); return; }
-            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required && mode != Daily));
+            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required && mode != Daily && mode != Gates));
             if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0 &&
-                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut || mode == Daily)))) Offer();
+                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut || mode == Daily || mode == Gates)))) Offer();
         }
     }
 }

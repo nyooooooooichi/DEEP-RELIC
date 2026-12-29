@@ -2238,8 +2238,130 @@ public class RelicChecks : IRelicInk
         Verify(Expedition.StarGlyphs.Length <= 120, "star atlas glyph capacity");
     }
 
+    private static void ThreeGates()
+    {
+        Journal legacy = new Journal();
+        legacy.gateRanks = null;
+        legacy.gold = 890;
+        legacy.weapon = 2;
+        legacy.depth = 14;
+        Verify(legacy.Valid() && legacy.gateRanks.Length == 3 && legacy.starStones == 0 && legacy.gold == 890 &&
+               legacy.weapon == 2 && legacy.depth == 14, "v1 gate defaults");
+        legacy.gateRanks = new int[] { -1, 7, 3 };
+        legacy.gateWins = 4099; legacy.gateCrowns = 7; legacy.gateBoss = 12;
+        Verify(legacy.Valid() && legacy.gateRanks[0] == 0 && legacy.gateRanks[1] == 5 &&
+               legacy.gateWins == 3 && legacy.gateCrowns == 3 && legacy.gateBoss == 11, "sanitize gate progression");
+
+        Expedition g = Start();
+        g.save.depth = 14;
+        g.floor = 9;
+        Tap(g, 303, 774); Tap(g, 318, 117);
+        Verify(g.page == Expedition.GateHall, "challenge tile opens gates");
+        Tap(g, 116, 531);
+        for (int i = 0; i < 12; i++)
+        {
+            Tap(g, 62 + 99 * (i % 4), 183 + 112 * (i / 4));
+            Verify(g.page == Expedition.GateBook && g.save.gateBoss == i, "pick guardian " + i);
+        }
+        Tap(g, 206, 650); Tap(g, 309, 521); Tap(g, 331, 294);
+        Verify(g.page == Expedition.GateForge && g.save.gateRanks[0] == 0, "gate cost enforced");
+        int originalAttack = g.Attack(), originalHealth = g.Health();
+        g.save.starStones = 180;
+        for (int i = 0; i < 3; i++)
+        {
+            for (int j = 0; j < 6; j++) Tap(g, 325, 287 + 142 * i);
+            Verify(g.save.gateRanks[i] == 5 && g.save.starStones == 120 - i * 60, "capped upgrade " + i);
+        }
+        Verify(originalAttack == g.Attack() && originalHealth == g.Health(), "upgrades do not change ordinary power");
+        g.Back(); Tap(g, 217, 616);
+        Verify(g.page == Expedition.GatePath, "planning a route");
+        g.Back();
+        Verify(g.page == Expedition.GateHall && g.floor == 9, "cancel before entry");
+        Tap(g, 215, 626); Tap(g, 328, 427);
+        Verify(g.mode == Expedition.Gates && g.fierce && g.clock == 0 && g.gateIndex == 0 && g.floor == 1, "fierce gate arrival");
+        g.PauseGame(); Step(g, 90); Draw(g);
+        Verify(g.clock == 0, "gate countdown stops in menus");
+        g.Back(); g.clock = 60; Step(g, 1); Draw(g);
+        Verify(g.page == Expedition.Result && !g.success && g.pendingFloor == 9 && g.save.depth == 14 &&
+            g.save.gold == 0 && g.save.starStones == 0 && g.save.keys == 0, "timeout drops no loot or floors");
+        Tap(g, 216, 650);
+        Verify(g.page == Expedition.GateHall && g.floor == 9, "return to hall restores selected floor");
+
+        g.save.gateBoss = 0;
+        g.save.spirit = 2;
+        g.save.levels[0] = 65;
+        g.save.levels[3] = 50;
+        // Walk to actual seams. Cast using the visible button and carry the same
+        // journal through repeated wins at both difficulties.
+        int[] paths = { 0, 7, 7, 2 };
+        for (int run = 0; run < paths.Length; run++)
+        {
+            int stones = g.save.starStones, coins = g.save.gold, books = g.save.books;
+            Tap(g, 218, 626);
+            for (int room = 0; room < 3; room++)
+            {
+                Verify(g.page == Expedition.GatePath && g.gateIndex == room, "gate fork " + room);
+                int hpLevel = g.level, marks = g.gateMarks;
+                bool hard = (paths[run] & (1 << room)) != 0;
+                Tap(g, hard ? 307 : 104, 424);
+                Verify(g.page == Expedition.Field && g.fierce == hard && g.mode == Expedition.Gates &&
+                    g.clock == 0 && (room == 0 || (g.level == hpLevel && g.gateMarks == marks)), "carry build into room");
+                if (room < 2) Verify((g.gateMarks & (1 << g.gateKind)) == 0, "no duplicate gift");
+                else Verify(g.bossOut && g.enemies[0].pattern == 0, "chosen guardian");
+                bool creditedDuringClear = false;
+                for (int i = 0; i < 4800 && g.page != Expedition.GatePath && g.page != Expedition.Result; i++)
+                {
+                    if (g.page == Expedition.Choice) g.Pick(0);
+                    else if (g.page == Expedition.Field)
+                    {
+                        FollowSeam(g);
+                        if (room == 2)
+                        {
+                            g.axisX = g.enemies[0].x - g.px;
+                            g.axisY = g.enemies[0].y - g.py;
+                        }
+                        if (g.lantern >= 100)
+                        {
+                            Draw(g);
+                            g.Down(15, 213, 684); g.Up(15);
+                        }
+                    }
+                    Step(g, 1);
+                    if (g.page == Expedition.Field && g.gateIndex == room + 1 && g.save.starStones > stones)
+                        creditedDuringClear = true;
+                    if (i % 45 == 0) Draw(g);
+                }
+                Verify(creditedDuringClear, "bank before victory animation ends");
+                Draw(g);
+                int prize = (room == 0 ? 3 : room == 1 ? 4 : 6) * (hard ? 2 : 1);
+                stones += prize;
+                coins += 20 * prize;
+                books += (room == 2 ? 2 : 1) * (hard ? 2 : 1);
+                Verify(g.gateIndex == room + 1 && g.save.starStones == stones &&
+                    g.save.gold == coins && g.save.books == books, "immediate bank, run " + run + " room " + room);
+                if (room == 0)
+                {
+                    g.Back(); Step(g, 75); Draw(g); g.Back();
+                    Verify(g.page == Expedition.GatePath && g.gateIndex == 1 && g.save.starStones == stones, "close exit confirmation");
+                }
+            }
+            Verify(g.success && g.page == Expedition.Result && g.save.gateClears == run + 1 && g.gateBursts > 0 &&
+                g.save.keys == (run == 0 ? 1 : 2) && g.save.gateWins == 1 && g.save.gateCrowns == (run == 0 ? 0 : 1), "one key per guardian tier");
+            g.Finish(true); g.Finish(false); Step(g, 360); Draw(g);
+            Verify(g.save.starStones == stones && g.save.gold == coins && g.save.books == books &&
+                g.pendingFloor == 9 && g.save.depth == 14 && g.save.Valid(), "no repeat settlement");
+            Tap(g, 228, 650);
+        }
+        Verify(g.save.bestGates == 3, "keep best full fierce run");
+        g.Back(); g.Back();
+        g.Begin(Expedition.Normal, 9, false);
+        Verify(g.mode == Expedition.Normal && g.required == g.Quota(9) && g.floor == 9 && g.save.gateClears == 4,
+            "return to normal exploration");
+    }
+
     public static void Main()
     {
+        ThreeGates();
         StarProgress();
         StarCompanions();
         StarTrials();

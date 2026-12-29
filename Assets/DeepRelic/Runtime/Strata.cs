@@ -16,7 +16,7 @@ namespace DeepRelic
 
         public bool StrataMode()
         {
-            return mode == Normal || mode == Hard || IsTrial();
+            return mode == Normal || mode == Hard || mode == Gates || IsTrial();
         }
 
         private int Milestone()
@@ -38,7 +38,7 @@ namespace DeepRelic
         public int SeamKind(int i)
         {
             if (twins[i] >= 0 || (i + floor) % 4 != 0) return 0;
-            int layer = IsTrial() ? 4 : (floor - 1) % 5;
+            int layer = (IsTrial() || mode == Gates) ? 4 : (floor - 1) % 5;
             return layer == 4 ? 1 + i % 3 : layer;
         }
 
@@ -57,7 +57,7 @@ namespace DeepRelic
         private void LaySeams()
         {
             broken = 0;
-            required = IsTrial() ? TrialSeams() : Quota(floor);
+            required = mode == Gates ? GateQuota(gateKind) : IsTrial() ? TrialSeams() : Quota(floor);
             drilling = focus = lastSeam = fuse = -1;
             pulseTime = chargeTime = fall = landing = 0;
             shockAge = 1;
@@ -114,6 +114,7 @@ namespace DeepRelic
             splitAt[i] = boardTime;
             broken++;
             runVeins++;
+            if (mode == Gates) ChargeLantern(25);
             ChargeSpirit(StarSeam(i) ? 100 : 20);
             if (StarSeam(i)) magnet = Mathf.Max(magnet, 3);
             int kind = SeamKind(i);
@@ -181,7 +182,7 @@ namespace DeepRelic
             }
             int i = drilling;
             float x = seamX[i], y = seamY[i];
-            pulseTime -= dt * (1 + (Wearing(2) ? 0.12f : 0) + Mathf.Min(0.38f, (Attack() - 100) * 0.002f) + (chargeTime > 0 ? 0.65f : 0));
+            pulseTime -= dt * (1 + (mode == Gates ? 0.08f * save.gateRanks[1] : 0) + (Wearing(2) ? 0.12f : 0) + Mathf.Min(0.38f, (Attack() - 100) * 0.002f) + (chargeTime > 0 ? 0.65f : 0));
             if (pulseTime > 0) return;
             pulseTime = 0.57f;
             float cut = 1f / SeamHits(i);

@@ -160,9 +160,9 @@ namespace DeepRelic
             if (!leaving) Button(ToggleStats, "ダメージ記録", 124, 65, 184, 52, 2, 16);
             if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
             Label(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Gold);
-            Label(IsTrial() ? TrialGoal(mode, trialDay) : modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
+            Label(mode == Gates ? GateTitle() + "    " + gateNames[gateKind] : IsTrial() ? TrialGoal(mode, trialDay) : modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
             Panel(25, 250, 382, 270);
-            Label("討伐 " + down + (IsTrial() ? "   鉱脈 " + runVeins + "   結晶 " + recovered : "     採掘 " + (runIron + runOther + runCores)) + "     " + Timer(elapsed), 216, 278, 17, Aqua, 0, 347);
+            Label("討伐 " + down + (mode == Gates ? "    星石 " + gateStones : IsTrial() ? "   鉱脈 " + runVeins + "   結晶 " + recovered : "     採掘 " + (runIron + runOther + runCores)) + "     " + Timer(elapsed), 216, 278, 17, Aqua, 0, 347);
             SkillStrip(331, true);
             if (save.spirit > 0)
             {
@@ -172,7 +172,7 @@ namespace DeepRelic
                 Label(spiritPower + "%", 378, 451, 15, petTint[pet], 1, 48);
             }
             else Label("技 Lv.4  +  対応能力  →  進化", 216, 451, 15, Gold);
-            Label(IsTrial() ? "限定挑戦の報酬は任務から受け取れます" : mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 489, 15, White, 0, 337);
+            Label(mode == Gates ? "突破した門の報酬は保存済みです" : IsTrial() ? "限定挑戦の報酬は任務から受け取れます" : mode == Practice ? "訓練では報酬はありません" : "帰還しても獲得済みの素材は残ります", 216, 489, 15, White, 0, 337);
             Button(Resume, "探索を続ける", 74, 554, 284, 72);
             Button(leaving ? Leave : GiveUp, leaving ? "帰還を確定" : "帰還する", 74, 648, 284, 65, 2);
         }
@@ -180,6 +180,7 @@ namespace DeepRelic
         private void Summary()
         {
             if (statsOpen) { Ranking(); return; }
+            if (mode == Gates) { GateSummary(); return; }
             if (IsTrial()) { TrialSummary(); return; }
             bool training = mode == Practice;
             bool cleared = success && (mode == Normal || mode == Hard);

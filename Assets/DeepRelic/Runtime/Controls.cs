@@ -220,6 +220,8 @@ namespace DeepRelic
             if (page == Shop && confirmFive) { confirmFive = false; return; }
             if (page == RingPage && replacingRing) { replacingRing = false; hitCount = 0; return; }
             if (page == RingPage) { OpenSmithy(); return; }
+            if (page == GatePath) { LeaveGatePath(); return; }
+            if (GateMenu()) { page = page == GateHall ? Modes : GateHall; return; }
             if (page == Trials) { page = Modes; return; }
             if (page == Shop && buyingKey) { buyingKey = false; return; }
             if (page == Collection && catalogFromRecords) { page = Records; return; }
@@ -247,7 +249,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
-            if (StarAction(action)) return;
+            if (GateInput(action) || StarAction(action)) return;
             if (action == ToggleStats) { statsOpen = !statsOpen; return; }
             if (page == Shop && ShopDraw(action)) return;
             if (page == Workshop && action == Craft) { Forge(0); smithAge = 0; return; }
@@ -322,7 +324,7 @@ namespace DeepRelic
             if (action == GiveUp) page = Retreat;
             if (action == CancelRetreat && page == Retreat) page = Pause;
             if (action == Leave) Finish(cave == 2 || mode == Mine);
-            if (action == Continue && !returningHome) BoardLift(mode, pendingFloor, success && (mode == Normal || mode == Hard));
+            if (action == Continue && mode != Gates && !returningHome) BoardLift(mode, pendingFloor, success && (mode == Normal || mode == Hard));
             if (action == Visit)
             {
                 if (cave > 0) LeaveCave();
