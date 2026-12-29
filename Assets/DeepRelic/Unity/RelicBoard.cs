@@ -33,6 +33,7 @@ namespace DeepRelic
                 combined.SetPixels32(0, art.height + guardians.height + treasury.height, skills.width, skills.height, skills.GetPixels32());
                 combined.SetPixels32(Expedition.OreLeft, AtlasHeight - Expedition.ArtTop - ores.height, ores.width, ores.height, ores.GetPixels32());
                 combined.SetPixels32(2048, AtlasHeight - stars.height, stars.width, stars.height, stars.GetPixels32());
+                InstallPixels(combined);
                 combined.Apply(false, true);
                 atlas = combined;
             }
@@ -44,6 +45,73 @@ namespace DeepRelic
             }
             raycastTarget = false;
             SetAllDirty();
+        }
+
+        [System.Serializable]
+        private sealed class PixelArea
+        {
+            // Both rectangles start at the top left. Keep native UVs and combat pivots.
+            public int x = 0, y = 0, w = 0, h = 0;
+            public int u = 0, v = 0, dw = 0, dh = 0;
+        }
+
+        [System.Serializable]
+        private sealed class PixelMap
+        {
+            public PixelArea[] tiles = null;
+        }
+
+        // Stamp once at startup. Upscale each sprite independently so the bilinear UI
+        // sampler keeps the silhouettes crisp without changing how type is filtered.
+        private static void InstallPixels(Texture2D combined)
+        {
+            Texture2D sheet = Resources.Load<Texture2D>("DeepRelic/PixelKit");
+            TextAsset layout = Resources.Load<TextAsset>("DeepRelic/PixelLayout");
+            try
+            {
+                PixelMap map = layout ? JsonUtility.FromJson<PixelMap>(layout.text) : null;
+                if (!sheet || !sheet.isReadable || map?.tiles == null)
+                {
+                    Debug.LogWarning("Missing PixelKit or PixelLayout. Using the base sprites.");
+                    return;
+                }
+                int width = sheet.width, height = sheet.height;
+                foreach (PixelArea r in map.tiles)
+                {
+                    if (r == null || r.x < 0 || r.y < 0 || r.w < 1 || r.h < 1 ||
+                        r.x > width - r.w || r.y > height - r.h ||
+                        r.u < 0 || r.v < 0 || r.dw < 1 || r.dh < 1 ||
+                        r.u > AtlasWidth - r.dw || r.v > AtlasHeight - r.dh)
+                    {
+                        Debug.LogWarning("Invalid PixelKit bounds. Using the base sprites.");
+                        return;
+                    }
+                }
+                Color32[] pixels = sheet.GetPixels32();
+                var buffers = new System.Collections.Generic.Dictionary<int, Color32[]>();
+                foreach (PixelArea r in map.tiles)
+                {
+                    int count = r.dw * r.dh;
+                    if (!buffers.TryGetValue(count, out Color32[] stamp))
+                    {
+                        stamp = new Color32[count];
+                        buffers.Add(count, stamp);
+                    }
+                    for (int j = 0; j < r.dh; j++)
+                    {
+                        int row = height - r.y - r.h + (2 * j + 1) * r.h / (2 * r.dh);
+                        int start = row * width + r.x;
+                        for (int i = 0; i < r.dw; i++)
+                            stamp[j * r.dw + i] = pixels[start + (2 * i + 1) * r.w / (2 * r.dw)];
+                    }
+                    combined.SetPixels32(r.u, AtlasHeight - r.v - r.dh, r.dw, r.dh, stamp);
+                }
+            }
+            finally
+            {
+                if (layout) Resources.UnloadAsset(layout);
+                if (sheet) Resources.UnloadAsset(sheet);
+            }
         }
 
         protected override void OnDestroy()

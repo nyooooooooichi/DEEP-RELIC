@@ -16,7 +16,9 @@ strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;c
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
-const scout=new Image();
+const scout=new Image(),kit=new Image();
+const kitRegions=/* PIXEL KIT */null;
+kit.src="pixel/kit.png";
 const storyArt=[new Image(),new Image(),new Image()];
 const sources=["pixel/home.png","pixel/field.png","pixel/mine.png","pixel/story0.png","pixel/story1.png","pixel/story2.png"];
 const regions=/* SPRITES */null;
@@ -153,8 +155,9 @@ const ink={
    frameID=id+1024*frame;
   }
   const playerSprite=scoutRegions[frameID];
-  let [sx,sy,sw,sh]=playerSprite||regions[frameID];
-  let img=playerSprite?scout:atlas;
+  const detail=kitRegions[frameID];
+  let [sx,sy,sw,sh]=playerSprite||detail||regions[frameID];
+  let img=playerSprite?scout:detail?kit:atlas;
   if(rgb!==0xffffff && (id<60 || id>=200&&id<210)){
    const key=id*16777216+rgb;
    let variant=cache.get(key);
@@ -173,7 +176,7 @@ const ink={
   g.drawImage(img,sx,sy,sw,sh,x,y,dw,dh);
  }
 };
-// Hearth, stair lamps and crystals use the 164 x 312 town texture. Draw on its
+// Hearth, stair lamps and crystals use a 164 x 312 reference grid. Draw on the
 // grid after the texture loads so every sparkle follows the safe-area crop.
 let lampPlane=null,lampTick=-1;
 function mineLights(padding){
@@ -197,7 +200,7 @@ function mineLights(padding){
    }
   };
   let index=0;
-  for(const [x,y] of [[82,86],[50,118],[113,118],[20,116],[153,116],[24,84],[139,90]]){
+  for(const [x,y] of [[82,78],[50,114],[113,114],[21,116],[153,115],[25,81],[139,87]]){
    const phase=tick+index++*11;
    const f=(phase+Math.floor(phase/8))%8;
    const high=[2,2,3,2,1,2,1,1][f];
@@ -214,13 +217,22 @@ function mineLights(padding){
    }
   }
   const t=(Math.sin(tick*.23)+1)*.5;
+  // Three offset cascades down the ledges behind the arch.
   radiance(82,115,11,'#5cffff',.02+.034*t);
+  for(const [x,y,h,w] of [[92,91,10,3],[85,101,17,6],[77,109,10,3]]){
+   for(let i=0;i<w;i++){
+    const travel=(tick*(2+i%2)+i*7+x)%(h+6);
+    const top=Math.max(0,travel-5),bottom=Math.min(h,travel);
+    if(bottom>top)pixel(x+i,y+top,1,bottom-top,'#a1faff',.22);
+   }
+   pixel(x-2,y+h,3+w,1,'#deffff',.18+.14*Math.sin(tick*.6+y));
+  }
   for(let k=0;k<14;k++){
    const age=(tick+19*k)%33;
    const x=82+(k*17%27-13)*(.56+age/95)+1.8*Math.sin(k+age*.18);
    pixel(x,118-age,1,age<2?2:1,'#bcffff',.88*Math.sin(age*.095));
   }
-  const gems=[[59,107],[104,104],[82,59],[82,175],[6,124],[157,127],[33,45],[153,45],[20,134],[142,139]];
+  const gems=[[61,101],[103,103],[82,54],[82,174],[11,128],[148,131],[30,38],[153,43],[8,182],[156,182]];
   for(let i=0;i<gems.length;i++){
    const frame=(tick+19*i)%65;
    if(frame>6)continue;
@@ -469,8 +481,8 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas,scout,rail,armory,starGate,amberMine].map(i=>i.decode()));
-  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions]]){
+  await Promise.all([atlas,scout,kit,rail,armory,starGate,amberMine].map(i=>i.decode()));
+  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions]]){
    for(const [x,y,w,h] of Object.values(tiles))
     if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');
   }

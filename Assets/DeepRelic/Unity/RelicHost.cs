@@ -129,7 +129,7 @@ namespace DeepRelic
             Draw();
             yield return null;
 
-            string[] paths = { "DeepRelic/Sanctuary", "DeepRelic/Vault", "DeepRelic/Cavern",
+            string[] paths = { "DeepRelic/PixelTown", "DeepRelic/Vault", "DeepRelic/Cavern",
                 "DeepRelic/Return", "DeepRelic/Lantern", "DeepRelic/Descent" };
             for (int i = 0; i < paths.Length; i++)
             {
@@ -153,7 +153,7 @@ namespace DeepRelic
                 model.ReportLoad(i + 1, 0);
             }
 
-            ResourceRequest gearArt = Resources.LoadAsync<Texture2D>("DeepRelic/Armory");
+            ResourceRequest gearArt = Resources.LoadAsync<Texture2D>("DeepRelic/PixelForge");
             yield return gearArt;
             armory = gearArt.asset as Texture2D;
             ResourceRequest amber = Resources.LoadAsync<Texture2D>("DeepRelic/AmberMine");

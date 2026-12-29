@@ -57,12 +57,35 @@ for(let [name,src] of Object.entries(groups)){
 prog = require('./pixel.cjs')(prog);
 const { createHash } = require('node:crypto');
 const regions = require('./pixel/rect.json');
+// Shared pixel art. The boot sheet still supplies effects, procedural masks
+// and the remaining icons. Only the extracted rectangles use the new sheet.
+const shared = new Map([
+ ['pixel/kit.png','PixelKit.png'],
+ ['pixel/home.png','PixelTown.png'],
+ ['pixel/armory.png','PixelForge.png']
+]);
+const kitRegions={};
+const kit=fs.readFileSync(dir+'PixelKit.png');
+const nativeRects=[];
+for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles) {
+ const {id,x,y,w,h,u,v,dw,dh}=t;
+ if(kitRegions[id] || ![id,x,y,w,h,u,v,dw,dh].every(Number.isInteger) ||
+    Math.min(id,x,y,u,v)<0 || Math.min(w,h,dw,dh)<1 ||
+    x+w>kit.readUInt32BE(16) || y+h>kit.readUInt32BE(20) ||
+    u+dw>2560 || v+dh>4094 || nativeRects.some(r=>
+      u<r.u+r.dw && u+dw>r.u && v<r.v+r.dh && v+dh>r.v))
+   throw Error('Invalid or overlapping PixelKit tile '+id);
+ kitRegions[id]=[x,y,w,h];
+ nativeRects.push(t);
+}
 fs.mkdirSync('public/pixel',{recursive:true});
 let s=fs.readFileSync('Web/player.html','utf8')
  .replace('/* MODEL */',()=>prog)
  .replace('/* SPRITES */null',()=>JSON.stringify(regions))
+ .replace('/* PIXEL KIT */null',()=>JSON.stringify(kitRegions))
  .replace(/"pixel\/[a-zA-Z0-9]+\.png"/g,token=>{
-  const file=JSON.parse(token), bytes=fs.readFileSync('Web/'+file);
+  const file=JSON.parse(token);
+  const bytes=fs.readFileSync(shared.has(file)?dir+shared.get(file):'Web/'+file);
   const version=createHash('sha256').update(bytes).digest('hex').slice(0,12);
   const name=file.slice(0,-4)+'-'+version+'.png';
   fs.writeFileSync('public/'+name,bytes);

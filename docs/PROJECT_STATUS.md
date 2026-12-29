@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-29
+Updated 2026-12-30
 
 ## Project identity
 
@@ -16,11 +16,13 @@ The Web and Unity playtests now include 深淵の三門 under 挑戦. The first 
 
 The .NET 8 checks cover door transitions, skill carryover, reward timing, repeated clears and old saves. A scripted Web comparison replayed the opening 20 seconds of seven original modes with each of seven weapons against 59894d8. All 49 matched on sampled combat and progression state even with max gate ranks. In 48 automated new-mode runs across 12 guardians, 46 cleared and two ended in defeat. These scenarios use scripted controls. They do not predict player win rates.
 
-The browser playtest now uses Pixel Edition art and home navigation. Run `node Web/build.cjs` from the repository root. `Web/pixel.cjs` adapts the exported Expedition view, input and back navigation, with checks for changed method names and call sites. `Web/pixel/` contains the textures, sprite rectangles, bitmap type and font license. Unity keeps its existing textures and now draws the gate screens and effects through the shared runtime. Both builds still use the C# simulation and the existing audio bank. The browser keeps `DEEP-RELIC.preview.1`.
+The browser playtest now uses Pixel Edition art and home navigation. Run `node Web/build.cjs` from the repository root. `Web/pixel.cjs` adapts the exported Expedition view, input and back navigation, with checks for changed method names and call sites. `Web/pixel/` contains the textures, sprite rectangles, bitmap type and font license. Web and Unity load the new character parts, guardians, companions, creatures, equipment and menu art from the same pixel grid. The Unity version keeps its joint-based motion. Both builds still use the C# simulation and the existing audio bank. The browser keeps `DEEP-RELIC.preview.1`.
 
 The browser draws Japanese text in the device font and loads the scene textures in parallel. It keeps the original bitmap font files in source only. Home and gear use four anchored poses for each weapon in `Web/pixel/scout.png`. Each column holds one loadout. Rows 0–3 are open-eyed and rows 4–7 are the matching blinks. The strip at y=512 contains the full-body icon, combat parts, portrait, and seven held weapons. `Web/player.html` maps the sprite rectangles. `Web/pose.js` selects the idle frames and aligns each grip with the moving hand in combat. The five tabs use common touch boundaries in `Web/menu.js`. `Web/gear.js` renders the filtered equipment list, and `Web/field.js` aligns the combat HUD to the top and bottom of tall screens. Gameplay coordinates and the save key are unchanged.
 
-The ten Web backdrops use the scout palette. Home is 164×312, the armory is 164×164, the rail and three story scenes are 146×278, and the four combat fields are 180×342. Keep the lamp positions in `Web/player.html` aligned with the background pixels. The shared sheet `Web/pixel/art.png` has 338 rectangles in `rect.json`, including the existing masks at IDs 33–39. The 12 guardians use pairs of sprites at IDs 72–95. Each of the 36 effects at IDs 96–107 and 220–243 has four frames separated by 1024 IDs. The build hashes both sheets and all scenes for cache invalidation.
+The ten Web backdrops use the scout palette. Home is 208×396, the armory is 208×208, the rail and three story scenes are 146×278, and the four combat fields are 180×342. The lamps and cascades in `Web/player.html` use a 164×312 reference grid. The base sheet `Web/pixel/art.png` has 338 rectangles in `rect.json`, including the existing masks at IDs 33–39. The 12 guardians use pairs of sprites at IDs 72–95. Each of the 36 effects at IDs 96–107 and 220–243 has four frames separated by 1024 IDs. The build hashes all three sheets and all scenes for cache invalidation.
+
+Shared artwork lives in `Assets/Resources/DeepRelic/`. `PixelTown.png` and `PixelForge.png` supply the two lobby backdrops. `PixelLayout.json` maps 86 IDs to top-left rectangles (x, y, w, h) in `PixelKit.png` and to their existing Unity atlas positions (u, v, dw, dh). `RelicBoard` copies each rectangle once at launch before discarding the CPU copy. Preserve point sampling for the backgrounds and read access for the kit. In the browser, scout frames take priority over kit sprites, followed by the base sheet. Keep the native hero parts in sync with the bottom strip of `scout.png` when editing them.
 
 The Starfall playtest adds three optional companions, five bond levels, special seams, one skill redraw per run, recipe tracking and sale protection. Save v1 gains additive defaults. The original Unity home art, gear order, seven weapons and shop-only gear acquisition are intact.
 
