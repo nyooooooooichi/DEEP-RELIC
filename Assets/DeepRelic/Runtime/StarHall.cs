@@ -42,7 +42,7 @@ namespace DeepRelic
                 bool lit = ReadyBox(weekView, i);
                 float y = 205 + (lit ? Mathf.Sin(time * 4) * 3 : 0);
                 if (lit) Tile(35, x, y, 84, 74, Sun, 0.82f);
-                Tile(taken ? CheckArt : lit ? 190 : ChestArt, x, y, 47, 47, White, taken || lit ? 1 : 0.74f);
+                Tile(taken ? CheckArt : lit ? OpenArt : ChestArt, x, y, 47, 47, White, taken || lit ? 1 : 0.74f);
                 Label(milestones[k] + "pt", x, 235, 13, pts >= milestones[k] ? Sun : Mist);
                 Label(taken ? "受取済" : prizes[k], x, 254, 13, taken ? Aqua : White, 0, 84);
                 if (taken && prizeAge < 1 && (prizeBits & (1 << i)) != 0) StarBurst(x, 205, prizeAge, Gold);

@@ -1,7 +1,7 @@
 // The five tabs use one set of edges for every menu and every screen height.
 const navEdges=[0,79,158,274,353,432];
 obj.Navigation=function(current){
-    const p=obj.menuPad, enter=obj.EaseOut(obj.uiAge/.26);
+    const p=obj.menuPad, enter=obj.TabRise();
     obj.uiSlide=p;
     obj.LobbyLayer(7,710,824,current,g=>{
         g.fillStyle='#202251';g.fillRect(0,726,432,97);
@@ -42,8 +42,8 @@ obj.Navigation=function(current){
         const w=navEdges[i+1]-left,x=left+w/2;
         const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.GateMenu());
         const push=clickable?obj.PressDepth(action):0;
-        const y=(active?755-enter*5:759)+push*3;
-        const size=(active?59+enter*6:52)-4*push;
+        const y=(active?759-enter*8:759)+push*3;
+        const size=(active?52+enter*10:51)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);
         obj.Tile(obj.badges[i],x,y,size,size);
         if(active)obj.TabShine(i,x,y);

@@ -325,7 +325,7 @@ namespace DeepRelic
             PowerStrip(181);
             Shortcut(OpenShop, ChestArt, "ガシャ", 47, 182, save.keys > 0);
             Shortcut(Catalog, 10, "図鑑", 47, 276, false);
-            Shortcut(PlayMode + Mine, 21, "採掘", 385, 182, false);
+            Shortcut(PlayMode + Mine, GearPick, "採掘", 385, 182, false);
             Shortcut(BrowseHints, BookArt, "ヒント", 385, 276, false);
             Shortcut(OpenTasks, 188, "任務", 47, 365, CanClaim(false) || CanClaim(true));
             Shortcut(OpenSpirits, save.spirit == 0 ? 176 : 179, "精霊", 385, 365, false);
@@ -387,7 +387,7 @@ namespace DeepRelic
                 float x = 44 + 86 * i;
                 bool active = i == current;
                 int action = i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i;
-                float enter = active ? EaseOut(uiAge / 0.42f) : 1;
+                float enter = active ? TabRise() : 1;
                 float push = active ? 0 : PressDepth(action);
                 float top = 729 - (active ? 13 * enter : 0);
                 if (active) Rounded(x - 44, top - 4, 88, 64, 12, Outline);
@@ -395,12 +395,12 @@ namespace DeepRelic
                 Rounded(x - 42, top, 84, 39, active ? 10 : 2, active ? 0x31bcfb : 0x355982);
                 Rect(x - 42, top + 7, 84, 32, active ? 0x31bcfb : 0x355982);
                 Rect(x - 38, top + 1, 76, 3, active ? 0x99faff : 0x52789b);
-                if (active && uiAge < 0.85f)
+                if (active && !save.simpleArt && !save.reduceFlash && uiAge < 0.85f)
                 {
                     float sweep = Smooth((uiAge - 0.14f) / 0.70f);
                     Tile(37, x - 35 + 70 * sweep, top + 2, 25, 25, White, Mathf.Sin(sweep * Mathf.PI), sweep * 2);
                 }
-                float size = (active ? 54 + 12 * enter : 51) - 4 * push;
+                float size = (active ? 52 + 10 * enter : 51) - 4 * push;
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 if (active) TabShine(i, x, y);
@@ -456,7 +456,7 @@ namespace DeepRelic
                 float iconSize = 86 - 25 * settle - 3 * down;
                 float lift = save.simpleArt ? 0 : 2.5f * Mathf.Sin(time * 2.9f + i);
                 Tile(34, 76, y + 88, 74, 17, Navy, 0.58f);
-                Tile(i == 1 ? 624 : i == 2 ? bossIcons[0] : i == 3 ? 0 : 9, 76, y + 55 + 10 * settle + lift,
+                Tile(i == Mine ? GearPick : i == Rush ? bossIcons[0] : i == Practice ? 142 : 9, 76, y + 55 + 10 * settle + lift,
                     iconSize, iconSize, 0xffffff, 1, -0.18f * settle);
                 BadgeText(modes[i], 143, y + 35, 22, color, -1, 214, 1.7f);
                 Label(submode[i], 143, y + (i == Hard ? 64 : 78), 15, White, -1, 246);

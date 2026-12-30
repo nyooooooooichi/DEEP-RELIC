@@ -81,6 +81,14 @@ for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles
  kitRegions[id]=[x,y,w,h];
  nativeRects.push(t);
 }
+// The seven UI weapons and the pick share a native row. The original hand-held
+// sprites retain their old pivots. Guard the row against an accidental re-pack.
+for(let id=680;id<=687;id++){
+ const t=nativeRects.find(r=>r.id===id);
+ if(!t || t.u!==2+(id-680)*124 || t.v!==935 || t.dw!==122 || t.dh!==122 ||
+    kitRegions[id][2]!==32 || kitRegions[id][3]!==32)
+   throw Error('Check native equipment icon '+id);
+}
 fs.mkdirSync('public/pixel',{recursive:true});
 // RelicBoard reuses the old wordmark rectangle for these six cells.
 const logo=fs.readFileSync(dir+'RailLogo.png');

@@ -156,11 +156,22 @@ namespace DeepRelic
             float slide = uiSlide;
             uiSlide = slide - 0.17f * menuPad;
             Panorama(true, 228, 134);
-            float bounce = 4 * Mathf.Sin(time * 2.5f);
+            float push = Mathf.Max(PressDepth(OpenChest), PressDepth(DrawFive));
+            float hover = save.simpleArt ? 0 : Mathf.RoundToInt(2 * Mathf.Sin(time * 1.95f));
+            float chestY = 282 + hover + 4 * push;
             Tile(35, 216, 298, 215, 156, Sun, 0.68f);
-            Tile(34, 216, 326, 93, 19, Dark, 0.64f);
-            Tile(ChestArt, 216, 281 + bounce, 112, 112);
-            Tile(37, 261, 256 + bounce, 23, 23, White, 0.7f, time);
+            Tile(34, 216, 330, 94 + hover, 15, Dark, 0.64f);
+            Tile(ChestArt, 216, chestY, 112, 112);
+            if (!save.simpleArt && !save.reduceFlash)
+            {
+                float phase = time % 3.2f;
+                float gleam = Mathf.Sin(Mathf.PI * Smooth(phase / 0.84f));
+                if (gleam > 0)
+                {
+                    Tile(35, 204, chestY + 7, 54, 54, Aqua, gleam * 0.65f);
+                    Tile(37, 198 + 12 * phase, chestY + 6 - 11 * phase, 19, 19, Paper, gleam);
+                }
+            }
             uiSlide = slide + 0.06f * menuPad;
             Pop("武器7種・防具5種    各 1/12", 216, 390, 17, Paper, 390, 1.3f);
             Label("すべて N    同じ装備は合成に使用", 216, 419, 14, Mist, 0, 390);
@@ -233,6 +244,43 @@ namespace DeepRelic
             else Label("未所持", 320, 639, 16, Mist);
         }
 
+        // DrawItems owns the transaction. The catch, lid and item share a visual clock.
+        private void RevealItem(int item)
+        {
+            Tile(35, 216, 291, 324, 239, Gold, 0.55f);
+            if (save.simpleArt)
+            {
+                ItemArt(item, 216, 291, 134);
+                return;
+            }
+            float age = smithAge - 0.20f;
+            float lid = 1 - Smooth((age - 0.09f) / 0.29f);
+            if (lid > 0)
+            {
+                float catchY = 5 * Mathf.Sin(Mathf.PI * Smooth(smithAge / 0.20f));
+                Tile(34, 216, 366, 123, 16, Dark, 0.63f * lid);
+                Tile(age < 0 ? ChestArt : OpenArt, 216, 305 + catchY, 136, 136, Paper, lid);
+            }
+            if (age <= 0) return;
+            if (!save.reduceFlash && age < 0.92f)
+            {
+                float phase = age / 0.92f;
+                float shine = Mathf.Sin(phase * Mathf.PI);
+                float radius = 105 * EaseOut(phase);
+                Tile(35, 216, 296, 265, 190, Sun, 0.83f * shine);
+                for (int i = 0; i < 8; i++)
+                {
+                    float angle = (i + 0.5f) * Mathf.PI / 4;
+                    float dx = radius * Mathf.Cos(angle), dy = radius * 0.78f * Mathf.Sin(angle);
+                    float star = i % 2 == 0 ? 15 : 10;
+                    Tile(37, 216 + dx, 291 + dy, star, star, i % 2 == 0 ? Sun : Paper, shine);
+                }
+            }
+            float rise = EaseOut(age / 0.44f);
+            float arc = Mathf.Sin(Mathf.PI * rise);
+            ItemArt(item, 216, 323 - 32 * rise - 21 * arc, 52 + 82 * rise + 22 * arc, Smooth(age / 0.17f));
+        }
+
         private void FindPanel()
         {
             hitCount = 0;
@@ -240,22 +288,20 @@ namespace DeepRelic
             if (smithAge > 0.65f) DismissOutside(CloseFind, 18, 124, 396, 560);
             Panel(18, 124, 396, 560, 0xffbd56, 0x112342, 21);
             int item = finds[findAt];
-            float t = EaseOut((smithAge - 0.23f) / 0.67f);
+            float t = save.simpleArt ? 1 : Smooth((smithAge - 0.32f) / 0.28f);
             Pop("装備獲得！", 216, 175, 30, Sun, 323, 2);
-            Tile(35, 216, 291, 351, 272, Gold, 0.67f);
-            if (t < 1) Tile(OpenArt, 216, 291, 132, 132, White, 1 - t, 0.14f * Mathf.Sin(smithAge * 28));
-            RewardRays(216, 291, smithAge - 0.23f);
-            StarBurst(216, 291, smithAge - 0.23f, Sun);
-            ItemArt(item, 216, 291, 70 + t * 64 + 20 * Mathf.Sin(t * Mathf.PI), t);
+            RevealItem(item);
             BadgeText(parts[item], 216, 389, 23, Paper, 0, 335, 1.95f, t);
             Label(ArmorSlot(item) ? "防具  N  ×1" : "武器  N  Lv.1", 216, 424, 16, Aqua, 0, 335, t);
             if (drawCount == 5)
             {
                 for (int i = 0; i < 5; i++)
                 {
-                    float x = 72 + i * 72, y = 493 + (1 - EaseOut((smithAge - 0.26f - 0.06f * i) / 0.35f)) * 13;
+                    float entry = save.simpleArt ? 1 : EaseOut((smithAge - 0.26f - 0.04f * i) / 0.22f);
+                    float x = 72 + i * 72, y = 493 + (1 - entry) * 10;
                     Panel(x - 32, y - 33, 64, 66, i == findAt ? Gold : Rim, i == findAt ? 0x654125 : Navy, 9);
-                    ItemArt(finds[i], x, y, 48, t);
+                    if (i == findAt) Medal(x, y - 33, 8, Gold);
+                    ItemArt(finds[i], x, y, 50, entry);
                     Zone(FindAt + i, x - 34, y - 34, 68, 68);
                 }
                 Label("装備をタップして詳細を確認", 216, 550, 14, Mist);

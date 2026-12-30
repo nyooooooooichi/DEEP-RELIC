@@ -34,14 +34,7 @@ namespace DeepRelic
 
         private void ItemArt(int item, float x, float y, float size, float opacity = 1, float angle = 0)
         {
-            if (item < 8) Tile(icons[item], x, y, size, size, 0xffffff, opacity, angle);
-            else
-            {
-                float oldAlpha = uiAlpha;
-                uiAlpha *= opacity;
-                WeaponIcon(CombatIndex(item), x, y, size);
-                uiAlpha = oldAlpha;
-            }
+            Tile(icons[item], x, y, size, size, 0xffffff, opacity, angle);
         }
 
         // Permanent attack and life only. Temporary skill bonuses never inflate this rating.

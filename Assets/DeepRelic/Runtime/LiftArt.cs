@@ -247,7 +247,7 @@ namespace DeepRelic
             Tile(35, 216, baseY, 664, 313, Dark);
             Tile(35, 216, baseY, 592, 317, Dark);
             if (route) DepthPath(floor, baseY - 38, tint, focusIn);
-            else Tile(mode == Gates ? GateIcon(gateKind) : IsTrial() ? 189 : mode == Mine ? 21 : mode == Rush ? 9 : 12, 216, baseY - 45, 58, 58);
+            else Tile(mode == Gates ? GateIcon(gateKind) : IsTrial() ? 189 : mode == Mine ? GearPick : mode == Rush ? 9 : GearBlade, 216, baseY - 45, 58, 58);
             Pop(goal, 216, baseY + 6, 19, White, 358);
             uiAlpha = Smooth((age - 0.55f) / 0.22f) * (1 - Smooth((ride - BrakeTime) / 0.15f));
             GlowText("タップでスキップ", 216, 766, 14, Mist);

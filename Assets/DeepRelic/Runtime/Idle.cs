@@ -173,15 +173,9 @@ namespace DeepRelic
         {
             bool ready = idleMinutes >= 5;
             float y = 630 + 4 * PressDepth(OpenIdle);
-            Tile(34, 65, y + 2, 68, 68, Outline);
-            Tile(34, 65, y, 62, 62, 0xff9b14);
-            Tile(34, 65, y - 2, 59, 59, Sun);
-            Tile(34, 65, y - 2, 50, 50, Outline);
-            Tile(34, 65, y - 2, 45, 45, 0xfff4ca);
-            Line(65, y - 17, 65, y - 2, 5, Outline);
-            Line(65, y - 2, 76, y + 4, 5, Outline);
-            Tile(34, 65, y - 2, 8, 8, 0xe04b15);
-            Tile(22, 42, y + 11, 34, 34);
+            Tile(34, 65, y + 24, 63, 13, Outline, 0.65f);
+            Tile(ready ? OpenArt : ChestArt, 65, y - 5, 73, 73);
+            if (!ready) Tile(189, 90, y + 9, 36, 36);
             if (ready) Ping(91, y - 20);
             Pop("放置報酬", 65, y + 39, 18, Lilac, 96);
             Pop(ready ? "受け取る" : IdleTimer(), 65, y + 62, 16, ready ? Sun : Paper, 100, 1.3f);

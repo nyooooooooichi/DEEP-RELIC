@@ -21,8 +21,7 @@ namespace DeepRelic
 
         private void WeaponIcon(int w, float x, float y, float size)
         {
-            if (w < 3) { Tile(icons[w], x, y, size, size); return; }
-            Tile(BladeArt + w - 3, x, y, size, size);
+            Tile(GearBlade + w, x, y, size, size);
         }
 
         private void RelicWeapon(int side, float x, float y, float angle)

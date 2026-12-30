@@ -187,11 +187,11 @@ const ink={
   }
   const playerSprite=scoutRegions[frameID];
   const detail=kitRegions[frameID];
-  const extra=id>=600?outpostRegions[id-600]:null;
+  const extra=id>=600&&id<664?outpostRegions[id-600]:null;
   let [sx,sy,sw,sh]=extra||playerSprite||detail||regions[frameID];
   let img=extra?outpost:playerSprite?scout:detail?kit:atlas;
   if(game.launching&&(!img.complete||!img.naturalWidth))return;
-  if(rgb!==0xffffff && (extra || id<60 || id>=200&&id<210)){
+  if(rgb!==0xffffff && (extra || id<60 || id>=200&&id<210 || detail&&rgb===game.Outline)){
    const key=id*16777216+rgb;
    let variant=cache.get(key);
    if(!variant){

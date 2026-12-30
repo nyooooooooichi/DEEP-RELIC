@@ -57,7 +57,7 @@ obj.HomeBar=function(){
     obj.Balance(57,obj.HomeNumber(save.gems),346,80);
     obj.Zone(obj.OpenIdle,150,1,91,49);
     obj.Zone(obj.OpenShop,242,1,190,49);
-    obj.Tile(obj.TwinArt,16,82,29,29);
+    obj.WeaponIcon(3,16,82,27);
     obj.Label("戦力",33,82,13,obj.Lavender,-1,25);
     obj.Pop(obj.HomeNumber(Math.round(obj.Power())),83,82,16.5,0xeab2ff,46,1.3);
     obj.Zone(obj.OpenGear,0,63,118,39);
@@ -109,7 +109,7 @@ obj.LobbyStage=function(){
     obj.Pop(name,left+w+9+nameWidth/2,131,size,obj.Paper,nameWidth,2.65);
     const tw=target>=100000?164:144;
     obj.Rounded(x-tw/2,159,tw,27,13,obj.Dark,0.9);
-    obj.Tile(12,x-tw/2+14,172,25,25);
+    obj.Tile(obj.GearBlade,x-tw/2+14,172,25,25);
     obj.Label("推奨戦力",x-tw/2+30,172,13.5,0xe7d7f8,-1,54);
     obj.BadgeText(String(target),x+tw/2-10,172,16.5,strong?obj.Aqua:0xff9b9c,1,tw-96,1.3);
     obj.uiAlpha=1;
@@ -120,7 +120,7 @@ obj.LobbyShortcuts=function(){
     const rows=[
         [obj.OpenShop,obj.ChestArt,"ガシャ",obj.save.keys>0],
         [obj.ChooseRings,31,"指輪",false],
-        [obj.Catalog,624,"図鑑",false],
+        [obj.Catalog,10,"図鑑",false],
         [obj.BrowseHints,obj.BookArt,"ヒント",false],
         [obj.OpenTasks,188,"任務",obj.CanClaim(false)||obj.CanClaim(true)],
         [obj.PlayMode+obj.Rush,9,"ボス戦",false],
@@ -159,7 +159,8 @@ obj.LobbyShortcuts=function(){
 obj.LobbyHero=function(){
     const pad=obj.menuPad;
     obj.uiSlide=24+0.18*pad;
-    for (let j=0;j<9;j++){
+    const stars=obj.save.simpleArt||obj.save.reduceFlash?0:9;
+    for (let j=0;j<stars;j++){
         const u=(obj.time*0.17+j*0.373)%1;
         const x=216+(j%2===0?1:-1)*(72+51*Mathf.Sin(j+u*2));
         obj.Tile(37,x,429-219*u,9,12,j%3===0?obj.Gold:obj.Aqua,0.77*Mathf.Sin(u*Mathf.PI),j+u);
@@ -238,14 +239,15 @@ obj.WorkSites=function(){
     obj.Line(216,y-12,216,y+28,1,0x7585ca);
     obj.Medal(216,y+8,5,obj.Gold);
     const cy=y-12+obj.PressDepth(obj.OpenIdle)*2;
-    obj.Tile(ready?190:obj.OpenArt,161,cy,44,44);
+    obj.Tile(ready?obj.OpenArt:obj.ChestArt,161,cy,44,44);
+    if(!ready)obj.Tile(189,176,cy+7,24,24);
     obj.Pop("放置報酬",161,y+13,15.5,obj.Lilac,96,1.4);
     obj.Pop(ready?"受け取る":obj.IdleTimer(),161,y+31,13,ready?obj.Sun:obj.Paper,96,1.1);
     if(ready) obj.Ping(183,cy-12);
     obj.Zone(obj.OpenIdle,105,y-32,110,74);
     const mine=obj.PlayMode+obj.Mine;
     const swing=obj.save.simpleArt?0:Math.max(0,Math.sin(obj.time*2.3))**6;
-    obj.Tile(21,271,y-10+obj.PressDepth(mine)*2,46,46,obj.White,1,-.33*swing);
+    obj.Tile(obj.GearPick,271,y-10+obj.PressDepth(mine)*2,46,46,obj.White,1,-.33*swing);
     obj.Pop("採掘",271,y+13,15.5,obj.Lilac,87,1.4);
     obj.Label("静寂の鉱床",271,y+31,13,obj.White,0,99);
     obj.Zone(mine,217,y-32,110,74);

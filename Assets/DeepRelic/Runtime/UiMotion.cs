@@ -164,15 +164,22 @@ namespace DeepRelic
             }
         }
 
+        private float TabRise()
+        {
+            if (save.simpleArt) return 1;
+            float t = Mathf.Clamp(uiAge / 0.46f, 0, 1);
+            return EaseOut(t) + 0.10f * Mathf.Sin(Mathf.PI * t);
+        }
+
         private void TabShine(int tab, float x, float y)
         {
-            if (save.simpleArt) return;
-            float t = (time * 0.46f + tab * 0.2f) % 1;
+            if (save.simpleArt || save.reduceFlash) return;
+            float t = (time * 0.34f + tab * 0.2f) % 1;
             if (t > 0.27f) return;
-            float gleam = Mathf.Sin(t * 11.62f);
+            float gleam = Mathf.Sin(t * Mathf.PI / 0.27f);
             float sx = x + 15 - t * 18;
-            Tile(35, sx, y - 13, 41, 39, Gold, gleam * 0.56f);
-            Tile(37, sx, y - 12 - t * 28, 21, 21, White, gleam, t * 3);
+            Tile(35, sx, y - 13, 39, 36, Gold, gleam * 0.45f);
+            Tile(37, sx, y - 12 - t * 28, 17, 17, White, gleam, t * 3);
         }
 
         private void EquipEffect()

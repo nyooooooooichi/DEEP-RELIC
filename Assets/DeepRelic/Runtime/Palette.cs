@@ -22,8 +22,8 @@ namespace DeepRelic
         private const int RingArt = 108, GemArt = 120, MagnetArt = 123,
             Chevron = 124, NavArrow = 125, UpgradeArt = 126, MergeArt = 127,
             DirectionArt = 128, CloseArt = 129, CheckArt = 130, LockArt = 131,
-            KeyArt = 132, ChestArt = 133, OpenArt = 631, AnvilArt = 135,
-            PackArt = 617, CushionArt = 628, OreBag = 138, TomeArt = 630,
+            KeyArt = 132, ChestArt = 133, OpenArt = 134, AnvilArt = 135,
+            PackArt = 617, CushionArt = 628, OreBag = 138, TomeArt = 30,
             SupportArt = 140, ShopArt = 146, PotionArt = 619, BladeArt = 148,
             TwinArt = 152, GoldGem = 153, EnergyArt = 154, BookArt = 155;
         // Over art: white for actions and counts, lilac for shortcuts, lavender for secondary tabs.
@@ -32,7 +32,9 @@ namespace DeepRelic
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
         private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
         private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
-        private int[] icons = new int[] { 12, 13, 14, 16, 17, 18, 19, 20 };
+        // Separate the inventory silhouettes from the rotated sprites in the character rig.
+        private const int GearBlade = 680, GearPick = 687;
+        private int[] icons = new int[] { 680, 681, 682, 16, 17, 18, 19, 20, 683, 684, 685, 686 };
         private int[] badges = new int[] { 17, AnvilArt, 0, 9, ShopArt };
         private string[] bottom = new string[] { "装備", "鍛冶", "ホーム", "挑戦", "ショップ" };
         private string[] bgNames = new string[] { "", "蒼晶洞窟", "守護者の宝窟", "静寂の鉱床" };
@@ -58,7 +60,10 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            if (id >= 670 && id <= 674)
+            // Eight square stamps in the free row between the rider strip and the glyphs.
+            if (id >= GearBlade && id <= GearPick)
+                UiQuad(2 + (id - GearBlade) * 124, 935, 122, 122, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 670 && id <= 674)
                 UiQuad(194.5f + (id - 670) * 160, 773.5f, 159, 159, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 600)
             {

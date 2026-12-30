@@ -81,13 +81,13 @@ namespace DeepRelic
             return level < 1000000 && save.gold >= 100 + 50 * level && save.books >= 1 + Mathf.FloorToInt(level / 10f);
         }
 
-        private void UpgradeMarker(float x, float y, bool fuse)
+        private void UpgradeMarker(float x, float y, bool fuse, float size = 24)
         {
-            Tile(fuse ? MergeArt : UpgradeArt, x, y, 24, 24);
+            Tile(fuse ? MergeArt : UpgradeArt, x, y, size, size);
         }
 
         // Upper slots show equipped pieces. Lower tiles are the full inventory.
-        private int[] rackTone = new int[] { 0x627bb3, 0x1c886f, 0x2159b2, 0x7841b5, 0x976730, 0xac5421, 0xb83a38, 0xa22e65 };
+        private int[] rackTone = new int[] { 0x393d71, 0x165257, 0x193d7a, 0x572c77, 0x71502c, 0x74381f, 0x75263a, 0x711d4b };
 
         private void GearTile(int item, float x, float y, int cell)
         {
@@ -102,32 +102,41 @@ namespace DeepRelic
             bool worn = handle == Primary && (item == save.weapon || ArmorSlot(item));
             float push = PressDepth(action);
             int rim = highlighted ? Gold : tint;
-            if (highlighted) Tile(35, x, y, 142, 139, Gold, 0.82f);
-            Rounded(left - 2, top - 2, w + 4, h + 6, 9, 0x161e4d);
-            Rounded(left, top, w, h, 8, rim);
-            Rounded(left + 2, top + 2, w - 4, h - 4, 7, rackTone[rank]);
-            Rect(left + 6, top + 3, w - 12, 2, White, 0.56f);
-            Rect(left + 3, top + 5, w - 6, 17, tint, 0.19f);
-            Rect(left + 3, top + h - 26, w - 6, 6, 0x171943, 0.28f);
-            Rect(left + 3, top + h - 20, w - 6, 18, 0x22295a);
-            Rect(left + 3, top + h - 21, w - 6, 2, rim);
-            float tag = 12 + rarity[rank].Length * 8;
-            Rounded(left, top, tag, 17, 5, rim);
-            Label(rarity[rank], left + tag / 2, top + 8, 13, 0x140e39, 0, tag - 4);
-            if (rank > 0 || highlighted) Tile(35, x, y - 5, 66, 60, tint, 0.44f);
-            float size = (rack ? 48 : 50) - 4 * push;
-            ItemArt(item, x, y - 5 + 2 * push, size);
-            Pop((rack ? slotNames[item] + " " : "") + "Lv." + level, x, top + h - 10, 14, Paper, w - 8, 1.1f);
+            if (highlighted) Tile(35, x, y, 116, 108, Gold, 0.74f);
+            Rounded(left - 2, top - 2, w + 4, h + 6, 8, 0x100f33);
+            Rounded(left, top, w, h, 7, rim);
+            Rounded(left + 2, top + 2, w - 4, h - 4, 6, rackTone[rank]);
+            Rect(left + 6, top, w - 12, 1, Paper, 0.5f);
+            Rect(left + 3, top + 3, w - 6, 14, tint, 0.12f);
+            Rect(left + 3, top + 17, w - 6, 12, tint, 0.06f);
+            // The top corners carry the rank and action. Leave the whole blade visible
+            // even at SSR+3 with an upgrade marker or an equipped check on the right.
+            float tag = 12 + rarity[rank].Length * 7.8f;
+            Rounded(left, top, tag, 16, 5, rim);
+            Label(rarity[rank], left + tag / 2, top + 8, 12.5f, 0x140e39, 0, tag - 4);
+            float markX = left + w - 10;
             if (rack && worn)
             {
-                Tile(34, left + w - 9, top + 8, 21, 21, 0x181638);
-                Tile(CheckArt, left + w - 9, top + 8, 20, 20);
+                Tile(34, markX, top + 9, 19, 19, 0x131132);
+                Tile(CheckArt, markX, top + 9, 17, 17);
             }
             if (!rack)
             {
                 bool fuse = MergeSource(item, Primary) != Missing;
-                if (fuse || CanEnhance(item, Primary)) UpgradeMarker(left + w - 8, top + 7, fuse);
+                if (fuse || CanEnhance(item, Primary)) UpgradeMarker(markX, top + 9, fuse, 19);
             }
+
+            float labelY = top + h - 18;
+            Rect(left + 2, labelY, w - 4, 14, 0x171638);
+            Rect(left + 4, labelY + 14, w - 8, 2, 0x171638);
+            Rect(left + 2, labelY, w - 4, 1, tint, 0.66f);
+            float centerY = top + (h - 1) * 0.5f;
+            float size = (rack ? 42 : 44) - 3 * push;
+            if (highlighted || rank >= 3)
+                Tile(35, x, centerY, 69, 47, tint, highlighted ? 0.63f : 0.36f);
+            Tile(34, x, labelY - 5, size * 0.85f, 7, 0x0e0d30, 0.46f);
+            ItemArt(item, x, centerY + push, size);
+            Pop((rack ? slotNames[item] + " " : "") + "Lv." + level, x, labelY + 8, 13, Paper, w - 9, 1);
             if (!rack) Zone(action, left - 2, top - 2, w + 4, h + 4);
             else
             {
@@ -154,7 +163,7 @@ namespace DeepRelic
                 Rect(x, 345, 216, 3, accent);
                 Rect(x, 348, 216, 26, accent, 0.055f);
                 Tile(35, x + 32, 376, 62, 58, accent, 0.29f);
-                Tile(i == 0 ? 12 : 17, x + 32, 375, 37, 37);
+                Tile(i == 0 ? GearBlade : 17, x + 32, 375, 37, 37);
                 Label(i == 0 ? "攻撃力" : "最大HP", x + 55, 375, 15, White, -1, 63);
                 BadgeText("" + (i == 0 ? Attack() : Health()), x + 202, 374, 20, accent, 1, 82, 1.55f);
             }
@@ -217,7 +226,7 @@ namespace DeepRelic
             for (int i = 0; i < 6; i++)
             {
                 int item = i == 0 ? save.weapon : i == 1 ? 4 : i == 2 ? 6 : i == 3 ? 3 : i == 4 ? 5 : 7;
-                float slide = (1 - EaseOut((uiAge - 0.055f * (i % 3)) / 0.43f)) * 12;
+                float slide = save.simpleArt ? 0 : (1 - EaseOut((uiAge - 0.065f * (i % 3)) / 0.49f)) * 12;
                 GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), -1);
             }
             GearStats();
@@ -306,8 +315,14 @@ namespace DeepRelic
             int books = 1 + Mathf.FloorToInt(level / 10f);
             float pulse = Mathf.Sin(Mathf.PI * Mathf.Clamp(mergeTime / 1.28f, 0, 1));
             Tile(35, 72, 469, 122 + pulse * 22, 128 + pulse * 20, swatch[rank], 0.5f + 0.48f * pulse);
-            ItemArt(item, 72, 470, 81 + pulse * 9);
-            if (mergeTime > 0) StarBurst(72, 469, 1.28f - mergeTime, Gold);
+            float entry = save.simpleArt ? 1 : EaseOut(gearAge / 0.32f);
+            ItemArt(item, 72, 470 + 5 * (1 - entry), 74 + 14 * entry + pulse * 7);
+            if (!save.simpleArt && !save.reduceFlash && gearAge < 0.74f)
+            {
+                float glint = Smooth((gearAge - 0.18f) / 0.56f);
+                Tile(37, 96, 454 - 20 * glint, 22, 22, Paper, Mathf.Sin(glint * Mathf.PI));
+            }
+            if (mergeTime > 0 && !save.simpleArt && !save.reduceFlash) StarBurst(72, 469, 1.28f - mergeTime, Gold);
             BadgeText(parts[item], 130, 444, 22, Paper, -1, 220, 1.75f);
             Rounded(131, 463, 71, 26, 6, swatch[rank]);
             Label(rarity[rank], 166, 476, 16, Navy, 0, 65);
