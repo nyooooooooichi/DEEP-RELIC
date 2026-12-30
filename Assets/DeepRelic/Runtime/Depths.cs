@@ -127,12 +127,12 @@ namespace DeepRelic
                 }
                 else
                 {
-                    if (mode != Gates) runGold += prop == 4 ? 45 : 8;
+                    if (mode != Gates && mode != Escort) runGold += prop == 4 ? 45 : 8;
                     Sound(prop == 4 ? 22 : 24);
                     if (prop == 4)
                     {
                         Drop(x + 9, y, 5);
-                        if (IsTrial() || mode == Gates) Tell("隠し宝箱   結晶を回収");
+                        if (IsTrial() || mode == Gates || mode == Escort) Tell("隠し宝箱   結晶を回収");
                         else { runBooks++; Tell("隠し宝箱   強化本 +1"); }
                     }
                     if (!StrataMode()) Drop(x, y, prop == 4 ? 3 : 2);

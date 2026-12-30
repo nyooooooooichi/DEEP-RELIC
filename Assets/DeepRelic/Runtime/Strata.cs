@@ -16,7 +16,7 @@ namespace DeepRelic
 
         public bool StrataMode()
         {
-            return mode == Normal || mode == Hard || mode == Gates || IsTrial();
+            return mode == Normal || mode == Hard || mode == Gates || mode == Escort || IsTrial();
         }
 
         private int Milestone()
@@ -96,6 +96,7 @@ namespace DeepRelic
 
         private void FindSeam()
         {
+            if (mode == Escort) { focus = broken < required ? broken : -1; return; }
             float best = 5000;
             focus = -1;
             for (int i = 0; i < integrity.Length; i++)
@@ -115,13 +116,14 @@ namespace DeepRelic
             broken++;
             runVeins++;
             if (mode == Gates) ChargeLantern(25);
+            if (mode == Escort) LoadOre();
             ChargeSpirit(StarSeam(i) ? 100 : 20);
             if (StarSeam(i)) magnet = Mathf.Max(magnet, 3);
             int kind = SeamKind(i);
             int award = kind == 2 ? 24 : 10;
             xp += award;
             if (kind == 1) chargeTime = 9;
-            runGold += 8 + Mathf.Min(25, floor);
+            if (mode != Escort) runGold += 8 + Mathf.Min(25, floor);
             lastSeam = i;
             shockAge = 0;
             sourceId = 31;
@@ -156,7 +158,7 @@ namespace DeepRelic
 
         private void CutSeam(float dt)
         {
-            if (!StrataMode() || cave > 0 || bossDead || (fuse < 0 && broken >= required && !bossOut)) return;
+            if (!StrataMode() || cave > 0 || bossDead || (fuse < 0 && broken >= required && !bossOut) || (mode == Escort && !AtStation())) return;
             if (fuse >= 0)
             {
                 fuseTime -= dt;

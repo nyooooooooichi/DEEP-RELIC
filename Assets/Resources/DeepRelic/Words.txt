@@ -771,3 +771,107 @@ pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
 星石 12  強化	12 stones	별돌 12 강화	星石 12 强化	星石 12 強化
 星石 16  強化	16 stones	별돌 16 강화	星石 16 强化	星石 16 強化
 星石 20  強化	20 stones	별돌 20 강화	星石 20 强化	星石 20 強化
+星灯基地	Starlight Base	별빛 기지	星灯基地	星燈基地
+基地	Base	기지	基地	基地
+護衛	Escort	호위	护送	護送
+鍛錬所	Training Hall	훈련소	锻炼所	鍛鍊所
+精霊舎	Spirit Lodge	정령의 집	精灵之家	精靈之家
+鉱車庫	Cart Shed	광차고	矿车库	礦車庫
+灯火支線	Lantern Line	등불 지선	灯火支线	燈火支線
+氷河鉄道	Glacier Rail	빙하 철도	冰川铁路	冰川鐵路
+熔岩環状線	Lava Loop	용암 순환선	熔岩环线	熔岩環線
+最大レベルです	Max level reached	최고 레벨입니다	已达最高等级	已達最高等級
+先に施設を強化しよう	Upgrade the building first	먼저 시설을 강화하세요	请先升级设施	請先升級設施
+鉱車護衛で素材を集めよう	Escort a cart to collect materials	광차를 호위해 재료를 모으세요	护送矿车获取材料	護送礦車獲取材料
+施設を強化しました	Building upgraded	시설 강화 완료	设施已升级	設施已升級
+鍛錬が完了しました	Training complete	훈련 완료	锻炼完成	鍛鍊完成
+同行する精霊を変更しました	Companion changed	동행 정령 변경 완료	已更换同行精灵	已更換同行精靈
+前の路線を踏破して基地を強化しよう	Clear the last line and upgrade your base	이전 노선을 깨고 기지를 강화하세요	先通过上一条线路并升级基地	先通過上一條線路並升級基地
+光る鉱脈を壊して積み込もう	Break the glowing vein to load the cart	빛나는 광맥을 깨서 광차에 실으세요	击破发光矿脉装车	擊破發光礦脈裝車
+施設	Hall	시설	设施	設施
+武器鍛錬	Weapon training	무기 훈련	武器锻炼	武器鍛鍊
+防具鍛錬	Armor training	방어구 훈련	防具锻炼	防具鍛鍊
+鉱車耐久	Cart HP	광차 내구도	矿车耐久	礦車耐久
+装備の鍛錬上限	Gear training cap	장비 훈련 한도	装备锻炼上限	裝備鍛鍊上限
+精霊の鍛錬上限	Spirit training cap	정령 훈련 한도	精灵锻炼上限	精靈鍛鍊上限
+星火	Starfire	별불	星火	星火
+建設	Build	건설	建造	建造
+施設強化	Upgrade building	시설 강화	升级设施	升級設施
+鍛錬	Train	훈련	锻炼	鍛鍊
+同行中	In party	동행 중	同行中	同行中
+同行させる	Take along	동행하기	携带	攜帶
+護衛で鉱石と星火を集めよう	Escort carts for ore and Starfire	광차를 호위해 광석과 별불을 모으세요	护送矿车收集矿石和星火	護送礦車收集礦石和星火
+鉱車護衛	Cart Escort	광차 호위	矿车护送	礦車護送
+前の路線クリア＋基地Lv.	Prev. line + Base Lv.	이전 노선 완료 + 기지 Lv.	上条线路通关＋基地Lv.	上條線路通關＋基地Lv.
+急行   90秒   報酬増加	Express   90s   Bonus loot	급행   90초   추가 보상	快车   90秒   奖励增加	快車   90秒   獎勵增加
+通常便   無制限	Local   No time limit	일반   시간 제한 없음	普通   不限时	普通   不限時
+敵が強化・鉱石と星火が2倍	Tougher foes, double ore and Starfire	강해진 적과 두 배의 광석과 별불	敌人增强，矿石和星火翻倍	敵人增強，礦石和星火翻倍
+タップで急行に切替	Tap to switch to Express	터치해 급행으로 전환	点击切换快车	點擊切換快車
+初回は鍵も獲得	Bonus key on first clear	첫 승리 시 열쇠 추가 획득	首次通关额外获得钥匙	首次通關額外獲得鑰匙
+護衛報酬	Delivery rewards	호위 보상	护送奖励	護送獎勵
+鉱車と進み、鉱脈を3本壊そう	Follow the cart and break 3 veins	광차를 따라 광맥 3개를 깨세요	跟随矿车，击破3条矿脉	跟隨礦車，擊破3條礦脈
+汽笛で修理と範囲攻撃。終点の守護者を倒そう	Blow the horn to heal and blast. Beat the guardian!	경적으로 수리와 범위 공격! 종점의 수호자를 처치하세요	鸣笛可修车并群攻。击败终点守护者	鳴笛可修車並群攻。擊敗終點守護者
+終点の守護者を倒すと積荷を獲得	Defeat the guardian to claim the cargo	종점의 수호자를 처치해 화물을 받으세요	击败终点守护者领取货物	擊敗終點守護者領取貨物
+出発	Depart	출발	出发	出發
+未解放	Locked	잠김	未解锁	未解鎖
+近くの鉱脈を壊そう	Break the nearby vein	근처 광맥을 깨세요	击破附近矿脉	擊破附近礦脈
+鉱車に戻ろう	Return to the cart	광차로 돌아가세요	返回矿车旁	返回礦車旁
+鉱車を護衛	Guard the cart	광차를 지키세요	保护矿车	保護礦車
+汽笛発動！	Blast horn!	경적 발동!	鸣笛！	鳴笛！
+汽笛	Horn	경적	汽笛	汽笛
+護衛成功	Cargo delivered	호위 성공	护送成功	護送成功
+護衛失敗	Escort failed	호위 실패	护送失败	護送失敗
+急行	Express	급행	快车	快車
+通常便	Local	일반	普通	普通
+初回報酬   鍵 +1	First clear   Key +1	첫 승리   열쇠 +1	首通   钥匙 +1	首通   鑰匙 +1
+鉱車が壊れました	Cart destroyed	광차가 파괴되었습니다	矿车已损坏	礦車已損壞
+積荷を届けられませんでした	Cargo lost	화물을 배달하지 못했습니다	货物未能送达	貨物未能送達
+クラウドを更新しました	Cloud data refreshed	클라우드 갱신 완료	云端已更新	雲端已更新
+クラウドのデータを削除しました	Cloud data deleted	클라우드 데이터 삭제 완료	云端数据已删除	雲端數據已刪除
+ログアウトしました	Signed out	로그아웃 완료	已退出登录	已退出登錄
+コードをコピーしました	Code copied	코드 복사 완료	代码已复制	代碼已複製
+コードを確認してください	Check your code	코드를 확인하세요	请检查代码	請檢查代碼
+別の端末で更新済みです。再読込してください	Another device saved. Refresh first.	다른 기기에서 저장했습니다. 새로고침하세요	其他设备已更新，请刷新	其他設備已更新，請刷新
+時間をおいて再試行してください	Please try again later	잠시 후 다시 시도하세요	请稍后重试	請稍後重試
+セーブを確認してください	Check your save	저장 데이터를 확인하세요	请检查存档	請檢查存檔
+コードを手元に控えてください	Write down your code	코드를 따로 기록하세요	请记下代码	請記下代碼
+通信に失敗しました	Connection failed	연결 실패	连接失败	連接失敗
+アカウント連携	Link account	계정 연동	账号关联	帳號連結
+ログイン中	Signed in	로그인 중	已登录	已登入
+ゲストプレイ	Playing as guest	게스트 플레이	游客模式	訪客模式
+コード式・手動同期	Sign-in code / Manual sync	코드 로그인 및 수동 동기화	代码登录・手动同步	代碼登入・手動同步
+この端末	This device	이 기기	本机	本機
+クラウド	Cloud	클라우드	云端	雲端
+別の端末に冒険を引き継げます	Continue the adventure on another device	다른 기기에서 모험을 이어 가세요	在其他设备上继续冒险	在其他裝置上繼續冒險
+ログイン後にセーブを選べます	Choose a save after signing in	로그인 후 저장 데이터를 선택하세요	登录后可选择存档	登入後可選擇存檔
+通信中	Connecting…	연결 중	正在连接	正在連接
+クラウドに新規登録しますか？	Create a cloud account?	클라우드 계정을 만들까요?	创建云端账号？	建立雲端帳號？
+クラウドを上書きしますか？	Overwrite the cloud save?	클라우드 데이터를 덮어쓸까요?	覆盖云端存档？	覆蓋雲端存檔？
+この端末のセーブを置き換えますか？	Replace the save on this device?	이 기기의 저장 데이터를 바꿀까요?	替换本机存档？	替換本機存檔？
+クラウドのデータを削除しますか？	Delete the cloud account and save?	클라우드 계정과 데이터를 삭제할까요?	删除云端账号和存档？	刪除雲端帳號與存檔？
+ログアウトしますか？	Sign out?	로그아웃할까요?	退出登录？	登出？
+進行状況を送信し、コードを発行します	Upload progress and issue a sign-in code	진행 상황을 전송하고 코드를 발급합니다	上传进度并生成代码	上傳進度並生成代碼
+現在の冒険で手動バックアップを上書きします	Your current save replaces the manual backup	현재 진행 상황으로 수동 백업을 덮어씁니다	当前进度将覆盖手动备份	目前進度將覆蓋手動備份
+この端末の進行状況を送信します	Upload progress from this device	이 기기의 진행 상황을 전송합니다	上传本机进度	上傳本機進度
+この端末のセーブは残ります	This device keeps its save	이 기기의 데이터는 유지됩니다	保留本机存档	保留本機存檔
+この操作は取り消せません	This cannot be undone	되돌릴 수 없습니다	此操作无法撤销	此操作無法撤銷
+この端末の設定は維持されます	Device settings stay the same	이 기기의 설정을 유지합니다	保留本机设置	保留本機設定
+コードをなくすと再ログインできません	Keep your code. It cannot be recovered.	코드를 분실하면 다시 로그인할 수 없습니다	代码遗失后将无法再次登录	遺失代碼將無法再次登入
+削除する	Delete	삭제	删除	刪除
+決定	Confirm	확인	确认	確認
+新規登録	Create account	계정 만들기	注册	註冊
+コードを貼り付けてログイン	Paste code and sign in	코드 붙여넣고 로그인	粘贴代码登录	貼上代碼登入
+コードでログイン	Sign in with code	코드로 로그인	使用代码登录	使用代碼登入
+コードは他人に教えないでください	Never share your code	코드를 다른 사람에게 알려주지 마세요	请勿向他人透露代码	請勿向他人透露代碼
+ブラウザやアプリを閉じるとログアウトします	Closing the game signs you out	게임을 닫으면 로그아웃됩니다	关闭游戏即退出登录	關閉遊戲即登出
+コードを隠す	Hide code	코드 숨기기	隐藏代码	隱藏代碼
+コードを表示	Show code	코드 표시	显示代码	顯示代碼
+コピー	Copy	복사	复制	複製
+クラウドに保存	Save to cloud	클라우드 저장	保存到云端	儲存至雲端
+端末に復元	Restore to device	기기에 복원	恢复到本机	還原至本機
+再読込	Refresh	새로고침	刷新	重新整理
+ログアウト	Sign out	로그아웃	退出登录	登出
+クラウドのデータを削除	Delete cloud account and save	클라우드 계정과 데이터 삭제	删除云端账号和存档	刪除雲端帳號與存檔
+引き継ぎコード	Sign-in code	이전 코드	转移代码	轉移代碼
+引き継ぎ	Transfer	불러오기	转移	轉移
+冒険の続きをこの端末に復元します	Restore your adventure to this device	이 기기에 모험을 복원합니다	将冒险进度恢复到本机	將冒險進度還原至本機

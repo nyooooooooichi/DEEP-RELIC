@@ -2,6 +2,7 @@
 obj.Hud=function(boss){
     const pad=obj.menuPad;
     const title=obj.cave?obj.bgNames[obj.cave]:
+        obj.mode===obj.Escort?obj.routes[obj.railLine]:
         obj.mode===obj.Gates?obj.GateTitle():
         obj.IsTrial()?obj.modes[obj.mode]:
         obj.StrataMode()?(obj.mode===obj.Hard?"高難易度 ":"地下 ")+obj.floor+" 階":obj.modes[obj.mode];
@@ -14,7 +15,8 @@ obj.Hud=function(boss){
     obj.Tile(obj.save.portrait||210,33,31,42,42);
     obj.Label("Lv."+obj.level,68,22,17,obj.Gold,-1,48);
     obj.Label(title,187,22,16,obj.White,0,132);
-    if(obj.mode===obj.Gates)obj.GateTime(307,23);
+    if(obj.mode===obj.Escort)obj.RailTime(307,23);
+    else if(obj.mode===obj.Gates)obj.GateTime(307,23);
     else if(obj.IsTrial()){
         const left=Math.max(0,(obj.mode===obj.Daily?90:150)-obj.elapsed);
         obj.Label(obj.Timer(Math.ceil(left)),307,23,20,left<15?obj.Coral:obj.Gold,0,85);
@@ -44,6 +46,7 @@ obj.Hud=function(boss){
     if(boss>=0)obj.GuardianBar(obj.enemies[boss]);
     else if(obj.cave>0)obj.CaveHud();
     else if(obj.mode===obj.Gates)obj.GateHud();
+    else if(obj.mode===obj.Escort)obj.RailHud();
     else if(obj.IsTrial())obj.TrialHud();
     else if(obj.StrataMode())obj.FaultHud();
     else if(obj.intro>0&&obj.mode!==obj.Rush)obj.Arrival();

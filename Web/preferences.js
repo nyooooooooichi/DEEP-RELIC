@@ -23,7 +23,9 @@ function readActive(){
 function loadJournal(key,full=false){
  const raw=localStorage.getItem(key);
  if(!raw)return null;
- const fields=JSON.parse(raw);
+ return parseJournal(JSON.parse(raw),full);
+}
+function parseJournal(fields,full){
  if(!fields||typeof fields!=='object'||Array.isArray(fields))return null;
  const journal=new Journal();
  for(const name of Object.keys(journal)){
@@ -54,13 +56,13 @@ function save(){
  catch(e){game.storageError=true}
  game.changed=false;
 }
-function manualSave(){
+function manualSave(remote=null){
  const swap=game.storageRequest===game.SwapSnapshot;
  let old=null, written=false;
  try{
   if(!game.save.Valid())throw Error('Invalid journal');
   old=localStorage.getItem(snapshotKey);
-  const next=swap?loadJournal(snapshotKey,true):null;
+  const next=remote||(swap?loadJournal(snapshotKey,true):null);
   if(swap&&(!next||next.prologuePending))throw Error('Invalid snapshot');
   game.save.savedAt=now();
   if(swap){
@@ -68,10 +70,13 @@ function manualSave(){
    next.savedAt=now();
    next.idleSince=Math.max(next.idleSince,game.save.idleSince);
   }
-  writeJournal(snapshotKey,game.save);
-  written=true;
+  const fresh=remote&&game.save.prologuePending;
+  if(!fresh){
+   writeJournal(snapshotKey,game.save);
+   written=true;
+  }
   const copy=loadJournal(snapshotKey,true);
-  if(!copy)throw Error('Invalid snapshot');
+  if(!copy&&!fresh)throw Error('Invalid snapshot');
   if(swap){
    writeJournal(idSave,next);
    data=next;

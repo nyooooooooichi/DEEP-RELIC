@@ -56,7 +56,13 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            if (id >= 176)
+            if (id >= 600)
+            {
+                int cell = id - 601;
+                UiQuad(2048.5f + (cell < 0 ? 0 : cell % 3 * 64), 3500.5f + (cell < 0 ? 0 : 96 + Mathf.FloorToInt(cell / 3f) * 64),
+                    cell < 0 ? 215 : 63, cell < 0 ? 95 : 63, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+            }
+            else if (id >= 176)
                 UiQuad(2049 + (id - 176) % 4 * 128, 1 + Mathf.FloorToInt((id - 176) / 4f) * 128, 126, 126, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
             else if (id < 32)
                 UiQuad(id % 8 * 192 + 1, Mathf.FloorToInt(id / 8f) * 192 + 1, 190, 190, x + offsetX, y + offsetY, w, h, angle, color, a);

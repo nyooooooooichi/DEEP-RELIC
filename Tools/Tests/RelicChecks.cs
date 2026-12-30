@@ -30,7 +30,12 @@ public class RelicChecks : IRelicInk
         float w, float h, float radians, int color, float alpha)
     {
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
-        if (sx >= 2048 && sy >= Expedition.StarHeight)
+        if (sx >= 2048 && sy >= 3500)
+        {
+            if (sx + sw > 2264 || sy + sh > 3916 || !((sw == 215 && sh == 95) || (sw == 63 && sh == 63)))
+                throw new Exception("Invalid camp tile");
+        }
+        else if (sx >= 2048 && sy >= Expedition.StarHeight)
         {
             float col = (sx - 2048.5f) / TextCatalog.Cell, row = (sy - Expedition.StarHeight - .5f) / TextCatalog.Cell;
             if (col < 0 || row < 0 || col != (int)col || row != (int)row || col >= TextCatalog.Columns ||
@@ -2451,6 +2456,162 @@ public class RelicChecks : IRelicInk
             "return to normal exploration");
     }
 
+    private static void CampChecks()
+    {
+        var legacy = new Journal { depth = 13, gold = 789, buildings = null, lessons = null };
+        var g = new Expedition();
+        g.Init(legacy, 10021, 0);
+        Verify(legacy.Valid() && g.CampLevel() == 0 && g.save.gold == 789 && g.floor == 13, "camp migration");
+        Tap(g, 48, 422);
+        Verify(g.page == Expedition.Camp, "home camp access");
+        g.save.stock[0] = 4;
+        g.save.pinned = 1;
+        Tap(g, 216, 630);
+        Verify(g.CampLevel() == 0 && g.save.stock[0] == 4, "a ring reserves copper");
+        g.save.pinned = 0;
+        Tap(g, 216, 630);
+        Verify(g.CampLevel() == 1 && g.save.stock[0] == 1, "one build and one charge");
+        int atk = g.Attack(), hp = g.Health();
+        g.save.stock[1] = 80;
+        Tap(g, 217, 389);
+        Tap(g, 177, 634);
+        Tap(g, 177, 634);
+        Verify(g.Attack() == atk + 4 && g.save.stock[1] == 78, "weapon training capped by hall");
+        Tap(g, 334, 381);
+        Tap(g, 214, 635);
+        Verify(g.Health() == hp + 40 && g.save.stock[1] == 76, "armor training");
+        g.save.stock[0] = g.save.stock[2] = g.save.embers = 100;
+        Tap(g, 212, 302);
+        Tap(g, 219, 618);
+        for (int p = 0; p < 3; p++)
+        {
+            Tap(g, 168 + p * 95, 381);
+            Tap(g, 129, 621);
+            Tap(g, 316, 635);
+            Verify(g.save.spirit == p + 1 && g.save.lessons[p + 2] == 1, "spirit trains and joins");
+        }
+        Tap(g, 352, 307);
+        for (int level = 0; level < 6; level++) Tap(g, 221, 626);
+        Verify(g.save.buildings[2] == 5 && g.CampLevel() == 7, "cart shed cap");
+        Tap(g, 216, 762);
+        Tap(g, 215, 220);
+        Tap(g, 215, 760);
+        Verify(g.page == Expedition.Depot && g.save.depth == 13, "previous delivery required");
+        Tap(g, 215, 131);
+        Tap(g, 215, 761);
+        Verify(g.mode == Expedition.Escort && g.page == Expedition.Field && g.hull == 175, "freight mode");
+        g.steam = 100;
+        g.hull = 60;
+        Tap(g, 216, 682);
+        Verify(g.steam < 25 && g.hull >= 81, "horn spends charge and repairs " + g.steam + "/" + g.hull + " on page " + g.page);
+        g.Finish(true);
+        Verify(!g.success && g.save.keys == 0 && g.pendingFloor == 13 && g.save.railWins == 0, "cannot skip route");
+        Tap(g, 308, 651);
+        Verify(g.page == Expedition.Depot && g.floor == 13, "return from freight");
+        g.Back();
+        g.Back();
+        Tap(g, 384, 422);
+        Verify(g.page == Expedition.Depot, "direct depot shortcut");
+        Tap(g, 215, 402);
+        Tap(g, 215, 753);
+        g.clock = 90;
+        Step(g, 2);
+        Verify(g.page == Expedition.Result && !g.success && g.save.railStars == 0, "express deadline");
+        g.Begin(Expedition.Escort, 13, false);
+        g.hull = 0;
+        Step(g, 2);
+        Verify(!g.success && g.page == Expedition.Result && g.save.railWins == 0, "cart loss");
+        for (int line = 0; line < 3; line++)
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                g.railLine = line;
+                g.express = k == 0;
+                int oldKeys = g.save.keys, oldStars = g.save.embers, copper = g.save.stock[0];
+                g.Begin(Expedition.Escort, 13, false);
+                // Exercise both stamps in reverse order and the no-repeat reward.
+                g.travelled = 1152;
+                g.broken = 3;
+                g.bossDead = true;
+                g.Finish(true);
+                g.Finish(true);
+                Draw(g);
+                Verify(g.success && g.save.keys == oldKeys + (k == 2 ? 0 : 1) &&
+                    g.save.embers == oldStars + (1 + line) * (k == 0 ? 2 : 1) &&
+                    g.save.stock[0] == copper + (4 + line * 2) * (k == 0 ? 2 : 1), "route reward exactly once");
+            }
+        }
+        Verify(g.save.railStars == 63 && g.save.railWins == 9 && g.save.depth == 13, "route stamps and depth");
+        g = Start();
+        g.Begin(Expedition.Escort, 1, false);
+        for (int i = 0; i < 4000 && g.page != Expedition.Result && !g.bossOut; i++)
+        {
+            if (g.page == Expedition.Choice) g.Pick(0);
+            if (g.page == Expedition.Field)
+            {
+                bool docked = g.AtStation();
+                g.axisX = ((docked ? g.seamX[g.broken] : g.cartX) - g.px) / 30;
+                g.axisY = ((docked ? g.seamY[g.broken] : g.cartY - 70) - g.py) / 30;
+            }
+            Step(g, 1);
+            if (i % 53 == 0) Draw(g);
+        }
+        Verify(g.broken == 3 && g.bossOut && g.travelled >= 1152 && g.hull > 0, "mobile escort to guardian");
+        g = Start();
+        Tap(g, 390, 37);
+        Tap(g, 216, 670);
+        Tap(g, 216, 501);
+        Verify(g.page == Expedition.Cloud && !g.cloudBusy && g.cloudRequest == 0, "guest stays local pending consent");
+        Tap(g, 216, 646);
+        Verify(g.cloudBusy && g.cloudRequest == Expedition.NewVault, "create only after explicit confirmation");
+        g.Back();
+        Verify(g.page == Expedition.Cloud, "block navigation during cloud operation");
+        g.VaultReady("EXAMPLE", 1, new Journal(), true);
+        for (int i = 0; i < 5; i++)
+        {
+            g.save.language = i;
+            g.save.largeText = true;
+            Draw(g);
+        }
+        Tap(g, 317, 621);
+        g.Back();
+        Verify(!g.cloudBusy && g.cloudRevision == 1 && g.cloudRequest == 0, "cancel restore");
+        Tap(g, 125, 617);
+        Tap(g, 216, 656);
+        Verify(g.cloudRequest == Expedition.WriteVault, "manual upload");
+        g.VaultDone(409);
+        Verify(!g.cloudBusy && g.cloudRevision == 1, "conflicts keep old preview");
+        Tap(g, 215, 770);
+        Tap(g, 215, 650);
+        Verify(g.cloudRequest == Expedition.EraseVault, "confirmed delete");
+        g.VaultClosed(true);
+        Verify(g.cloudCode == "" && g.cloudRevision == 0 && g.save.language == 4, "clear session only");
+        g.Back();
+        Verify(g.page == Expedition.Options, "leave account page");
+        g = Start();
+        g.save.prologuePending = true;
+        g.page = Expedition.Story;
+        Tap(g, 378, 765);
+        Verify(g.page == Expedition.Cloud && !g.automatic, "sign-in before first tutorial");
+        Tap(g, 218, 497);
+        Verify(!g.cloudBusy && g.cloudRevision == 0, "cannot upload an empty story");
+        g.Back();
+        Verify(g.page == Expedition.Story && !g.automatic, "restore paused story");
+        g = Start();
+        g.save.language = 1;
+        for (int line = 0; line < 3; line++)
+        {
+            g.railLine = line;
+            g.Begin(Expedition.Escort, 1, false);
+            Step(g, 5);
+            Draw(g);
+            g.PauseGame();
+            Draw(g);
+            g.Finish(false);
+            Draw(g);
+        }
+    }
+
     public static void Main()
     {
         ThreeGates();
@@ -2472,6 +2633,7 @@ public class RelicChecks : IRelicInk
         WorkshopAndSkills();
         ScoreRouting();
         Preferences();
+        CampChecks();
         HomeLayout();
         NavigationAndDismissal();
         WeaponCopies();

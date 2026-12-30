@@ -32,7 +32,7 @@ namespace DeepRelic
         private void SpiritStep(float dt)
         {
             if (save.spirit == 0) return;
-            int pet = save.spirit - 1, tier = BondLevel(pet);
+            int pet = save.spirit - 1, tier = BondLevel(pet) + save.lessons[pet + 2];
             shield = Mathf.Max(0, shield - dt);
             gust = Mathf.Max(0, gust - dt);
             petRest -= dt;
@@ -139,8 +139,9 @@ namespace DeepRelic
             Tile(184 + p, 64, 417, 67, 67);
             Label(petSkills[p], 107, 402, 20, color, -1);
             Label("自動発動", 389, 402, 14, Mist, 1);
-            string effect = p == 0 ? "攻撃力の" + (3 + levelPet) + "倍で範囲攻撃" : p == 1 ?
-                (7 + levelPet) + "秒間、被弾を1回防ぎ周囲を冷却" : (3 + levelPet) + "秒間、結晶回収と移動・採掘を加速";
+            int skillLevel = levelPet + save.lessons[p + 2];
+            string effect = p == 0 ? "攻撃力の" + (3 + skillLevel) + "倍で範囲攻撃" : p == 1 ?
+                (7 + skillLevel) + "秒間、被弾を1回防ぎ周囲を冷却" : (3 + skillLevel) + "秒間、結晶回収と移動・採掘を加速";
             Label(effect, 107, 433, 15, White, -1, 286);
             Line(38, 457, 394, 457, 1, Rim);
             Label("絆  Lv." + levelPet, 39, 479, 16, Gold, -1);

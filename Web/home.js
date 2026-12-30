@@ -246,6 +246,8 @@ obj.WorkSites=function(){
     obj.Pop("採掘",271,y+13,15,obj.White,87,1.3);
     obj.Label("静寂の鉱床",271,y+30,13,obj.Gold);
     obj.Zone(mine,217,y-32,110,74);
+    obj.CampShortcut(obj.OpenCamp,603,"基地",54,y);
+    obj.CampShortcut(obj.OpenDepot,610,"護衛",378,y);
 };
 obj.departTop=596;
 obj.Depart=function(){

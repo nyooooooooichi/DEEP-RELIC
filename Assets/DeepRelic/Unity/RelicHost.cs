@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace DeepRelic
 {
-    public sealed class RelicHost : MonoBehaviour
+    public sealed partial class RelicHost : MonoBehaviour
     {
         private const string Key = "NOVA.DeepRelic.Playtest.v1";
         private const string Backup = Key + ".backup";
@@ -73,10 +73,10 @@ namespace DeepRelic
             model.changed = false;
         }
 
-        private void Snapshot()
+        private void Snapshot(Journal remote = null)
         {
             bool swap = model.storageRequest == Expedition.SwapSnapshot;
-            Journal next = swap ? Restore(Manual) : null;
+            Journal next = remote ?? (swap ? Restore(Manual) : null);
             if ((swap && (next == null || next.prologuePending)) || !model.save.Valid())
             {
                 model.FinishSnapshot(false, null);
@@ -87,9 +87,10 @@ namespace DeepRelic
             try
             {
                 model.save.savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                PlayerPrefs.SetString(Manual, JsonUtility.ToJson(model.save));
+                bool fresh = remote != null && model.save.prologuePending;
+                if (!fresh) PlayerPrefs.SetString(Manual, JsonUtility.ToJson(model.save));
                 Journal copy = Restore(Manual);
-                if (copy == null) throw new InvalidOperationException();
+                if (copy == null && !fresh) throw new InvalidOperationException();
                 if (swap)
                 {
                     next.CopyPreferences(model.save);
@@ -151,6 +152,7 @@ namespace DeepRelic
 
         private System.Collections.IEnumerator LoadGame()
         {
+            model.pasteLogin = true;
             model.StartLoading((int)(DateTime.UtcNow.Ticks % 3600));
             Layout();
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
@@ -297,6 +299,11 @@ namespace DeepRelic
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
                 : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
                 : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
+            if (!showArtwork && model.IsBoard() && model.mode == Expedition.Escort)
+            {
+                Texture line = model.railLine == 1 ? starGate : model.railLine == 2 ? amberMine : arena;
+                if (line) next = line;
+            }
             if (!showArtwork && model.IsBoard() && model.mode == Expedition.Gates)
             {
                 Texture chamber = model.gateKind == 3 ? starGate : model.gateKind == 2 ? mine : model.gateKind == 1 ? amberMine : arena;
@@ -352,6 +359,7 @@ namespace DeepRelic
                 model.Tick(1f / 60);
                 accumulator -= 1f / 60;
             }
+            if (ready && model.cloudRequest != 0) StartCoroutine(VaultRequest());
             if (ready && model.storageRequest != 0) Snapshot();
             if (model.changed) Save();
             int target = model.save.economy ? 30 : 60;

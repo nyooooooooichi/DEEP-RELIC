@@ -179,8 +179,7 @@ namespace DeepRelic
             Zone(OpenLanguage, 22, 482, 388, 70);
             Button(OpenDisplay, "画面・操作", 22, 568, 189, 64, 1, 18);
             Button(OpenStorage, "セーブ管理", 221, 568, 189, 64, 1, 18);
-            Label("遊び方", 216, 670, 17, Gold);
-            Ornament(670, 65);
+            Button(OpenCloud, "アカウント連携", 22, 643, 388, 51, 1, 17);
             Button(ReadStory, "序章を読む", 22, 704, 189, 63, 2, 17);
             Button(BrowseHints, "探索のヒント", 221, 704, 189, 63, 2, 17);
             Label("NOVA studios    /    DEEP RELIC", 216, 792, 13, Mist);

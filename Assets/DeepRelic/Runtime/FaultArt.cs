@@ -43,7 +43,7 @@ namespace DeepRelic
         private void SeamField()
         {
             float stress = Mathf.Min(1, 1f * broken / required);
-            for (int i = 0; i < integrity.Length; i++)
+            for (int i = 0; i < (mode == Escort ? required : integrity.Length); i++)
             {
                 float x = seamX[i], y = seamY[i];
                 if (integrity[i] <= 0)
@@ -83,7 +83,7 @@ namespace DeepRelic
                     Tile(37, xx, yy, 49, 49, White, 1, 13 * boardTime);
                 }
             }
-            for (int i = 0; i < integrity.Length; i++)
+            for (int i = 0; i < (mode == Escort ? required : integrity.Length); i++)
             {
                 if (integrity[i] <= 0 || !Visible(seamX[i], seamY[i], 141)) continue;
                 SeamBody(i);

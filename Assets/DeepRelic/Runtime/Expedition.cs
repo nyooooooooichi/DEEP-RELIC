@@ -113,6 +113,21 @@ namespace DeepRelic
         public int starStones = 0, gateBoss = 0, gateWins = 0, gateCrowns = 0, gateClears = 0, bestGates = 0;
         public int[] gateRanks = new int[3];
 
+        // Camp upgrades are permanent. Old v1 journals begin with level zero facilities.
+        public int[] buildings = new int[3], lessons = new int[5];
+        public int embers = 0, railWins = 0, railStars = 0;
+
+        public void InitCamp()
+        {
+            if (buildings == null || buildings.Length != 3) buildings = new int[3];
+            if (lessons == null || lessons.Length != 5) lessons = new int[5];
+            for (int i = 0; i < 3; i++) buildings[i] = Mathf.Clamp(buildings[i], 0, 5);
+            for (int i = 0; i < 5; i++) lessons[i] = Mathf.Clamp(lessons[i], 0, buildings[i < 2 ? 0 : 1]);
+            embers = Mathf.Clamp(embers, 0, 10000000);
+            railWins = Mathf.Clamp(railWins, 0, 10000000);
+            railStars &= 63;
+        }
+
         public void InitStars()
         {
             if (gateRanks == null || gateRanks.Length != 3) gateRanks = new int[3];
@@ -139,6 +154,7 @@ namespace DeepRelic
         public bool Valid()
         {
             CheckPreferences();
+            InitCamp();
             InitStars();
             if (portrait < 0 || portrait > 7) portrait = 0;
             if (version != 1 || depth < 1 || depth > 1000000 || !Owns(weapon) || (weapon >= 3 && weapon < 8) || discovered < 0 || discovered > 15 || rings < 0 || rings > 3) return false;
@@ -233,7 +249,7 @@ namespace DeepRelic
         public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生", "氷獄", "毒霧", "火炎放射", "旋回魔剣", "ブラックホール", "追尾ミサイル", "守護精霊", "反射レーザー", "雷神の槍", "地震", "分身", "巨大魔法陣" };
         public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復", "周囲の敵を凍らせる", "毒の霧で継続ダメージ", "前方を炎で焼き払う", "魔剣が周囲を斬る", "敵を一点に引き寄せる", "敵を追って爆発する", "精霊が近くの敵を攻撃", "壁で反射する光線", "雷の槍が敵を貫く", "地面を揺らして敵を止める", "分身が追撃する", "陣の中の敵に連続攻撃" };
         public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
-        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練", "深淵の三門" };
+        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練", "深淵の三門", "鉱車護衛" };
 
         public void Init(Journal data, int randomSeed, int away)
         {
@@ -242,6 +258,7 @@ namespace DeepRelic
             save.CheckPreferences();
             save.MigrateGear();
             save.InitStars();
+            save.InitCamp();
             if (save.spares == null) save.spares = new int[0];
             gearCopy = Primary;
             // The host stamps savedAt before the curtain lifts. Capture the first visit here.
@@ -284,12 +301,12 @@ namespace DeepRelic
 
         public int Attack()
         {
-            return 100 + save.playerLv - 1 + Bonus(save.weapon) + Bonus(5) + Bonus(6) + RingStat(true);
+            return 100 + save.playerLv - 1 + Bonus(save.weapon) + Bonus(5) + Bonus(6) + RingStat(true) + 4 * save.lessons[0];
         }
 
         public int Health()
         {
-            return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10 + RingStat(false);
+            return 1000 + 20 * (save.playerLv - 1) + (Bonus(3) + Bonus(4) + Bonus(7)) * 10 + RingStat(false) + 40 * save.lessons[1];
         }
 
         // One of each sound per drain, so area hits never pile up identical waves.
@@ -405,6 +422,7 @@ namespace DeepRelic
             floor = Mathf.Clamp(depth, 1, save.depth);
             BeginStars();
             if (mode == Gates) BeginGates();
+            if (mode == Escort) floor = 1;
             if (!carry || mode == Gates)
             {
                 ResetRun();
@@ -444,6 +462,7 @@ namespace DeepRelic
             intro = 1.4f;
             pendingFloor = floor;
             completed = 0;
+            if (mode == Escort) StartFreight();
             if (mode == Mine) { if (ride > 0) LoadCave(3); else EnterCave(3); intro = 0; }
             else if (mode == Rush) Spawn(true);
             else for (int i = 0; i < 12; i++) Spawn(false);
@@ -494,22 +513,24 @@ namespace DeepRelic
                 if (gateIndex == 3) won = true;
                 else if (won && !(gateIndex == 2 && bossDead)) return;
             }
+            if (mode == Escort) won = FreightArrived();
             ride = 0;
             ResetPassage();
             statsOpen = false;
             fall = 0;
             success = won;
             page = Result;
-            returningHome = won && mode != Gates && StrataMode() && floor % 5 == 0;
+            returningHome = won && mode != Gates && mode != Escort && StrataMode() && floor % 5 == 0;
             stick = false;
             toast = 0;
             pendingFloor = floor;
             Sound(won ? 16 : 17);
             if (mode == Practice) { runGold = runIron = runOther = runBooks = runCores = 0; return; }
+            if (mode == Escort) PayFreight(won);
             SettleStars(won);
             if (mode == Gates) { SettleGates(won); return; }
             if (IsTrial()) { pendingFloor = trialOrigin; runGold = runBooks = 0; save.kills += down; changed = true; return; }
-            if (won && mode != Mine)
+            if (won && mode != Mine && mode != Escort)
             {
                 runGold += 100 + 10 * floor;
                 runBooks += mode == Hard ? 4 : 2;

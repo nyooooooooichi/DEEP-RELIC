@@ -35,6 +35,11 @@ namespace DeepRelic
                 combined.SetPixels32(2048, AtlasHeight - stars.height, stars.width, stars.height, stars.GetPixels32());
                 InstallPixels(combined);
                 InstallLanguages(combined);
+                Texture2D town = Resources.Load<Texture2D>("DeepRelic/Outpost");
+                if (town == null || town.width != 216 || town.height != 416)
+                    throw new System.InvalidOperationException("Invalid Outpost atlas");
+                combined.SetPixels32(2048, AtlasHeight - 3500 - town.height, town.width, town.height, town.GetPixels32());
+                Resources.UnloadAsset(town);
                 combined.Apply(false, true);
                 atlas = combined;
             }
@@ -128,7 +133,7 @@ namespace DeepRelic
                 if (!words || chars.Length == 0 || !font || !font.isReadable || font.width > Expedition.StarWidth ||
                     font.width != TextCatalog.Columns * TextCatalog.Cell ||
                     font.height != (chars.Length + TextCatalog.Columns - 1) / TextCatalog.Columns * TextCatalog.Cell ||
-                    font.height > AtlasHeight - Expedition.StarHeight)
+                    font.height > 3500 - Expedition.StarHeight)
                 {
                     Debug.LogError("Missing or invalid DEEP RELIC language resources.");
                     return;

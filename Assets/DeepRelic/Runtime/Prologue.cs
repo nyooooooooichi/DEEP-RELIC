@@ -201,6 +201,13 @@ namespace DeepRelic
                 Medal(x, 714, i == storyIndex ? 11 : 7, i == storyIndex ? Aqua : i < storyIndex ? Gold : Rim);
                 if (i == storyIndex) Medal(x, 714, 5, White);
             }
+            if (!replay && save.prologuePending)
+            {
+                Rounded(332, 735, 92, 59, 9, 0x273463);
+                Tile(612, 378, 750, 35, 35);
+                Label("引き継ぎ", 378, 780, 14, Gold, 0, 80);
+                Zone(OpenCloud, 330, 730, 98, 69);
+            }
             if (storyIndex > 0) Arrow(TurnBack, 48, 765, -1, true);
             string step = storyIndex != 2 ? "次へ" : replay ? "設定に戻る" : "地下1階へ";
             Button(AdvanceStory, step, 110, 732, 212, 65, storyIndex == 2 ? 0 : 1, 19);

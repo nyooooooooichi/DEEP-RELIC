@@ -2,12 +2,17 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>DEEP RELIC ｜ 深淵の三門 ｜ PIXEL EDITION ｜ NOVA studios</title>
+<title>DEEP RELIC ｜ 星灯基地 ｜ PIXEL EDITION ｜ NOVA studios</title>
 <style>
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#131437;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
 strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;color:#fbd887;text-align:center;max-width:90%;line-height:1.6}
+.vault{margin:auto;border:2px solid #9cabff;background:#242954;padding:24px;width:min(92vw,380px);border-radius:12px;color:#ffdb78;font:700 18px system-ui,sans-serif;text-align:center}
+.vault::backdrop{background:#060b24cf}
+.vault input,.vault button{font:bold 17px system-ui;width:100%;padding:14px;border-radius:6px;border:2px solid #a3c0ff;margin-top:16px;background:#171c46;color:white;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.vault button{background:#434e9c}
+.vault button:first-of-type{background:#ffca5d;color:#381b19;border-color:#ffed95}
 </style>
 <body>
 <strong>DEEP RELIC</strong>
@@ -16,6 +21,7 @@ strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;c
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
+const outpost=new Image();outpost.src="pixel/outpost.png";
 const scout=new Image(),kit=new Image();
 const kitRegions=/* PIXEL KIT */null;
 kit.src="pixel/kit.png";
@@ -60,6 +66,7 @@ function fitMenu(pad){
  ctx.imageSmoothingEnabled=false;canvas.style.imageRendering='auto';
 }
 /* PREFERENCES */
+/* CLOUD */
 /* LOCALIZATION */
 function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
 function screenSurface(w,h){
@@ -148,6 +155,12 @@ const ink={
   if(id===32){
    if(!game.worldPass)rgb=interfaceInk.get(rgb)??rgb;
    g.fillStyle=color(rgb);g.fillRect(x,y,dw,dh);return
+  }
+  if(id>=600&&id<=612){
+   const i=id-601;
+   if(i<0)g.drawImage(outpost,0,0,216,96,x,y,dw,dh);
+   else g.drawImage(outpost,i%3*64,96+Math.floor(i/3)*64,64,64,x,y,dw,dh);
+   return
   }
   let frameID=id;
   if((id>=96&&id<=107)||(id>=220&&id<=243)){
@@ -284,7 +297,7 @@ function paint(){
  if(activeLanguage!==game.save.language){
   activeLanguage=game.save.language;
   document.documentElement.lang=['ja','en','ko','zh-Hans','zh-Hant'][activeLanguage];
-  document.title='DEEP RELIC ｜ '+translate('深淵の三門',activeLanguage)+' ｜ PIXEL EDITION ｜ NOVA studios';
+  document.title='DEEP RELIC ｜ '+translate('星灯基地',activeLanguage)+' ｜ PIXEL EDITION ｜ NOVA studios';
   canvas.setAttribute('aria-label','DEEP RELIC '+translate('画面をドラッグして移動。攻撃は自動。',activeLanguage));
   typeface=['system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif',
     'system-ui, sans-serif','"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif',
@@ -295,6 +308,9 @@ function paint(){
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#100b1e';ctx.fillRect(0,0,canvas.width,canvas.height)}
  let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
+ if(bg===field && game.IsBoard() && game.mode===game.Escort){
+  bg=game.railLine===1?starGate:game.railLine===2?amberMine:field;
+ }
  if(bg===field && game.IsBoard() && game.mode===game.Gates){
   bg=[field,amberMine,mine,starGate][game.gateKind];
  }
@@ -434,6 +450,7 @@ function frame(t){
   game.axisY=+(!!keys.KeyS||!!keys.ArrowDown)-+(!!keys.KeyW||!!keys.ArrowUp);
  }
  while(acc>=1/60){game.Tick(1/60);acc-=1/60}
+ if(game.cloudRequest)serviceCloud();
  if(game.storageRequest)manualSave();
  if(game.changed)save();
  drainSounds();syncMusic();
@@ -448,7 +465,7 @@ function pointer(e){
  let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*(820+2*game.menuPad)/r.height-game.menuPad;
  if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
  else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
- else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId)}
+ else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId);if(game.cloudRequest)serviceCloud()}
  else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
@@ -459,7 +476,7 @@ canvas.addEventListener('wheel',e=>{
  game.ScrollRack((e.clientX-r.left)*432/r.width,(e.clientY-r.top)*unit-game.menuPad,delta);
  e.preventDefault();
 },{passive:false});
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
+addEventListener('keydown',e=>{if(document.querySelector('.vault'))return;keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
 addEventListener('keyup',e=>keys[e.code]=0);
 function releaseInput(){
  keys={};
@@ -502,7 +519,7 @@ async function boot(){
  let fallback=document.querySelector('strong');
  layout();
  try{
-  await Promise.all([atlas,scout,kit,rail,armory,starGate,amberMine].map(i=>i.decode()));
+  await Promise.all([atlas,scout,kit,rail,armory,starGate,amberMine,outpost].map(i=>i.decode()));
   for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions]]){
    for(const [x,y,w,h] of Object.values(tiles))
     if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');

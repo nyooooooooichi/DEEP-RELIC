@@ -215,6 +215,12 @@ namespace DeepRelic
             string goal = IsTrial() ? TrialGoal(mode, trialDay) : trainingRun ? "移動と採掘を覚えよう" : mode == Mine ? "鉱石 7 か所   ・   制限 5 分" :
                 mode == Rush ? "守護者 6 体を倒せ" : mode == Practice ? "武器と技を試そう" :
                 floor % 5 == 0 ? "地層を破り、守護者を倒せ" : "鉱脈を" + required + "本破壊せよ";
+            if (mode == Escort)
+            {
+                title = routes[railLine];
+                caption = express ? "急行   90秒" : "鉱車護衛";
+                goal = "鉱車と進み、鉱脈を3本壊そう";
+            }
             if (mode == Gates)
             {
                 caption = GateTitle() + (fierce ? "   ・   " + GateSeconds() + "秒" : "   ・   無制限");

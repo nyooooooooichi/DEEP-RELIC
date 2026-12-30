@@ -39,7 +39,7 @@ namespace DeepRelic
                 e.captain = captain;
                 e.elite = captain || (!boss && cave == 0 && wave > 12 && wave % 22 == 0);
                 int tier = Mathf.FloorToInt((floor - 1) / 5f);
-                e.pattern = (mode == Gates ? save.gateBoss : mode == Weekly ? WeekOf(trialDay) : mode == Rush ? phase : tier) % 12;
+                e.pattern = (mode == Escort ? railBoss[railLine] : mode == Gates ? save.gateBoss : mode == Weekly ? WeekOf(trialDay) : mode == Rush ? phase : tier) % 12;
                 e.breed = (wave + floor + Roll(6)) % (e.elite ? 12 : 24);
                 e.variant = Mathf.FloorToInt(e.breed / 4f) % 3;
                 e.kind = boss ? ((mode == Rush ? phase % 2 == 1 : floor % 10 == 0) ? 9 : 8) :
@@ -47,6 +47,7 @@ namespace DeepRelic
                 e.radius = boss ? 39 : captain ? 29 : e.elite ? 20 : e.kind == 5 ? 12 : 14;
                 float hpBase = e.kind == 4 ? 75 : e.kind == 5 ? 57 : e.kind == 6 ? 99 : 125;
                 float scale = FloorScale() * (mode == Hard ? 1.6f : 1) * (StrataMode() && !trainingRun ? 1.06f : 1);
+                if (mode == Escort) scale *= (0.84f + 0.14f * railLine) * (express ? 1.22f : 1) * (boss ? 0.44f : 1);
                 if (mode == Gates) scale *= (fierce ? 1.35f : 1) * (boss ? 0.72f : 1);
                 e.hp = e.maxHp = scale * (boss ? 9200 + 820 * e.pattern : captain ? 1060 :
                     hpBase * (e.elite ? 2.5f : 1) * (e.breed >= 12 ? 0.82f : 1));
@@ -152,6 +153,14 @@ namespace DeepRelic
                 e.aimX = px; e.aimY = py;
                 e.wind = e.captain ? 0.8f : 0.5f;
                 e.clock = e.captain ? 2.8f : 4.25f;
+            }
+            // Packs split. Some melee enemies ignore the hero to intercept the cart.
+            if (mode == Escort && !bossOut && e.kind < 6 && (id + railLine) % 3 == 0)
+            {
+                float gap = Mathf.Max(1, Dist(e.x, e.y, cartX, cartY));
+                nx = (cartX - e.x) / gap;
+                ny = (cartY - e.y) / gap;
+                if (gap < 31) advance = drift = 0;
             }
             float vx = nx * advance - ny * drift + e.dx;
             float vy = ny * advance + nx * drift + e.dy;

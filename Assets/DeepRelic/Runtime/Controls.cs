@@ -236,6 +236,8 @@ namespace DeepRelic
             if (page == Shop && drawCount > 0) { ShopDraw(CloseFind); return; }
             if (page == Shop && confirmFive) { confirmFive = false; return; }
             if (page == RingPage && replacingRing) { replacingRing = false; hitCount = 0; return; }
+            if (page == Cloud) { CloudInput(CloseCloud); return; }
+            if (page == Depot) { page = Camp; return; }
             if (page == RingPage) { OpenSmithy(); return; }
             if (page == GatePath) { LeaveGatePath(); return; }
             if (GateMenu()) { page = page == GateHall ? Modes : GateHall; return; }
@@ -267,6 +269,7 @@ namespace DeepRelic
         private void Act(int action)
         {
             if ((page == Options || page == Story) && PreferenceAction(action)) return;
+            if (CloudInput(action) || CampInput(action)) return;
             if (GateInput(action) || StarAction(action)) return;
             if (action == ToggleStats) { statsOpen = !statsOpen; return; }
             if (page == Shop && ShopDraw(action)) return;

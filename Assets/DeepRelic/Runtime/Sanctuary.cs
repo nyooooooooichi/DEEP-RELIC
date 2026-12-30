@@ -46,6 +46,9 @@ namespace DeepRelic
             {
                 Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
                 FloatIn();
+                if (page == Camp) CampScreen();
+                if (page == Depot) DepotScreen();
+                if (page == Cloud) CloudScreen();
                 if (page == Workshop) Smith();
                 if (page == RingPage) RingScreen();
                 if (page == Modes) Challenges();
@@ -70,7 +73,7 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
+                float y = page == Home ? 444 : page == Camp ? 248 : page == Depot ? 696 : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -355,6 +358,9 @@ namespace DeepRelic
                 Tile(Chevron, 351, y, 19, 19);
             }
             Zone(ViewWeapon, 52, 463, 328, 50);
+            uiSlide = 0;
+            CampShortcut(OpenCamp, 603, "基地", 48, 422);
+            CampShortcut(OpenDepot, 610, "護衛", 384, 422);
             uiSlide = RouteOffset();
             FloorRoute();
             uiSlide = menuPad * 0.78f;

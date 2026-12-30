@@ -243,7 +243,11 @@ namespace DeepRelic
                     }
                     return;
                 }
-                if (mode == Gates)
+                if (mode == Escort)
+                {
+                    if (FreightStep(dt)) return;
+                }
+                else if (mode == Gates)
                 {
                     if (GateStep(dt)) return;
                 }
@@ -396,9 +400,9 @@ namespace DeepRelic
                 if (e.hp > 0) StepEnemy(e, i, dt);
             }
             if (hp <= 0) { Finish(cave == 2); return; }
-            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required && mode != Daily && mode != Gates));
+            Collect(dt, bossDead || (StrataMode() && !bossOut && broken >= required && mode != Daily && mode != Gates && mode != Escort));
             if (xp >= needed && levelRest <= 0 && !bossDead && hp > 0 &&
-                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut || mode == Daily || mode == Gates)))) Offer();
+                (!StrataMode() || (fuse < 0 && shockAge >= 0.68f && (broken < required || bossOut || mode == Daily || mode == Gates || mode == Escort)))) Offer();
         }
     }
 }

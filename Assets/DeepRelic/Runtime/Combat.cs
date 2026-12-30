@@ -128,6 +128,7 @@ namespace DeepRelic
             }
             float defense = 20 * (1 + (save.playerLv - 1) * 0.01f) * (mining < 0 ? 1 : 0.8f);
             float incoming = damage * FloorScale() * (mode == Hard ? 1.6f : 1);
+            if (mode == Escort) incoming *= (express ? 1.17f : 1) * (0.83f + 0.045f * railLine);
             if (mode == Gates) incoming *= (fierce ? 1.30f : 1) * (1 - 0.05f * save.gateRanks[2]);
             int amount = Mathf.Max(1, Mathf.RoundToInt(incoming / (1 + defense / 100)));
             hp = Mathf.Max(mode == Practice || trainingRun ? 1 : 0, hp - amount);
@@ -191,6 +192,7 @@ namespace DeepRelic
             if (!e.boss) Fx(11, e.x, e.y, e.x < px ? -105 : 105, -108, e.radius, MonsterArt(e), 0.23f);
             Burst(e.x, e.y, 0x4cf8f0, e.boss ? 18 : 6);
             down++;
+            if (mode == Escort) steam = Mathf.Min(100, steam + 3);
             combo = chain > 0 ? combo + 1 : 1;
             chain = 2.5f;
             record = Mathf.Max(record, combo);
@@ -201,7 +203,7 @@ namespace DeepRelic
             if (StrataMode()) type = e.boss ? 4 : e.captain ? 3 : e.elite ? 2 : 1;
             Drop(e.x, e.y, type);
             if (e.captain || down % 45 == 0) Drop(e.x + 8, e.y, 5);
-            if (mode != Gates)
+            if (mode != Gates && mode != Escort)
             {
                 runGold += e.boss ? 220 : e.elite ? 12 : 1 + Mathf.Min(5, Mathf.FloorToInt(floor / 5f));
                 if (!IsTrial() && (e.elite || down % 4 == 0)) LootTrail(e.x, e.y, false);
