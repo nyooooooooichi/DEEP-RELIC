@@ -21,6 +21,7 @@ strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;c
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
+const outpostRegions=/* OUTPOST */null;
 const outpost=new Image();outpost.src="pixel/outpost.png";
 const scout=new Image(),kit=new Image();
 const kitRegions=/* PIXEL KIT */null;
@@ -156,12 +157,6 @@ const ink={
    if(!game.worldPass)rgb=interfaceInk.get(rgb)??rgb;
    g.fillStyle=color(rgb);g.fillRect(x,y,dw,dh);return
   }
-  if(id>=600&&id<=612){
-   const i=id-601;
-   if(i<0)g.drawImage(outpost,0,0,216,96,x,y,dw,dh);
-   else g.drawImage(outpost,i%3*64,96+Math.floor(i/3)*64,64,64,x,y,dw,dh);
-   return
-  }
   let frameID=id;
   if((id>=96&&id<=107)||(id>=220&&id<=243)){
    const quick=(id===220||id===236||id===237)&&game.slash>0;
@@ -170,9 +165,10 @@ const ink={
   }
   const playerSprite=scoutRegions[frameID];
   const detail=kitRegions[frameID];
-  let [sx,sy,sw,sh]=playerSprite||detail||regions[frameID];
-  let img=playerSprite?scout:detail?kit:atlas;
-  if(rgb!==0xffffff && (id<60 || id>=200&&id<210)){
+  const extra=id>=600?outpostRegions[id-600]:null;
+  let [sx,sy,sw,sh]=extra||playerSprite||detail||regions[frameID];
+  let img=extra?outpost:playerSprite?scout:detail?kit:atlas;
+  if(rgb!==0xffffff && (extra || id<60 || id>=200&&id<210)){
    const key=id*16777216+rgb;
    let variant=cache.get(key);
    if(!variant){
@@ -520,7 +516,7 @@ async function boot(){
  layout();
  try{
   await Promise.all([atlas,scout,kit,rail,armory,starGate,amberMine,outpost].map(i=>i.decode()));
-  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions]]){
+  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions],[outpost,outpostRegions]]){
    for(const [x,y,w,h] of Object.values(tiles))
     if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');
   }

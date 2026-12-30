@@ -26,7 +26,7 @@ namespace DeepRelic
 
         private void OreIcon(int i, float x, float y, float size)
         {
-            Tile(OreArt + i, x, y, size, size);
+            Tile(i < 4 ? 620 + i : OreArt + i, x, y, size, size);
         }
 
         private void Exchange()

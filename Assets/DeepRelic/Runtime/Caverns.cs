@@ -65,12 +65,11 @@ namespace DeepRelic
                     Tile(34, x, y + 17, 62, 21, Dark, 0.54f);
                     if (p == 1)
                     {
-                        Tile(56, x - 13, y + 3, 51, 51, 0xa2b3d0);
-                        Tile(56, x + 10, y - 7, 62, 62, 0xc9d3ff);
+                        Tile(616, x, y - 5, i % 2 == 0 ? 73 : -73, 67, 0xd2ddff);
                     }
                     if (p == 2)
                     {
-                        Tile(PackArt, x, y, 51, 51);
+                        Tile(i % 2 == 0 ? PackArt : 618, x, y - 3, 48, 48);
                     }
                     if (p == 3)
                     {
@@ -81,6 +80,7 @@ namespace DeepRelic
                     if (p == 4)
                     {
                         float visibility = Dist(x, y, px, py) < 143 ? 1 : 0.38f;
+                        Tile(35, x, y, 91, 74, Gold, 0.47f * visibility);
                         Tile(ChestArt, x, y, 60, 60, White, visibility);
                         Tile(37, x - 5, y - 18, 21, 21, Gold, 1, time);
                     }
@@ -88,7 +88,7 @@ namespace DeepRelic
                     {
                         Tile(35, x, y, 97, 97, 0x52ffa4, 0.65f);
                         Tile(36, x, y, 49, 49, 0x55ff98);
-                        Tile(PotionArt, x, y, 41, 41);
+                        Tile(PotionArt, x, y - 4 + 2 * Mathf.Sin(boardTime * 3 + i), 42, 42);
                     }
                 }
             }

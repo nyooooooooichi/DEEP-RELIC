@@ -10,11 +10,12 @@ obj.Navigation=function(current){
             const on=i===current, x=navEdges[i]+2, w=navEdges[i+1]-x-2;
             const y=on?720:733, h=819-y;
             const edge=on?'#ffde61':'#96aeff';
-            const outer=on?'#344fd3':'#42529c';
+            const outer=on?'#344fd3':'#34467e';
             const panel=[x,y+7,x+7,y,x+w-7,y,x+w,y+7,x+w,814,x,814];
             obj.Plaque(g,panel,outer,'#10133e',5);
             obj.Plaque(g,panel,null,edge,on?2:1);
-            g.fillStyle=on?'#5379ff':'#696ec2';g.fillRect(x+2,y+9,w-4,h-37);
+            g.fillStyle=on?'#547eff':'#465ca5';g.fillRect(x+2,y+9,w-4,h-37);
+            g.fillStyle=on?'#74a0ff':'#556ebe';g.fillRect(x+2,y+9,w-4,17);
             g.fillStyle=on?'#a3eeff':'#97a6f9';g.fillRect(x+6,y+3,w-12,3);
             g.fillStyle=on?'#293eb4':'#30356d';g.fillRect(x+2,787,w-4,25);
             g.fillStyle=on?'#6de5ff':'#9194df';g.fillRect(x+3,785,w-6,2);
@@ -45,24 +46,11 @@ obj.Navigation=function(current){
         const size=(active?59+enter*6:52)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);
         obj.Tile(obj.badges[i],x,y,size,size);
+        if(active)obj.TabShine(i,x,y);
         obj.Label(obj.bottom[i],x,799,active?17.5:15.5,active?0xffeb8c:0xfffaff,0,w-5);
         if(clickable)obj.Zone(action,left,active?720:728,w,active?100:92);
     }
     obj.uiSlide=0;
-};
-obj.Header=function(title,backAction=obj.GoHome){
-    obj.Rounded(10,8,412,63,10,0x181b48,.97);
-    obj.Rounded(10,8,412,55,10,0x2c377c);
-    obj.Rect(16,9,400,3,0x6673bc);
-    obj.Rect(14,66,404,2,0x728de9);
-    obj.Rect(171,66,90,2,obj.Gold);
-    obj.Arrow(backAction,39,40,-1,true);
-    const half=obj.save.language===0&&title!=="Language"?Math.min(116,title.length*11.6+23):132;
-    for(const d of [-1,1]){
-        obj.Medal(216+d*half,40,7,0x6eeaff);
-        obj.Medal(216+d*(half+10),40,3,0x7088e6);
-    }
-    obj.Label(title,216,39,23.5,0xfff4df,0,228);
 };
 // One stepped bevel, with independent shadow, face and edge colors.
 const buttonInk=[

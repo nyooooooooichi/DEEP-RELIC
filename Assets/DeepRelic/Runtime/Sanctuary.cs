@@ -73,7 +73,7 @@ namespace DeepRelic
             }
             if (toast > 0 && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Camp ? 248 : page == Depot ? 696 : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop || page == RingPage ? 685 : 721;
+                float y = page == Home ? 444 : page == Camp ? 248 - menuPad * 0.52f : page == Depot ? 698 + menuPad * 0.57f : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 + menuPad * 0.62f : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop ? 685 + menuPad * 0.58f : page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -145,7 +145,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && !GateMenu() && page != GatePath)) return 0;
+            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Depot && !GateMenu() && page != GatePath)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -329,6 +329,7 @@ namespace DeepRelic
                 float x = 216 + (j % 2 == 0 ? 1 : -1) * (64 + 46 * Mathf.Sin(j + u * 2));
                 Tile(37, x, 442 - 228 * u, 9, 12, j % 3 == 0 ? Gold : Aqua, 0.67f * Mathf.Sin(u * Mathf.PI), j + u);
             }
+            Dais(216, 408, 120);
             lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
             Hero();
             lobbyScale = 0;
@@ -395,6 +396,7 @@ namespace DeepRelic
                 float size = (active ? 54 + 12 * enter : 51) - 4 * push;
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
+                if (active) TabShine(i, x, y);
                 Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
                 if (!active || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()))) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
@@ -403,33 +405,61 @@ namespace DeepRelic
 
         private void Header(string title, int backAction = GoHome)
         {
+            Rounded(9, 9, 414, 62, 10, 0x131c50, 0.97f);
+            Rounded(9, 7, 414, 58, 10, 0x778de3);
+            Rounded(11, 9, 410, 54, 9, 0x2a367c);
+            Rect(15, 11, 402, 21, 0x415198, 0.63f);
+            Rect(15, 11, 402, 2, 0x8ca6ff, 0.72f);
+            Rect(72, 65, 288, 2, 0x6d82e4);
+            Rect(157, 65, 118, 2, Gold);
+            Medal(216, 66, 10, 0x15225d);
+            Medal(216, 66, 7, Gold);
             Arrow(backAction, 39, 40, -1, true);
-            Ornament(40, page == Profile ? 111 : 72);
-            Label(title, 216, 40, 24, Gold);
-            Line(22, 77, 410, 77, 1, 0x617b95);
+            float half = save.language == 0 ? Mathf.Min(115, title.Length * 11.6f + 23) : 122;
+            if (page == Workshop) half = 67;
+            for (int d = -1; d <= 1; d += 2)
+            {
+                Medal(216 + d * half, 37, 7, 0x6eeaff);
+                Medal(216 + d * (half + 10), 37, 3, 0x7088e6);
+            }
+            Label(title, 216, 39, 23, 0x182252, 0, page == Workshop ? 114 : 216);
+            Label(title, 216, 36, 23, White, 0, page == Workshop ? 114 : 216);
         }
 
         private void Challenges()
         {
+            float slide = uiSlide;
+            uiSlide = slide - menuPad;
             Header("挑戦");
+            uiSlide = slide - menuPad * 0.79f;
             GateEntrances();
             for (int i = 1; i <= 4; i++)
             {
                 float y = 181 + 122 * (i - 1);
                 int color = i == 1 ? Aqua : i == 2 ? Coral : i == 3 ? Gold : 0xcb93ff;
-                Panel(23, y, 386, 112, color);
-                Tile(35, 78, y + 59, 115, 115, color, 0.37f);
+                uiSlide = slide + (i * 0.33f - 0.90f) * menuPad;
+                float down = PressDepth(PlayMode + i);
+                y += down * 3;
+                int shade = i == 1 ? 0x234773 : i == 2 ? 0x532e5b : i == 3 ? 0x3b3765 : 0x442866;
+                Panel(23, y, 386, 112, color, shade, 10);
+                Rect(128, y + 7, 274, 98, Navy, 0.26f);
+                Rect(125, y + 16, 2, 80, color, 0.54f);
+                Medal(126, y + 56, 7, color);
+                Tile(35, 76, y + 59, 102, 107, color, 0.59f);
                 float settle = 1 - EaseOut((uiAge - i * 0.07f) / 0.44f);
-                float iconSize = 88 - 27 * settle;
-                Tile(i == 1 ? 10 : i == 2 ? 8 : i == 3 ? 1 : 9, 78, y + 59 + 10 * settle,
-                    iconSize, iconSize, 0xffffff, 1, -0.24f * settle);
-                Label(modes[i], 133, y + 37, 22, color, -1);
-                Label(submode[i], 133, y + (i == Hard ? 66 : 81), 15, White, -1, 252);
-                if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 133, y + 94, 14, Gold, -1);
-                Tile(Chevron, 380, y + 37, 21, 21);
+                float iconSize = 86 - 25 * settle - 3 * down;
+                float lift = save.simpleArt ? 0 : 2.5f * Mathf.Sin(time * 2.9f + i);
+                Tile(34, 76, y + 88, 74, 17, Navy, 0.58f);
+                Tile(i == 1 ? 624 : i == 2 ? bossIcons[0] : i == 3 ? 0 : 9, 76, y + 55 + 10 * settle + lift,
+                    iconSize, iconSize, 0xffffff, 1, -0.18f * settle);
+                Label(modes[i], 143, y + 35, 22, color, -1, 214);
+                Label(submode[i], 143, y + (i == Hard ? 64 : 78), 15, White, -1, 246);
+                if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 143, y + 90, 14, Gold, -1, 247);
+                Tile(Chevron, 380, y + 35, 20, 20);
                 Zone(PlayMode + i, 23, y, 386, 112);
             }
-            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 688, 15, Mist);
+            uiSlide = slide + 0.65f * menuPad;
+            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 688, 15, Mist, 0, 388);
         }
 
         private void Log()

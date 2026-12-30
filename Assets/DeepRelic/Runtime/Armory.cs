@@ -87,6 +87,8 @@ namespace DeepRelic
         }
 
         // Upper slots show equipped pieces. Lower tiles are the full inventory.
+        private int[] rackTone = new int[] { 0x627bb3, 0x1c886f, 0x2159b2, 0x7841b5, 0x976730, 0xac5421, 0xb83a38, 0xa22e65 };
+
         private void GearTile(int item, float x, float y, int cell)
         {
             bool rack = cell >= 0;
@@ -98,29 +100,33 @@ namespace DeepRelic
             int action = rack ? RackItem + cell : Slot + item;
             bool highlighted = !rack && gearDetail && selected == item && gearCopy == Primary;
             bool worn = handle == Primary && (item == save.weapon || ArmorSlot(item));
-            float push = contact == action ? (menuAction >= 0 ? 1 : Smooth(pressTime / ReleaseTime)) : 0;
-            if (highlighted) Tile(35, x, y, 148, 148, Gold, 0.75f);
-            Rounded(left - 2, top - 2, w + 4, h + 6, 12, 0x020b17);
-            Rounded(left, top, w, h, 10, tint);
-            Rounded(left + 3, top + 10, w - 6, h - 13, 7, 0x0a1629);
-            Rounded(left + 3, top + 10, w - 6, h - 30, 6, tint, 0.19f);
-            Tile(35, x, y, w, h * 0.93f, tint, 0.65f);
-            float size = (rack ? 43 : 45) * (1 - 0.09f * push);
-            ItemArt(item, x, y + 1 + push * 2, size);
-            float band = 18;
-            Rect(left + 2, top + 9, w - 4, band - 9, tint);
-            Label(rarity[rank], x, top + band * 0.5f, 14, Navy, 0, w - 12);
-            Rounded(left + 3, top + h - 21, w - 6, 18, 6, Navy);
-            Label((rack ? slotNames[item] + " " : "") + "Lv." + level, x, top + h - 12, 13, White, 0, w - 9);
+            float push = PressDepth(action);
+            int rim = highlighted ? Gold : tint;
+            if (highlighted) Tile(35, x, y, 142, 139, Gold, 0.82f);
+            Rounded(left - 2, top - 2, w + 4, h + 6, 9, 0x161e4d);
+            Rounded(left, top, w, h, 8, rim);
+            Rounded(left + 2, top + 2, w - 4, h - 4, 7, rackTone[rank]);
+            Rect(left + 6, top + 3, w - 12, 2, White, 0.56f);
+            Rect(left + 3, top + 5, w - 6, 17, tint, 0.19f);
+            Rect(left + 3, top + h - 26, w - 6, 6, 0x171943, 0.28f);
+            Rect(left + 3, top + h - 20, w - 6, 18, 0x22295a);
+            Rect(left + 3, top + h - 21, w - 6, 2, rim);
+            float tag = 12 + rarity[rank].Length * 8;
+            Rounded(left, top, tag, 17, 5, rim);
+            Label(rarity[rank], left + tag / 2, top + 8, 13, 0x140e39, 0, tag - 4);
+            if (rank > 0 || highlighted) Tile(35, x, y - 5, 66, 60, tint, 0.44f);
+            float size = (rack ? 48 : 50) - 4 * push;
+            ItemArt(item, x, y - 5 + 2 * push, size);
+            Label((rack ? slotNames[item] + " " : "") + "Lv." + level, x, top + h - 10, 13.6f, White, 0, w - 8);
             if (rack && worn)
             {
-                Tile(34, left + w - 11, top + 28, 18, 18, Navy);
-                Tile(CheckArt, left + w - 11, top + 28, 18, 18);
+                Tile(34, left + w - 9, top + 8, 21, 21, 0x181638);
+                Tile(CheckArt, left + w - 9, top + 8, 20, 20);
             }
             if (!rack)
             {
                 bool fuse = MergeSource(item, Primary) != Missing;
-                if (fuse || CanEnhance(item, Primary)) UpgradeMarker(left + w - 2, top + 6, fuse);
+                if (fuse || CanEnhance(item, Primary)) UpgradeMarker(left + w - 8, top + 7, fuse);
             }
             if (!rack) Zone(action, left - 2, top - 2, w + 4, h + 4);
             else
@@ -133,14 +139,57 @@ namespace DeepRelic
 
         private void GearStats()
         {
-            Rounded(18, 350, 396, 49, 16, 0x091729, 0.96f);
-            Line(216, 362, 216, 386, 1, Rim);
-            Tile(12, 46, 375, 31, 31);
-            Label("攻撃力", 92, 374, 14, Mist);
-            Label("" + Attack(), 163, 374, 20, Gold, 0, 76);
-            Tile(17, 245, 375, 31, 31);
-            Label("最大HP", 295, 374, 14, Mist);
-            Label("" + Health(), 365, 374, 20, Aqua, 0, 72);
+            Rounded(106, 295, 220, 42, 9, 0x96acff);
+            Rounded(108, 297, 216, 38, 7, 0x323e80);
+            Rect(113, 298, 206, 2, 0x6b7dd4);
+            Medal(129, 316, 13, Gold);
+            Medal(129, 316, 6, 0xf08625);
+            Label("総合戦力", 144, 315, 16, White, -1, 76);
+            Label("" + Power(), 308, 315, 21, Gold, 1, 83);
+            for (int i = 0; i < 2; i++)
+            {
+                float x = i * 216;
+                int accent = i == 0 ? Gold : Aqua;
+                Rect(x, 345, 216, 60, i == 0 ? 0x373d82 : 0x22477c);
+                Rect(x, 345, 216, 3, accent);
+                Rect(x, 348, 216, 26, accent, 0.055f);
+                Tile(35, x + 32, 376, 62, 58, accent, 0.29f);
+                Tile(i == 0 ? 12 : 17, x + 32, 375, 37, 37);
+                Label(i == 0 ? "攻撃力" : "最大HP", x + 55, 375, 15, White, -1, 63);
+                Label("" + (i == 0 ? Attack() : Health()), x + 202, 374, 20, accent, 1, 82);
+            }
+            Line(216, 354, 216, 395, 2, 0x929deb);
+        }
+
+        // Only use the space below a short list. Neither the items nor their touch targets move.
+        private void RackScenery()
+        {
+            if (rackLimit > 0) return;
+            float top = RackStart + Mathf.CeilToInt(rackCount / 5f) * RackStride + 8;
+            float bottom = 710 + menuPad * 0.86f + GearLift();
+            float space = bottom - top;
+            if (space < 66) return;
+            float height = Mathf.Min(111, space - 6);
+            float y = bottom - height - 2;
+            Rect(0, top - 1, 432, space, 0x232757, 0.94f);
+            Tile(615, 216, y + height / 2, 432, height, White, 0.95f);
+            Rect(0, y, 432, 2, 0x7b8ee1);
+            Rect(0, bottom - 2, 432, 2, 0xdaa456);
+            if (y - top >= 31)
+            {
+                float mid = (top + y) / 2;
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    Rect(216 + sign * 110 - 53, mid - 1, 106, 2, 0x5d6eb3);
+                    Medal(216 + sign * 49, mid, 6, Gold);
+                    Medal(216 + sign * 171, mid, 5, 0x96bdff);
+                }
+                Label(gearTabs[gearFilter] + "  " + rackCount, 216, mid, 15, Mist, 0, 84);
+            }
+            if (save.simpleArt) return;
+            Tile(35, 216, y + height * 0.42f, 72, 70, Sun, 0.25f + 0.10f * Mathf.Sin(time * 3));
+            float glint = Mathf.Max(0, Mathf.Sin(time * 1.8f));
+            Tile(37, 216, y + height * 0.42f, 19, 19, White, glint, time);
         }
 
         // Move the fixed loadout toward the top safe edge on tall phones.
@@ -156,10 +205,11 @@ namespace DeepRelic
             Rect(0, 0, 432, 65, Dark, 0.84f);
             Line(0, 65, 432, 65, 1.5f, 0xb0824b);
             Arrow(GoHome, 37, 32, -1, true);
-            Label("装備", 100, 32, 23, Gold);
+            Label("装備", 100, 32, 23, Gold, 0, 70);
             Currency(22, save.gold, 151, 32, 143);
             Currency(TomeArt, save.books, 303, 32, 113);
             Pollen(14, Gold);
+            Dais(210, 278, 104);
             float enter = EaseOut(uiAge / 0.56f);
             lobbyScale = 2.64f - 0.18f * (1 - enter);
             Hero();
@@ -170,14 +220,10 @@ namespace DeepRelic
                 float slide = (1 - EaseOut((uiAge - 0.055f * (i % 3)) / 0.43f)) * 12;
                 GearTile(item, i < 3 ? 56 - slide : 376 + slide, 118 + 91 * (i % 3), -1);
             }
-            Rounded(122, 301, 188, 34, 16, Dark, 0.91f);
-            Medal(145, 318, 12, Gold);
-            Label("総合戦力", 190, 318, 15, White);
-            Label("" + Power(), 264, 318, 19, Gold, 0, 78);
             GearStats();
 
-            Rect(0, 404, 432, 416 + menuPad + GearLift(), 0x09182c);
-            Tile(33, 216, 549, 432, -290, 0x1d3852, 0.64f);
+            Rect(0, 404, 432, 416 + menuPad + GearLift(), 0x37427e);
+            Tile(33, 216, 549, 432, -290, 0x474c93, 0.64f);
             Line(0, 405, 432, 405, 2, 0xc39355);
             Medal(216, 405, 10, Gold);
             float enterPane = EaseOut(gearAge / 0.38f);
@@ -193,21 +239,23 @@ namespace DeepRelic
 
         private void Inventory()
         {
-            Rounded(12, 413, 118, 40, 12, 0x846542);
-            Rounded(13.5f, 414.5f, 115, 37, 11, 0x322939);
+            Rounded(12, 413, 118, 40, 10, 0xe2b762);
+            Rounded(14, 415, 114, 36, 8, 0x3b396f);
             for (int i = 0; i < 3; i++) Medal(24 + i * 8, 433, 9, swatch[3 - i]);
-            Label("レア度一覧", 86, 433, 14, Gold);
+            Label("レア度一覧", 86, 433, 14, 0xffe996, 0, 77);
             Zone(ExplainRanks, 10, 409, 123, 48);
             for (int i = 0; i < 3; i++)
             {
                 float x = 142 + i * 92;
                 bool on = i == gearFilter;
-                Rounded(x, 413, 84, 40, 12, on ? 0x60e6e0 : 0x34516d);
-                Rounded(x + 1.5f, 414.5f, 81, 37, 11, on ? 0x116073 : 0x132740);
-                Label(gearTabs[i], x + 42, 433, 16, on ? White : Mist);
+                Rounded(x, 413, 84, 40, 10, on ? 0x93e7ff : 0x8796e5);
+                Rounded(x + 2, 415, 80, 36, 8, on ? 0x3154cd : 0x465090);
+                if (on) Rect(x + 12, 449, 60, 3, 0xffd558);
+                Label(gearTabs[i], x + 42, 432, 16, on ? White : 0xeee9ff, 0, 74);
                 Zone(ShowAll + i, x - 2, 409, 88, 48);
             }
             FillRack();
+            RackScenery();
             ink.ClipY(rackTop, rackBottom);
             for (int cell = 0; cell < rackCount; cell++)
             {

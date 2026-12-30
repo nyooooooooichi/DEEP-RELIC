@@ -7,38 +7,77 @@ namespace DeepRelic
         private void CampShortcut(int action, int art, string title, float x, float y)
         {
             float rise = 3 * PressDepth(action);
-            Panel(x - 44, y - 25 + rise, 88, 65, art == 610 ? 0x68cbea : Gold, 0x303879, 9);
-            Tile(art, x, y - 8 + rise, 51, 51);
+            int shade = art == 610 ? 0x275689 : 0x654288;
+            int accent = art == 610 ? 0x76ebff : 0xffda71;
+            Panel(x - 44, y - 25 + rise, 88, 65, accent, shade, 9);
+            Rect(x - 42, y + 12 + rise, 84, 22, Navy, 0.78f);
+            Rect(x - 40, y + 11 + rise, 80, 2, accent, 0.68f);
+            Tile(35, x, y - 7 + rise, 86, 62, accent, 0.26f);
+            Tile(art, x, y - 9 + rise, 50, 50);
+            if (!save.simpleArt && art == 610)
+                Tile(37, x + 3, y - 24 + rise, 15, 15, White, Mathf.Max(0, Mathf.Sin(3 * time)), time);
             Pop(title, x, y + 26 + rise, 16, White, 77, 1.2f);
             Zone(action, x - 44, y - 26, 88, 67);
         }
 
         private void CampScreen()
         {
+            float slide = uiSlide;
+            uiSlide = slide - menuPad;
             Header("星灯基地");
-            Tile(600, 216, 175, 432, 192);
+            float skyline = 192 + 0.48f * menuPad;
+            Tile(600, 216, 79 + skyline / 2, 432, skyline);
+            Rect(0, 79, 432, 0.75f * skyline, Navy, 0.19f);
             Rounded(143, 87, 146, 32, 9, Dark, 0.85f);
             Label("基地  Lv." + CampLevel(), 216, 103, 17, Gold, 0, 137);
+            uiSlide = slide - menuPad * 0.52f;
+            float age = time - builtAt;
             for (int i = 0; i < 3; i++)
             {
                 float x = 80 + 136 * i;
                 int rank = save.buildings[i];
-                if (i == house) Tile(35, x, 185, 210, 173, railColor[i], 0.72f);
-                Tile(601 + 3 * i + (rank == 0 ? 0 : rank < 3 ? 1 : 2), x, 177 + PressDepth(SelectHouse + i) * 3, 120, 120);
-                if (rank > 0)
+                int hue = i == 0 ? 0xffb649 : i == 1 ? 0xef9bff : 0x64dcff;
+                bool selectedHouse = i == house;
+                float tap = PressDepth(SelectHouse + i);
+                float jump = builtHouse == i && age < 0.46f && !save.simpleArt ? 8 * Mathf.Sin(age * 13.66f) * (1 - age / 0.46f) : 0;
+                float y = 174 + tap * 3 - jump;
+                Tile(34, x, 227, 127, 24, Dark, 0.71f);
+                if (selectedHouse) Tile(35, x, y + 8, 191, 150, hue, 0.75f);
+                Tile(601 + 3 * i + (rank == 0 ? 0 : rank < 3 ? 1 : 2), x, y, 120, 120, selectedHouse ? 0xffffff : 0xd8daf7);
+                if (!save.simpleArt)
                 {
-                    float spark = (time * 0.78f + 0.3f * i) % 1;
-                    Rect(x - 23 + Mathf.Sin(9 * spark) * 4, 131 - spark * 36, 4, 4, railColor[i], 1 - spark);
-                    Tile(35, x, 201, 82, 72, railColor[i], 0.41f + 0.11f * Mathf.Sin(time * 5));
+                    if (rank > 0 || i == 1)
+                    {
+                        float light = y + (i == 1 ? (rank == 0 ? -8 : 18) : 30);
+                        Tile(35, x, light, 80, 76, hue, 0.43f + 0.15f * Mathf.Sin(time * 5 + i));
+                        for (int n = 0; n < 3; n++)
+                        {
+                            float t = (time * 0.69f + 0.3f * i + n / 3f) % 1;
+                            float dx = i == 0 ? -38 : i == 2 ? 31 : 0;
+                            Tile(37, x + dx + Mathf.Sin(9 * t + n) * 12, y - 43 * t, 9, 10, hue, 1 - t, t);
+                        }
+                    }
+                    if (i == builtHouse) StarBurst(x, y + 10, age, hue);
                 }
                 Zone(SelectHouse + i, x - 64, 122, 128, 140);
-                Panel(x - 64, 272, 128, 60, house == i ? Gold : Rim, house == i ? 0x574594 : 0x263560, 8);
-                Label(houses[i], x, 290, 18, house == i ? Gold : White, 0, 118);
-                Label("Lv." + rank, x, 315, 15, house == i ? White : Mist);
+                Panel(x - 64, 272, 128, 60, selectedHouse ? Gold : Rim, selectedHouse ? 0x50479b : 0x283667, 8);
+                if (selectedHouse)
+                {
+                    Medal(x, 272, 12, Gold);
+                    Medal(x, 272, 5, 0xcc7525);
+                }
+                Label(houses[i], x, 290, 18, selectedHouse ? Gold : White, 0, 118);
+                Label("Lv." + rank, x - 32, 313, 14, selectedHouse ? White : Mist, 0, 42);
+                for (int k = 0; k < 5; k++)
+                    Medal(x - 3 + k * 12, 314, 7, k < rank ? hue : 0x0d1b45);
                 Zone(SelectHouse + i, x - 64, 272, 128, 60);
             }
-            Tile(610, (time * 47 % 500) - 34, 237, 48, 48);
-            Panel(16, 344, 400, 342, 0x7476bc, 0x202c5c);
+            float cart = save.simpleArt ? 150 : (time * 47 % 500) - 34;
+            Tile(34, cart, 258, 49, 10, Dark, 0.78f);
+            Tile(610, cart, 240 + (save.simpleArt ? 0 : Mathf.Sin(cart * 0.22f)), 48, 48);
+            uiSlide = slide - menuPad * 0.26f;
+            Panel(16, 344, 400, 342 + 0.70f * menuPad, 0x808bd1, 0x262f65);
+            Rect(20, 447, 392, 65 + 0.41f * menuPad, 0x343e80);
             int slots = house == 0 ? 2 : house == 1 ? 3 : 0;
             float width = 380f / (slots + 1);
             for (int j = 0; j <= slots; j++)
@@ -56,6 +95,7 @@ namespace DeepRelic
                 if (job >= 2 && save.spirit == job - 1) Tile(CheckArt, mid + 26, 372, 22, 22);
                 Zone(action, mid - width * 0.5f + 3, 358, width - 6, 82);
             }
+            uiSlide = slide - 0.06f * menuPad;
             int next = Mathf.Min(5, CraftRank() + 1);
             string title = lesson < 0 ? houses[house] : lesson == 0 ? "武器鍛錬" : lesson == 1 ? "防具鍛錬" : petNames[lesson - 2];
             Label(title + "  Lv." + CraftRank() + (CraftRank() < 5 ? " → " + next : " MAX"), 216, 466, 20, Gold, 0, 352);
@@ -64,7 +104,9 @@ namespace DeepRelic
                 lesson == 0 ? "攻撃力  +" + 4 * next : lesson == 1 ? "最大HP  +" + 40 * next :
                 petSkills[lesson - 2] + "  Lv." + (BondLevel(lesson - 2) + next);
             Label(effect, 216, 496, 17, Aqua, 0, 365);
-            Line(34, 515, 398, 515, 1, 0x61689c);
+            uiSlide = slide + 0.15f * menuPad;
+            Line(24, 515, 408, 515, 1, 0x7483c2);
+            Medal(216, 515, 8, Gold);
             if (RoomToGrow())
             {
                 int free = Mathf.Max(0, save.stock[Supply()] - ReservedOre(Supply()));
@@ -73,12 +115,16 @@ namespace DeepRelic
                 Label(free + " / " + OreCost(), 86, 565, 18, free < OreCost() ? Coral : White, -1, 121);
                 Tile(611, 251, 553, 43, 43);
                 Label("星火", 280, 541, 14, Mist, -1, 111);
-                Label(save.embers + " / " + EmberCost(), 280, 565, 18, save.embers < EmberCost() ? Coral : White, -1, 111);
+                int cost = EmberCost();
+                if (cost > 0) Label(save.embers + " / " + cost, 280, 565, 18, save.embers < cost ? Coral : White, -1, 111);
+                else Label("所持  " + save.embers, 280, 565, 17, Gold, -1, 111);
             }
             else Label(CraftRank() >= 5 ? "最大レベルです" : "先に施設を強化しよう", 216, 552, 17, Mist, 0, 351);
+            uiSlide = slide + 0.44f * menuPad;
             bool partner = lesson >= 2;
             Button(Improve, lesson < 0 ? (CraftRank() == 0 ? "建設" : "施設強化") : "鍛錬", 31, 597, partner ? 181 : 370, 67, CanGrow() ? 0 : 2, 20);
             if (partner) Button(JoinSpirit, save.spirit == lesson - 1 ? "同行中" : "同行させる", 220, 597, 181, 67, 1, 17);
+            uiSlide = slide + 0.81f * menuPad;
             Label("護衛で鉱石と星火を集めよう", 216, 709, 15, Mist, 0, 375);
             Button(OpenDepot, "鉱車護衛", 49, 732, 334, 66, 1, 21);
             Tile(610, 87, 760, 54, 54);
@@ -98,10 +144,13 @@ namespace DeepRelic
 
         private void DepotScreen()
         {
+            float slide = uiSlide;
+            uiSlide = slide - menuPad;
             Header("鉱車護衛", OpenCamp);
             Tile(600, 216, 176, 432, 192, White, 0.52f);
             for (int i = 0; i < 3; i++)
             {
+                uiSlide = slide + (-0.85f + 0.23f * i) * menuPad;
                 float y = 94 + 92 * i;
                 int target = PickLine + i;
                 bool chosen = i == railLine;
@@ -117,13 +166,17 @@ namespace DeepRelic
                 else Label("Lv." + CampLevel(), 370, y + 41, 15, Mist, 0, 60);
                 Zone(target, 22, y, 388, 82);
             }
+            uiSlide = slide - 0.15f * menuPad;
             Button(SwitchRisk, express ? "急行   90秒   報酬増加" : "通常便   無制限", 22, 376, 388, 57, express ? 0 : 1, 18);
             Label(express ? "敵が強化・鉱石と星火が2倍" : "タップで急行に切替", 216, 455, 15, express ? Coral : Mist, 0, 380);
+            uiSlide = slide + 0.14f * menuPad;
             Panel(22, 478, 388, 140, 0x6765a6, 0x252953);
             Label((save.railStars & (1 << (railLine + (express ? 3 : 0)))) == 0 ? "初回は鍵も獲得" : "護衛報酬", 216, 500, 17, Gold, 0, 350);
             FreightBundle(548, false);
+            uiSlide = slide + 0.52f * menuPad;
             Label("鉱車と進み、鉱脈を3本壊そう", 216, 650, 17, White, 0, 382);
             Label("汽笛で修理と範囲攻撃。終点の守護者を倒そう", 216, 682, 15, Aqua, 0, 393);
+            uiSlide = slide + 0.88f * menuPad;
             Button(Dispatch, RouteOpen(railLine) ? "出発" : "未解放", 46, 722, 340, 72, RouteOpen(railLine) ? 0 : 2, 21);
         }
 
@@ -185,7 +238,8 @@ namespace DeepRelic
             uiSlide = menuPad;
             bool ready = steam >= 100;
             Panel(108, 652, 216, 66, ready ? Sun : Rim, ready ? 0x794035 : 0x202b58, 9);
-            Tile(610, 139, 681, 51, 51);
+            if (ready) Tile(35, 139, 683, 90, 77, Gold, 0.45f);
+            Tile(612, 139, 681, 51, 51);
             Label(ready ? "汽笛発動！" : "汽笛  " + steam + "%", 234, 670, 16, ready ? Sun : White, 0, 131);
             Meter(172, 683, 127, 8, steam / 100f, Gold);
             Label("HP " + Mathf.CeilToInt(hull) + "/" + FullHull(), 235, 704, 14, urgent ? Coral : Aqua);

@@ -36,7 +36,7 @@ namespace DeepRelic
                 InstallPixels(combined);
                 InstallLanguages(combined);
                 Texture2D town = Resources.Load<Texture2D>("DeepRelic/Outpost");
-                if (town == null || town.width != 216 || town.height != 416)
+                if (town == null || town.width != 480 || town.height != 576 || 3500 + town.height > AtlasHeight)
                     throw new System.InvalidOperationException("Invalid Outpost atlas");
                 combined.SetPixels32(2048, AtlasHeight - 3500 - town.height, town.width, town.height, town.GetPixels32());
                 Resources.UnloadAsset(town);

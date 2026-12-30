@@ -155,6 +155,7 @@ namespace DeepRelic
                 if (mining == i)
                 {
                     Tile(36, x, y, 111, 111, c, 0.64f);
+                    if (!save.simpleArt) Tile(636 + Mathf.FloorToInt(progress * 16) % 4, x, y, 102, 90, c, 0.88f);
                     Tile(37, x + face * 11, y - 20, 64, 64, Gold, spark * spark, boardTime);
                 }
                 if (rock[i] >= 15 && mining != i && Dist(px, py, x, y - 11) > 63) GlowText(oreNames[rock[i]], Mathf.Clamp(x, 73, 359), y - 51, 14, c);
@@ -165,7 +166,7 @@ namespace DeepRelic
         {
             float bob = Mathf.Sin(boardTime * (e.kind == 5 ? 10 : 5) + id);
             float size = e.radius * (e.boss ? 3.55f : 3.22f);
-            float y = e.y + bob * (e.kind == 5 ? 5 : 1.8f);
+            float y = e.y + bob * (e.kind == 5 ? 4 : 1.4f);
             bool warn = e.wind > 0 && (e.boss || e.captain);
             int color = e.chill > 0 ? 0x81edff : e.burn > 0 ? 0xffaf61 : e.venom > 0 ? 0x9dff8d :
                 e.elite ? 0xffc585 : e.breed >= 12 ? 0xc1acff : 0xffffff;
@@ -176,7 +177,18 @@ namespace DeepRelic
                 Tile(34, e.x, e.y + 1.02f * e.radius, size * 0.8f, size * 0.29f, Dark, 0.56f);
                 if (e.elite) Tile(35, e.x, y, size * 1.6f, size * 1.6f, 0xffb333, 0.66f);
                 if (e.echo) Tile(103, e.x, y - 6, size * 1.5f, size * 1.5f, White, 0.88f);
-                Tile(MonsterArt(e), e.x, y, (e.x < px ? 1 : -1) * size, size * (1 + 0.04f * bob), warn ? 0xff9e8d : color, 1, 0.055f * bob + Mathf.Max(0, e.flash) * 1.6f);
+                // Sample the existing simulation clock. Pausing also freezes the pose.
+                int family = e.variant * 4 + e.kind - 4;
+                float hz = e.kind == 5 ? 13 : e.kind == 7 ? 9 : 7;
+                int pose = Mathf.FloorToInt(boardTime * hz + id * 1.37f) % 4;
+                if (warn) pose = 1;
+                int tile = save.simpleArt || pose % 2 == 0 || family < 0 || family >= 12 ? MonsterArt(e) : 640 + family * 2 + (pose == 3 ? 1 : 0);
+                float hit = Mathf.Clamp(e.flash / 0.115f, 0, 1);
+                float recoil = hit * hit * (e.x < px ? -3 : 3);
+                float sign = e.x < px ? 1 : -1;
+                Tile(tile, e.x + recoil, y - 2 * hit, sign * size, size, warn ? 0xff9e8d : color, 1, hit * sign * 0.14f);
+                if (hit > 0.5f && !save.simpleArt && !save.reduceFlash)
+                    Tile(37, e.x - sign * size * 0.21f, y - 3, size * 0.66f, size * 0.75f, White, hit * 0.9f, 0.33f);
             }
             if (e.boss && e.pattern == Burrow && e.wind > 0) return;
             if (e.chill > 0) Brush(Frost, e.x, y + size * 0.21f, size * 0.91f, size * 0.7f, 0, Mathf.Min(0.79f, e.chill * 3));

@@ -146,6 +146,35 @@ namespace DeepRelic
             }
         }
 
+        // Reflected light follows the rim of the platform. Keep the shadow under the boots.
+        private void Dais(float x, float y, float radius)
+        {
+            Tile(35, x, y - 24, radius * 2.7f, 120, 0x467fff, 0.45f);
+            Tile(36, x, y - 4, radius * 2, radius * 0.46f, 0x52dcff, 0.63f);
+            if (save.simpleArt) return;
+            for (int i = 0; i < 8; i++)
+            {
+                float a = time * 0.46f + i * 0.7854f;
+                float dx = Mathf.RoundToInt(Mathf.Cos(a) * radius * 0.5f) * 2;
+                float dy = Mathf.RoundToInt(Mathf.Sin(a) * radius * 0.115f) * 2;
+                float shine = 0.6f + 0.4f * Mathf.Cos(time * 3 + i);
+                Medal(x + dx, y - 4 + dy, i % 2 == 0 ? 6 : 4, i % 2 == 0 ? Gold : White, shine);
+                if (i % 2 == 0)
+                    Tile(35, x + dx, y - 4 + dy, 33, 19, Aqua, shine);
+            }
+        }
+
+        private void TabShine(int tab, float x, float y)
+        {
+            if (save.simpleArt) return;
+            float t = (time * 0.46f + tab * 0.2f) % 1;
+            if (t > 0.27f) return;
+            float gleam = Mathf.Sin(t * 11.62f);
+            float sx = x + 15 - t * 18;
+            Tile(35, sx, y - 13, 41, 39, Gold, gleam * 0.56f);
+            Tile(37, sx, y - 12 - t * 28, 21, 21, White, gleam, t * 3);
+        }
+
         private void EquipEffect()
         {
             if (rewardAge >= 0.85f) return;

@@ -153,33 +153,44 @@ namespace DeepRelic
 
         private void DrawCounter()
         {
+            float slide = uiSlide;
+            uiSlide = slide - 0.17f * menuPad;
             Panorama(true, 228, 134);
             float bounce = 4 * Mathf.Sin(time * 2.5f);
             Tile(35, 216, 298, 215, 156, Sun, 0.68f);
-            Tile(ChestArt, 216, 283 + bounce, 131, 131);
+            Tile(34, 216, 326, 93, 19, Dark, 0.64f);
+            Tile(ChestArt, 216, 281 + bounce, 112, 112);
             Tile(37, 261, 256 + bounce, 23, 23, White, 0.7f, time);
-            Label("武器7種・防具5種    各 1/12", 216, 390, 17, White);
-            Label("すべて N    同じ装備は合成に使用", 216, 419, 14, Mist);
+            uiSlide = slide + 0.06f * menuPad;
+            Label("武器7種・防具5種    各 1/12", 216, 390, 17, White, 0, 390);
+            Label("すべて N    同じ装備は合成に使用", 216, 419, 14, Mist, 0, 390);
             Button(OpenChest, "1回  カギ ×1", 22, 445, 185, 66, save.keys >= 1 ? 1 : 2, 18);
             Button(DrawFive, "5回  カギ ×5", 225, 445, 185, 66, save.keys >= 5 ? 0 : 2, 18);
+            uiSlide = slide + 0.32f * menuPad;
             Panel(20, 532, 392, 120, 0x967249, 0x24233e);
             Tile(35, 73, 593, 125, 110, 0xffb254, 0.68f);
             Tile(KeyArt, 73, 593, 71, 71);
-            Label("通常カギ  ×1", 122, 572, 18, Gold, -1);
+            Label("通常カギ  ×1", 122, 572, 18, Gold, -1, 132);
             Tile(57, 140, 612, 30, 30);
             Label("" + KeyPrice, 164, 612, 20, Aqua, -1);
             Button(ReviewKey, "購入", 261, 563, 131, 60, save.gems >= KeyPrice ? 0 : 2, 17);
+            uiSlide = slide + 0.62f * menuPad;
             if (toast <= 0) Label("カギは各階の初突破・守護者討伐・放置報酬で入手", 216, 684, 14, Mist, 0, 389);
         }
 
         private void Market()
         {
+            float slide = uiSlide;
+            uiSlide = slide - menuPad;
             Header("ショップ");
+            uiSlide = slide - 0.76f * menuPad;
             Currency(22, save.gold, 19, 110, 148);
             Currency(57, save.gems, 177, 110, 114);
             Currency(KeyArt, save.keys, 301, 110, 112);
+            uiSlide = slide - 0.50f * menuPad;
             Button(ShowDraw, "装備ガシャ", 19, 146, 192, 58, selling ? 2 : 0);
             Button(ShowTrade, "鉱石買取", 221, 146, 192, 58, selling ? 0 : 2);
+            uiSlide = slide;
             if (selling) TradeCounter();
             else DrawCounter();
             EndFloat();

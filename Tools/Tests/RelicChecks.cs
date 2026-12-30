@@ -7,7 +7,7 @@ public class RelicChecks : IRelicInk
 {
     private static int checks, frames, peak;
     private static readonly RelicChecks Sink = new RelicChecks();
-    private int quads, skillMask, artMask;
+    private int quads, skillMask, artMask, poseMask;
     private float skillSize;
     private bool clipping;
 
@@ -32,8 +32,15 @@ public class RelicChecks : IRelicInk
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
         if (sx >= 2048 && sy >= 3500)
         {
-            if (sx + sw > 2264 || sy + sh > 3916 || !((sw == 215 && sh == 95) || (sw == 63 && sh == 63)))
-                throw new Exception("Invalid camp tile");
+            float u = sx - 2048.5f, v = sy - 3500.5f;
+            bool skyline = u == 0 && v == 0 && sw == 215 && sh == 95;
+            bool house = u % 64 == 0 && u <= 128 && v >= 96 && v < 352 && (v - 96) % 64 == 0 && sw == 63 && sh == 63;
+            bool strip = u == 224 && v < 192 && v % 64 == 0 && sw == 255 && sh == 63;
+            bool prop = u >= 224 && (u - 224) % 64 == 0 && v >= 192 && v % 64 == 0 && sw == 63 && sh == 63;
+            bool pose = u < 200 && u % 40 == 0 && v >= 352 && v <= 512 && (v - 352) % 40 == 0 && sw == 39 && sh == 39;
+            if (u < 0 || v < 0 || sx + sw > 2528 || sy + sh > 4076 || !(skyline || house || strip || prop || pose))
+                throw new Exception("Invalid world sprite");
+            if (pose && alpha > 0) poseMask |= 1 << (int)((v - 352) / 40 * 5 + u / 40);
         }
         else if (sx >= 2048 && sy >= Expedition.StarHeight)
         {
@@ -2456,6 +2463,55 @@ public class RelicChecks : IRelicInk
             "return to normal exploration");
     }
 
+    private static void VisualChecks()
+    {
+        int[] menus = { Expedition.Home, Expedition.Gear, Expedition.Workshop, Expedition.Shop,
+            Expedition.Modes, Expedition.Camp, Expedition.Depot };
+        foreach (int pad in new[] { 0, 58, 100 })
+        for (int language = 0; language < 5; language++)
+        {
+            Expedition g = Start();
+            g.save.language = language;
+            g.save.largeText = true;
+            for (int i = 0; i < 3; i++) g.save.buildings[i] = (i + language) % 3 * 2;
+            foreach (int screen in menus)
+            {
+                g.page = screen;
+                g.menuPad = g.MenuPadding(820 + 2 * pad);
+                Step(g, 36);
+                Draw(g);
+                Verify(g.hitCount > 0 && g.menuPad == pad, "tall menu input " + screen + "/" + language);
+                if (screen == Expedition.Workshop || screen == Expedition.Shop || screen == Expedition.Modes ||
+                    screen == Expedition.Camp || screen == Expedition.Depot)
+                    Verify(g.hotY[0] == 17 - pad, "pinned back control " + screen);
+            }
+        }
+
+        Expedition field = Start();
+        field.Begin(Expedition.Practice, 1, false);
+        Step(field, 90);
+        foreach (Enemy e in field.enemies) e.hp = 0;
+        for (int i = 0; i < 12; i++)
+        {
+            Enemy e = field.enemies[i];
+            e.boss = e.captain = e.elite = false;
+            e.variant = i / 4;
+            e.kind = 4 + i % 4;
+            e.arrival = 0;
+            e.hp = e.maxHp = 20;
+            e.radius = 14;
+            e.x = field.px - 90 + 60 * (i % 4);
+            e.y = field.py - 120 + 40 * (i / 4);
+        }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            field.save.simpleArt = pass == 1;
+            Sink.poseMask = 0;
+            for (int t = 0; t < 60; t++) { field.boardTime = t / 60f; Draw(field); }
+            Verify(Sink.poseMask == (pass == 0 ? 0xffffff : 0), "enemy poses and reduced effects");
+        }
+    }
+
     private static void CampChecks()
     {
         var legacy = new Journal { depth = 13, gold = 789, buildings = null, lessons = null };
@@ -2634,6 +2690,7 @@ public class RelicChecks : IRelicInk
         ScoreRouting();
         Preferences();
         CampChecks();
+        VisualChecks();
         HomeLayout();
         NavigationAndDismissal();
         WeaponCopies();

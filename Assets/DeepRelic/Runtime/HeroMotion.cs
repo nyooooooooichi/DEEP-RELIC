@@ -21,10 +21,13 @@ namespace DeepRelic
         public float strideWeight = 0, forwardLean = 0;
         private float aimTime = 0;
         private const float Cycle = 6.2831853f;
+        // A contact mark stays on the floor while the camera follows the player.
+        private float tread = 0, pushOff = -2, dustX = 0, dustY = 0, dustSide = 1;
 
         private void ResetMotion()
         {
-            walk = strideWeight = forwardLean = 0;
+            walk = strideWeight = forwardLean = tread = 0;
+            pushOff = -2;
             strike = aimTime = 0;
             moving = false;
         }
@@ -36,6 +39,15 @@ namespace DeepRelic
             strideWeight += Mathf.Clamp(intensity - strideWeight, -dt * 10, dt * 12);
             forwardLean += Mathf.Clamp(Mathf.Clamp(dx / (dt * 145), -1, 1) - forwardLean, -dt * 12, dt * 12);
             // One pair of steps per 72 design units. Pushing against a wall contributes no stride.
+            tread += distance;
+            if (tread >= 36)
+            {
+                tread %= 36;
+                pushOff = boardTime;
+                dustSide = dx > 0 ? 1 : dx < 0 ? -1 : face;
+                dustX = px - 11 * dustSide;
+                dustY = py + 17;
+            }
             float direction = dx * VisualSide() < -Mathf.Abs(dy) * 0.5f ? -1 : 1;
             if (distance > 0) walk = (walk + Cycle + direction * distance * (Cycle / 72)) % Cycle;
             aimTime = Mathf.Max(0, aimTime - dt);
@@ -115,33 +127,47 @@ namespace DeepRelic
             float lift = Mathf.Sin(phase);
             float rootY = 0.9f * breath * (1 - pace) - lift * lift * pace * 3.5f + tuck * 3.2f + impact * 2;
             float lean = (demo ? (digging ? 0.25f : 0.85f) : forwardLean * side) * 0.17f + tuck * 0.43f + aim * 0.1f - impact * 0.26f;
-            float rootX = 10 * lean;
+            float release = Mathf.Sin(action * Mathf.PI);
+            float drive = 2.7f * release - 1.1f * action * action;
+            float rootX = 10 * lean + drive;
+            rootY += release * 1.1f;
             float neckX = rootX + 7 * lean;
             int front = impact > 0.52f ? 0xffa29d : 0xffffff;
             int back = impact > 0.52f ? 0xe28187 : 0xb6bcd9;
 
+            float age = boardTime - pushOff;
+            if (!display && !save.simpleArt && age >= 0 && age < 0.25f)
+                Tile(632 + Mathf.FloorToInt(age * 16), dustX - age * dustSide * 30, dustY - 16 * age,
+                    48 * dustSide, 37, 0xbbdaff, 0.87f - age);
             Tile(34, px, py + 24, 50 - pace * 5, 15, Dark, 0.65f);
             Tile(36, px, py + 23, 57, 19, Aqua, 0.78f);
             Tile(35, px, py, 96, 96, 0x22fafa, 0.39f);
             if (!display && safe > 0) Tile(36, px, py, 72, 72, Aqua, 0.42f);
 
-            float flutter = (display ? time : boardTime) * 6.5f + Mathf.Sin(phase) * 0.42f;
+            float flutter = (display ? time : boardTime) * 5.1f + Mathf.Sin(phase) * 0.42f;
+            float gustAngle = 0.24f * release + 0.08f * Mathf.Sin(flutter * 0.49f);
             float stream = pace * 0.57f + tuck * 0.81f;
             if (liftScale > 0) stream += 0.65f * Mathf.Sin(Mathf.PI * Mathf.Clamp((ride - SealTime) / (BrakeTime - SealTime), 0, 1));
-            Scarf(8, side, neckX - 6, rootY + 1, 28, -0.64f + stream + 0.14f * Mathf.Sin(flutter - 1.4f), back);
-            Scarf(3, side, neckX - 5, rootY, 27, -0.31f + stream * 0.77f + 0.15f * Mathf.Sin(flutter), front);
+            Scarf(8, side, neckX - 6, rootY + 1, 28, -0.64f + stream + gustAngle + 0.18f * Mathf.Sin(flutter - 1.4f), back);
+            Scarf(3, side, neckX - 5, rootY, 27, -0.31f + stream * 0.77f + gustAngle * 0.74f + 0.18f * Mathf.Sin(flutter), front);
 
             Leg(side, 1, phase, pace, rootY, tuck, back);
             Leg(side, -1, phase + Mathf.PI, pace, rootY, tuck, front);
             Part(1, side, rootX, rootY + 7, 24, 23.5f, lean, front);
 
-            float toolPhase = demo ? idleSwing : digging ? progress * Cycle * 3 : 0;
+            float toolPhase = demo ? idleSwing : digging ? progress * Cycle * 4 : 0;
             float tool = digging ? 1 : 0;
             float pitch = Mathf.Atan2(Mathf.Sin(tilt), Mathf.Abs(Mathf.Cos(tilt)));
             float angle = -0.43f + 0.14f * stride + breath * 0.04f;
             angle += (pitch - angle) * aim;
             angle += 0.53f * tuck;
-            if (digging) angle = -0.52f + 0.78f * Mathf.Cos(toolPhase);
+            if (digging)
+            {
+                float stroke = (toolPhase / Cycle) % 1;
+                // Slow lift, quick downstroke, stop on the same beat as the sparks.
+                float swing = stroke < 0.66f ? 1 - Smooth(stroke / 0.66f) : Smooth((stroke - 0.66f) / 0.27f);
+                angle = -1.36f + swing * 1.86f;
+            }
             float handX = rootX + 18.2f + stride * 1.6f + 3.2f * aim - 2 * tuck;
             float handY = rootY + 8.4f + 1.2f * stride + 7 * Mathf.Sin(angle) - tool;
             Limb(4, side, rootX + 5, rootY + 3, handX - 1, handY, 10, back);

@@ -239,7 +239,7 @@ namespace DeepRelic
         {
             IdleItem(22, EarnGold(minutes), 81, y);
             IdleItem(TomeArt, EarnBooks(minutes), 171, y);
-            IdleItem(OreArt + 1, Mathf.FloorToInt(minutes / 45f), 261, y);
+            IdleItem(621, Mathf.FloorToInt(minutes / 45f), 261, y);
             IdleItem(57, Mathf.FloorToInt(minutes / 240f), 351, y);
             int keys = IdleKeys(minutes);
             Tile(KeyArt, 92, y + 79, 34, 34);

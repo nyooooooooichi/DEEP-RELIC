@@ -114,7 +114,13 @@ namespace DeepRelic
             Tile(36, x, y + 5, 112, 56, tint, 0.86f);
             Tile(35, x, y - 21, 191, 165, tint, 0.43f + pulse * 0.19f + beat * 0.28f);
             float size = 95 + beat * 14 + pulse * 2;
-            Tile(StarSeam(i) ? 187 : kind == 2 ? 59 : kind == 3 ? 58 : 10, x, y - 19, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            int crystal = StarSeam(i) ? 627 : kind == 2 ? 625 : kind == 3 ? 626 : kind == 1 ? 10 : 624;
+            Tile(crystal, x, y - 22 - beat * 2, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            if (!save.simpleArt && active && beat > 0)
+            {
+                int frame = Mathf.Min(3, Mathf.FloorToInt((1 - beat) * 4));
+                Tile(636 + frame, x, y - 25, 115, 95, tint, 0.8f);
+            }
             if (kind > 0)
             {
                 Medal(x - 36, y - 42, 26, Navy);

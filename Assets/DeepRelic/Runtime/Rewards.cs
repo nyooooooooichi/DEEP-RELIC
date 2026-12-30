@@ -221,7 +221,7 @@ namespace DeepRelic
                 float x = 83 + i * 89;
                 float t = EaseOut((uiAge - 0.16f - 0.11f * i) / 0.57f);
                 float iconSize = 23 + 31 * t + 20 * Mathf.Sin(t * Mathf.PI);
-                Tile(i == 0 ? 22 : i == 1 ? OreArt + 1 : i == 2 ? OreBag : TomeArt, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
+                Tile(i == 0 ? 22 : i == 1 ? 621 : i == 2 ? OreBag : TomeArt, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
                 Label(i == 0 ? "ゴールド" : i == 1 ? "鉄鉱石" : i == 2 ? "他の鉱石" : "強化本", x, 440, 13, Mist);
                 int amount = i == 0 ? runGold : i == 1 ? runIron : i == 2 ? runOther : runBooks;
                 Label("+" + Mathf.RoundToInt(amount * t), x, 471, 17, Gold, 0, 83, t);

@@ -22,9 +22,9 @@ namespace DeepRelic
         private const int RingArt = 108, GemArt = 120, MagnetArt = 123,
             Chevron = 124, NavArrow = 125, UpgradeArt = 126, MergeArt = 127,
             DirectionArt = 128, CloseArt = 129, CheckArt = 130, LockArt = 131,
-            KeyArt = 132, ChestArt = 133, OpenArt = 134, AnvilArt = 135,
-            PackArt = 136, CushionArt = 137, OreBag = 138, TomeArt = 139,
-            SupportArt = 140, ShopArt = 146, PotionArt = 147, BladeArt = 148,
+            KeyArt = 132, ChestArt = 133, OpenArt = 631, AnvilArt = 135,
+            PackArt = 617, CushionArt = 628, OreBag = 138, TomeArt = 630,
+            SupportArt = 140, ShopArt = 146, PotionArt = 619, BladeArt = 148,
             TwinArt = 152, GoldGem = 153, EnergyArt = 154, BookArt = 155;
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
@@ -58,9 +58,34 @@ namespace DeepRelic
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
             if (id >= 600)
             {
-                int cell = id - 601;
-                UiQuad(2048.5f + (cell < 0 ? 0 : cell % 3 * 64), 3500.5f + (cell < 0 ? 0 : 96 + Mathf.FloorToInt(cell / 3f) * 64),
-                    cell < 0 ? 215 : 63, cell < 0 ? 95 : 63, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);
+                // Point-sampled town, facilities, shop scenes, props, dust and creature cels.
+                int sx = 0, sy = 0, tw = 216, th = 96;
+                if (id >= 640)
+                {
+                    sx = (id - 640) % 5 * 40;
+                    sy = 352 + Mathf.FloorToInt((id - 640) / 5f) * 40;
+                    tw = th = 40;
+                }
+                else if (id >= 616)
+                {
+                    sx = 224 + (id - 616) % 4 * 64;
+                    sy = 192 + Mathf.FloorToInt((id - 616) / 4f) * 64;
+                    tw = th = 64;
+                }
+                else if (id >= 613)
+                {
+                    sx = 224;
+                    sy = (id - 613) * 64;
+                    tw = 256;
+                    th = 64;
+                }
+                else if (id > 600)
+                {
+                    sx = (id - 601) % 3 * 64;
+                    sy = 96 + Mathf.FloorToInt((id - 601) / 3f) * 64;
+                    tw = th = 64;
+                }
+                UiQuad(2048.5f + sx, 3500.5f + sy, tw - 1, th - 1, x + offsetX, y + offsetY, w, h, angle, color, a);
             }
             else if (id >= 176)
                 UiQuad(2049 + (id - 176) % 4 * 128, 1 + Mathf.FloorToInt((id - 176) / 4f) * 128, 126, 126, x + offsetX, y + offsetY, w, h, angle, 0xffffff, a);

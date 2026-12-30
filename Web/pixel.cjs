@@ -20,7 +20,6 @@ module.exports = function pixelView(model) {
   for (const k of ['IdleShortcut','PowerStrip','Shortcut','FloorArrow','Balance','HomeBar','FloorRoute','Depart']) method(k);
   method('Front',fs.readFileSync('Web/home.js','utf8'));
   method('RouteOffset','obj.RouteY=function(){\n            return 489 + obj.menuPad * 0.64;\n};\n');
-  method('Header');
   method('Button');
   method('Navigation',fs.readFileSync('Web/menu.js','utf8'));
   // A common palette across the browser menus. Leave skill and rarity hues alone.
@@ -67,23 +66,20 @@ module.exports = function pixelView(model) {
             }`);
 
   // Keep the exported rank ordering, clipping and scroll correction.
-  method('GearTile');
-  method('GearStats',fs.readFileSync('Web/gear.js','utf8'));
+  change('obj.Inventory=function(){',fs.readFileSync('Web/gear.js','utf8')+'obj.Inventory=function(){');
   function viewSection(first,last,to){
     const begin=model.indexOf(first), end=model.indexOf(last,begin);
     if(begin<0||end<begin)throw Error('Missing view section: '+first);
     change(model.slice(begin,end),to);
   }
-  viewSection('obj.Rounded(122, 301, 188, 34,','obj.GearStats();','');
   viewSection('obj.Rect(0, 404, 432, 416 + obj.menuPad','obj.Medal(216, 405',
     'obj.RackUnderlay();\n            obj.Line(0,405,432,405,2,0x8371d0);\n            ');
-  viewSection('obj.Rounded(12, 413, 118, 40','obj.FillRack();','obj.FilterBar();\n            ');
   change('obj.Pollen(14, obj.Gold);','obj.Rect(0,65,432,280,0x111340,.27);obj.Pollen(7, obj.Gold);');
   change('obj.lobbyScale = 2.64 - 0.18 * (1 - enter);',
          'obj.lobbyScale = (obj.WeaponId()>=3?2.32:2.43) - 0.13 * (1 - enter);');
+
   change('obj.Arrow(obj.GoHome, 37, 32, -1, true);',
          'obj.Arrow(obj.gearDetail||obj.rankGuide?obj.CloseGear:obj.GoHome, 37, 32, -1, true);');
-
   // Extend the two HUD edges without changing world space or touch vectors.
   method('ExperienceMeter');
   method('Hud',fs.readFileSync('Web/field.js','utf8'));
@@ -120,7 +116,6 @@ module.exports = function pixelView(model) {
   method('Pop');
   method('GlowText');
   method('Tile',fs.readFileSync('Web/primitives.js','utf8'));
-  change('obj.UiQuad(1442, obj.TrayTop + (vault ? 137 : 2), 604, 131,','obj.UiQuad(vault?245:244,0,0,0,');
   change('obj.UiQuad(2304 - srcW * 0.5, 569 + 114 * kind - srcH * 0.5, srcW, srcH,','obj.UiQuad(246+kind,1,srcW/510,srcH/112,');
   change(`obj.UiQuad(shape % 8 * obj.ArtCell + 1, obj.ArtTop + Mathf.FloorToInt(shape / 8) * obj.ArtCell + 1,
                 obj.ArtCell - 2, obj.ArtCell - 2,`, 'obj.UiQuad(220+shape,0,0,0,');

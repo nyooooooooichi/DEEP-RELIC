@@ -120,11 +120,11 @@ obj.LobbyShortcuts=function(){
     const rows=[
         [obj.OpenShop,obj.ChestArt,"ガシャ",obj.save.keys>0],
         [obj.ChooseRings,31,"指輪",false],
-        [obj.Catalog,10,"図鑑",false],
+        [obj.Catalog,624,"図鑑",false],
         [obj.BrowseHints,obj.BookArt,"ヒント",false],
         [obj.OpenTasks,188,"任務",obj.CanClaim(false)||obj.CanClaim(true)],
         [obj.PlayMode+obj.Rush,9,"ボス戦",false],
-        [obj.PlayMode+obj.Hard,58,"高難易度",false],
+        [obj.PlayMode+obj.Hard,626,"高難易度",false],
         [obj.PlayMode+obj.Practice,142,"訓練場",false]
     ];
     obj.LobbyLayer(3,first-45,first+gap*3+45,pad,g=>{
@@ -146,11 +146,12 @@ obj.LobbyShortcuts=function(){
         const [action,icon,label,ping]=rows[i];
         const x=i<4?37:395, y=first+gap*(i%4);
         const press=obj.PressDepth(action);
-        const cy=y-9+press*3, size=50-press*5;
+        const drift=obj.save.simpleArt?0:Math.round(Math.max(0,Math.sin(obj.time*2.3-i*.91))**4*2);
+        const cy=y-9+press*3-drift, size=50-press*5;
         obj.Tile(35,x,cy,76,77,0x355fc4,0.35);
         obj.Tile(icon,x,cy+2,size,size,obj.Outline,0.52);
         obj.Tile(icon,x,cy,size,size);
-        obj.Pop(label,x,cy+32,16,0xf6f8ff,69,2);
+        obj.Pop(label,x,y+23+press*3,16,0xf6f8ff,69,2);
         if (ping) obj.Ping(x+21,cy-19);
         obj.Zone(action,x-36,y-40,72,80);
     }
@@ -163,6 +164,7 @@ obj.LobbyHero=function(){
         const x=216+(j%2===0?1:-1)*(72+51*Mathf.Sin(j+u*2));
         obj.Tile(37,x,429-219*u,9,12,j%3===0?obj.Gold:obj.Aqua,0.77*Mathf.Sin(u*Mathf.PI),j+u);
     }
+    obj.Dais(216,406,122);
     const heavy=obj.WeaponId()>=3;
     obj.lobbyScale=(heavy?2.72:2.88)-0.20*(1-obj.EaseOut(obj.uiAge/0.62))-0.06*obj.PressDepth(obj.OpenGear);
     obj.Hero();
@@ -242,7 +244,8 @@ obj.WorkSites=function(){
     if(ready) obj.Ping(183,cy-12);
     obj.Zone(obj.OpenIdle,105,y-32,110,74);
     const mine=obj.PlayMode+obj.Mine;
-    obj.Tile(21,271,y-10+obj.PressDepth(mine)*2,46,46);
+    const swing=obj.save.simpleArt?0:Math.max(0,Math.sin(obj.time*2.3))**6;
+    obj.Tile(21,271,y-10+obj.PressDepth(mine)*2,46,46,obj.White,1,-.33*swing);
     obj.Pop("採掘",271,y+13,15,obj.White,87,1.3);
     obj.Label("静寂の鉱床",271,y+30,13,obj.Gold);
     obj.Zone(mine,217,y-32,110,74);
@@ -280,7 +283,8 @@ obj.Depart=function(){
     const pet=obj.save.spirit;
     const ly=626+2*obj.PressDepth(obj.OpenSpirits), ry=626+2*obj.PressDepth(obj.ToTrials);
     obj.Tile(35,56,ly,95,78,0x20e1ff,0.42);
-    obj.Tile(pet?175+pet:179,56,ly-2,54,54);
+    const blink=pet&&!obj.save.simpleArt&&Math.floor(obj.time*4)%6<2;
+    obj.Tile(pet?175+pet+(blink?4:0):179,56,ly-2,54,54);
     obj.Pop("精霊",56,ly+28,16,obj.White,78,1.5);
     obj.Zone(obj.OpenSpirits,5,obj.departTop,104,80);
     obj.Tile(35,372,ry,93,85,0xba86ff,0.64);

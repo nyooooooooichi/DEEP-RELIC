@@ -17,6 +17,8 @@ namespace DeepRelic
         public bool express = false;
         public float cartX = 0, cartY = 0, travelled = 0, hull = 0;
         private float whistleTime = 0, brakeTime = 0;
+        private float builtAt = -5;
+        private int builtHouse = -1;
         private bool urgent = false, firstDelivery = false;
         private const int RailLength = 1152;
 
@@ -66,6 +68,8 @@ namespace DeepRelic
             }
             save.stock[Supply()] -= OreCost();
             save.embers -= EmberCost();
+            builtAt = time;
+            builtHouse = house;
             if (lesson < 0) save.buildings[house]++;
             else save.lessons[lesson]++;
             Sound(5);

@@ -87,9 +87,20 @@ if(words.some(row=>row.length!==5||row.some(x=>!x.trim()))||new Set(words.map(ro
 const alphabet=fs.readFileSync(dir+'Alphabet.txt','utf8').trimEnd();
 const atlas=fs.readFileSync(dir+'LanguageType.png');
 const town=fs.readFileSync(dir+'Outpost.png');
-if(town.readUInt32BE(16)!==216||town.readUInt32BE(20)!==416||
-   nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>3500&&t.u<2264&&t.v<3916))
+if(town.readUInt32BE(16)!==480||town.readUInt32BE(20)!==576||
+   nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>3500&&t.u<2528&&t.v<4076))
  throw Error('Check native outpost sprite placement');
+const outpostRects=Array.from({length:64},(_,k)=>{
+ if(!k)return [0,0,216,96];
+ if(k<13)return [(k-1)%3*64,96+Math.floor((k-1)/3)*64,64,64];
+ if(k<16)return [224,(k-13)*64,256,64];
+ if(k<40)return [224+k%4*64,192+Math.floor((k-16)/4)*64,64,64];
+ return [k%5*40,352+Math.floor((k-40)/5)*40,40,40];
+});
+for(const [i,[x,y,w,h]] of outpostRects.entries()){
+ if(x+w>480||y+h>576||outpostRects.slice(0,i).some(([a,b,u,v])=>x<a+u&&y<b+v&&a<x+w&&b<y+h))
+  throw Error('Outpost tile overlap or overflow at '+(600+i));
+}
 const group=[...fs.readFileSync(d+'Glyphs.cs','utf8').matchAll(/const string (?:Characters|Extra) = "([^"]+)"/g)].map(m=>m[1]).join('');
 const charset=new Set(group+all.match(/const string StarGlyphs = "([^"]+)"/)[1]+alphabet);
 if(atlas.readUInt32BE(20)>3500-1430||atlas.readUInt32BE(16)!==504||atlas.readUInt32BE(20)!==24*Math.ceil(alphabet.length/21)||
@@ -103,6 +114,7 @@ let s=fs.readFileSync('Web/player.html','utf8')
  .replace('/* WORDS */null',()=>JSON.stringify(words))
  .replace('/* MODEL */',()=>prog)
  .replace('/* SPRITES */null',()=>JSON.stringify(regions))
+ .replace('/* OUTPOST */null',()=>JSON.stringify(outpostRects))
  .replace('/* PIXEL KIT */null',()=>JSON.stringify(kitRegions))
  .replace(/"pixel\/[a-zA-Z0-9]+\.png"/g,token=>{
   const file=JSON.parse(token);
