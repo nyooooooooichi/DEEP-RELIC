@@ -12,7 +12,8 @@ namespace DeepRelic
         private VertexHelper mesh;
         public override Texture mainTexture => atlas ? atlas : base.mainTexture;
 
-        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art, Texture2D guardians, Texture2D treasury, Texture2D ores, Texture2D stars)
+        public void Attach(Expedition state, Texture sheet, Texture2D skills, Texture2D art, Texture2D guardians, Texture2D treasury, Texture2D ores, Texture2D stars,
+            Texture2D logo, Texture2D rider)
         {
             model = state;
             // UVs count from the top. ReadPixels and SetPixels32 count from the bottom.
@@ -35,6 +36,9 @@ namespace DeepRelic
                 combined.SetPixels32(2048, AtlasHeight - stars.height, stars.width, stars.height, stars.GetPixels32());
                 InstallPixels(combined);
                 InstallLanguages(combined);
+                // The former 1000 × 238 title area is clear of the glyph rows and hero parts.
+                combined.SetPixels32(2, AtlasHeight - 773 - logo.height, logo.width, logo.height, logo.GetPixels32());
+                combined.SetPixels32(194, AtlasHeight - 773 - rider.height, rider.width, rider.height, rider.GetPixels32());
                 Texture2D town = Resources.Load<Texture2D>("DeepRelic/Outpost");
                 if (town == null || town.width != 480 || town.height != 576 || 3500 + town.height > AtlasHeight)
                     throw new System.InvalidOperationException("Invalid Outpost atlas");

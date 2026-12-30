@@ -7,7 +7,7 @@ public class RelicChecks : IRelicInk
 {
     private static int checks, frames, peak;
     private static readonly RelicChecks Sink = new RelicChecks();
-    private int quads, skillMask, artMask, poseMask;
+    private int quads, skillMask, artMask, poseMask, titleMask;
     private float skillSize;
     private bool clipping;
 
@@ -30,6 +30,13 @@ public class RelicChecks : IRelicInk
         float w, float h, float radians, int color, float alpha)
     {
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
+        if (sy == 773.5f && sx < 994)
+        {
+            if (sx == 2.5f && sw == 191 && sh == 105) titleMask |= 32;
+            else if (sx >= 194.5f && (sx - 194.5f) % 160 == 0 && sw == 159 && sh == 159)
+                titleMask |= 1 << (int)((sx - 194.5f) / 160);
+            else throw new Exception("Invalid launch frame");
+        }
         if (sx >= 2048 && sy >= 3500)
         {
             float u = sx - 2048.5f, v = sy - 3500.5f;
@@ -660,6 +667,41 @@ public class RelicChecks : IRelicInk
         Verify(tool.Holds(3), "pick uses same hand socket");
     }
 
+
+    private static void RailStartup()
+    {
+        foreach (int pad in new[] { 0, 58, 100 })
+        {
+            Expedition g = new Expedition();
+            g.StartLoading(4);
+            g.menuPad = g.MenuPadding(820 + pad * 2);
+            Verify(g.menuPad == pad, "rail uses safe height");
+            Sink.titleMask = 0;
+            g.ReportLoad(5, 0.625f);
+            for (int i = 0; i < 238; i++) { Step(g, 1); Draw(g); }
+            Verify(Sink.titleMask == 63 && g.launching && g.loadShown == 5.625f / 7, "rail poses follow real work");
+            g.save.simpleArt = true;
+            g.save.largeText = true;
+            g.save.reduceFlash = true;
+            Sink.titleMask = 0;
+            for (int i = 0; i < 5; i++) { g.save.language = i; Step(g, 16); Draw(g); }
+            Verify(Sink.titleMask == 33, "simple art uses one pose with the logo");
+            g.FinishLoading(false);
+            Draw(g);
+            float top = g.hotY[0];
+            Verify(g.hitCount == 1 && top >= 704 && top + g.hotH[0] <= 820 + pad, "retry fits portrait height");
+            Tap(g, 216, (int)top - 2);
+            Verify(!g.retryLaunch, "retry ignores touch outside moved button");
+            Tap(g, 216, (int)top + 60);
+            Verify(g.retryLaunch, "retry hit area follows visible button");
+            g.StartLoading(0);
+            g.Init(new Journal { savedAt = 1, gold = 651 }, 11, 0);
+            g.FinishLoading(true);
+            g.Down(5, 216, 650);
+            Verify(!g.launching && g.page == Expedition.Home && g.save.gold == 651 && g.elapsed == 0,
+                "ready tap cannot begin a run on tall screens");
+        }
+    }
 
     private static void Startup()
     {
@@ -2698,6 +2740,7 @@ public class RelicChecks : IRelicInk
         ShopAndProfile();
         GearAndTouch();
         Startup();
+        RailStartup();
         StoryFlow();
         InterfaceMotion();
         FirstLaunch();

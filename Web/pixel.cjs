@@ -172,8 +172,5 @@ module.exports = function pixelView(model) {
   // Glints line up with the new illustrations.
   change('let lightX = obj.storyIndex == 0 ? 223 : obj.storyIndex == 1 ? 272 : 263;', 'let lightX = [268,315,268][obj.storyIndex];');
   change('let lightY = obj.storyIndex == 0 ? 322 : obj.storyIndex == 1 ? 358 : 442;', 'let lightY = [499,457,277][obj.storyIndex];');
-  change('obj.Tile(35, 350, 551, 116, 122,','obj.Tile(35, 334, 588, 116, 122,');
-  change('obj.Tile(37, 360, 267, 18 + pulse','obj.Tile(37, 376, 338, 18 + pulse');
-  change('obj.Tile(37, 215, 66, 12 + pulse','obj.Tile(37, 192, 67, 12 + pulse');
   return model;
 };

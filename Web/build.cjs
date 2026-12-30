@@ -61,6 +61,8 @@ const regions = require('./pixel/rect.json');
 // and the remaining icons. Only the extracted rectangles use the new sheet.
 const shared = new Map([
  ['pixel/kit.png','PixelKit.png'],
+ ['pixel/rail.png','RailDepth.png'],
+ ['pixel/rider.png','RailRider.png'],
  ['pixel/outpost.png','Outpost.png'],
  ['pixel/home.png','PixelTown.png'],
  ['pixel/armory.png','PixelForge.png']
@@ -80,6 +82,15 @@ for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles
  nativeRects.push(t);
 }
 fs.mkdirSync('public/pixel',{recursive:true});
+// RelicBoard reuses the old wordmark rectangle for these six cells.
+const logo=fs.readFileSync(dir+'RailLogo.png');
+const rider=fs.readFileSync(dir+'RailRider.png');
+const depth=fs.readFileSync(dir+'RailDepth.png');
+if(logo.readUInt32BE(16)!==192 || logo.readUInt32BE(20)!==106 ||
+   rider.readUInt32BE(16)!==800 || rider.readUInt32BE(20)!==160 ||
+   depth.readUInt32BE(16)!==216 || depth.readUInt32BE(20)!==432 ||
+   nativeRects.some(t=>t.u<994 && t.u+t.dw>2 && t.v<933 && t.v+t.dh>773))
+ throw Error('Check rail sprites and title space in the native atlas');
 const words=fs.readFileSync(dir+'Words.txt','utf8').trimEnd().split(/\r?\n/).map(line=>line.split('\t'));
 if(words.some(row=>row.length!==5||row.some(x=>!x.trim()))||new Set(words.map(row=>row[0])).size!==words.length)
  throw Error('Check five-column language table');
@@ -108,6 +119,7 @@ if(atlas.readUInt32BE(20)>3500-1430||atlas.readUInt32BE(16)!==504||atlas.readUIn
    nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>1430&&t.v<1430+atlas.readUInt32BE(20)))
  throw Error('Check native language atlas and character coverage');
 let s=fs.readFileSync('Web/player.html','utf8')
+ .replace('/* RAIL LOGO */',()=>logo.toString('base64'))
  .replace('/* CLOUD */',()=>fs.readFileSync('Web/cloud.js','utf8'))
  .replace('/* PREFERENCES */',()=>fs.readFileSync('Web/preferences.js','utf8'))
  .replace('/* LOCALIZATION */',()=>fs.readFileSync('Web/localization.js','utf8'))

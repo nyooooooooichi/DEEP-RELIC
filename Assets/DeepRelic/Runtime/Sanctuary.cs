@@ -145,7 +145,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (launching || (page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Depot && !GateMenu() && page != GatePath)) return 0;
+            if (!launching && (page != Guide && page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Depot && !GateMenu() && page != GatePath)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 

@@ -150,6 +150,48 @@ namespace DeepRelic
             StartCoroutine(LoadGame());
         }
 
+        private bool AttachArt()
+        {
+            Texture2D rail = Resources.Load<Texture2D>("DeepRelic/RailDepth");
+            Texture2D logo = Resources.Load<Texture2D>("DeepRelic/RailLogo");
+            Texture2D rider = Resources.Load<Texture2D>("DeepRelic/RailRider");
+            Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
+            Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
+            Texture2D art = Resources.Load<Texture2D>("DeepRelic/CombatArt");
+            Texture2D guardians = Resources.Load<Texture2D>("DeepRelic/Guardians");
+            Texture2D treasury = Resources.Load<Texture2D>("DeepRelic/Treasury");
+            Texture2D ores = Resources.Load<Texture2D>("DeepRelic/Ores");
+            Texture2D stars = Resources.Load<Texture2D>("DeepRelic/Starfall");
+            if (!rail || rail.width != 216 || rail.height != 432 ||
+                !logo || !logo.isReadable || logo.width != 192 || logo.height != 106 ||
+                !rider || !rider.isReadable || rider.width != 800 || rider.height != 160 ||
+                !stars || !stars.isReadable || stars.width != Expedition.StarWidth || stars.height != Expedition.StarHeight ||
+                !ores || !ores.isReadable || ores.width != Expedition.OreCell * 4 || ores.height != Expedition.OreCell * 5 ||
+                !treasury || !treasury.isReadable || treasury.width != 2048 || treasury.height != Expedition.TrayCell * 3 ||
+                !guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
+                guardians.height != Expedition.GuardianCell * 4 || !art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
+                !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
+                skills.height != Expedition.SkillCell)
+            {
+                Debug.LogError("Check DeepRelic/Relics, RailDepth and readable RailLogo, RailRider, SkillIcons, CombatArt, Guardians, Ores, Treasury and Starfall textures.");
+                sheetMissing = true;
+                backdrop.enabled = false;
+                return false;
+            }
+            sheetMissing = false;
+            surface.Attach(model, sheet, skills, art, guardians, treasury, ores, stars, logo, rider);
+            Resources.UnloadAsset(logo);
+            Resources.UnloadAsset(rider);
+            Resources.UnloadAsset(stars);
+            Resources.UnloadAsset(ores);
+            Resources.UnloadAsset(treasury);
+            Resources.UnloadAsset(guardians);
+            Resources.UnloadAsset(art);
+            Resources.UnloadAsset(skills);
+            loadingArt = rail;
+            return true;
+        }
+
         private System.Collections.IEnumerator LoadGame()
         {
             model.pasteLogin = true;
@@ -158,36 +200,8 @@ namespace DeepRelic
             Journal data = Restore(Key) ?? Restore(Backup) ?? new Journal();
             model.save.CopyPreferences(data);
             model.ReportBackup(Restore(Manual));
-            // A single small set of boot assets is needed to draw the very first frame.
-            Texture sheet = Resources.Load<Texture2D>("DeepRelic/Relics");
-            Texture2D skills = Resources.Load<Texture2D>("DeepRelic/SkillIcons");
-            Texture2D art = Resources.Load<Texture2D>("DeepRelic/CombatArt");
-            Texture2D guardians = Resources.Load<Texture2D>("DeepRelic/Guardians");
-            Texture2D treasury = Resources.Load<Texture2D>("DeepRelic/Treasury");
-            Texture2D ores = Resources.Load<Texture2D>("DeepRelic/Ores");
-            Texture2D stars = Resources.Load<Texture2D>("DeepRelic/Starfall");
-            if (!stars || !stars.isReadable || stars.width != Expedition.StarWidth || stars.height != Expedition.StarHeight ||
-                !ores || !ores.isReadable || ores.width != Expedition.OreCell * 4 || ores.height != Expedition.OreCell * 5 ||
-                !treasury || !treasury.isReadable || treasury.width != 2048 || treasury.height != Expedition.TrayCell * 3 ||
-                !guardians || !guardians.isReadable || guardians.width != Expedition.GuardianCell * 9 ||
-                guardians.height != Expedition.GuardianCell * 4 || !art || !art.isReadable || art.width != Expedition.ArtCell * 8 || art.height != Expedition.ArtCell * 3 ||
-                !sheet || !skills || !skills.isReadable || skills.width != Expedition.SkillCell * Expedition.SkillCount ||
-                skills.height != Expedition.SkillCell)
-            {
-                Debug.LogError("Check DeepRelic/Relics and readable SkillIcons, CombatArt, Guardians, Ores, Treasury and Starfall textures.");
-                sheetMissing = true;
-                backdrop.enabled = false;
-                yield break;
-            }
-            sheetMissing = false;
-            surface.Attach(model, sheet, skills, art, guardians, treasury, ores, stars);
-            Resources.UnloadAsset(stars);
-            Resources.UnloadAsset(ores);
-            Resources.UnloadAsset(treasury);
-            Resources.UnloadAsset(guardians);
-            Resources.UnloadAsset(art);
-            Resources.UnloadAsset(skills);
-            loadingArt = Resources.Load<Texture2D>("DeepRelic/Railway");
+            // A retry for a scene must not rebuild the full atlas or leave the old one on the GPU.
+            if (!loadingArt && !AttachArt()) yield break;
             Draw();
             yield return null;
 
@@ -224,6 +238,11 @@ namespace DeepRelic
             yield return gate;
             amberMine = amber.asset as Texture2D;
             starGate = gate.asset as Texture2D;
+            if (!armory || !amberMine || !starGate)
+            {
+                model.FinishLoading(false);
+                yield break;
+            }
             // Do not touch the save until all required assets have been loaded.
             if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -318,7 +337,7 @@ namespace DeepRelic
             if (dressing) next = armory;
             float pad = model.menuPad;
             bool expand = !dressing && pad > 0;
-            float crop = expand ? 432 * pad / 820 : 0;
+            float crop = expand && !showArtwork ? 432 * pad / 820 : 0;
             float lift = dressing ? model.GearLift() : 0;
             backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad + lift);
             backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0) + lift);

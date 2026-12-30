@@ -3,11 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>DEEP RELIC ｜ 星灯基地 ｜ PIXEL EDITION ｜ NOVA studios</title>
+<link rel="preload" as="image" href="pixel/rail.png" fetchpriority="high">
+<link rel="preload" as="image" href="pixel/rider.png" fetchpriority="high">
 <style>
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-body{background:#131437;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+body{background:#090d33;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
-strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;color:#fbd887;text-align:center;max-width:90%;line-height:1.6}
+#brand{position:absolute;top:calc(env(safe-area-inset-top) + 6dvh);width:min(80vw,42dvh);image-rendering:pixelated;pointer-events:none}
 .vault{margin:auto;border:2px solid #9cabff;background:#242954;padding:24px;width:min(92vw,380px);border-radius:12px;color:#ffdb78;font:700 18px system-ui,sans-serif;text-align:center}
 .vault::backdrop{background:#060b24cf}
 .vault input,.vault button{font:bold 17px system-ui;width:100%;padding:14px;border-radius:6px;border:2px solid #a3c0ff;margin-top:16px;background:#171c46;color:white;touch-action:manipulation;user-select:text;-webkit-user-select:text}
@@ -15,11 +17,13 @@ strong{font:800 22px system-ui,sans-serif;letter-spacing:2px;position:absolute;c
 .vault button:first-of-type{background:#ffca5d;color:#381b19;border-color:#ffed95}
 </style>
 <body>
-<strong>DEEP RELIC</strong>
+<img id="brand" alt="DEEP RELIC" src="data:image/png;base64,/* RAIL LOGO */">
 <canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
 <script>
 /* MODEL */
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const logo=document.querySelector('#brand'),rider=new Image();
+rider.src="pixel/rider.png";
 const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
 const outpostRegions=/* OUTPOST */null;
 const outpost=new Image();outpost.src="pixel/outpost.png";
@@ -157,6 +161,14 @@ const ink={
    if(!game.worldPass)rgb=interfaceInk.get(rgb)??rgb;
    g.fillStyle=color(rgb);g.fillRect(x,y,dw,dh);return
   }
+  if(id===43||id>=670&&id<=674){
+   const img=id===43?logo:rider;
+   if(img.complete&&img.naturalWidth){
+    if(id===43)g.drawImage(logo,x,y,dw,dh);
+    else g.drawImage(rider,(id-670)*160,0,160,160,x,y,dw,dh);
+   }
+   return;
+  }
   let frameID=id;
   if((id>=96&&id<=107)||(id>=220&&id<=243)){
    const quick=(id===220||id===236||id===237)&&game.slash>0;
@@ -168,6 +180,7 @@ const ink={
   const extra=id>=600?outpostRegions[id-600]:null;
   let [sx,sy,sw,sh]=extra||playerSprite||detail||regions[frameID];
   let img=extra?outpost:playerSprite?scout:detail?kit:atlas;
+  if(game.launching&&(!img.complete||!img.naturalWidth))return;
   if(rgb!==0xffffff && (extra || id<60 || id>=200&&id<210)){
    const key=id*16777216+rgb;
    let variant=cache.get(key);
@@ -316,7 +329,9 @@ function paint(){
  }
  if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset-game.GearLift()*scale,canvas.width,canvas.width)}
  else if(bg.complete && bg.naturalWidth){
-  if(game.Shattering()){
+  if(bg===rail){
+   ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+  }else if(game.Shattering()){
    ctx.fillStyle='#030919';ctx.fillRect(0,inset,canvas.width,h);
    ctx.save();ctx.setTransform(scale,0,0,scale,0,inset);
    game.DrawRift(plates);ctx.restore();
@@ -332,7 +347,7 @@ function paint(){
    ctx.drawImage(bg,(game.ParallaxX()-89)*scale,inset+(game.ParallaxY()-167)*scale,610*scale,1154*scale);
   }else ctx.drawImage(bg,0,inset,canvas.width,h);
  }
- else{ctx.fillStyle='#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ else{ctx.fillStyle=game.launching?'#090d33':'#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
  if(bg===home&&game.page===game.Home&&home.naturalWidth>0&&!lowDetail&&!game.save.reduceFlash)mineLights(pad);
  let alpha=game.PreviousOpacity();
  if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
@@ -491,43 +506,47 @@ addEventListener('pagehide',pauseMusic);
 addEventListener('pageshow',resumeMusic);
 document.addEventListener('touchend',enableSound,{passive:true});
 addEventListener('pagehide',save);
-function loadImageData(image,src){image.src=src;return image.decode()}
+// Every image counts after decode, including the title and both sprite sheets.
+// A rejected Promise.all does not cancel sibling decodes. Ignore old attempts on retry.
+let loadAttempt=0;
 async function prepare(){
+ const attempt=++loadAttempt;
  game.StartLoading(Math.floor(Math.random()*game.entryHints.length));
  try{data=readActive()||data}catch(e){game.storageError=true}
  game.save.CopyPreferences(data);
  try{game.ReportBackup(loadJournal(snapshotKey,true))}catch(e){game.ReportBackup(null)}
- // Stream optional audio independently of the first frame. Count decoded
- // images, even when a small story background finishes before the home.
  loadBank();
  if(!document.hidden&&!game.save.musicMuted)enableSound();
- const textures=[home,field,mine,...storyArt];
+ const scenes=[home,field,mine,...storyArt];
+ const images=[...scenes,logo,rail,rider,atlas,scout,kit,armory,starGate,amberMine,outpost];
  let done=0;
  try{
-  await Promise.all(textures.map(async(img,i)=>{
-   await loadImageData(img,sources[i]);game.ReportLoad(++done,0);
+  await Promise.all(images.map(async (img,i)=>{
+   if(i<scenes.length&&!img.src)img.src=sources[i];
+   else if(attempt>1&&img.complete&&!img.naturalWidth)img.src=img.src;
+   await img.decode();
+   if(attempt!==loadAttempt)return;
+   const work=6*(++done)/images.length;
+   game.ReportLoad(Math.floor(work),work%1);
   }));
- }catch(e){game.FinishLoading(false);return}
+  if(attempt!==loadAttempt)return;
+  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions],[outpost,outpostRegions]]){
+   for(const [x,y,w,h] of Object.values(tiles))
+    if(x<0||y<0||x+w>sheet.naturalWidth||y+h>sheet.naturalHeight)throw Error('Invalid sprite');
+  }
+  if(logo.naturalWidth!==192||logo.naturalHeight!==106||rider.naturalWidth!==800||rider.naturalHeight!==160||
+     rail.naturalWidth!==216||rail.naturalHeight!==432)throw Error('Invalid title art');
+ }catch(e){
+  if(attempt===loadAttempt)game.FinishLoading(false);
+  return;
+ }
  game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
  syncClock();initialized=true;save();game.FinishLoading(true);
 }
-async function boot(){
- let fallback=document.querySelector('strong');
- layout();
- try{
-  await Promise.all([atlas,scout,kit,rail,armory,starGate,amberMine,outpost].map(i=>i.decode()));
-  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions],[outpost,outpostRegions]]){
-   for(const [x,y,w,h] of Object.values(tiles))
-    if(x<0 || y<0 || x+w>sheet.naturalWidth || y+h>sheet.naturalHeight)throw Error('Invalid sprite');
-  }
- }catch(e){
-  fallback.textContent=translate('読み込みに失敗しました。タップで再試行',game.save.language);
-  fallback.onclick=()=>location.reload();
-  return;
- }
- fallback.remove();
- last=performance.now();
- prepare();paint();requestAnimationFrame(frame);
-}
-boot();
+prepare();
+layout();
+last=performance.now();
+paint();
+logo.hidden=true;
+requestAnimationFrame(frame);
 </script></body></html>

@@ -56,7 +56,9 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            if (id >= 600)
+            if (id >= 670 && id <= 674)
+                UiQuad(194.5f + (id - 670) * 160, 773.5f, 159, 159, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 600)
             {
                 // Point-sampled town, facilities, shop scenes, props, dust and creature cels.
                 int sx = 0, sy = 0, tw = 216, th = 96;
@@ -121,7 +123,7 @@ namespace DeepRelic
             else if (id >= 44)
                 UiQuad(1017 + (id - 44) * 128, 784, 126, 126, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id == 43)
-                UiQuad(2, 773, 1000, 238, x + offsetX, y + offsetY, w, h, angle, color, a);
+                UiQuad(2.5f, 773.5f, 191, 105, x + offsetX, y + offsetY, w, h, angle, color, a);
             else UiQuad(1536, 260 + 157 * (id - 40), 512, 142, x + offsetX, y + offsetY, w, h, angle, color, a);
         }
 
