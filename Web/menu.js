@@ -47,14 +47,14 @@ obj.Navigation=function(current){
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);
         obj.Tile(obj.badges[i],x,y,size,size);
         if(active)obj.TabShine(i,x,y);
-        obj.Label(obj.bottom[i],x,799,active?17.5:15.5,active?0xffeb8c:0xfffaff,0,w-5);
+        obj.Pop(obj.bottom[i],x,798,active?18:15.5,active?obj.Paper:obj.Lavender,w-9,active?1.85:1.2);
         if(clickable)obj.Zone(action,left,active?720:728,w,active?100:92);
     }
     obj.uiSlide=0;
 };
 // One stepped bevel, with independent shadow, face and edge colors.
 const buttonInk=[
-    [0xffdb66,0xffbd30,0xc65024,0xfff590,0x351334],
+    [0xffdb66,0xffbd30,0xc65024,0xfff590,0xffffff],
     [0x60faff,0x165fbd,0x192e88,0x519ffe,0xf6ffff],
     [0x8891df,0x404578,0x212659,0x686da5,0xf5ecff]
 ];
@@ -71,6 +71,6 @@ obj.Button=function(action,text,x,y,w,h,theme=0,size=18){
     if(theme===0&&w>=150){
         for(let d of [1,-1])obj.Medal(x+w*.5+d*(w*.5-13),cy+h*.5-2,5,0xa95626);
     }
-    obj.Label(text,x+w*.5,cy+h*.5-2,size,type,0,w-(w>144?32:14));
+    obj.Pop(text,x+w*.5,cy+h*.5-2,size,type,w-(w>144?32:14),Math.min(1.9,size*(theme===2 ? .07 : .095)));
     obj.Zone(action,x,y,w,h);
 };

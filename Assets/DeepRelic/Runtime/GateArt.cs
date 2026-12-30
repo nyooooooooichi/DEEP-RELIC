@@ -162,7 +162,7 @@ namespace DeepRelic
                 Tile(35, 72, y + 61, 102, 105, gateTint[i], 0.54f);
                 Tile(gateTools[i], 72, y + 58, 68, 68);
                 Label(gateTracks[i], 122, y + 30, 19, White, -1, 133);
-                Label("Lv." + rank, 390, y + 30, 18, gateTint[i], 1);
+                BadgeText("Lv." + rank, 390, y + 30, 18, gateTint[i], 1, 86);
                 string sign = i == 2 ? "-" : "+";
                 string next = rank == 5 ? "" : " → " + sign + ((rank + 1) * gateSteps[i]) + "%";
                 Label((rank == 0 ? "" : sign) + (rank * gateSteps[i]) + "%" + next, 122, y + 67, 17, Gold, -1, 138);
@@ -250,7 +250,7 @@ namespace DeepRelic
         {
             if (gateSeal > 0 || bossDead) return;
             float remain = Mathf.CeilToInt(Mathf.Max(0, GateSeconds() - clock));
-            Label(Timer(fierce ? remain : elapsed), x, y, 18, fierce ? (remain < 15 ? Coral : Gold) : Aqua, 0, 76);
+            Pop(Timer(fierce ? remain : elapsed), x, y, 18, fierce ? (remain < 15 ? Coral : Gold) : Aqua, 76);
         }
 
         private void GateHud()

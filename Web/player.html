@@ -5,14 +5,18 @@
 <title>DEEP RELIC ｜ 星灯基地 ｜ PIXEL EDITION ｜ NOVA studios</title>
 <link rel="preload" as="image" href="pixel/rail.png" fetchpriority="high">
 <link rel="preload" as="image" href="pixel/rider.png" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="type/Gothic.woff2" crossorigin>
 <style>
+/* Both face notices are distributed in type/TypeLicense.txt. */
+@font-face{font-family:RelicFigures;src:url(data:font/woff2;base64,/* FIGURES */) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:RelicGothic;src:url('type/Gothic.woff2') format('woff2');font-weight:660 850;font-display:swap}
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#090d33;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
 #brand{position:absolute;top:calc(env(safe-area-inset-top) + 6dvh);width:min(80vw,42dvh);image-rendering:pixelated;pointer-events:none}
-.vault{margin:auto;border:2px solid #9cabff;background:#242954;padding:24px;width:min(92vw,380px);border-radius:12px;color:#ffdb78;font:700 18px system-ui,sans-serif;text-align:center}
+.vault{margin:auto;border:2px solid #9cabff;background:#242954;padding:24px;width:min(92vw,380px);border-radius:12px;color:#ffdb78;font:730 18px RelicGothic,system-ui,sans-serif;text-align:center}
 .vault::backdrop{background:#060b24cf}
-.vault input,.vault button{font:bold 17px system-ui;width:100%;padding:14px;border-radius:6px;border:2px solid #a3c0ff;margin-top:16px;background:#171c46;color:white;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.vault input,.vault button{font:750 17px RelicGothic,system-ui,sans-serif;width:100%;padding:14px;border-radius:6px;border:2px solid #a3c0ff;margin-top:16px;background:#171c46;color:white;touch-action:manipulation;user-select:text;-webkit-user-select:text}
 .vault button{background:#434e9c}
 .vault button:first-of-type{background:#ffca5d;color:#381b19;border-color:#ffed95}
 </style>
@@ -93,14 +97,18 @@ const interfaceInk=new Map([
  [0x081c33,0x252857],[0x20213e,0x313465],[0x112e4b,0x253771],
  [0x195069,0x205690],[0x10243e,0x29366c],[0x0c2039,0x30346b]
 ]);
-let typeface='system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif';
+// Canvas needs an explicit font request. The game also works offline with system fallbacks.
+if(document.fonts)for(const [family,sample] of [['RelicFigures','0123456789'],['RelicGothic','探索開始']]){
+ document.fonts.load('780 20px '+family,sample).catch(()=>{});
+}
+let typeface='RelicFigures, RelicGothic, system-ui, sans-serif';
 const ink={
  Text(str,x,y,size,rgb,align,limit,alpha,rim){
    if(!str||size<=0||limit<=0||alpha<=0)return;
    str=translate(str,game.save.language);
    if(game.save.largeText&&size<22)size*=1.14;
    const px=Math.round(size*scale*2)/2;
-   const weight=size>=20||rim>0?800:size>=15?700:600;
+   const weight=rim>0?(size>=21?835:805):size>=20?800:size>=16?760:695;
    const tx=Math.round(x*scale), ty=Math.round((y+game.menuPad)*scale);
    const width=limit*scale;
    ctx.setTransform(1,0,0,1,0,0);
@@ -109,12 +117,14 @@ const ink={
    ctx.textAlign=align===0?'center':align<0?'left':'right';
    ctx.textBaseline='middle';
    if(rim>0){
+     // Stroke once behind the face. Keep the counter spaces of dense kanji open.
+     const edge=Math.min(rim,size*.105);
      ctx.lineJoin='round';
-     ctx.strokeStyle='#0d081d';
-     ctx.lineWidth=Math.max(1.5,rim*1.95*scale);
+     ctx.strokeStyle='#090513';
+     ctx.lineWidth=Math.max(1,Math.round(edge*2*scale));
+     ctx.fillStyle='#090513';
+     ctx.fillText(str,tx,ty+Math.round((edge+Math.min(1.4,size*.06))*scale),width);
      ctx.strokeText(str,tx,ty,width);
-     ctx.fillStyle='#0d081d';
-     ctx.fillText(str,tx,ty+Math.ceil(scale*1.55),width);
    }
    ctx.fillStyle=color(rgb);
    ctx.fillText(str,tx,ty,width);
@@ -308,8 +318,8 @@ function paint(){
   document.documentElement.lang=['ja','en','ko','zh-Hans','zh-Hant'][activeLanguage];
   document.title='DEEP RELIC ｜ '+translate('星灯基地',activeLanguage)+' ｜ PIXEL EDITION ｜ NOVA studios';
   canvas.setAttribute('aria-label','DEEP RELIC '+translate('画面をドラッグして移動。攻撃は自動。',activeLanguage));
-  typeface=['system-ui, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", sans-serif',
-    'system-ui, sans-serif','"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif',
+  typeface='RelicFigures, '+['RelicGothic, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif',
+    'RelicGothic, system-ui, sans-serif','"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif',
     '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
     '"PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif'][activeLanguage];
  }

@@ -107,7 +107,7 @@ namespace DeepRelic
                     Rect(i < 0 ? 85 : 299, sub - 1, 48, 2, 0x6479d7);
                     Medal(216 + i * 83, sub, 6, Gold);
                 }
-                Label("ディープレリック", 216, sub, 16, 0xffeeac, 0, 145);
+                Pop("ディープレリック", 216, sub, 16, 0xffeeac, 145, 1.25f);
             }
             if (glints)
             {
@@ -169,10 +169,8 @@ namespace DeepRelic
             int tint = ready ? 0x73ffcc : 0x77faff;
             string state = ready ? "準備完了" : "読み込み中";
             string percent = Mathf.FloorToInt(loadShown * 100) + "%";
-            Label(state, 37, bar - 28, 18, 0x0b0f30, -1, 235);
-            Label(state, 37, bar - 30, 18, White, -1, 235);
-            Label(percent, 394, bar - 29, 22, 0x0b0f30, 1, 95);
-            Label(percent, 394, bar - 31, 22, tint, 1, 95);
+            BadgeText(state, 37, bar - 30, 18, Paper, -1, 235, 1.5f);
+            BadgeText(percent, 394, bar - 31, 22, tint, 1, 95, 1.85f);
             Rounded(32, bar - 11, 368, 25, 9, 0x080a2c);
             Rounded(32, bar - 11, 368, 22, 9, 0x809ef9);
             Rounded(34, bar - 9, 364, 18, 7, 0x171c58);
@@ -205,7 +203,7 @@ namespace DeepRelic
                 float line = 659 + menuPad * 0.58f;
                 Arrow(PrevHint, 47, line, -1, true);
                 Arrow(NextHint, 385, line, 1, true);
-                Label("探索のヒント    " + (hintIndex + 1) + " / " + entryHints.Length, 216, line, 19, Gold, 0, 275);
+                Pop("探索のヒント    " + (hintIndex + 1) + " / " + entryHints.Length, 216, line, 19, Lavender, 275);
                 Label(entryHints[hintIndex], 216, 705 + menuPad * 0.70f, 17, White, 0, 390);
                 Button(OpenSettings, hintsFromHome ? "ホームへ" : "設定に戻る", 92, 742 + 0.84f * menuPad, 248, 59, 1);
                 return;
@@ -223,7 +221,7 @@ namespace DeepRelic
                 Rect(d < 0 ? 42 : 298, hint - 1, 92, 2, 0x465799);
                 Medal(216 + d * 79, hint, 6, 0x88acec);
             }
-            Label("探索のヒント", 216, hint, 15, Gold, 0, 135);
+            Pop("探索のヒント", 216, hint, 15, Lavender, 135, 1.15f);
             int index = (firstHint + Mathf.FloorToInt(t / 6)) % entryHints.Length;
             Label(entryHints[index], 216, hint + 38, 17, White, 0, 388);
             if (curtain > 0) Rect(0, -menuPad, 432, 820 + 2 * menuPad, 0x090d33, curtain * curtain);

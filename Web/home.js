@@ -28,7 +28,7 @@ obj.Balance=function(icon, amount, x, w){
     obj.Rounded(x,12,w,30,9,0x667ddd,0.9);
     obj.Rounded(x,10,w,30,9,0x131a43);
     obj.Tile(icon,x+13,25,33,33);
-    obj.Label(amount,x+(w+22)/2,25,15.5,obj.White,0,w-31);
+    obj.Pop(amount,x+(w+24)/2,25,16.5,obj.Paper,w-31,1.45);
 };
 obj.HomeBar=function(){
     const save=obj.save, push=obj.PressDepth(obj.OpenSettings);
@@ -48,8 +48,8 @@ obj.HomeBar=function(){
     obj.Rounded(11,y-24,48,48,8,0x25317b);
     obj.Tile(35,35,y,62,59,0x3bb5ff,0.8);
     obj.Tile(save.portrait||210,35,y,47,47);
-    obj.Label("探索者",71,y-15,16,obj.White,-1,68);
-    obj.Label("Lv."+save.playerLv,71,y+4,15,obj.Gold,-1,68);
+    obj.Label("探索者",71,y-15,16,0xece4ff,-1,68);
+    obj.BadgeText("Lv."+save.playerLv,71,y+4,15,obj.Paper,-1,68,1.15);
     obj.Meter(70,y+14,63,7,save.playerLv==100?1:save.playerXP/obj.RequiredXP(),obj.Aqua);
     obj.Zone(obj.OpenProfile,0,0,145,62);
     obj.Balance(obj.EnergyArt,save.energy+"/"+obj.DailyEnergy,156,82);
@@ -58,8 +58,8 @@ obj.HomeBar=function(){
     obj.Zone(obj.OpenIdle,150,1,91,49);
     obj.Zone(obj.OpenShop,242,1,190,49);
     obj.Tile(obj.TwinArt,16,82,29,29);
-    obj.Label("戦力",33,82,13,obj.White,-1,25);
-    obj.Label(obj.HomeNumber(Math.round(obj.Power())),83,82,16,obj.Gold,0,45);
+    obj.Label("戦力",33,82,13,obj.Lavender,-1,25);
+    obj.Pop(obj.HomeNumber(Math.round(obj.Power())),83,82,16.5,0xeab2ff,46,1.3);
     obj.Zone(obj.OpenGear,0,63,118,39);
     const cy=82+3*push;
     obj.Rounded(376,cy-21,44,43,10,0x0a123d,0.94);
@@ -89,8 +89,8 @@ obj.LobbyStage=function(){
         }
         obj.Plaque(g,[-65,80,65,80,65,104,-65,104],band,'#93cfff',1.4);
     });
-    obj.Label("最高記録",x-20,92,13.5,0xebd3ff,0,71);
-    obj.Label(best+"/5",x+34,92,16.5,obj.Gold);
+    obj.Pop("最高記録",x-20,92,14,obj.Lilac,66,1.15);
+    obj.Pop(best+"/5",x+34,92,16.5,obj.Paper,43,1.35);
     const badge=String(floor);
     const w=Math.max(48,Math.min(82,24+badge.length*14));
     const name=obj.ZoneName(), size=Math.min(30,(250-w)/name.length);
@@ -105,13 +105,13 @@ obj.LobbyStage=function(){
         obj.Plaque(g,[-h,-11,-h+9,-21,h-9,-21,h,-11,h,11,h-9,20,0,24,-h+9,20,-h,11],
             null,'#f5c56f',2);
     });
-    obj.Pop(badge,bx,by,26,0xffe899,w-9,1.6);
-    obj.Pop(name,left+w+9+nameWidth/2,131,size,obj.White,nameWidth,2.5);
+    obj.Pop(badge,bx,by,28,obj.Paper,w-9,2.6);
+    obj.Pop(name,left+w+9+nameWidth/2,131,size,obj.Paper,nameWidth,2.65);
     const tw=target>=100000?164:144;
     obj.Rounded(x-tw/2,159,tw,27,13,obj.Dark,0.9);
     obj.Tile(12,x-tw/2+14,172,25,25);
     obj.Label("推奨戦力",x-tw/2+30,172,13.5,0xe7d7f8,-1,54);
-    obj.Label(String(target),x+tw/2-11,172,16,strong?obj.Aqua:obj.Coral,1,tw-98);
+    obj.BadgeText(String(target),x+tw/2-10,172,16.5,strong?obj.Aqua:0xff9b9c,1,tw-96,1.3);
     obj.uiAlpha=1;
 };
 obj.LobbyShortcuts=function(){
@@ -151,7 +151,7 @@ obj.LobbyShortcuts=function(){
         obj.Tile(35,x,cy,76,77,0x355fc4,0.35);
         obj.Tile(icon,x,cy+2,size,size,obj.Outline,0.52);
         obj.Tile(icon,x,cy,size,size);
-        obj.Pop(label,x,y+23+press*3,16,0xf6f8ff,69,2);
+        obj.Pop(label,x,y+23+press*3,16.5,obj.Lilac,68,1.65);
         if (ping) obj.Ping(x+21,cy-19);
         obj.Zone(action,x-36,y-40,72,80);
     }
@@ -239,15 +239,15 @@ obj.WorkSites=function(){
     obj.Medal(216,y+8,5,obj.Gold);
     const cy=y-12+obj.PressDepth(obj.OpenIdle)*2;
     obj.Tile(ready?190:obj.OpenArt,161,cy,44,44);
-    obj.Pop("放置報酬",161,y+13,15,obj.White,96,1.3);
-    obj.Label(ready?"受け取る":obj.IdleTimer(),161,y+30,13,ready?obj.Sun:obj.Aqua);
+    obj.Pop("放置報酬",161,y+13,15.5,obj.Lilac,96,1.4);
+    obj.Pop(ready?"受け取る":obj.IdleTimer(),161,y+31,13,ready?obj.Sun:obj.Paper,96,1.1);
     if(ready) obj.Ping(183,cy-12);
     obj.Zone(obj.OpenIdle,105,y-32,110,74);
     const mine=obj.PlayMode+obj.Mine;
     const swing=obj.save.simpleArt?0:Math.max(0,Math.sin(obj.time*2.3))**6;
     obj.Tile(21,271,y-10+obj.PressDepth(mine)*2,46,46,obj.White,1,-.33*swing);
-    obj.Pop("採掘",271,y+13,15,obj.White,87,1.3);
-    obj.Label("静寂の鉱床",271,y+30,13,obj.Gold);
+    obj.Pop("採掘",271,y+13,15.5,obj.Lilac,87,1.4);
+    obj.Label("静寂の鉱床",271,y+31,13,obj.White,0,99);
     obj.Zone(mine,217,y-32,110,74);
     obj.CampShortcut(obj.OpenCamp,603,"基地",54,y);
     obj.CampShortcut(obj.OpenDepot,610,"護衛",378,y);
@@ -278,23 +278,22 @@ obj.Depart=function(){
         const face=[-92,-31,98,-31,105,-24,91,28,-99,28,-106,22];
         obj.Plaque(g,face,obj.Wash(g,-33,29,['#fff1a0','#ffca43','#f59218']),'#ffec89',2);
         obj.Plaque(g,[-90,-29,97,-29,102,-23,99,-13,-100,6],'rgba(255,255,252,.17)');
-        obj.Plaque(g,[-99,11,96,11,91,28,-99,28,-104,23],'rgba(176,75,12,.32)');
+        obj.Plaque(g,[-99,11,96,11,91,28,-99,28,-104,23],'rgba(152,59,8,.58)');
     });
     const pet=obj.save.spirit;
     const ly=626+2*obj.PressDepth(obj.OpenSpirits), ry=626+2*obj.PressDepth(obj.ToTrials);
     obj.Tile(35,56,ly,95,78,0x20e1ff,0.42);
     const blink=pet&&!obj.save.simpleArt&&Math.floor(obj.time*4)%6<2;
     obj.Tile(pet?175+pet+(blink?4:0):179,56,ly-2,54,54);
-    obj.Pop("精霊",56,ly+28,16,obj.White,78,1.5);
+    obj.Pop("精霊",56,ly+28,16,obj.Lilac,78,1.5);
     obj.Zone(obj.OpenSpirits,5,obj.departTop,104,80);
     obj.Tile(35,372,ry,93,85,0xba86ff,0.64);
     obj.Tile(189,372,ry-2,53,53);
-    obj.Pop("限定挑戦",372,ry+28,15,obj.White,78,1.5);
+    obj.Pop("限定挑戦",372,ry+28,15,obj.Lilac,78,1.5);
     obj.Zone(obj.ToTrials,321,obj.departTop,106,80);
-    obj.Label("探索開始",216,y-8,28,0xffefac,0,159);
-    obj.Label("探索開始",216,y-10,28,0x3b1939,0,159);
+    obj.Pop("探索開始",216,y-10,27.5,obj.Paper,159,2.6);
     const caption=(obj.floor>30?"無限 ":"地下 ")+obj.floor+" 階"+(guard?" ・ 守護者":"");
-    obj.Label(caption,216,y+18,15,0x4b1c28,0,165);
+    obj.Pop(caption,216,y+18,15,obj.Paper,165,1.35);
     obj.Medal(135,y-9,7,0xab5913);
     obj.Medal(297,y-9,7,0xab5913);
     const shine=Mathf.Max(0,Mathf.Sin(obj.time*1.9));
@@ -312,7 +311,7 @@ obj.WeaponStrip=function(){
     obj.Label(obj.armNames[obj.WeaponId()],63,y,15.5,obj.White,-1,92);
     obj.Label(obj.rarity[rank]+"  Lv."+(obj.save.levels[item]+1),205,y,14.5,obj.swatch[rank],0,100);
     obj.Line(264,y-9,264,y+9,1,0x725284);
-    obj.Label("攻撃  "+obj.Attack(),326,y,15,obj.Gold,0,109);
+    obj.Pop("攻撃  "+obj.Attack(),326,y,15,0xffe094,109,1.15);
     if(merge||obj.CanEnhance(item,obj.Primary)) obj.UpgradeMarker(400,y,merge);
     else obj.Tile(obj.Chevron,400,y,19,19);
     obj.Zone(obj.ViewWeapon,7,678,418,42);

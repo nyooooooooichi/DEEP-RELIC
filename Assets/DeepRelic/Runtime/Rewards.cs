@@ -68,7 +68,7 @@ namespace DeepRelic
             }
             Label(extra ? bonusTitle[id - 24] : skill[id], 142, y + 26, 21, Outline, -1, 158);
             Rounded(309, y + 12, 90, 27, 8, edge);
-            Label(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? (attack ? "攻撃" : "補助") : "Lv." + rank, 354, y + 25, 15, White, 0, 84);
+            Pop(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? (attack ? "攻撃" : "補助") : "Lv." + rank, 354, y + 25, 15, Paper, 84, 1.15f);
             if (extra) Label("探索ボーナス", 142, y + 76, 16, 0x694422, -1);
             else
             {
@@ -159,7 +159,7 @@ namespace DeepRelic
             bool leaving = page == Retreat;
             if (!leaving) Button(ToggleStats, "ダメージ記録", 124, 65, 184, 52, 2, 16);
             if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
-            Label(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Gold);
+            Pop(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Paper, 341, 2.25f);
             Label(mode == Escort ? routes[railLine] : mode == Gates ? GateTitle() + "    " + gateNames[gateKind] : IsTrial() ? TrialGoal(mode, trialDay) : modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
             Panel(25, 250, 382, 270);
             Label("討伐 " + down + (mode == Gates ? "    星石 " + gateStones : IsTrial() ? "   鉱脈 " + runVeins + "   結晶 " + recovered : "     採掘 " + (runIron + runOther + runCores)) + "     " + Timer(elapsed), 216, 278, 17, Aqua, 0, 347);
@@ -204,7 +204,7 @@ namespace DeepRelic
                 StarBurst(216, 164, uiAge - 0.63f, Sun);
             }
             bool graduation = trainingRun && cleared;
-            Label(graduation ? "チュートリアル完了" : training ? "訓練終了" : mode == Mine ? "採掘完了" : success ? "探索成功" : "探索終了", 216, 66, graduation ? 26 : 30, Gold);
+            Pop(graduation ? "チュートリアル完了" : training ? "訓練終了" : mode == Mine ? "採掘完了" : success ? "探索成功" : "探索終了", 216, 66, graduation ? 26 : 30, Gold, 383, 2.45f);
             Ornament(66, graduation ? 144 : 92);
             Label(modes[mode] + "   ・   地下 " + (completed > 0 ? "" + (floor - completed) + " - " : "") + floor + " 階", 216, 278, 18, White);
             Label("討伐 " + down + "   /   " + record + " COMBO   /   " + Timer(elapsed) + "   /   +" + earnedXP + " XP", 216, 315, 16, Mist);
@@ -224,7 +224,7 @@ namespace DeepRelic
                 Tile(i == 0 ? 22 : i == 1 ? 621 : i == 2 ? OreBag : TomeArt, x, 397 + 10 * (1 - t), iconSize, iconSize, White, t);
                 Label(i == 0 ? "ゴールド" : i == 1 ? "鉄鉱石" : i == 2 ? "他の鉱石" : "強化本", x, 440, 13, Mist);
                 int amount = i == 0 ? runGold : i == 1 ? runIron : i == 2 ? runOther : runBooks;
-                Label("+" + Mathf.RoundToInt(amount * t), x, 471, 17, Gold, 0, 83, t);
+                BadgeText("+" + Mathf.RoundToInt(amount * t), x, 471, 18, Paper, 0, 83, 1.55f, t);
             }
             Line(51, 497, 381, 497, 1, Rim);
             if (runKeys > 0 || runCores > 0)

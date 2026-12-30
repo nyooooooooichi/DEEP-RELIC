@@ -112,13 +112,28 @@ for(const [i,[x,y,w,h]] of outpostRects.entries()){
  if(x+w>480||y+h>576||outpostRects.slice(0,i).some(([a,b,u,v])=>x<a+u&&y<b+v&&a<x+w&&b<y+h))
   throw Error('Outpost tile overlap or overflow at '+(600+i));
 }
-const group=[...fs.readFileSync(d+'Glyphs.cs','utf8').matchAll(/const string (?:Characters|Extra) = "([^"]+)"/g)].map(m=>m[1]).join('');
-const charset=new Set(group+all.match(/const string StarGlyphs = "([^"]+)"/)[1]+alphabet);
+const group=fs.readFileSync(d+'Glyphs.cs','utf8').match(/const string Characters = "([^"]+)"/)[1];
+const type=fs.readFileSync(dir+'RelicType.png');
+const typeHeight=44*Math.ceil(group.length/46);
+if(type.readUInt32BE(16)!==2024 || type.readUInt32BE(20)!==typeHeight ||
+   1060+typeHeight>1808 || new Set(group).size!==group.length ||
+   nativeRects.some(t=>t.u<2024&&t.v+t.dh>1060&&t.v<1060+typeHeight))
+ throw Error('Check RelicType glyph cells in the Unity atlas');
+fs.mkdirSync('public/type',{recursive:true});
+fs.copyFileSync(dir+'TypeLicense.txt','public/type/TypeLicense.txt');
+const gothic=fs.readFileSync('Web/type/Gothic.woff2');
+const digits=fs.readFileSync('Web/type/Figures.woff2');
+if([gothic,digits].some(file=>file.toString('ascii',0,4)!=='wOF2'))throw Error('Invalid interface typeface');
+const fontFile='type/gothic-'+createHash('sha256').update(gothic).digest('hex').slice(0,12)+'.woff2';
+fs.writeFileSync('public/'+fontFile,gothic);
+const charset=new Set(group+alphabet);
 if(atlas.readUInt32BE(20)>3500-1430||atlas.readUInt32BE(16)!==504||atlas.readUInt32BE(20)!==24*Math.ceil(alphabet.length/21)||
    new Set(alphabet).size!==alphabet.length||[...words.flat().join('')+'마리只隻'].some(c=>!charset.has(c))||
    nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>1430&&t.v<1430+atlas.readUInt32BE(20)))
  throw Error('Check native language atlas and character coverage');
 let s=fs.readFileSync('Web/player.html','utf8')
+ .replaceAll('type/Gothic.woff2',fontFile)
+ .replace('/* FIGURES */',()=>digits.toString('base64'))
  .replace('/* RAIL LOGO */',()=>logo.toString('base64'))
  .replace('/* CLOUD */',()=>fs.readFileSync('Web/cloud.js','utf8'))
  .replace('/* PREFERENCES */',()=>fs.readFileSync('Web/preferences.js','utf8'))

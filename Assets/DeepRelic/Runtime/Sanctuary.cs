@@ -131,7 +131,7 @@ namespace DeepRelic
             Rounded(x, y - 15, w, 30, 14, 0x5f7794, 0.65f);
             Rounded(x + 1, y - 14, w - 2, 28, 13, Dark, 0.92f);
             Tile(icon, x + 13, y, 33, 33);
-            Label("" + amount, x + (w + 20) / 2, y, 16, White, 0, w - 42);
+            Pop("" + amount, x + (w + 20) / 2, y, 16.5f, Paper, w - 40, 1.35f);
         }
 
         private string ZoneName()
@@ -154,23 +154,30 @@ namespace DeepRelic
             return menuPad * 0.55f;
         }
 
-        // The existing atlas is shared by both hosts. Trace a dark edge for text over artwork.
+        // Only accent text gets an outline. The browser strokes the same roles directly on canvas.
         private void Pop(string text, float x, float y, float size, int color, float limit, float rim = 1.6f)
         {
-            if (rim >= 2)
+            BadgeText(text, x, y, size, color, 0, limit, rim);
+        }
+
+        private void BadgeText(string text, float x, float y, float size, int color, int align, float limit, float rim = 1.4f, float opacity = 1)
+        {
+            rim = Mathf.Min(rim, size * 0.105f);
+            int edge = 0x090513;
+            if (rim >= 1.75f)
             {
                 float d = 0.72f * rim;
-                Label(text, x - d, y - d, size, Outline, 0, limit);
-                Label(text, x + d, y - d, size, Outline, 0, limit);
-                Label(text, x - d, y + d, size, Outline, 0, limit);
-                Label(text, x + d, y + d, size, Outline, 0, limit);
+                Label(text, x - d, y - d, size, edge, align, limit, opacity);
+                Label(text, x + d, y - d, size, edge, align, limit, opacity);
+                Label(text, x - d, y + d, size, edge, align, limit, opacity);
+                Label(text, x + d, y + d, size, edge, align, limit, opacity);
             }
-            Label(text, x, y + rim + 1.4f, size, Outline, 0, limit);
-            Label(text, x - rim, y, size, Outline, 0, limit);
-            Label(text, x + rim, y, size, Outline, 0, limit);
-            Label(text, x, y - rim, size, Outline, 0, limit);
-            Label(text, x, y + rim, size, Outline, 0, limit);
-            Label(text, x, y, size, color, 0, limit);
+            Label(text, x, y + rim + Mathf.Min(1.4f, size * 0.06f), size, edge, align, limit, opacity);
+            Label(text, x - rim, y, size, edge, align, limit, opacity);
+            Label(text, x + rim, y, size, edge, align, limit, opacity);
+            Label(text, x, y - rim, size, edge, align, limit, opacity);
+            Label(text, x, y + rim, size, edge, align, limit, opacity);
+            Label(text, x, y, size, color, align, limit, opacity);
         }
 
         private float PressDepth(int action)
@@ -194,7 +201,7 @@ namespace DeepRelic
             float cy = y - 6 + 4 * press;
             Tile(icon, x, cy + 3, s, s, Outline, 0.85f);
             Tile(icon, x, cy, s, s);
-            Pop(title, x, cy + 34, 17, White, 80);
+            Pop(title, x, cy + 34, 17, Lilac, 80);
             if (ready) Ping(x + 23, cy - 20);
             Zone(action, x - 41, y - 41, 82, 84);
         }
@@ -205,7 +212,7 @@ namespace DeepRelic
             Rounded(x, 17, w, 30, 9, Outline);
             if (icon == -1) Tile(EnergyArt, x + 14, 32, 36, 36);
             else Tile(icon, x + 14, 32, 38, 38);
-            Label(amount, x + w / 2 + 14, 32, 16, White, 0, w - 41);
+            Pop(amount, x + w / 2 + 14, 32, 16.5f, Paper, w - 41, 1.35f);
         }
 
         private void HomeBar()
@@ -217,7 +224,7 @@ namespace DeepRelic
             Rounded(8, 5, 57, 55, 12, Outline);
             Rounded(11, 8, 51, 48, 10, 0x5db9f7);
             Tile(save.portrait, 36, 29, 48, 48);
-            Pop("Lv." + save.playerLv, 37, 50, 14, Sun, 52, 1.3f);
+            Pop("Lv." + save.playerLv, 37, 50, 14, Paper, 52, 1.3f);
             Meter(13, 60, 47, 6, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
             Zone(OpenProfile, 0, 0, 71, 69);
             Balance(-1, save.energy + "/" + DailyEnergy, 77, 91);
@@ -296,7 +303,7 @@ namespace DeepRelic
             Rounded(133, y + 9, 270, 33, 12, 0x89eb44);
             Rounded(140, y + 10, 40, 5, 2, White, 0.86f);
             Rounded(184, y + 10, 9, 5, 2, White, 0.86f);
-            Pop("探索開始", 268, y + 41, 36, White, 238, 2.7f);
+            Pop("探索開始", 268, y + 41, 36, Paper, 238, 2.7f);
             float glint = Mathf.Max(0, Mathf.Sin(time * 1.7f));
             Tile(37, 391, y + 13, 33 * glint, 33 * glint, White, glint, time * 0.52f);
             Zone(StartRun, 122, 600, 292, 103);
@@ -312,7 +319,7 @@ namespace DeepRelic
             float sweep = 1 - EaseOut(routeAge / 0.44f);
             uiAlpha = 1 - 0.54f * sweep;
             Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216 + routeSide * 37 * sweep, 94, 20, Sun, 216);
-            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, White, 308, 2.4f);
+            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, Paper, 308, 2.65f);
             uiAlpha = 1;
             uiSlide = -0.45f * menuPad;
             PowerStrip(181);
@@ -352,7 +359,7 @@ namespace DeepRelic
             WeaponIcon(WeaponId(), 76, y, 37);
             Label(armNames[WeaponId()], 107, y - 9, 16, White, -1, 120);
             Label(rarity[rank] + "   Lv." + (save.levels[item] + 1), 107, y + 10, 13, swatch[rank], -1, 122);
-            Label("攻撃 " + Attack(), 287, y, 17, Sun, 0, 107);
+            Pop("攻撃 " + Attack(), 287, y, 17, Gold, 107, 1.25f);
             if (merge || CanEnhance(item, Primary)) UpgradeMarker(354, y, merge);
             else
             {
@@ -397,7 +404,7 @@ namespace DeepRelic
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 if (active) TabShine(i, x, y);
-                Pop(bottom[i], x, 798, 16, active ? Sun : White, 78, 1.4f);
+                Pop(bottom[i], x, 798, active ? 18 : 15.5f, active ? Paper : Lavender, 78, active ? 1.85f : 1.2f);
                 if (!active || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()))) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
@@ -422,8 +429,7 @@ namespace DeepRelic
                 Medal(216 + d * half, 37, 7, 0x6eeaff);
                 Medal(216 + d * (half + 10), 37, 3, 0x7088e6);
             }
-            Label(title, 216, 39, 23, 0x182252, 0, page == Workshop ? 114 : 216);
-            Label(title, 216, 36, 23, White, 0, page == Workshop ? 114 : 216);
+            Pop(title, 216, 36, 23, Paper, page == Workshop ? 114 : 216, 1.85f);
         }
 
         private void Challenges()
@@ -452,7 +458,7 @@ namespace DeepRelic
                 Tile(34, 76, y + 88, 74, 17, Navy, 0.58f);
                 Tile(i == 1 ? 624 : i == 2 ? bossIcons[0] : i == 3 ? 0 : 9, 76, y + 55 + 10 * settle + lift,
                     iconSize, iconSize, 0xffffff, 1, -0.18f * settle);
-                Label(modes[i], 143, y + 35, 22, color, -1, 214);
+                BadgeText(modes[i], 143, y + 35, 22, color, -1, 214, 1.7f);
                 Label(submode[i], 143, y + (i == Hard ? 64 : 78), 15, White, -1, 246);
                 if (i == Hard) Label("推奨戦力 " + Suggested(floor, true), 143, y + 90, 14, Gold, -1, 247);
                 Tile(Chevron, 380, y + 35, 20, 20);
@@ -475,7 +481,7 @@ namespace DeepRelic
                 float y = 350 + i * 66;
                 int n = i == 0 ? save.depth : i == 1 ? save.kills : i == 2 ? save.streak : i == 3 ? save.mined : i == 4 ? save.gold : save.books;
                 Label(stats[i], 57, y, 16, Mist, -1);
-                Label("" + n, 375, y, 21, i == 0 ? Gold : White, 1);
+                BadgeText("" + n, 375, y, 21, i == 0 ? Gold : Paper, 1, 165, 1.7f);
                 if (i < 5) Line(57, y + 33, 375, y + 33, 1, Rim);
             }
             Button(Catalog, "鉱石図鑑", 101, 747, 230, 57, 1);

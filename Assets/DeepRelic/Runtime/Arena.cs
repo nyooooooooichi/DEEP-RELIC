@@ -246,21 +246,21 @@ namespace DeepRelic
             Tile(33, 216, 48, 432, -96, Dark);
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
-            Label("Lv." + level, 76, 28, 15, Gold, -1, 46);
+            BadgeText("Lv." + level, 76, 28, 15, Lavender, -1, 46, 1.2f);
             Label(mode == Escort ? routes[railLine] : mode == Gates ? GateTitle() : cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
             if (mode == Escort) RailTime(318, 28);
             else if (mode == Gates) GateTime(318, 28);
             else if (IsTrial())
             {
                 float left = Mathf.Max(0, (mode == Daily ? 90 : 150) - elapsed);
-                Label(Timer(Mathf.CeilToInt(left)), 319, 28, 18, left < 15 ? Coral : Gold, 0, 80);
+                Pop(Timer(Mathf.CeilToInt(left)), 319, 28, 18, left < 15 ? Coral : Paper, 80);
             }
             else
             {
                 float bounce = Mathf.Sin(moneyPulse * Mathf.PI / 0.34f);
                 Tile(35, 288, 28, 58, 53, Gold, bounce * 0.7f);
                 Tile(22, 288, 28, 22 + bounce * 6, 22 + bounce * 6);
-                Label("" + runGold, 356, 28, 14 + 2 * bounce, Gold, 1, 52);
+                BadgeText("" + runGold, 356, 28, 14 + 2 * bounce, Paper, 1, 52, 1.25f);
             }
             if (StrataMode()) Label("" + xp + "/" + needed, 148, 28, 12, Aqua, 0, 53);
             ExperienceMeter();

@@ -26,6 +26,8 @@ namespace DeepRelic
             PackArt = 617, CushionArt = 628, OreBag = 138, TomeArt = 630,
             SupportArt = 140, ShopArt = 146, PotionArt = 619, BladeArt = 148,
             TwinArt = 152, GoldGem = 153, EnergyArt = 154, BookArt = 155;
+        // Over art: white for actions and counts, lilac for shortcuts, lavender for secondary tabs.
+        private const int Paper = 0xffffff, Lilac = 0xd49dff, Lavender = 0xdbc4ff;
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
         private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
@@ -190,30 +192,22 @@ namespace DeepRelic
                 int ix = Glyphs.Characters.IndexOf(s[i]);
                 if (ix < 0)
                 {
-                    int ext = Glyphs.Extra.IndexOf(s[i]);
-                    if (ext >= 0) UiQuad(ext % 42 * 48 + 0.5f, 2048.5f + Mathf.FloorToInt(ext / 42f) * 48,
-                        47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
-                    else
+                    int supplement = TextCatalog.Glyph(s[i]);
+                    if (supplement >= 0)
                     {
-                        int supplement = TextCatalog.Glyph(s[i]);
-                        if (supplement >= 0)
-                        {
-                            float cell = TextCatalog.Cell;
-                            UiQuad(2048.5f + supplement % TextCatalog.Columns * cell,
-                                StarHeight + 0.5f + (supplement / TextCatalog.Columns) * cell, cell - 1, cell - 1,
-                                x + offsetX + size / 2, y + offsetY, size * (cell - 1) / TextCatalog.Em,
-                                size * (cell - 1) / TextCatalog.Em, 0, color, opacity);
-                        }
-                        int glyph = StarGlyphs.IndexOf(s[i]);
-                        if (supplement < 0 && glyph >= 0) UiQuad(2048.5f + glyph % 10 * 48, 854.5f + Mathf.FloorToInt(glyph / 10f) * 48,
-                            47, 47, x + offsetX + size / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                        float cell = TextCatalog.Cell;
+                        UiQuad(2048.5f + supplement % TextCatalog.Columns * cell,
+                            StarHeight + 0.5f + (supplement / TextCatalog.Columns) * cell, cell - 1, cell - 1,
+                            x + offsetX + size / 2, y + offsetY, size * (cell - 1) / TextCatalog.Em,
+                            size * (cell - 1) / TextCatalog.Em, 0, color, opacity);
                     }
                     x += size;
                     continue;
                 }
                 float adv = Glyphs.Advance[ix] * 0.01f * size;
-                if (ix != 0) UiQuad(ix % 42 * 48 + 0.5f, 1060.5f + Mathf.FloorToInt(ix / 42f) * 48,
-                    47, 47, x + offsetX + adv / 2, y + offsetY, size * 47 / 38, size * 47 / 38, 0, color, opacity);
+                float side = size * (Glyphs.Cell - 1) / Glyphs.Em;
+                if (ix != 0) UiQuad(ix % Glyphs.Columns * Glyphs.Cell + 0.5f, Glyphs.Top + 0.5f + ix / Glyphs.Columns * Glyphs.Cell,
+                    Glyphs.Cell - 1, Glyphs.Cell - 1, x + offsetX + adv / 2, y + offsetY, side, side, 0, color, opacity);
                 x += adv;
             }
         }
@@ -255,7 +249,7 @@ namespace DeepRelic
                 k += 0.014f * pulse;
             }
             Tile(theme + 40, x + w / 2, cy, w * k, h * k, held ? 0xcfdfed : 0xffffff);
-            Label(text, x + w / 2, cy - 1, size * k, theme == 0 ? 0x42250c : White, 0, w * 0.79f);
+            Pop(text, x + w / 2, cy - 1, size * k, theme == 2 ? 0xf4efff : Paper, w * 0.79f, Mathf.Min(1.9f, size * 0.09f));
             if (theme == 0 && w > 210)
             {
                 float glint = (time * 0.21f) % 1;

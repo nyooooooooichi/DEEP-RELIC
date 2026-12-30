@@ -66,8 +66,8 @@ namespace DeepRelic
             Panel(17, 225, 398, 228, 0xffbe65, 0x20213e, 15);
             Tile(35, 82, 297, 153, 142, 0xff934c, 0.52f);
             Tile(CushionArt, 83, 290 + Mathf.Sin(time * 2) * 3, 100, 100);
-            Label("指輪工房", 151, 267, 24, Gold, -1, 113);
-            Label("所持  " + save.RingCount(save.ringBook) + " / 9", 391, 267, 15, White, 1, 119);
+            BadgeText("指輪工房", 151, 267, 24, Gold, -1, 113, 1.85f);
+            BadgeText("所持  " + save.RingCount(save.ringBook) + " / 9", 391, 267, 15, Paper, 1, 119, 1.2f);
             if (save.pinned > 0)
             {
                 int id = save.pinned - 1;
@@ -91,12 +91,12 @@ namespace DeepRelic
             Tile(35, 79, 532, 135, 107, 0x6193ff, 0.65f);
             Tile(TomeArt, 80, 536, 86, 86);
             if (save.books >= 3) StarBurst(80, 536, smithAge, Gold);
-            Label("強化本  ×3", 143, 514, 21, White, -1, 120);
-            Label("所持  " + save.books, 390, 514, 15, Gold, 1, 121);
+            BadgeText("強化本  ×3", 143, 514, 21, Paper, -1, 120, 1.7f);
+            BadgeText("所持  " + save.books, 390, 514, 15, Gold, 1, 121, 1.2f);
             Label("装備のレベル強化に使用", 143, 554, 15, Mist, -1, 245);
             OreIcon(0, 54, 610, 39);
             Label("銅鉱石", 79, 609, 15, White, -1, 59);
-            Label("" + save.stock[0] + " / 2", 235, 609, 16, save.stock[0] >= 2 ? Aqua : Coral, 1, 90);
+            BadgeText("" + save.stock[0] + " / 2", 235, 609, 16, save.stock[0] >= 2 ? Aqua : Coral, 1, 90);
             Button(Craft, "作る", 252, 581, 141, 58, save.stock[0] >= 2 ? 1 : 2);
             uiSlide = slide + 0.58f * menuPad;
             if (toast <= 0) Label("武器と防具はショップの装備ガシャで入手", 216, 685, 14, Mist, 0, 390);

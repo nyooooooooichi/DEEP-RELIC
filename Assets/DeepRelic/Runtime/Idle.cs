@@ -183,8 +183,8 @@ namespace DeepRelic
             Tile(34, 65, y - 2, 8, 8, 0xe04b15);
             Tile(22, 42, y + 11, 34, 34);
             if (ready) Ping(91, y - 20);
-            Pop("放置報酬", 65, y + 39, 18, White, 96);
-            Label(ready ? "受け取る" : IdleTimer(), 65, y + 62, 16, ready ? Sun : Aqua);
+            Pop("放置報酬", 65, y + 39, 18, Lilac, 96);
+            Pop(ready ? "受け取る" : IdleTimer(), 65, y + 62, 16, ready ? Sun : Paper, 100, 1.3f);
             Zone(OpenIdle, 9, 592, 106, 114);
         }
 
@@ -254,7 +254,7 @@ namespace DeepRelic
             PitCrew(192);
             Panel(18, 270, 396, 323, 0x6589a8, 0x081c33, 19);
             Label("放置時間", 46, 307, 17, White, -1);
-            Label(IdleTimer(), 253, 306, 24, Gold);
+            Pop(IdleTimer(), 253, 306, 24, Paper, 220, 1.9f);
             Label("/ 24時間", 383, 308, 13, Mist, 1);
             Meter(43, 332, 346, 11, idleSeconds / 86400f, Aqua);
             IdleLoot(idleMinutes, 393);

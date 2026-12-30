@@ -17,8 +17,7 @@ namespace DeepRelic
         {
             model = state;
             // UVs count from the top. ReadPixels and SetPixels32 count from the bottom.
-            Texture2D extra = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            extra.LoadImage(System.Convert.FromBase64String(Glyphs.BattleType));
+            Texture2D letters = Resources.Load<Texture2D>("DeepRelic/RelicType");
             Texture2D combined = new Texture2D(AtlasWidth, AtlasHeight, TextureFormat.RGBA32, false);
             RenderTexture previous = RenderTexture.active;
             RenderTexture copy = RenderTexture.GetTemporary(2048, 2048, 0, RenderTextureFormat.ARGB32);
@@ -26,8 +25,13 @@ namespace DeepRelic
             {
                 Graphics.Blit(sheet, copy);
                 RenderTexture.active = copy;
-                combined.ReadPixels(new Rect(0, 0, 2048, 2048), 0, extra.height + skills.height + art.height + guardians.height + treasury.height, false);
-                combined.SetPixels32(0, skills.height + art.height + guardians.height + treasury.height, extra.width, extra.height, extra.GetPixels32());
+                combined.ReadPixels(new Rect(0, 0, 2048, 2048), 0, AtlasHeight - 2048, false);
+                int rows = (Glyphs.Characters.Length + Glyphs.Columns - 1) / Glyphs.Columns;
+                if (!letters || !letters.isReadable || letters.width != Glyphs.Cell * Glyphs.Columns ||
+                    letters.height != Glyphs.Cell * rows || Glyphs.Top + letters.height > 1808)
+                    throw new System.InvalidOperationException("Invalid interface glyph sheet");
+                combined.SetPixels32(0, AtlasHeight - Glyphs.Top - letters.height,
+                    letters.width, letters.height, letters.GetPixels32());
                 combined.SetPixels32(0, 0, treasury.width, treasury.height, treasury.GetPixels32());
                 combined.SetPixels32(0, treasury.height, guardians.width, guardians.height, guardians.GetPixels32());
                 combined.SetPixels32(0, guardians.height + treasury.height, art.width, art.height, art.GetPixels32());
@@ -51,7 +55,7 @@ namespace DeepRelic
             {
                 RenderTexture.active = previous;
                 RenderTexture.ReleaseTemporary(copy);
-                Destroy(extra);
+                if (letters) Resources.UnloadAsset(letters);
             }
             raycastTarget = false;
             SetAllDirty();

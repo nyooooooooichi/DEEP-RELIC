@@ -117,7 +117,7 @@ namespace DeepRelic
             if (rank > 0 || highlighted) Tile(35, x, y - 5, 66, 60, tint, 0.44f);
             float size = (rack ? 48 : 50) - 4 * push;
             ItemArt(item, x, y - 5 + 2 * push, size);
-            Label((rack ? slotNames[item] + " " : "") + "Lv." + level, x, top + h - 10, 13.6f, White, 0, w - 8);
+            Pop((rack ? slotNames[item] + " " : "") + "Lv." + level, x, top + h - 10, 14, Paper, w - 8, 1.1f);
             if (rack && worn)
             {
                 Tile(34, left + w - 9, top + 8, 21, 21, 0x181638);
@@ -144,8 +144,8 @@ namespace DeepRelic
             Rect(113, 298, 206, 2, 0x6b7dd4);
             Medal(129, 316, 13, Gold);
             Medal(129, 316, 6, 0xf08625);
-            Label("総合戦力", 144, 315, 16, White, -1, 76);
-            Label("" + Power(), 308, 315, 21, Gold, 1, 83);
+            Label("総合戦力", 144, 315, 16, Lavender, -1, 76);
+            BadgeText("" + Power(), 308, 315, 22, Paper, 1, 83, 1.9f);
             for (int i = 0; i < 2; i++)
             {
                 float x = i * 216;
@@ -156,7 +156,7 @@ namespace DeepRelic
                 Tile(35, x + 32, 376, 62, 58, accent, 0.29f);
                 Tile(i == 0 ? 12 : 17, x + 32, 375, 37, 37);
                 Label(i == 0 ? "攻撃力" : "最大HP", x + 55, 375, 15, White, -1, 63);
-                Label("" + (i == 0 ? Attack() : Health()), x + 202, 374, 20, accent, 1, 82);
+                BadgeText("" + (i == 0 ? Attack() : Health()), x + 202, 374, 20, accent, 1, 82, 1.55f);
             }
             Line(216, 354, 216, 395, 2, 0x929deb);
         }
@@ -205,7 +205,7 @@ namespace DeepRelic
             Rect(0, 0, 432, 65, Dark, 0.84f);
             Line(0, 65, 432, 65, 1.5f, 0xb0824b);
             Arrow(GoHome, 37, 32, -1, true);
-            Label("装備", 100, 32, 23, Gold, 0, 70);
+            Pop("装備", 100, 32, 23, Paper, 70, 1.85f);
             Currency(22, save.gold, 151, 32, 143);
             Currency(TomeArt, save.books, 303, 32, 113);
             Pollen(14, Gold);
@@ -251,7 +251,7 @@ namespace DeepRelic
                 Rounded(x, 413, 84, 40, 10, on ? 0x93e7ff : 0x8796e5);
                 Rounded(x + 2, 415, 80, 36, 8, on ? 0x3154cd : 0x465090);
                 if (on) Rect(x + 12, 449, 60, 3, 0xffd558);
-                Label(gearTabs[i], x + 42, 432, 16, on ? White : 0xeee9ff, 0, 74);
+                Pop(gearTabs[i], x + 42, 432, 16, on ? Paper : Lavender, 74, on ? 1.45f : 1.1f);
                 Zone(ShowAll + i, x - 2, 409, 88, 48);
             }
             FillRack();
@@ -308,7 +308,7 @@ namespace DeepRelic
             Tile(35, 72, 469, 122 + pulse * 22, 128 + pulse * 20, swatch[rank], 0.5f + 0.48f * pulse);
             ItemArt(item, 72, 470, 81 + pulse * 9);
             if (mergeTime > 0) StarBurst(72, 469, 1.28f - mergeTime, Gold);
-            Label(parts[item], 130, 444, 22, White, -1, 220);
+            BadgeText(parts[item], 130, 444, 22, Paper, -1, 220, 1.75f);
             Rounded(131, 463, 71, 26, 6, swatch[rank]);
             Label(rarity[rank], 166, 476, 16, Navy, 0, 65);
             Label("Lv." + (level + 1), 210, 476, 15, White, -1, 56);
@@ -324,9 +324,9 @@ namespace DeepRelic
             Line(26, 536, 406, 536, 1, Rim);
             uiSlide += 0.28f * menuPad;
             Tile(22, 45, 567, 27, 27);
-            Label("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64);
+            BadgeText("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64, 1.15f);
             Tile(TomeArt, 152, 567, 27, 27);
-            Label("×" + books, 173, 567, 15, save.books >= books ? White : Coral, -1, 40);
+            BadgeText("×" + books, 173, 567, 15, save.books >= books ? Paper : Coral, -1, 40, 1.15f);
             string need = (!ArmorSlot(item) ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
             if (donor >= 0 || donor == Primary) need = "同じ武器 " + rarity[rank] + " ×1";
             Label(rank == 7 ? "最高レアリティ" : need, 314, 567, 15, donor != Missing ? Aqua : Mist, 0, 182);

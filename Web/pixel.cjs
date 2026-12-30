@@ -113,6 +113,7 @@ module.exports = function pixelView(model) {
   // Replace texture coordinates with atlas IDs for icons, panels and effects.
   method('Rounded');
   method('Label');
+  method('BadgeText');
   method('Pop');
   method('GlowText');
   method('Tile',fs.readFileSync('Web/primitives.js','utf8'));

@@ -13,17 +13,17 @@ obj.Hud=function(boss){
     obj.Rounded(10,8,47,47,9,0xffc150);
     obj.Rounded(12,10,43,43,8,0x29368b);
     obj.Tile(obj.save.portrait||210,33,31,42,42);
-    obj.Label("Lv."+obj.level,68,22,17,obj.Gold,-1,48);
+    obj.BadgeText("Lv."+obj.level,68,22,17,obj.Lavender,-1,48,1.35);
     obj.Label(title,187,22,16,obj.White,0,132);
     if(obj.mode===obj.Escort)obj.RailTime(307,23);
     else if(obj.mode===obj.Gates)obj.GateTime(307,23);
     else if(obj.IsTrial()){
         const left=Math.max(0,(obj.mode===obj.Daily?90:150)-obj.elapsed);
-        obj.Label(obj.Timer(Math.ceil(left)),307,23,20,left<15?obj.Coral:obj.Gold,0,85);
+        obj.Pop(obj.Timer(Math.ceil(left)),307,23,20,left<15?obj.Coral:obj.Paper,85,1.6);
     }else{
         const beat=Math.sin(obj.moneyPulse*Math.PI/.34);
         obj.Tile(22,273,22,25+beat*5,25+beat*5);
-        obj.Label(obj.HomeNumber(obj.runGold),352,22,15+beat,obj.Gold,1,65);
+        obj.BadgeText(obj.HomeNumber(obj.runGold),352,22,15+beat,obj.Paper,1,65,1.3);
     }
     if(obj.cave===3){
         obj.Label("採掘",68,45,13,obj.Mist,-1);
@@ -52,7 +52,7 @@ obj.Hud=function(boss){
     else if(obj.intro>0&&obj.mode!==obj.Rush)obj.Arrival();
     else{
         obj.Rounded(136,70,160,28,10,obj.Dark,.84);
-        obj.Label("討伐  "+obj.down,216,84,15,obj.White);
+        obj.Pop("討伐  "+obj.down,216,84,15,obj.Paper,145,1.25);
     }
     obj.uiSlide=0;
     if(boss>=0&&obj.enemies[boss].arrival>0)obj.GuardianIntro(obj.enemies[boss]);
@@ -87,7 +87,7 @@ obj.Hud=function(boss){
         if(obj.SlotSkill(0)<0){
             obj.Label(boss>=0?"赤い予告から離れよう":"敵の結晶でレベルアップ",210,751,15,obj.Mist,0,187);
         }else for(let i=0;i<6;i++)obj.SkillMeter(i);
-        obj.Label(obj.Timer(obj.elapsed),210,789,15,obj.White);
+        obj.Pop(obj.Timer(obj.elapsed),210,789,15,obj.Paper,99,1.25);
     }
     obj.uiSlide=0;
     // A floating joystick must remain centered on the finger, even if the

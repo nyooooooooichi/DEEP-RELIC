@@ -65,11 +65,11 @@ namespace DeepRelic
             Rounded(93, y - 17, 246, 34, 15, Dark, 0.91f);
             Medal(110, y, 10, Gold);
             Medal(110, y, 5, 0xe48225);
-            Label("戦力", 136, y, 14, White);
-            Label("" + rating, 183, y, 18, Gold, 0, 56);
+            Label("戦力", 136, y, 14, Lavender);
+            Pop("" + rating, 183, y, 18, 0xeab2ff, 56, 1.45f);
             Line(216, y - 10, 216, y + 10, 1, Rim);
             Label("推奨", 244, y, 14, Mist);
-            Label("" + target, 295, y, 18, status, 0, 64);
+            Pop("" + target, 295, y, 18, status, 64, 1.45f);
         }
     }
 }

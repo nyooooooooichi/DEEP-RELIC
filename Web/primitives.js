@@ -31,6 +31,9 @@ obj.Typeset=function(s,x,y,size,rgb,align,limit,opacity,rim){
 obj.Label=function(s,x,y,size,color=0xfff9eb,align=0,limit=422,opacity=1){
     obj.Typeset(s,x,y,size,color,align,limit,opacity,0);
 };
+obj.BadgeText=function(s,x,y,size,color,align,limit,rim=1.4,opacity=1){
+    obj.Typeset(s,x,y,size,color,align,limit,opacity,rim);
+};
 obj.Pop=function(s,x,y,size,color,limit,rim=1.6){
     obj.Typeset(s,x,y,size,color,0,limit,1,rim);
 };

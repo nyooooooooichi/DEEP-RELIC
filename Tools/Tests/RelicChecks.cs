@@ -37,6 +37,13 @@ public class RelicChecks : IRelicInk
                 titleMask |= 1 << (int)((sx - 194.5f) / 160);
             else throw new Exception("Invalid launch frame");
         }
+        if (sx < 2048 && sy >= Glyphs.Top && sy < 1808)
+        {
+            float col = (sx - .5f) / Glyphs.Cell, row = (sy - Glyphs.Top - .5f) / Glyphs.Cell;
+            if (col < 0 || row < 0 || col != (int)col || row != (int)row || col >= Glyphs.Columns ||
+                row * Glyphs.Columns + col >= Glyphs.Characters.Length || sw != Glyphs.Cell - 1 || sh != sw)
+                throw new Exception("Invalid interface glyph cell");
+        }
         if (sx >= 2048 && sy >= 3500)
         {
             float u = sx - 2048.5f, v = sy - 3500.5f;
@@ -1558,7 +1565,7 @@ public class RelicChecks : IRelicInk
             string words = System.IO.File.ReadAllText(root + "Words.txt");
             string letters = System.IO.File.ReadAllText(root + "Alphabet.txt").TrimEnd('\r', '\n');
             TextCatalog.Load(words, letters);
-            string atlas = Glyphs.Characters + Glyphs.Extra + Expedition.StarGlyphs + letters + "\t\r\n";
+            string atlas = Glyphs.Characters + letters + "\t\r\n";
             foreach (char c in words + TextCatalog.Translate("3体", 2) + TextCatalog.Translate("3体", 3) + TextCatalog.Translate("3体", 4))
                 if (atlas.IndexOf(c) < 0) throw new Exception("Missing glyph " + c);
             Verify(TextCatalog.Glyph(letters[letters.Length - 1]) == letters.Length - 1, "glyph indices");
@@ -2381,7 +2388,8 @@ public class RelicChecks : IRelicInk
         g.Begin(Expedition.Normal, 1, false); g.xp = 90; g.abilities[0] = 4; g.abilities[6] = 1; g.slots[0] = 0;
         Step(g, 60); Tap(g, 316, 683);
         Verify(g.cards[0] == 0 && g.rerolled, "redraw preserves the guaranteed evolution");
-        Verify(Expedition.StarGlyphs.Length <= 120, "star atlas glyph capacity");
+        foreach (char starLetter in Expedition.StarGlyphs)
+            if (Glyphs.Characters.IndexOf(starLetter) < 0) throw new Exception("Missing star glyph " + starLetter);
     }
 
     private static void ThreeGates()
@@ -2752,7 +2760,13 @@ public class RelicChecks : IRelicInk
         SoundEvents();
         HeroMeters();
         IdleRewards();
-        Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Characters.Length <= 630, "font atlas");
+        int rows = (Glyphs.Characters.Length + Glyphs.Columns - 1) / Glyphs.Columns;
+        Verify(Glyphs.Characters.Length == Glyphs.Advance.Length && Glyphs.Top + rows * Glyphs.Cell <= 1808 &&
+            Glyphs.Columns * Glyphs.Cell <= 2048, "interface type fits before the inventory sprites");
+        Verify(Glyphs.Characters[0] == ' ' && Array.TrueForAll(Glyphs.Advance, a => a > 0 && a <= 132),
+            "interface glyphs have a valid advance");
+        Verify(Glyphs.Advance[Glyphs.Characters.IndexOf('1')] < Glyphs.Advance[Glyphs.Characters.IndexOf('8')],
+            "display counters use the correct glyph metrics");
         Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
     }
 }

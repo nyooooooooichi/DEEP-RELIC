@@ -16,7 +16,7 @@ namespace DeepRelic
             Tile(art, x, y - 9 + rise, 50, 50);
             if (!save.simpleArt && art == 610)
                 Tile(37, x + 3, y - 24 + rise, 15, 15, White, Mathf.Max(0, Mathf.Sin(3 * time)), time);
-            Pop(title, x, y + 26 + rise, 16, White, 77, 1.2f);
+            Pop(title, x, y + 26 + rise, 16, Lilac, 77, 1.5f);
             Zone(action, x - 44, y - 26, 88, 67);
         }
 
@@ -29,7 +29,7 @@ namespace DeepRelic
             Tile(600, 216, 79 + skyline / 2, 432, skyline);
             Rect(0, 79, 432, 0.75f * skyline, Navy, 0.19f);
             Rounded(143, 87, 146, 32, 9, Dark, 0.85f);
-            Label("基地  Lv." + CampLevel(), 216, 103, 17, Gold, 0, 137);
+            Pop("基地  Lv." + CampLevel(), 216, 103, 17, Paper, 137, 1.5f);
             uiSlide = slide - menuPad * 0.52f;
             float age = time - builtAt;
             for (int i = 0; i < 3; i++)
@@ -66,7 +66,7 @@ namespace DeepRelic
                     Medal(x, 272, 12, Gold);
                     Medal(x, 272, 5, 0xcc7525);
                 }
-                Label(houses[i], x, 290, 18, selectedHouse ? Gold : White, 0, 118);
+                Pop(houses[i], x, 290, 18, selectedHouse ? Paper : Lavender, 118, 1.5f);
                 Label("Lv." + rank, x - 32, 313, 14, selectedHouse ? White : Mist, 0, 42);
                 for (int k = 0; k < 5; k++)
                     Medal(x - 3 + k * 12, 314, 7, k < rank ? hue : 0x0d1b45);
@@ -112,11 +112,11 @@ namespace DeepRelic
                 int free = Mathf.Max(0, save.stock[Supply()] - ReservedOre(Supply()));
                 OreIcon(Supply(), 57, 553, 44);
                 Label(oreNames[Supply()], 86, 541, 14, Mist, -1, 121);
-                Label(free + " / " + OreCost(), 86, 565, 18, free < OreCost() ? Coral : White, -1, 121);
+                BadgeText(free + " / " + OreCost(), 86, 565, 18, free < OreCost() ? Coral : White, -1, 121);
                 Tile(611, 251, 553, 43, 43);
                 Label("星火", 280, 541, 14, Mist, -1, 111);
                 int cost = EmberCost();
-                if (cost > 0) Label(save.embers + " / " + cost, 280, 565, 18, save.embers < cost ? Coral : White, -1, 111);
+                if (cost > 0) BadgeText(save.embers + " / " + cost, 280, 565, 18, save.embers < cost ? Coral : White, -1, 111);
                 else Label("所持  " + save.embers, 280, 565, 17, Gold, -1, 111);
             }
             else Label(CraftRank() >= 5 ? "最大レベルです" : "先に施設を強化しよう", 216, 552, 17, Mist, 0, 351);
@@ -138,7 +138,7 @@ namespace DeepRelic
                 if (i < 3) OreIcon(i, x, y, 46);
                 else Tile(i == 3 ? 611 : TomeArt, x, y, 46, 46);
                 int count = i < 3 ? (paid ? bag[i] : FreightOre(i)) : i == 3 ? (paid ? delivered : FreightEmbers()) : (paid ? runBooks : (express ? 2 : 1) + railLine);
-                Label("+" + count, x, y + 37, 18, i == 3 ? Gold : White);
+                Pop("+" + count, x, y + 37, 18, i == 3 ? Gold : Paper, 73);
             }
         }
 
@@ -220,7 +220,7 @@ namespace DeepRelic
 
         private void RailTime(float x, float y)
         {
-            Label(Timer(Mathf.CeilToInt(express ? Mathf.Max(0, 90 - clock) : clock)), x, y, 18, express && clock > 75 ? Coral : Gold, 0, 83);
+            Pop(Timer(Mathf.CeilToInt(express ? Mathf.Max(0, 90 - clock) : clock)), x, y, 18, express && clock > 75 ? Coral : Gold, 83);
         }
 
         private void RailHud()
@@ -250,7 +250,7 @@ namespace DeepRelic
         private void FreightSummary()
         {
             if (success) Pollen(22, Gold);
-            Label(success ? "護衛成功" : "護衛失敗", 216, 116, 32, success ? Gold : Coral);
+            Pop(success ? "護衛成功" : "護衛失敗", 216, 116, 32, success ? Gold : Coral, 344, 2.6f);
             Label(routes[railLine] + (express ? "   急行" : "   通常便"), 216, 166, 19, White, 0, 365);
             Panel(23, 205, 386, 309, 0x807bb6, 0x242857);
             Tile(610, 88, 278, 112, 112);
