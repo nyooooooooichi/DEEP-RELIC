@@ -7,13 +7,8 @@ namespace DeepRelic
         private void Arena()
         {
             if (fall >= 0.48f) { FreeFall(); return; }
-            int tone = (Mathf.FloorToInt((floor - 1) / 5f) + 1) % 6;
-            if (mode == Gates) Rect(0, -menuPad, 432, 820 + menuPad * 2, fierce ? 0x7c193c : Navy, 0.16f);
-            else if (mode == Escort && railLine > 0)
-                Rect(0, -menuPad, 432, 820 + menuPad * 2, railLine == 1 ? 0x177aca : 0x9a2440, 0.17f);
-            else if (IsTrial()) Rect(0, 0, 432, 820, Navy, 0.18f);
-            else if (cave > 0 || tone != 1)
-                Rect(0, 0, 432, 820, cave > 0 ? (cave == 2 ? 0x691060 : 0x007b8b) : elements[tone], 0.16f);
+            if (mode == Gates && fierce) Rect(0, -menuPad, 432, 820 + menuPad * 2, 0x7c193c, 0.12f);
+            if (cave == 0 && !save.simpleArt) RoomLights();
             worldPass = true;
             Ground();
             if (mode == Escort) RailTrack();
@@ -111,7 +106,11 @@ namespace DeepRelic
             // Leave the frozen arena behind modal pages without a second layer of instructions.
             if (page != Field) return;
             Hud(boss);
-            if (boss >= 0) TargetMarker(enemies[boss].x, enemies[boss].y, bossIcons[enemies[boss].pattern], Coral);
+            if (boss >= 0)
+            {
+                TargetMarker(enemies[boss].x, enemies[boss].y, bossIcons[enemies[boss].pattern], Coral);
+                if (pinnedSeam >= 0 && CanSurvey()) Bearing();
+            }
             else if (mode == Escort) TargetMarker(AtStation() ? seamX[broken] : cartX, AtStation() ? seamY[broken] : cartY, AtStation() ? 21 : 610, Gold);
             else if (mode == Gates && gateKind == 2 && broken >= required) CrystalBearing();
             else if (mode == Daily && broken >= required && trialDay % 3 == 2 && recovered < DailyCrystals) CrystalBearing();

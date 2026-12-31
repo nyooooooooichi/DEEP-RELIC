@@ -7,7 +7,7 @@ public class RelicChecks : IRelicInk
 {
     private static int checks, frames, peak;
     private static readonly RelicChecks Sink = new RelicChecks();
-    private int quads, skillMask, artMask, poseMask, titleMask;
+    private int quads, veinMask, skillMask, artMask, poseMask, titleMask;
     private float skillSize;
     private int bladeSegments, bladesWithTrail;
     private bool clipping;
@@ -38,6 +38,13 @@ public class RelicChecks : IRelicInk
         {
             if (bladeSegments >= 4) bladesWithTrail++;
             bladeSegments = 0;
+        }
+        if (sy == 2049.5f && sx < 2048)
+        {
+            float col = (sx - 1.5f) / 52;
+            if (col < 0 || col >= 20 || (int)col != col || sw != 49 || sh != sw)
+                throw new Exception("Invalid vein frame");
+            if (alpha > 0) veinMask |= 1 << (int)col;
         }
         if (sy == 773.5f && sx < 994)
         {
@@ -854,6 +861,55 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Options && !g.trainingRun, "close replay without starting combat");
     }
 
+    private static void VerifyVeinMap()
+    {
+        Expedition g = Start();
+        g.save.depth = 10;
+        for (int i = 1; i <= 10; i++)
+        {
+            g.Begin(Expedition.Normal, i, false);
+            Verify(g.FloorScene() == (i - 1) % 5, "stratum art repeats by depth");
+        }
+        g.Begin(Expedition.Normal, 1, false);
+        g.safe = g.spawn = 99;
+        Step(g, 42); Draw(g);
+        g.Down(2, 371, 760); g.Drag(2, 295, 760);
+        Verify(g.stick && g.axisX < -.9f, "a swipe on the map steers");
+        g.Up(2);
+        g.Down(2, 371, 760); g.CancelPointer(2); g.Up(2);
+        Verify(!g.stick && g.page == Expedition.Field, "cancelled map tap");
+        Tap(g, 371, 760);
+        float t = g.boardTime;
+        int seed = g.seed;
+        Step(g, 60); Draw(g);
+        Verify(g.page == Expedition.Pause && g.boardTime == t && g.seed == seed, "map freezes simulation");
+        Verify(Array.IndexOf(g.actions, 891, 0, g.hitCount) >= 0, "chart has a pick area");
+        Tap(g, 233, 313);
+        Step(g, 25); Draw(g);
+        Verify(Array.IndexOf(g.actions, 892, 0, g.hitCount) >= 0 && g.boardTime == t, "inspect a linked vein");
+        Tap(g, 300, 740);
+        Verify(g.page == Expedition.Field && g.boardTime == t, "pin returns to field without moving");
+        Tap(g, 371, 760); Step(g, 25); Draw(g);
+        g.Back();
+        Verify(g.page == Expedition.Field, "device back closes only the map");
+        int stage = 0;
+        foreach (float health in new float[] { 1, .75f, .25f, 0 })
+        {
+            g.integrity[31] = health;
+            Sink.veinMask = 0;
+            Draw(g);
+            Verify((Sink.veinMask & (1 << (stage * 5))) != 0, "mined vein native art " + stage);
+            stage++;
+        }
+        g.Begin(Expedition.Hard, 5, false);
+        g.safe = g.spawn = 99;
+        Step(g, 45); Tap(g, 371, 760);
+        Verify(g.page == Expedition.Pause, "hard mode survey");
+        g.Back();
+        g.EnterCave(2); Arrive(g); Step(g, 120); Draw(g);
+        Verify(g.FloorScene() == 5 && Array.IndexOf(g.actions, 890, 0, g.hitCount) < 0, "treasury has independent ore");
+    }
+
     private static void InterfaceMotion()
     {
         Expedition g = Start();
@@ -869,7 +925,7 @@ public class RelicChecks : IRelicInk
         g.Back();
         Tap(g, 207, 667);
         for (int i = 0; i < 42; i++) { Step(g, 1); Draw(g); }
-        Verify(g.page == Expedition.Field && g.hitCount == 1, "only pause is interactive before portal");
+        Verify(g.page == Expedition.Field && g.hitCount == 2 && g.actions[0] == 160 && g.actions[1] == 890, "pause and vein map before portal");
         g.trainingRun = true;
         for (int t = 0; t < 2170 && g.page == Expedition.Field; t++) { FollowSeam(g); Step(g, 1); }
         Verify(g.page == Expedition.Choice, "broken veins lead to cards");
@@ -2812,6 +2868,7 @@ public class RelicChecks : IRelicInk
         Startup();
         RailStartup();
         StoryFlow();
+        VerifyVeinMap();
         InterfaceMotion();
         FirstLaunch();
         Character();

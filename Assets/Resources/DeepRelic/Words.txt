@@ -875,3 +875,10 @@ pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
 引き継ぎコード	Sign-in code	이전 코드	转移代码	轉移代碼
 引き継ぎ	Transfer	불러오기	转移	轉移
 冒険の続きをこの端末に復元します	Restore your adventure to this device	이 기기에 모험을 복원합니다	将冒险进度恢复到本机	將冒險進度還原至本機
+鉱脈図	Vein map	광맥 지도	矿脉地图	礦脈地圖
+現在地	You	내 위치	当前位置	現在位置
+鉱脈をタップして選択	Tap a vein to select	광맥을 선택하세요	点击选择矿脉	點擊選擇礦脈
+追跡する	Track vein	광맥 추적	追踪矿脉	追蹤礦脈
+追跡を解除	Stop tracking	추적 해제	取消追踪	取消追蹤
+硬晶	Dense crystal	단단한 결정	硬晶	硬晶
+星脈	Star vein	별 광맥	星脉	星脈

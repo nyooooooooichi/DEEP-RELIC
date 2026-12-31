@@ -201,6 +201,7 @@ namespace DeepRelic
 
         private void Paused()
         {
+            if (chartOpen) { VeinChart(); return; }
             if (statsOpen) { Ranking(); return; }
             bool leaving = page == Retreat;
             if (!leaving) Button(ToggleStats, "ダメージ記録", 124, 65, 184, 52, 2, 16);

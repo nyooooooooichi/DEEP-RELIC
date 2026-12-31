@@ -14,7 +14,11 @@ namespace DeepRelic
         public void Sync(Expedition state, Texture image)
         {
             model = state;
-            field = image;
+            if (field != image)
+            {
+                field = image;
+                SetMaterialDirty();
+            }
             enabled = state.Shattering();
             if (enabled) SetVerticesDirty();
         }
@@ -52,7 +56,9 @@ namespace DeepRelic
                                  i == 3 ? Vector2.Lerp(c, b, .29f * chip) :
                                  i == 4 ? Vector2.Lerp(c, a, .29f * chip) :
                                           Vector2.Lerp(a, c, .23f * chip);
-                    Vector2 uv = new Vector2((pt.x - model.ParallaxX() + 89) / 610, 1 - (pt.y - model.ParallaxY() + 167) / 1154);
+                    float mx = Expedition.FloorInsetX, my = Expedition.FloorInsetY + model.menuPad;
+                    Vector2 uv = new Vector2((pt.x - model.ParallaxX() + mx) / (432 + 2 * mx),
+                        1 - (pt.y - model.ParallaxY() + my) / (820 + 2 * my));
                     mesh.AddVert(origin + (pt.x - center.x) * u + (pt.y - center.y) * v, color, uv);
                     if (i >= 2) mesh.AddTriangle(start, start + i - 1, start + i);
                 }

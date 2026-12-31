@@ -113,6 +113,16 @@ namespace DeepRelic
                 if (page != Field && (menuAction >= 0 || pressTime > 0.08f)) return;
                 if (page == Field)
                 {
+                    if (actions[i] == OpenChart)
+                    {
+                        if (stick || menuAction >= 0) return;
+                        BeginPress(pointer, OpenChart, x, y, false);
+                        menuLeft = x - 10;
+                        menuRight = x + 10;
+                        menuTop = y - 10;
+                        menuBottom = y + 10;
+                        return;
+                    }
                     contact = actions[i];
                     touchX = x;
                     touchY = y;
@@ -130,6 +140,7 @@ namespace DeepRelic
                 }
                 // Menus commit on release. A finger can slide clear to cancel.
                 BeginPress(pointer, actions[i], x, y, false);
+                if (actions[i] == PointAtVein) chartPressY = y - hotY[i] + ChartTop;
                 menuLeft = hotX[i] - 5;
                 menuRight = hotX[i] + hotW[i] + 5;
                 menuTop = hotY[i] - 5;
@@ -176,7 +187,17 @@ namespace DeepRelic
                 if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom ||
                     (outsidePress && !OutsidePanel(x, y)))
                 {
+                    // A swipe starting on the mini-map is ordinary movement.
+                    bool steering = menuAction == OpenChart && page == Field && !stick;
                     CancelPress();
+                    if (steering)
+                    {
+                        stick = true;
+                        holding = pointer;
+                        stickX = touchX;
+                        stickY = touchY;
+                        Drag(pointer, x, y);
+                    }
                 }
                 return;
             }
@@ -232,6 +253,7 @@ namespace DeepRelic
                 PreferenceAction(ClosePreference);
                 return;
             }
+            if (page == Pause && chartOpen) { CloseChart(); return; }
             if ((page == Result || page == Pause) && statsOpen) { statsOpen = false; return; }
             if (page == Shop && drawCount > 0) { ShopDraw(CloseFind); return; }
             if (page == Shop && confirmFive) { confirmFive = false; return; }
@@ -268,6 +290,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
+            if (ChartInput(action)) return;
             if ((page == Options || page == Story) && PreferenceAction(action)) return;
             if (CloudInput(action) || CampInput(action)) return;
             if (GateInput(action) || StarAction(action)) return;

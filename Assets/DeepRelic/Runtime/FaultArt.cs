@@ -54,13 +54,11 @@ namespace DeepRelic
                     for (int k = 0; k < 5; k++)
                         Fissure(x, y, i * 1.73f + k * 1.25664f, 105 + 168 * stress + 68 * Mathf.Cos(i + k * 14),
                             4.5f + stress * 4, age * 2.9f, 7 * i + k, heat);
-                    Tile(34, x, y, 89, 57, Dark, 0.86f);
-                    Tile(35, x, y, 156, 104, 0xff6713, heat);
-                    for (int k = 0; k < 7; k++)
-                    {
-                        float a = k * 0.8976f;
-                        Tile(56, x + 42 * Mathf.Cos(a), y + 27 * Mathf.Sin(a), 25, 22, 0x807089, 0.96f, a);
-                    }
+                    Tile(34, x, y, 89, 43, Dark, 0.78f);
+                    Tile(VeinFrame(i), x, y - 38, 122, 118);
+                    Tile(35, x, y, 146, 89, 0xff6713, heat * 0.75f);
+                    if (age < 0.52f && !save.simpleArt)
+                        Shards(x, y - 21, SeamColor(i), age / 0.52f, 8);
                     continue;
                 }
                 int other = twins[i];
@@ -90,6 +88,20 @@ namespace DeepRelic
             }
         }
 
+        private void Shards(float x, float y, int color, float t, int count)
+        {
+            for (int k = 0; k < count; k++)
+            {
+                float sign = (k % 2 == 0 ? 1 : -1);
+                float dx = sign * (23 + 10 * k) * t;
+                float dy = 21 * t - (34 + 11 * (k % 4)) * 4 * t * (1 - t);
+                float angle = k + sign * t * 5, fade = 1 - t * t;
+                Tile(32, x + dx, y + dy + 2, 7, 11, Navy, fade, angle);
+                Tile(32, x + dx, y + dy, 5, 9, color, fade, angle);
+                Tile(32, x + dx - 1, y + dy - 2, 2, 4, Paper, fade, angle);
+            }
+        }
+
         private void SeamBody(int i)
         {
             float x = seamX[i], y = seamY[i];
@@ -98,10 +110,12 @@ namespace DeepRelic
             float pulse = (1 + Mathf.Sin(boardTime * 4 + i * 3)) * 0.5f;
             int tint = SeamColor(i);
             int kind = SeamKind(i);
-            if (active || focus == i)
+            bool guided = pinnedSeam == i;
+            bool target = guided || (pinnedSeam < 0 && focus == i);
+            if (active || target)
             {
                 float r = active ? 227 : 209 + pulse * 13;
-                Tile(36, x, y, r, r, tint, active ? 0.46f : 0.14f);
+                Tile(36, x, y, r, r, guided ? Gold : tint, active ? 0.46f : guided ? 0.36f : 0.14f);
                 if (active)
                 {
                     Line(px, py, x, y, 9, 0x17253d, 0.52f);
@@ -113,9 +127,11 @@ namespace DeepRelic
             Tile(34, x, y + 6, 112, 53, Dark, 0.73f);
             Tile(36, x, y + 5, 112, 56, tint, 0.86f);
             Tile(35, x, y - 21, 191, 165, tint, 0.43f + pulse * 0.19f + beat * 0.28f);
-            float size = 95 + beat * 14 + pulse * 2;
-            int crystal = StarSeam(i) ? 627 : kind == 2 ? 625 : kind == 3 ? 626 : kind == 1 ? 10 : 624;
-            Tile(crystal, x, y - 22 - beat * 2, size, size, kind == 1 ? 0x6eff81 : 0xffffff);
+            float size = 89 + beat * 7;
+            // All four frames share a baseline at row 48. Only the top chips away.
+            Tile(VeinFrame(i), x, y + 20 - size * 0.46f, size, size);
+            if (!save.simpleArt && active && pulseTime > 0.28f && integrity[i] < 1)
+                Shards(x, y - 23, tint, (0.57f - pulseTime) / 0.29f, 4);
             if (!save.simpleArt && active && beat > 0)
             {
                 int frame = Mathf.Min(3, Mathf.FloorToInt((1 - beat) * 4));
@@ -130,7 +146,7 @@ namespace DeepRelic
             if (integrity[i] < 1)
                 for (int k = 0; k < 4; k++)
                     Fissure(x, y + 5, k * 1.57f + 0.21f, 106 * (1 - integrity[i]), 3.6f, 1, k + i, 0.8f);
-            for (int k = 0; k < 4; k++)
+            if (!save.simpleArt) for (int k = 0; k < 4; k++)
             {
                 float a = k * 1.57f + boardTime * 0.6f;
                 float bx = x + 54 * Mathf.Cos(a), by = y + 23 * Mathf.Sin(a);
@@ -152,9 +168,15 @@ namespace DeepRelic
                 for (int k = 0; k < hits; k++)
                     Rect(x - 30 + width * k, y + 34, width - 1, 8, integrity[i] * hits > k + 0.01f ? tint : Rim);
             }
-            else if (focus == i)
+            if (target && !active)
             {
-                float top = y - 89 + pulse * 8;
+                float top = y - (guided ? 98 : 86) + pulse * 7;
+                if (guided)
+                {
+                    Rounded(x - 42, top - 32, 84, 26, 6, Navy);
+                    Label("追跡中", x, top - 19, 15, Gold, 0, 77);
+                    Tile(35, x, top, 66, 50, Gold, 0.8f);
+                }
                 Tile(Chevron, x, top + 3, 21, 21, White, 1, 1.5708f);
             }
         }
@@ -162,17 +184,32 @@ namespace DeepRelic
         private void FaultHud()
         {
             int left = Mathf.Max(0, required - broken);
-            int c = 3 * left <= required ? 0xff8c49 : Gold;
-            Rounded(46, 70, 340, 42, 13, Dark, 0.89f);
-            Label(strataNames[(floor - 1) % 5], 62, 85, 14, c, -1, 78);
-            Label("鉱脈  " + Mathf.Min(broken, required) + " / " + required, 369, 85, 14, White, 1, 132);
-            Label("" + Mathf.CeilToInt(100f * left / required) + "%", 152, 85, 15, c);
-            Meter(60, 96, 312, 10, 1f * left / required, c);
-            for (int j = 1; j < required; j++) Rect(62 + 308f * j / required, 97, 1.8f, 8, Dark);
+            int layer = (floor - 1) % 5;
+            int c = 3 * left <= required ? Gold : roomGlow[layer];
+            Rounded(31, 69, 370, 50, 11, 0x0c1434, 0.95f);
+            Tile(VeinTile + layer, 57, 93, 38, 38);
+            Label(strataNames[layer], 82, 85, 14, c, -1, 79);
+            Label("残り " + left, 208, 85, 14, Mist, 0, 80);
+            Label("鉱脈  " + Mathf.Min(broken, required) + " / " + required, 385, 85, 14, White, 1, 129);
+            float unit = 304f / required;
+            for (int j = 0; j < required; j++)
+            {
+                float x = 81 + j * unit;
+                Rect(x, 100, unit - 1.5f, 9, j < broken ? c : 0x394873);
+                Rect(x, 100, unit - 1.5f, 2, White, j < broken ? 0.65f : 0.12f);
+            }
+            if (!save.simpleArt && !save.reduceFlash && broken > 0 && shockAge < 0.5f)
+                Tile(37, 79 + Mathf.Min(broken, required) * unit, 104, 23, 23, White, 1 - 2 * shockAge);
             if (toast > 0) return;
             if (chargeTime > 0) GlowText("採掘加速  " + Mathf.CeilToInt(chargeTime), 77, 153, 14, Gold);
             if (lastBlast >= 3 && shockAge < 1.08f)
                 GlowText("巻き込み " + lastBlast + " 体", 216, 226 - 22 * shockAge, 20, Sun, Mathf.Min(1, 3 * (1.08f - shockAge)));
+            else if (pinnedSeam >= 0 && drilling < 0 && chargeTime <= 0)
+            {
+                Rounded(145, 139, 142, 32, 10, Dark, 0.82f);
+                Tile(VeinFrame(pinnedSeam), 169, 154, 29, 29);
+                Label("追跡中", 232, 155, 15, Gold, 0, 93);
+            }
             else if (!bossOut && StarSeam(focus) && chargeTime <= 0)
                 GlowText(save.spirit > 0 ? "星脈で結晶回収と精霊の力をチャージ" : "星脈を壊すと結晶を回収", 216, 154, 15, 0xffccff);
             else if (!bossOut && focus >= 0 && SeamKind(focus) > 0 && chargeTime <= 0)
@@ -216,12 +253,22 @@ namespace DeepRelic
 
         private void Bearing()
         {
-            if (focus < 0 || drilling >= 0 || fuse >= 0 || broken >= required && !bossOut) return;
-            float dx = ScreenX(seamX[focus]) - 216, dy = ScreenY(seamY[focus]) - 440;
+            int target = pinnedSeam >= 0 ? pinnedSeam : focus;
+            if (target < 0 || drilling == target || (pinnedSeam < 0 && (drilling >= 0 || fuse >= 0)) || broken >= required && !bossOut) return;
+            float dx = ScreenX(seamX[target]) - 216, dy = ScreenY(seamY[target]) - 440;
             if (Mathf.Abs(dx) < 178 && dy > -235 && dy < 247) return;
             float d = Mathf.Max(1, Dist(0, 0, dx, dy));
             float a = Mathf.Atan2(dy, dx), r = 106 + 5 * Mathf.Sin(boardTime * 5);
             float x = 216 + r * dx / d, y = 440 + r * dy / d;
+            if (pinnedSeam >= 0)
+            {
+                float u = dx / d, v = dy / d;
+                Tile(34, x, y, 46, 46, Navy);
+                Tile(36, x, y, 46, 46, Gold);
+                Tile(VeinFrame(target), x, y, 37, 37);
+                x += 30 * u;
+                y += 30 * v;
+            }
             Tile(35, x, y, 58, 58, 0xffaa20, 0.72f);
             Tile(DirectionArt, x, y, 33, 33, White, 1, a + 1.5708f);
         }

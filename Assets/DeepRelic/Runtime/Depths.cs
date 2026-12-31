@@ -17,14 +17,30 @@ namespace DeepRelic
             return cave > 0 ? y : 440 + (y - py) * zoom;
         }
 
+        // The renderer, elevator and collapsing tiles use the same room index.
+        // Blue, green, violet, forge, observatory and the guardian's treasury.
+        public string[] floorTextures = new string[] { "SapphireHall", "JadeGarden", "AmethystHall", "EmberForge", "StarCourt", "SunVault" };
+
+        public int FloorScene()
+        {
+            if (cave > 0) return cave == 2 ? 5 : cave == 3 ? 1 : 0;
+            if (mode == Escort) return railLine == 1 ? 4 : railLine == 2 ? 3 : 0;
+            if (mode == Gates) return gateKind == 3 ? 4 : gateKind == 2 ? 2 : gateKind == 1 ? 3 : 0;
+            if (mode == Daily) return 3;
+            if (mode == Weekly || mode == Rush) return 4;
+            return mode == Normal || mode == Hard ? (Mathf.Max(1, floor) - 1) % 5 : 0;
+        }
+
+        public const int FloorInsetX = 17, FloorInsetY = 34;
+
         public float ParallaxX()
         {
-            return IsBoard() && cave == 0 ? (216 - px) * 0.069f : 0;
+            return IsBoard() && cave == 0 ? Mathf.Clamp((216 - px) * 0.016f, -16, 16) : 0;
         }
 
         public float ParallaxY()
         {
-            return IsBoard() && cave == 0 ? (440 - py) * 0.11f : 0;
+            return IsBoard() && cave == 0 ? Mathf.Clamp((440 - py) * 0.029f, -33, 33) : 0;
         }
 
         private bool Visible(float x, float y, float extra)

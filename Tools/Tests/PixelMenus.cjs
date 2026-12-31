@@ -198,3 +198,84 @@ for (const height of [820,936,1020]) {
     checkHand(height,false,true);
 }
 console.log('24 skill cards, cancellation, shared passives, redraw and evolution passed.');
+
+function checkVeins(height, mode) {
+    const g = new Expedition();
+    g.Init(Object.assign(new Journal(), {savedAt: 1, depth: 10}), 912, 0);
+    g.Begin(mode === 'hard' ? g.Hard : g.Normal, 5, false);
+    g.spawn = g.safe = 99;
+    g.menuPad = g.MenuPadding(height);
+    const sprites = [];
+    const ink = {
+        HomeLayer() {}, Text() {}, ClipY() {},
+        Quad(id, mode, u, v, x, y, w, h, a, tint, opacity) {
+            assert([x,y,w,h,a,opacity].every(Number.isFinite));
+            sprites.push(id);
+        }
+    };
+    function draw(n = 30) {
+        for (let i = 0; i < n; i++) g.Tick(1/60);
+        sprites.length = 0;
+        g.Paint(ink);
+    }
+    function tap(action, index = -1) {
+        const i = g.actions.slice(0, g.hitCount).lastIndexOf(action);
+        assert(i >= 0, 'missing map control ' + action);
+        const x = index < 0 ? g.hotX[i] + g.hotW[i] / 2 : g.ChartX(g.seamX[index]);
+        const y = index < 0 ? g.hotY[i] + g.hotH[i] / 2 : g.ChartY(g.seamY[index]);
+        g.Down(3, x, y);
+        g.Up(3);
+        draw();
+    }
+    draw();
+    assert.equal(g.FloorScene(), 4);
+    for (let type = 0; type < 5; type++) {
+        const i = g.integrity.findIndex((_, j) => (g.StarSeam(j) ? 4 : g.SeamKind(j)) === type);
+        assert(i >= 0);
+        for (const [stage,hp] of [1,0.75,0.25,0].entries()) {
+            g.integrity[i] = hp;
+            assert.equal(g.VeinFrame(i), 700 + 5 * stage + type);
+        }
+        g.integrity[i] = 1;
+    }
+    const twin = g.twins.findIndex(j => j >= 0);
+    const star = g.integrity.findIndex((_, j) => g.StarSeam(j));
+    tap(g.OpenChart);
+    assert(g.chartOpen && g.page === g.Pause);
+    const at = [g.seed, g.boardTime, g.elapsed, g.hp, g.px, g.py, g.xp];
+    for (let i = 0; i < g.integrity.length; i++) {
+        tap(g.PointAtVein, i);
+        assert.equal(g.chartChoice, i);
+    }
+    tap(g.PointAtVein, star);
+    assert.deepEqual([g.seed, g.boardTime, g.elapsed, g.hp, g.px, g.py, g.xp], at);
+    tap(g.ConfirmVein);
+    assert(g.page === g.Field && g.pinnedSeam === star);
+    tap(g.OpenChart);
+    tap(g.PointAtVein, twin);
+    tap(g.ExitChart);
+    assert.equal(g.pinnedSeam, star, 'closing a preview keeps the first pin');
+    tap(g.OpenChart);
+    tap(g.ConfirmVein);
+    assert.equal(g.pinnedSeam, -1);
+    tap(g.OpenChart);
+    tap(g.PointAtVein, twin);
+    tap(g.ConfirmVein);
+    assert.equal(g.pinnedSeam, twin);
+    g.BreakSeam(g.twins[twin], false);
+    assert(!g.ChartTarget(twin) && g.pinnedSeam === -1);
+    draw(60);
+    assert.equal(g.integrity[twin], 0);
+    tap(g.OpenChart);
+    tap(g.PointAtVein, star);
+    tap(g.ConfirmVein);
+    g.Begin(g.Normal, 6, false);
+    assert.equal(g.pinnedSeam, -1);
+    assert.equal(g.FloorScene(), 0);
+    g.EnterCave(2);
+    draw(120);
+    assert.equal(g.FloorScene(), 5);
+    assert(!g.actions.slice(0, g.hitCount).includes(g.OpenChart));
+}
+for (const h of [820,936,1020]) for (const mode of ['normal','hard']) checkVeins(h, mode);
+console.log('Vein map, all 72 targets, freeze, links, navigation and 20 mining frames passed.');

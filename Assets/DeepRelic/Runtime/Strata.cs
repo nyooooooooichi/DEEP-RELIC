@@ -56,6 +56,8 @@ namespace DeepRelic
 
         private void LaySeams()
         {
+            chartOpen = false;
+            pinnedSeam = chartChoice = -1;
             broken = 0;
             required = mode == Gates ? GateQuota(gateKind) : IsTrial() ? TrialSeams() : Quota(floor);
             drilling = focus = lastSeam = fuse = -1;
@@ -110,6 +112,7 @@ namespace DeepRelic
         private void BreakSeam(int i, bool linked)
         {
             if (integrity[i] <= 0) return;
+            if (pinnedSeam == i || pinnedSeam == twins[i]) pinnedSeam = -1;
             float x = seamX[i], y = seamY[i];
             integrity[i] = 0;
             splitAt[i] = boardTime;

@@ -67,6 +67,17 @@ const shared = new Map([
  ['pixel/home.png','PixelTown.png'],
  ['pixel/armory.png','PixelForge.png']
 ]);
+// The C# order is also used by RelicHost, including during a collapse.
+const sceneList=all.match(/string\[\] floorTextures = new string\[\] \{ ([^}]+) \}/);
+const floors=JSON.parse('['+sceneList[1]+']');
+if(floors.length!==6||new Set(floors).size!==6)throw Error('Check room list');
+const rooms=floors.map(name=>{
+ const file=name+'.png', dest='pixel/'+file;
+ const bytes=fs.readFileSync(dir+file);
+ if(bytes.readUInt32BE(16)!==270||bytes.readUInt32BE(20)!==512)throw Error('Check dimensions of '+file);
+ shared.set(dest,file);
+ return dest;
+});
 const kitRegions={};
 const kit=fs.readFileSync(dir+'PixelKit.png');
 const nativeRects=[];
@@ -80,6 +91,12 @@ for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles
    throw Error('Invalid or overlapping PixelKit tile '+id);
  kitRegions[id]=[x,y,w,h];
  nativeRects.push(t);
+}
+for(let i=0;i<20;i++){
+ const t=nativeRects.find(r=>r.id===700+i);
+ if(!t||t.u!==1+52*i||t.v!==2049||t.w!==50||t.h!==50||t.dw!==50||t.dh!==50||
+   nativeRects.some(r=>t!==r&&r.x<t.x+t.w&&t.x<r.x+r.w&&r.y<t.y+t.h&&t.y<r.y+r.h))
+  throw Error('Invalid vein frame '+i);
 }
 // A skill uses the same unmodified colors in the cards, on the battlefield
 // and in the recap. Check its native stamp against Expedition.Tile.
@@ -160,6 +177,7 @@ let s=fs.readFileSync('Web/player.html','utf8')
  .replace('/* CLOUD */',()=>fs.readFileSync('Web/cloud.js','utf8'))
  .replace('/* PREFERENCES */',()=>fs.readFileSync('Web/preferences.js','utf8'))
  .replace('/* LOCALIZATION */',()=>fs.readFileSync('Web/localization.js','utf8'))
+ .replace('/* ROOMS */null',()=>JSON.stringify(rooms))
  .replace('/* WORDS */null',()=>JSON.stringify(words))
  .replace('/* MODEL */',()=>prog)
  .replace('/* SPRITES */null',()=>JSON.stringify(regions))

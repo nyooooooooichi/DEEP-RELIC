@@ -23,7 +23,7 @@ namespace DeepRelic
 
         private float CornerY(int col, int row)
         {
-            return row * 102.5f + (row == 0 || row == 8 ? 0 : 29 * Mathf.Cos(col * 73 + row * 27 + floor));
+            return row * (820 + 2 * menuPad) / 8 - menuPad + (row == 0 || row == 8 ? 0 : 29 * Mathf.Cos(col * 73 + row * 27 + floor));
         }
 
         public void DrawRift(IFloorInk renderer)

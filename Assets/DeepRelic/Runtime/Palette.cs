@@ -34,6 +34,7 @@ namespace DeepRelic
         private int[] elements = new int[] { 0xff9955, 0x87ccff, 0xffeb76, 0xd09afa, 0x76f4c1, 0xff755d };
         // Separate the inventory silhouettes from the rotated sprites in the character rig.
         private const int GearBlade = 680, GearPick = 687;
+        private const int VeinTile = 700;
         private int[] icons = new int[] { 680, 681, 682, 16, 17, 18, 19, 20, 683, 684, 685, 686 };
         private int[] badges = new int[] { 17, AnvilArt, 0, 9, ShopArt };
         private string[] bottom = new string[] { "装備", "鍛冶", "ホーム", "挑戦", "ショップ" };
@@ -60,8 +61,10 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            // Eight square stamps in the free row between the rider strip and the glyphs.
-            if (id >= GearBlade && id <= GearPick)
+            // Twenty 50px stamps in the unused rows above the skill strip.
+            if (id >= VeinTile && id < VeinTile + 20)
+                UiQuad(1.5f + (id - VeinTile) * 52, 2049.5f, 49, 49, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= GearBlade && id <= GearPick)
                 UiQuad(2 + (id - GearBlade) * 124, 935, 122, 122, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 670 && id <= 674)
                 UiQuad(194.5f + (id - 670) * 160, 773.5f, 159, 159, x + offsetX, y + offsetY, w, h, angle, color, a);

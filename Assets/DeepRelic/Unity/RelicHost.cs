@@ -16,7 +16,8 @@ namespace DeepRelic
         private RelicRift rift;
         private RawImage backdrop, previous;
         private readonly Texture[] storyArt = new Texture[3];
-        private Texture arena, home, mine, armory, amberMine, starGate;
+        private readonly Texture[] rooms = new Texture[6];
+        private Texture home, armory;
         private RelicSounds sounds;
         private RelicMusic music;
         private float scale, accumulator;
@@ -205,43 +206,31 @@ namespace DeepRelic
             Draw();
             yield return null;
 
-            string[] paths = { "DeepRelic/PixelTown", "DeepRelic/Vault", "DeepRelic/Cavern",
-                "DeepRelic/Return", "DeepRelic/Lantern", "DeepRelic/Descent" };
-            for (int i = 0; i < paths.Length; i++)
+            string[] paths = { "PixelTown", "Return", "Lantern", "Descent", "PixelForge" };
+            int total = paths.Length + model.floorTextures.Length;
+            for (int i = 0; i < total; i++)
             {
-                ResourceRequest request = Resources.LoadAsync<Texture2D>(paths[i]);
+                string path = "DeepRelic/" + (i < paths.Length ? paths[i] : model.floorTextures[i - paths.Length]);
+                ResourceRequest request = Resources.LoadAsync<Texture2D>(path);
                 while (!request.isDone)
                 {
-                    model.ReportLoad(i, request.progress);
+                    float units = 6f * (i + request.progress) / total;
+                    model.ReportLoad((int)units, units - (int)units);
                     yield return null;
                 }
                 Texture2D texture = request.asset as Texture2D;
-                if (!texture)
+                if (!texture || (i >= paths.Length && (texture.width != 270 || texture.height != 512)))
                 {
-                    Debug.LogError("Missing DEEP RELIC texture at " + paths[i]);
+                    Debug.LogError("Missing or invalid DEEP RELIC texture at " + path);
                     model.FinishLoading(false);
                     yield break;
                 }
                 if (i == 0) home = texture;
-                else if (i == 1) arena = texture;
-                else if (i == 2) mine = texture;
-                else storyArt[i - 3] = texture;
-                model.ReportLoad(i + 1, 0);
-            }
-
-            ResourceRequest gearArt = Resources.LoadAsync<Texture2D>("DeepRelic/PixelForge");
-            yield return gearArt;
-            armory = gearArt.asset as Texture2D;
-            ResourceRequest amber = Resources.LoadAsync<Texture2D>("DeepRelic/AmberMine");
-            ResourceRequest gate = Resources.LoadAsync<Texture2D>("DeepRelic/StarGate");
-            yield return amber;
-            yield return gate;
-            amberMine = amber.asset as Texture2D;
-            starGate = gate.asset as Texture2D;
-            if (!armory || !amberMine || !starGate)
-            {
-                model.FinishLoading(false);
-                yield break;
+                else if (i <= 3) storyArt[i - 1] = texture;
+                else if (i == 4) armory = texture;
+                else rooms[i - paths.Length] = texture;
+                float done = 6f * (i + 1) / total;
+                model.ReportLoad((int)done, done - (int)done);
             }
             // Do not touch the save until all required assets have been loaded.
             if (!sounds) sounds = gameObject.AddComponent<RelicSounds>();
@@ -316,38 +305,23 @@ namespace DeepRelic
         {
             bool showArtwork = model.launching || model.page == Expedition.Guide;
             Texture next = showArtwork ? loadingArt : model.page == Expedition.Story ? storyArt[model.storyIndex]
-                : model.page == Expedition.Offline ? (model.idleView == 2 && model.save.quickUsed == 3 ? arena : mine)
-                : model.IsBoard() ? (model.cave > 0 ? mine : arena) : home;
-            if (!showArtwork && model.IsBoard() && model.mode == Expedition.Escort)
-            {
-                Texture line = model.railLine == 1 ? starGate : model.railLine == 2 ? amberMine : arena;
-                if (line) next = line;
-            }
-            if (!showArtwork && model.IsBoard() && model.mode == Expedition.Gates)
-            {
-                Texture chamber = model.gateKind == 3 ? starGate : model.gateKind == 2 ? mine : model.gateKind == 1 ? amberMine : arena;
-                if (chamber) next = chamber;
-            }
-            if (!showArtwork && model.IsBoard() && model.IsTrial() && model.cave == 0)
-            {
-                Texture trial = model.mode == Expedition.Daily ? amberMine : starGate;
-                if (trial) next = trial;
-            }
+                : model.page == Expedition.Offline ? rooms[model.idleView == 2 && model.save.quickUsed == 3 ? 0 : 2]
+                : model.IsBoard() ? rooms[model.FloorScene()] : home;
             bool dressing = !model.launching && model.page == Expedition.Gear && armory != null;
             if (dressing) next = armory;
             float pad = model.menuPad;
             bool expand = !dressing && pad > 0;
-            float crop = expand && !showArtwork ? 432 * pad / 820 : 0;
+            float crop = expand && !showArtwork && !model.IsBoard() ? 432 * pad / 820 : 0;
             float lift = dressing ? model.GearLift() : 0;
             backdrop.rectTransform.offsetMax = new Vector2(crop, expand ? 0 : -pad + lift);
             backdrop.rectTransform.offsetMin = new Vector2(-crop, expand ? 0 : pad + (dressing ? 388 : 0) + lift);
-            if (model.IsBoard() && model.cave == 0)
+            if (!showArtwork && model.IsBoard() && model.cave == 0)
             {
                 Vector2 shift = new Vector2(model.ParallaxX(), -model.ParallaxY());
-                backdrop.rectTransform.offsetMin += shift - new Vector2(89, 167);
-                backdrop.rectTransform.offsetMax += shift + new Vector2(89, 167);
+                backdrop.rectTransform.offsetMin += shift - new Vector2(Expedition.FloorInsetX, Expedition.FloorInsetY);
+                backdrop.rectTransform.offsetMax += shift + new Vector2(Expedition.FloorInsetX, Expedition.FloorInsetY);
             }
-            rift.Sync(model, arena);
+            rift.Sync(model, next);
             backdrop.enabled = next != null && !model.Shattering();
             backdrop.texture = next;
             float alpha = model.PreviousOpacity();

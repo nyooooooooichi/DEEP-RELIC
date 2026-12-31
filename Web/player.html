@@ -28,14 +28,15 @@ canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:
 const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
 const logo=document.querySelector('#brand'),rider=new Image();
 rider.src="pixel/rider.png";
-const armory=new Image(),amberMine=new Image(),starGate=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),field=new Image(),mine=new Image(),cache=new Map();
+const armory=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),cache=new Map();
+const roomFiles=/* ROOMS */null,rooms=roomFiles.map(()=>new Image());
 const outpostRegions=/* OUTPOST */null;
 const outpost=new Image();outpost.src="pixel/outpost.png";
 const scout=new Image(),kit=new Image();
 const kitRegions=/* PIXEL KIT */null;
 kit.src="pixel/kit.png";
 const storyArt=[new Image(),new Image(),new Image()];
-const sources=["pixel/home.png","pixel/field.png","pixel/mine.png","pixel/story0.png","pixel/story1.png","pixel/story2.png"];
+const sources=["pixel/home.png",...roomFiles,"pixel/story0.png","pixel/story1.png","pixel/story2.png"];
 const regions=/* SPRITES */null;
 atlas.src="pixel/art.png";
 scout.src="pixel/scout.png";
@@ -53,8 +54,6 @@ const scoutRegions={
 for(let i=0;i<56;i++)scoutRegions[400+i]=[i%7*96,Math.floor(i/7)*64,96,64];
 armory.src="pixel/armory.png";
 rail.src="pixel/rail.png";
-starGate.src="pixel/starGate.png";
-amberMine.src="pixel/amberMine.png";
 let initialized=false;
 let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
 const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
@@ -281,7 +280,7 @@ function mineLights(padding){
 }
 
 // The stone texture remains registered with the world until each triangle comes loose.
-const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
+const plates={surface:null,Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
  const ox=(ax+bx+cx)/3,oy=(ay+by+cy)/3;
  const left=Math.min(ax,bx,cx),top=Math.min(ay,by,cy);
  const w=Math.max(ax,bx,cx)-left,h=Math.max(ay,by,cy)-top;
@@ -306,8 +305,9 @@ const plates={Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
    ctx.strokeStyle='rgba(253,178,77,'+(.68*f)+')';ctx.lineWidth=3;ctx.stroke(rim);
  }
  ctx.clip(rim);
- const rx=field.naturalWidth/610,ry=field.naturalHeight/1154;
- ctx.drawImage(field,(left-game.ParallaxX()+89)*rx,(top-game.ParallaxY()+167)*ry,w*rx,h*ry,left,top,w,h);
+ const image=plates.surface,mx=game.FloorInsetX,my=game.FloorInsetY+game.menuPad;
+ const rx=image.naturalWidth/(432+mx*2),ry=image.naturalHeight/(820+my*2);
+ ctx.drawImage(image,(left-game.ParallaxX()+mx)*rx,(top-game.ParallaxY()+my)*ry,w*rx,h*ry,left,top,w,h);
  ctx.restore();
 }};
 function paint(){
@@ -326,35 +326,25 @@ function paint(){
  const inset=pad*scale,h=canvas.height-2*inset;
  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
  if(pad){ctx.fillStyle='#100b1e';ctx.fillRect(0,0,canvas.width,canvas.height)}
- let bg=(game.launching||game.page===game.Guide)?rail:game.page===game.Story?storyArt[game.storyIndex]:game.page===game.Offline?(game.idleView===2&&game.save.quickUsed===3?field:mine):game.IsBoard()?(game.cave>0?mine:field):home;
- if(bg===field && game.IsBoard() && game.mode===game.Escort){
-  bg=game.railLine===1?starGate:game.railLine===2?amberMine:field;
- }
- if(bg===field && game.IsBoard() && game.mode===game.Gates){
-  bg=[field,amberMine,mine,starGate][game.gateKind];
- }
- if(bg===field && game.IsBoard() && game.IsTrial()){
-  const trial=game.mode===game.Daily?amberMine:starGate;
-  if(trial.complete&&trial.naturalWidth)bg=trial;
- }
+ const bg=(game.launching||game.page===game.Guide)?rail:
+  game.page===game.Story?storyArt[game.storyIndex]:
+  game.page===game.Offline?rooms[game.idleView===2&&game.save.quickUsed===3?0:2]:
+  game.IsBoard()?rooms[game.FloorScene()]:home;
  if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset-game.GearLift()*scale,canvas.width,canvas.width)}
  else if(bg.complete && bg.naturalWidth){
   if(bg===rail){
    ctx.drawImage(bg,0,0,canvas.width,canvas.height);
   }else if(game.Shattering()){
-   ctx.fillStyle='#030919';ctx.fillRect(0,inset,canvas.width,h);
+   ctx.fillStyle='#030919';ctx.fillRect(0,0,canvas.width,canvas.height);
    ctx.save();ctx.setTransform(scale,0,0,scale,0,inset);
-   game.DrawRift(plates);ctx.restore();
-  }else if(pad&&(bg===home || (game.IsBoard()&&game.cave>0))){
+   plates.surface=bg;game.DrawRift(plates);ctx.restore();
+  }else if(pad&&bg===home){
    const width=canvas.width*(820+2*pad)/820;
    ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
-  }else if(game.IsBoard()&&game.cave===0){
-   // The original 610 x 1154 scene scrolls underneath the HUD. Cover any
-   // exposed margin at a world edge without stretching the playing surface.
-   if(pad){
-    ctx.fillStyle='#1b1934';ctx.fillRect(0,0,canvas.width,canvas.height);
-   }
-   ctx.drawImage(bg,(game.ParallaxX()-89)*scale,inset+(game.ParallaxY()-167)*scale,610*scale,1154*scale);
+  }else if(game.IsBoard()){
+   const mx=game.cave?0:game.FloorInsetX,my=game.cave?0:game.FloorInsetY;
+   ctx.drawImage(bg,(game.ParallaxX()-mx)*scale,(game.ParallaxY()-my)*scale,
+    canvas.width+2*mx*scale,canvas.height+2*my*scale);
   }else ctx.drawImage(bg,0,inset,canvas.width,h);
  }
  else{ctx.fillStyle=game.launching?'#090d33':'#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
@@ -527,8 +517,8 @@ async function prepare(){
  try{game.ReportBackup(loadJournal(snapshotKey,true))}catch(e){game.ReportBackup(null)}
  loadBank();
  if(!document.hidden&&!game.save.musicMuted)enableSound();
- const scenes=[home,field,mine,...storyArt];
- const images=[...scenes,logo,rail,rider,atlas,scout,kit,armory,starGate,amberMine,outpost];
+ const scenes=[home,...rooms,...storyArt];
+ const images=[...scenes,logo,rail,rider,atlas,scout,kit,armory,outpost];
  let done=0;
  try{
   await Promise.all(images.map(async (img,i)=>{
@@ -544,6 +534,7 @@ async function prepare(){
    for(const [x,y,w,h] of Object.values(tiles))
     if(x<0||y<0||x+w>sheet.naturalWidth||y+h>sheet.naturalHeight)throw Error('Invalid sprite');
   }
+  if(rooms.some(r=>r.naturalWidth!==270||r.naturalHeight!==512))throw Error('Invalid dungeon artwork');
   if(logo.naturalWidth!==192||logo.naturalHeight!==106||rider.naturalWidth!==800||rider.naturalHeight!==160||
      rail.naturalWidth!==216||rail.naturalHeight!==432)throw Error('Invalid title art');
  }catch(e){

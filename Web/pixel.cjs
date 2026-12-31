@@ -90,10 +90,6 @@ module.exports = function pixelView(model) {
          'obj.Rect(0, -obj.menuPad, 432, 820+2*obj.menuPad, obj.Dark, (obj.page == obj.Choice');
   change('let goalX = coin ? 288 : 87 + 271 *','let goalX = coin ? 273 : 95 + 174 *');
   change('let goalY = coin ? 28 : 52;', 'let goalY = (coin ? 22 : 45)-obj.menuPad;');
-  change('obj.Label("" + Mathf.CeilToInt(100 * left / obj.required) + "%", 152, 85, 15, c);',
-         'obj.Label("残り " + left, 195, 85, 14, obj.Mist, 0, 88);');
-  change('obj.Meter(60, 96, 312, 10, 1 * left / obj.required, c);',
-         'obj.Meter(60, 96, 312, 10, 1 - left/obj.required, c);');
   change('obj.Label(name, 40, 73, 16, obj.White, -1, 184);','obj.Label(name, 40, 81, 16, obj.White, -1, 166);');
   change('obj.Label(move, 332, 74, 14,','obj.Label(move, 332, 81, 14,');
   change(' + "%", 390, 74, 14,',' + "%", 390, 81, 14,');
@@ -151,11 +147,6 @@ module.exports = function pixelView(model) {
             if(held===3) Wield(held,-side,-freeX,freeY,-.91+.14*stride,1);
             Part(5, side, freeX, freeY,`);
 
-  // Draw the cart rails in the same copper and blue-steel palette as the title.
-  change('0x754534 : 0x694231','0x93493a : 0x783c43');
-  change('obj.Rect(x, sy, 110, 6, 0x282735);','obj.Rect(x, sy, 110, 7, 0x111335);');
-  change('obj.Rect(x, sy, 110, 2, 0x95a7b8);',
-    'obj.Rect(x,sy+1,110,4,0x4958a2);obj.Rect(x,sy+1,110,1.5,0x95b5ee);');
   change('(obj.page == obj.Offline ? 0.16 : 0.58) + 0.28','(obj.page == obj.Offline ? 0.16 : 0.46) + 0.28');
   change('obj.Rounded(x + 1.25, y + 1.25, w - 2.5, h - 2.5, r - 1, fill);',
     'obj.Rounded(x+2,y+2,w-4,h-4,r-1,fill);\n            if(w>=140 && h>=50){obj.Rect(x+8,y+3,w-16,3,border,.18);obj.Rect(x+8,y+h-6,w-16,4,obj.Navy,.34);}');
