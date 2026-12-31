@@ -34,121 +34,167 @@ namespace DeepRelic
             return stat + "  " + (next == 1 ? "" : sign) + (baseValue + (next - 1) * step) + "% → " + sign + (baseValue + next * step) + "%";
         }
 
+        // The lower edge of the last card stays fixed. Spend extra vertical
+        // space on the other gaps. Pick() also uses this origin for the flight.
+        private float CardTop(int pos)
+        {
+            return 158 + pos * 162 - (2 - pos) * menuPad * 0.22f;
+        }
+
         private void SkillRow(int pos)
         {
             int id = cards[pos];
             bool extra = id >= 24, attack = id < 6 || id >= 12;
             int rank = extra ? 1 : abilities[id] + 1;
             bool evolution = attack && rank == 5;
-            int border = evolution ? 0xff5543 : extra ? Sun : attack ? 0x54bfff : 0x50e6ad;
-            int edge = evolution ? 0xa32438 : extra ? 0xa15e28 : attack ? 0x1163ae : 0x117567;
-            float t = EaseOut((uiAge - 0.25f - pos * 0.11f) / 0.47f);
-            float y = 180 + pos * 162 + (1 - t) * 36 + PressDepth(SelectCard + pos) * 4;
+            int border = evolution ? 0xff7a52 : extra ? Sun : attack ? 0x69caff : 0x52efba;
+            int shade = evolution ? 0xa12d50 : extra ? 0x99512c : attack ? 0x2754aa : 0x126966;
+            int face = evolution ? 0x511c43 : extra ? 0x42244c : attack ? 0x23295c : 0x163753;
+            float t = save.simpleArt ? 1 : EaseOut((uiAge - (redrawnHand ? 0 : 0.13f) - pos * 0.085f) / 0.35f);
+            float push = PressDepth(SelectCard + pos);
+            float y = CardTop(pos) + Mathf.RoundToInt((1 - t) * 29 + push * 3);
             float opacity = uiAlpha;
             uiAlpha *= t;
-            Rounded(15, y + 2, 402, 151, 17, Outline);
-            Rounded(18, y, 396, 147, 15, edge);
-            Rounded(18, y, 396, 141, 15, border);
-            Rounded(22, y + 4, 388, 133, 12, evolution ? 0xffebc0 : 0xfff6dc);
-            Rounded(28, y + 10, 101, 121, 10, Outline);
-            Rounded(31, y + 13, 95, 115, 8, edge);
-            Tile(35, 78, y + 60, 112, 120, border, 0.94f);
-            float size = (extra ? 88 : 81) * (0.75f + 0.25f * t + 0.15f * Mathf.Sin(Mathf.PI * t));
+            if (push > 0) border = Gold;
+
+            // A recessed image window and a colored top edge separate the
+            // three choices without obscuring the type or their touch areas.
+            Rounded(14, y + 2, 404, 148, 14, 0x080d29);
+            Rounded(17, y, 398, 146, 13, shade);
+            Rounded(17, y, 398, 141, 13, border);
+            Rounded(20, y + 3, 392, 135, 10, face);
+            Rect(26, y + 4, 380, 4, border, 0.20f);
+            Rect(129, y + 8, 278, 33, border, 0.09f + 0.11f * push);
+            Rect(130, y + 41, 277, 1, border, 0.33f);
+            Rounded(26, y + 10, 104, 121, 9, shade);
+            Rounded(28, y + 11, 100, 117, 8, 0x10163d);
+            int glow = evolution ? 0xff4935 : extra ? Gold : attack ? SkillTint(id) : border;
+            Tile(35, 78, y + 57, 106, 104, glow, 0.52f + 0.23f * push);
+            float size = (extra ? 88 : 80) * (0.78f + 0.22f * t + 0.10f * Mathf.Sin(Mathf.PI * t) - 0.055f * push);
             Tile(CardIcon(id), 78, y + (extra ? 70 : 57), size, size);
+            int combo = !extra && attack ? Link(id) : -1;
+            bool linked = combo >= 0 && abilities[combo] > 0;
             if (!extra)
             {
                 int steps = attack ? 5 : 4;
                 for (int j = 0; j < steps; j++)
                 {
-                    float x = 78 + 17 * (j - (steps - 1) * 0.5f);
-                    Medal(x, y + 111, 11, Outline);
-                    Medal(x, y + 111, 8, j < rank ? Sun : 0x425476);
-                    if (j + 1 == rank) Tile(37, x, y + 110, 15, 15, White, 0.5f + 0.45f * Mathf.Sin(3 * time));
+                    float x = 78 + 18 * (j - (steps - 1) * 0.5f);
+                    bool next = j + 1 == rank;
+                    Medal(x, y + 112, 10, next ? White : j < rank ? 0xff941a : 0x485686);
+                    Medal(x, y + 112, 7, j < rank ? Sun : 0x1b2350);
+                    if (next && !save.simpleArt && !save.reduceFlash)
+                        Tile(37, x, y + 111, 18, 18, White, 0.50f + 0.35f * Mathf.Sin(3 * time));
                 }
             }
-            Label(extra ? bonusTitle[id - 24] : skill[id], 142, y + 26, 21, Outline, -1, 158);
-            Rounded(309, y + 12, 90, 27, 8, edge);
-            Pop(extra ? "ボーナス" : evolution ? "Lv.5 進化" : rank == 1 ? (attack ? "攻撃" : "補助") : "Lv." + rank, 354, y + 25, 15, Paper, 84, 1.15f);
-            if (extra) Label("探索ボーナス", 142, y + 76, 16, 0x694422, -1);
+
+            BadgeText(extra ? bonusTitle[id - 24] : skill[id], 141, y + 25, 21, Paper, -1, 159, 1.25f);
+            Rounded(305, y + 11, 97, 27, 7, shade);
+            string kind = extra ? "ボーナス" : evolution ? "Lv.5 進化" : (attack ? "攻撃" : "補助") + (rank == 1 ? "" : " Lv." + rank);
+            Pop(kind, 353, y + 24, 15, Paper, 89, 1.10f);
+            if (extra) Label("探索ボーナス", 141, y + 81, 17, Gold, -1, 256);
             else
             {
-                Label(notes[id], 142, y + 55, 15, 0x394561, -1, 254);
-                Label(Growth(id, rank), 142, y + 81, 16, edge, -1, 254);
+                Label(notes[id], 141, y + 58, 15.5f, 0xe2eaff, -1, 260);
+                Label(Growth(id, rank), 141, y + 82, 17, evolution ? Gold : border, -1, 260);
                 int partner = Partner(id);
                 int owned = abilities[partner];
                 bool ready = attack ? rank == 4 && owned > 0 : owned == 4 && rank == 1;
                 string hint = (attack ? "進化条件  " : "進化例  ") + skill[partner];
                 string state = owned > 0 ? "Lv." + owned : "未獲得";
                 if (ready) state = "進化へ";
-                int comboWith = Link(id);
-
-                if (attack && comboWith >= 0 && abilities[comboWith] > 0)
-                {
-                    Rounded(32, y + 78, 92, 21, 5, Navy, 0.93f);
-                    Label("連携 " + skill[comboWith], 78, y + 88, 12, Sun, 0, 86);
-                }
                 if (evolution) { hint = "奥義を解放"; state = "MAX"; }
-                Rounded(139, y + 99, 262, 31, 8, ready || evolution ? 0x872536 : 0x213958);
-                Tile(CardIcon(partner), 157, y + 114, 28, 28);
-                Label(hint, 176, y + 114, 13, White, -1, 157);
-                Label(state, 392, y + 114, 13, ready || evolution ? Sun : owned > 0 ? Aqua : Mist, 1, 57);
+                Rounded(137, y + 99, 266, 31, 7, ready || evolution ? 0x862339 : 0x101639);
+                Tile(CardIcon(partner), 155, y + 114, 26, 26);
+                Label(hint, 174, y + 114, 14, White, -1, 156);
+                Label(state, 394, y + 114, 14, ready || evolution ? Sun : owned > 0 ? Aqua : Mist, 1, 59);
+                if (linked)
+                {
+                    Rounded(30, y + 80, 96, 21, 4, 0x101431, 0.95f);
+                    Label("連携 " + skill[combo], 78, y + 90, 12, Sun, 0, 90);
+                }
             }
-            if (evolution)
+            if (evolution && !save.simpleArt && !save.reduceFlash)
             {
-                Tile(37, 32, y + 13, 28, 28, White, 0.8f, time);
-                Tile(37, 401, y + 129, 22, 22, White, 0.8f, -time);
+                float sweep = (time * 0.40f) % 1;
+                Tile(37, 28 + 375 * sweep, y + 2, 29, 26, Gold, Mathf.Sin(sweep * Mathf.PI));
+                Tile(37, 403 - 375 * sweep, y + 139, 23, 22, White, Mathf.Sin(sweep * Mathf.PI));
             }
-            if (choiceLock <= 0) Zone(SelectCard + pos, 18, y, 396, 147);
+            if (choiceLock <= 0) Zone(SelectCard + pos, 17, CardTop(pos), 398, 146);
             uiAlpha = opacity;
         }
 
         private void Cards()
         {
-            Pollen(26, Gold);
-            float t = EaseOut(uiAge / 0.56f);
-            float burst = Mathf.Clamp(uiAge / 0.95f, 0, 1);
-            float cy = 73 + 285 * (1 - t);
-            Tile(35, 216, cy, 380, 240, 0xffb738, 0.46f);
-            for (int k = 0; k < 18; k++)
+            bool spark = !save.simpleArt && !save.reduceFlash;
+            if (spark) Pollen(14, Gold);
+            float t = save.simpleArt || redrawnHand ? 1 : EaseOut(uiAge / 0.46f);
+            float cy = 64 - 0.56f * menuPad + 62 * (1 - t);
+            Tile(35, 216, cy, 315, 130, 0xffad21, 0.31f);
+            if (spark && !redrawnHand) StarBurst(216, cy, uiAge, Gold);
+            for (int side = -1; side <= 1; side += 2)
             {
-                float a = k * 0.349066f + burst * 0.21f;
-                float r = 25 + 227 * EaseOut(burst);
-                Tile(32, 216 + r * Mathf.Cos(a), cy + r * Mathf.Sin(a), 80 * (1 - burst), 4, Sun, 1 - burst, a);
-                Tile(37, 216 + r * Mathf.Cos(a), cy + r * Mathf.Sin(a), 24, 24, Gold, 1 - burst, a);
+                float x = 216 + side * (110 + 20 * t);
+                for (int i = 0; i < 3; i++)
+                {
+                    float len = 47 - 10 * i;
+                    float sy = cy - 13 + 10 * i;
+                    Line(x, sy, x + side * len, sy - 7, 7, 0xad531c);
+                    Line(x, sy - 2, x + side * len, sy - 9, 5, i == 0 ? 0xfff7ac : Sun);
+                }
+                Medal(x - side * 6, cy - 1, 12, 0x47294a);
+                Medal(x - side * 6, cy - 1, 9, Gold);
+                Medal(x - side * 6, cy - 2, 5, Aqua);
             }
-            StarBurst(216, cy, uiAge, Gold);
-            Pop("LEVEL UP", 216, cy, 25 + 15 * t + 13 * Mathf.Sin(t * Mathf.PI), Sun, 342, 2.5f);
-            Ornament(127, 142);
-            Label("Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, 127, 18, White, 0, 262, t);
+            Pop("LEVEL UP", 216, cy, 28 + 12 * t + 7 * Mathf.Sin(t * Mathf.PI), 0xffe057, 222, 2.6f);
+            float caption = 116 - 0.50f * menuPad;
+            Ornament(caption, 142);
+            Label("Lv." + (level - 1) + "  →  Lv." + level + (StrataMode() ? "   次は " + needed + " XP" : "     強化を選択"), 216, caption, 18, White, 0, 262, t);
             for (int i = 0; i < 3; i++) SkillRow(i);
             bool lesson = trainingRun && level == 2;
+            float footer = 667 + menuPad * 0.26f;
+            SkillStrip(726 + menuPad * 0.52f, false);
+            // Show the instruction once its final position is known. Redraw
+            // is unavailable during the input lock, even on the first hand.
+            if (choiceLock > 0) return;
+            if (!save.simpleArt) uiAlpha *= EaseOut((uiAge - 0.60f) / 0.17f);
             if (CanRedraw())
             {
-                Label(lesson ? "好きなカードをタップ" : "スキルを1つ選択", 126, 682, 16, Gold);
-                Button(Redraw, "引き直す  1回", 241, 656, 163, 52, 1, 16);
+                Label("スキルを1つ選択", 122, footer, 17, Gold, 0, 202);
+                Button(Redraw, "引き直す  1回", 236, footer - 25, 173, 50, 1, 17);
             }
-            else Label(lesson ? "好きなカードをタップしよう" : "探索スキルを1つ選択", 216, 684, 17, Gold);
-            SkillStrip(737, false);
+            else Label(lesson ? "好きなカードをタップしよう" : "探索スキルを1つ選択", 216, footer, 17, Gold, 0, 380);
         }
 
-        // Separate rows avoid implying that a support is paired with the slot above.
+        // Preview a held card in its real destination. Dragging off the card
+        // clears menuAction and the preview, with no changes to the build.
         private void SkillStrip(float y, bool detailed)
         {
+            int held = !detailed && menuAction >= SelectCard && menuAction < SelectCard + 3 ? cards[menuAction - SelectCard] : -1;
+            if (held >= 24) held = -1;
+            bool spell = held >= 0 && (held < 6 || held >= 12);
+            int slot = spell ? SkillDestination(held) : -1;
             for (int row = 0; row < 2; row++)
             {
-                float cy = y + row * (detailed ? 60 : 45) - (detailed ? 0 : 11);
-                Label(row == 0 ? "攻撃" : "補助", 51, cy, 14, row == 0 ? 0x78caff : Aqua);
+                float cy = y + row * (detailed ? 60 : 49);
+                int color = row == 0 ? 0x79cbff : Aqua;
+                Label(row == 0 ? "攻撃" : "補助", 46, cy, 14, color, 0, 54);
                 for (int i = 0; i < 6; i++)
                 {
                     int id = row == 0 ? SlotSkill(i) : 6 + i;
-                    int rank = id < 0 ? 0 : abilities[id];
-                    float x = 98 + i * 57;
-                    int tint = rank == 0 ? Rim : rank == 5 ? Coral : row == 0 ? 0x5abeff : Aqua;
+                    bool preview = held >= 0 && (row == 0 ? slot == i : held == id);
+                    if (preview) id = held;
+                    int rank = id < 0 ? 0 : abilities[id] + (preview ? 1 : 0);
+                    bool match = held >= 0 && (spell ? row == 1 && held % 6 == i :
+                        row == 0 && id >= 0 && id % 6 == held - 6 && rank < 5);
+                    float x = 99 + i * 56;
+                    int tint = preview || match ? Gold : rank == 0 ? 0x475989 : rank == 5 ? Coral : color;
                     Rounded(x - 23, cy - 20, 46, 40, 8, tint);
-                    Rounded(x - 21, cy - 18, 42, 36, 6, Navy);
-                    if (rank > 0) Tile(CardIcon(id), x, cy, 34, 34);
-                    else Medal(x, cy, 8, Rim);
+                    Rounded(x - 21, cy - 18, 42, 36, 6, preview ? 0x63385c : 0x121941);
+                    if (rank > 0 || match) Tile(CardIcon(id), x, cy, 34, 34, 0xffffff, rank > 0 ? 1 : 0.50f);
+                    else Medal(x, cy, 7, 0x394576);
                     if (detailed && rank > 0) Label("Lv." + rank, x, cy + 28, 13, tint);
+                    if (!detailed && rank > 0) Pop("" + rank, x + 14, cy + 11, 13, preview ? Gold : White, 13, 1.1f);
                 }
             }
         }

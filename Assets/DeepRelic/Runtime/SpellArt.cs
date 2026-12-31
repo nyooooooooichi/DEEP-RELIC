@@ -104,8 +104,7 @@ namespace DeepRelic
                 {
                     float angle = t * 4.6f + k * 1.5708f;
                     float bx = x + Mathf.Cos(angle) * reach, by = y + Mathf.Sin(angle) * reach;
-                    Brush(BladeArc, x + Mathf.Cos(angle) * reach * 0.52f,
-                        y + Mathf.Sin(angle) * reach * 0.52f, reach * 0.99f, reach * 1.45f, angle - 0.63f, a);
+                    SwordTrail(x, y, reach, angle, 1.15f, 9, 0x68caff, a);
                     Tile(25, bx, by, 49, 49, 0xffffff, Mathf.Min(1, a * 2.2f), t * 10 + angle);
                 }
                 return;
@@ -273,11 +272,10 @@ namespace DeepRelic
                     {
                         float theta = age * 4.85f + j * 1.5708f;
                         float cx = x + d * 0.86f * Mathf.Cos(theta), cy = y + d * 0.86f * Mathf.Sin(theta);
-                        float lag = theta - 0.57f;
-                        Brush(TwinArc, x + 0.16f * d * Mathf.Cos(lag), y + 0.16f * d * Mathf.Sin(lag),
-                            3.1f * d, 1.32f * d, lag, strength * 0.73f);
-                        Brush(OrbitSword, cx, cy, 53, 62, theta + 1.77f, strength);
-                        Tile(37, cx, cy, 24, 24, White, beat * fade);
+                        SwordTrail(x, y, d * 0.86f, theta, 1.12f, 10, 0xce79ff, strength);
+                        Brush(OrbitSword, cx, cy, 44, 52, theta + 1.77f, strength);
+                        if (!save.simpleArt && !save.reduceFlash)
+                            Tile(37, cx, cy, 21, 21, White, beat * fade);
                     }
                 }
                 if (id == 16)
@@ -295,14 +293,23 @@ namespace DeepRelic
                 }
                 if (id == 23)
                 {
-                    Brush(Sigil, x, y, 2.1f * d, 2.1f * d, -age * 0.61f, strength * (0.55f + 0.37f * beat));
-                    Tile(36, x, y, 2 * d, 2 * d, 0xff91ef, fade * 0.67f);
-                    for (int i = 0; i < 6; i++)
+                    // Keep the seal's range visible while the core and its four
+                    // gold nodes rotate at different speeds between pulses.
+                    float shine = save.reduceFlash ? 0.24f : beat;
+                    Brush(Sigil, x, y, 1.14f * d, 1.14f * d, -age * 0.61f, strength * (0.44f + 0.24f * shine));
+                    Tile(36, x, y, 2 * d, 2 * d, 0xb889ff, fade * 0.52f);
+                    for (int i = 0; i < 4; i++)
                     {
-                        float a = i * 1.0472f + age * 1.6f;
+                        float a = i * 1.5708f + age * 0.87f;
                         float xx = x + d * Mathf.Cos(a), yy = y + d * Mathf.Sin(a);
-                        Tile(37, xx, yy - 28 * (1 - beat), 26, 33 + 41 * beat, 0xffbaff, beat * fade);
-                        Tile(37, xx, yy, 22, 22, White, fade);
+                        Line(xx, yy, x - d * Mathf.Sin(a), y + d * Mathf.Cos(a), 2, 0xf4b3ff, 0.58f * strength);
+                        Medal(xx, yy, 15, 0x662992, strength);
+                        Medal(xx, yy, 10, Gold, strength);
+                        Medal(xx, yy, 5, 0xfa57e3, strength);
+                        if (save.simpleArt) continue;
+                        Tile(37, xx, yy, 19, 23 + 28 * shine, White, shine * fade);
+                        Tile(37, x + d * 0.73f * Mathf.Cos(a), y + d * 0.73f * Mathf.Sin(a),
+                            14, 17, Gold, strength * 0.83f, a);
                     }
                 }
             }

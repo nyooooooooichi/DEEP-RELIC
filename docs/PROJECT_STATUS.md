@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2026-12-31
+Updated 2027-01-01
 
 ## Project identity
 
@@ -46,7 +46,7 @@ The ten Web backdrops use the scout palette. Home is 208×396, the armory is 208
 
 The launch screen and tips share RailDepth.png, RailLogo.png and RailRider.png. The 192×106 logo and five 160×160 animation frames replace the old logo at (2, 773) in the combined atlas. The rider has four moving poses and one blink. The simple art setting holds a single frame. The Web page embeds the logo, prioritizes the tunnel and rider, and counts the 16 decoded images before finishing local initialization. Optional audio streams independently. The bar can reach 100% only after the host reports success. A retry invalidates pending callbacks from the previous attempt.
 
-Shared artwork lives in `Assets/Resources/DeepRelic/`. `PixelTown.png` and `PixelForge.png` supply the two lobby backdrops. `PixelLayout.json` maps 94 IDs to top-left rectangles (x, y, w, h) in `PixelKit.png` and to their existing Unity atlas positions (u, v, dw, dh). `RelicBoard` copies each rectangle once at launch before discarding the CPU copy. Preserve point sampling for the backgrounds and read access for the kit. In the browser, scout frames take priority over kit sprites, followed by the base sheet. Keep the native hero parts in sync with the bottom strip of `scout.png` when editing them.
+Shared artwork lives in `Assets/Resources/DeepRelic/`. `PixelTown.png` and `PixelForge.png` supply the two lobby backdrops. `PixelLayout.json` maps 117 IDs to top-left rectangles (x, y, w, h) in `PixelKit.png` and to their existing Unity atlas positions (u, v, dw, dh). `RelicBoard` copies each rectangle once at launch before discarding the CPU copy. Preserve point sampling for the backgrounds and read access for the kit. In the browser, scout frames take priority over kit sprites, followed by the base sheet. Keep the native hero parts in sync with the bottom strip of `scout.png` when editing them.
 
 Equipment cards use a 32×32 grid for the seven weapons and five armor pieces. IDs 680–686 are the weapon icons in combat-index order, and 687 is the mining pick. These eight UI sprites use the free row at y=935 between the rider and the type sheet. Keep the held art and hand pivots separate. IDs 133 and 134 share a baseline for the closed and open chest. The draw is settled once before the animation starts.
 
@@ -66,7 +66,9 @@ The armory uses five columns of compact cards in a vertically scrolling list. Th
 
 All five main tabs share the bottom navigation. The workshop links to the ore catalog from its header. Backdrop taps dismiss purchase, idle reward and retreat confirmations without activating underlying controls. The upper backdrop also closes armory details and the rarity guide.
 
-Skill cards preview cast intervals or bonuses and show the corresponding evolution partner. There are 18 active techniques with six slots, six support abilities and five skill combinations. The twelve additional attacks have original full-color icons in SkillIcons.png. The cards, evolution partners, pickup animation, combat slots, pause screen and damage report use matching skill IDs. The Web renderer draws its own pixel icons. Skill eligibility follows expedition skills and open slots. All weapons use the same pool. Support abilities have six dedicated icons. Weapon awakening at level six remains automatic.
+Skill cards preview cast intervals or bonuses. Hold a card to see its destination, next rank and evolution partner in the two rows below the reroll button. Releasing outside the card or losing the pointer cancels the selection. When a support applies to several attacks, the preview prioritizes an attack at level four. The reward pool, evolution requirements and reroll limits are unchanged. Weapon awakening at level six remains automatic.
+
+The 18 attacks and six supports share 40×40 icons in `PixelKit.png`. Both renderers use the same IDs for cards, pickup effects, combat slots, pause and damage totals. The build checks the native atlas positions. Sword swings and rotating blades use tapered trails. Reduced flash dims the trails and simple art uses fewer segments. The large sigil marks its radius with four rotating points. These effects use the existing simulation clock.
 
 The workshop makes books and rings only. The ring workshop displays all nine recipes with costs and ingredient locations. Three distinct rings can be active. Players can swap a stored ring with an equipped one, with both effects visible. Old saves keep their attack bonuses through automatic migration to the corresponding three rings. Treasury.png supplies original icons, navigation controls and two banners. Ores.png distinguishes the 15 ores and five guardian materials. The new images share the existing render path. The recipes, bonuses, number of slots and key economy are playtest tuning.
 

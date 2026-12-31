@@ -97,6 +97,32 @@ namespace DeepRelic
             Brush(b.style == 2 ? Ember : Glint, x, y, 18, 17, angle);
         }
 
+        // Follow the blade along a circular path. A strip tangent to the
+        // midpoint of each chord keeps the inside clear at every zoom level.
+        private void SwordTrail(float x, float y, float radius, float tip, float sweep,
+            float width, int tint, float fade)
+        {
+            if (fade <= 0.01f || radius < 1) return;
+            int count = Mathf.CeilToInt(Mathf.Abs(sweep) * (save.simpleArt ? 3.5f : 6.5f));
+            float step = sweep / count;
+            float chord = 2 * radius * Mathf.Sin(Mathf.Abs(step) * 0.5f);
+            float mid = radius * Mathf.Cos(step * 0.5f);
+            float alpha = fade * (save.reduceFlash ? 0.58f : 1);
+            for (int i = 0; i < count; i++)
+            {
+                float angle = tip - step * (i + 0.5f);
+                float u = Mathf.Cos(angle), v = Mathf.Sin(angle);
+                float q = (i + 0.5f) / count;
+                float weight = width * (1 - q) * Mathf.Min(1, 0.24f + q * 6);
+                float a = alpha * (1 - q * q);
+                float r = mid - weight * 0.5f;
+                Tile(32, x + r * u, y + r * v, weight, chord + 1, tint, a * 0.80f, angle);
+                if (save.simpleArt || q >= 0.86f) continue;
+                r = mid - weight * 0.35f;
+                Tile(32, x + r * u, y + r * v, weight * 0.38f, chord + 1, 0xfffaff, a, angle);
+            }
+        }
+
         private void AttackEffects()
         {
             int weapon = WeaponId();
@@ -105,27 +131,29 @@ namespace DeepRelic
             {
                 float t = 1 - slash / 0.19f, p = EaseOut(t);
                 float r = (reaches[weapon] + (level >= 6 ? 48 : 3)) * (0.82f + 0.18f * p);
-                float a = tilt + handSign * (-0.71f + 1.44f * p);
+                float a = tilt + handSign * (0.24f + 1.59f * p);
                 float fade = 1 - t * t;
+                float tx = px + Mathf.Cos(a) * r, ty = py + Mathf.Sin(a) * r;
+                int arc = weapon == 4 ? HeavyArc : weapon == 3 ? TwinArc : BladeArc;
+                float width = weapon == 4 ? 24 : weapon == 3 ? 12 : 17;
+                SwordTrail(px, py, r, a, handSign * (2.05f + p * 1.04f), width, weaponTint[weapon], fade);
+                // A compact head keeps the native pixel pattern instead of
+                // stretching one 39-pixel effect to cover the full strike.
+                Brush(arc, tx - 13 * Mathf.Cos(a), ty - 13 * Mathf.Sin(a), 48, 55, a, fade);
                 if (weapon == 3)
                 {
-                    Brush(TwinArc, px + u * 11, py + v * 11, r * 2, r * 1.94f, a, fade);
                     float second = Mathf.Clamp((t - 0.18f) * 1.24f, 0, 1);
-                    Brush(TwinArc, px + u * 18, py + v * 18, r * 1.54f, -r * 1.74f,
-                        tilt + handSign * (0.93f - second * 2.1f), Mathf.Sin(second * Mathf.PI));
+                    SwordTrail(px, py, r * 0.74f, tilt - handSign * (0.15f + 1.7f * second),
+                        -handSign * 2.37f, 10, 0xaa7bff, Mathf.Sin(second * Mathf.PI));
                 }
                 else if (weapon == 4)
                 {
-                    Brush(HeavyArc, px + 9 * u, py + 9 * v, r * 2.15f, r * 1.98f, a, fade);
                     Brush(Rubble, px + u * r * p, py + v * r * p, 101, 94, tilt, 0.91f * fade);
                 }
-                else
-                {
-                    Brush(BladeArc, px + 8 * u, py + 8 * v, r * 1.88f, r * 1.94f, a, fade);
-                    Brush(Glint, px + Mathf.Cos(a) * r, py + Mathf.Sin(a) * r, 53, 32, a + 1.57f, fade);
-                }
+                else if (!save.simpleArt && !save.reduceFlash)
+                    Brush(Glint, tx, ty, 42, 25, a + 1.57f, fade);
                 if (level >= 6)
-                    Brush(PulseRing, px, py, r * 2.44f, r * 2.44f, -a, fade * 0.69f);
+                    SwordTrail(px, py, r, a - handSign * 3.09f, handSign * 3.20f, width * 0.67f, weaponTint[weapon], fade * 0.72f);
             }
             if (strike <= 0 || weapon == 0 || weapon == 3 || weapon == 4) return;
             float alpha = strike / 0.15f, reach = 38 + 14 * (1 - alpha);

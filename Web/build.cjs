@@ -81,6 +81,20 @@ for (const t of JSON.parse(fs.readFileSync(dir+'PixelLayout.json','utf8')).tiles
  kitRegions[id]=[x,y,w,h];
  nativeRects.push(t);
 }
+// A skill uses the same unmodified colors in the cards, on the battlefield
+// and in the recap. Check its native stamp against Expedition.Tile.
+const spells = new Set();
+for(let i=0;i<24;i++){
+ const id=i<6?24+i:i<12?140+i-6:60+i-12;
+ const tile=nativeRects.find(t=>t.id===id);
+ const left=i<6?192*i:i<12?90*(i-6):160*(i-12);
+ const top=i<6?576:i<12?4004:2192;
+ const span=i<6?190:i<12?88:158;
+ if(!tile||tile.w!==40||tile.h!==40||tile.u!==left+1||tile.v!==top+1||
+    tile.dw!==span||tile.dh!==span||spells.has(tile.y+','+tile.x))
+   throw Error('Check skill artwork '+i);
+ spells.add(tile.y+','+tile.x);
+}
 // The seven UI weapons and the pick share a native row. The original hand-held
 // sprites retain their old pivots. Guard the row against an accidental re-pack.
 for(let id=680;id<=687;id++){

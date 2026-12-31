@@ -9,6 +9,7 @@ public class RelicChecks : IRelicInk
     private static readonly RelicChecks Sink = new RelicChecks();
     private int quads, skillMask, artMask, poseMask, titleMask;
     private float skillSize;
+    private int bladeSegments, bladesWithTrail;
     private bool clipping;
 
     public void ClipY(float top, float bottom)
@@ -30,6 +31,14 @@ public class RelicChecks : IRelicInk
         float w, float h, float radians, int color, float alpha)
     {
         if (clipping && (radians != 0 || h <= 0)) throw new Exception("Only upright tiles may be cropped");
+        // The four spinning blades each draw a tapered strip, then tile 25 at its tip.
+        if (sx == 1542 && sy == 6 && color == 0x68caff && alpha > 0 && w > 0 && w <= 9 && h > 1)
+            bladeSegments++;
+        if (sx == 193 && sy == 577 && w == h && w > 0 && alpha > 0)
+        {
+            if (bladeSegments >= 4) bladesWithTrail++;
+            bladeSegments = 0;
+        }
         if (sy == 773.5f && sx < 994)
         {
             if (sx == 2.5f && sw == 191 && sh == 105) titleMask |= 32;
@@ -116,7 +125,7 @@ public class RelicChecks : IRelicInk
 
     private static void Draw(Expedition g)
     {
-        Sink.quads = Sink.skillMask = 0;
+        Sink.quads = Sink.skillMask = Sink.bladeSegments = Sink.bladesWithTrail = 0;
         g.Paint(Sink);
         if (Sink.clipping) throw new Exception("Inventory clip leaked onto other screens");
         frames++;
@@ -865,7 +874,7 @@ public class RelicChecks : IRelicInk
         for (int t = 0; t < 2170 && g.page == Expedition.Field; t++) { FollowSeam(g); Step(g, 1); }
         Verify(g.page == Expedition.Choice, "broken veins lead to cards");
         for (int i = 0; i < 70; i++) { Step(g, 1); Draw(g); }
-        Verify(g.hitCount == 3 && g.hotY[0] == 180 && g.hotY[2] == 504 && g.hotH[2] == 147, "staggered cards and hit zones settle together");
+        Verify(g.hitCount == 3 && g.hotY[0] == 158 && g.hotY[2] == 482 && g.hotH[2] == 146, "staggered cards and hit zones settle together");
         int id = g.cards[1];
         Tap(g, 215, 425);
         for (int i = 0; i < 54; i++) { Step(g, 1); Draw(g); }
@@ -1834,6 +1843,56 @@ public class RelicChecks : IRelicInk
         Verify(g.px > 432 && g.ScreenX(g.px) == 216, "camera follows movement outside the original arena");
     }
 
+    private static void SkillGestures()
+    {
+        foreach (int pad in new[] { 0, 58, 100 })
+        {
+            Expedition g = Start();
+            g.Begin(Expedition.Normal, 1, false);
+            g.menuPad = pad;
+            g.xp = g.needed;
+            Step(g, 10);
+            Draw(g);
+            Verify(g.page == Expedition.Choice && g.hitCount == 0, "all skill inputs locked during reveal");
+            Step(g, 50);
+            g.slots[0] = 0;
+            g.slots[1] = 12;
+            g.abilities[0] = 1;
+            g.abilities[12] = 4;
+            g.cards[0] = 6;
+            g.cards[1] = 20;
+            g.cards[2] = 0;
+            Draw(g);
+            Verify(g.hitCount == 4 && g.hotY[3] >= g.hotY[2] + g.hotH[2] + 10 &&
+                g.hotY[3] + g.hotH[3] + 10 < 706 + 0.52f * pad, "clear space above and below redraw");
+            int seed = g.seed;
+            float at = g.boardTime;
+            g.Down(3, 216, g.hotY[1] + 60);
+            Step(g, 12);
+            Draw(g);
+            Verify(Sink.skillSize == 34 && (Sink.skillMask & (1 << 8)) != 0, "held skill drawn in preview");
+            g.Drag(3, 4, 4);
+            g.Up(3);
+            Step(g, 3);
+            Draw(g);
+            Verify(g.page == Expedition.Choice && g.abilities[20] == 0 && g.slots[2] == -1 &&
+                g.runPicks == 0 && g.boardTime == at && g.seed == seed, "drag away cancels without advancing");
+            g.Down(5, 216, g.hotY[0] + 60);
+            g.CancelPointer(5);
+            g.Up(5);
+            Verify(g.abilities[6] == 0 && g.runPicks == 0, "pointer loss cancels passive");
+            Tap(g, 216, (int)g.hotY[0] + 60);
+            Verify(g.abilities[6] == 1 && g.slots[2] == -1 && g.runPicks == 1, "single passive grant");
+            g.xp = g.needed;
+            Step(g, 430);
+            Draw(g);
+            Verify(g.page == Expedition.Choice && g.cards[0] == 12, "evolution available in later matching slot");
+            Tap(g, 216, (int)g.hotY[0] + 60);
+            Verify(g.abilities[12] == 5 && g.abilities[0] == 1 && g.slots[1] == 12 && g.slots[2] == -1,
+                "upgrade stays in its original slot");
+        }
+    }
+
     private static void SkillArtwork()
     {
         for (int id = 12; id < 24; id++)
@@ -1870,7 +1929,7 @@ public class RelicChecks : IRelicInk
     {
         // Exercise the actual trigger, trail and impact for each source, including awakenings.
         int[] weapons = { 0, 11, 3, 17, 16, 13, 21 };
-        int[] spells = { 6, 0, 1, 20, 7, 16, 4, 5, 3, 15, 8, 12, 21, 23, 14, 10, 17, 9 };
+        int[] spells = { 6, -1, 1, 20, 7, 16, 4, 5, 3, 15, 8, 12, 21, 23, 14, 10, 17, 9 };
         int seen = 0;
         for (int sample = 0; sample < 14 + spells.Length; sample++)
         {
@@ -1902,16 +1961,18 @@ public class RelicChecks : IRelicInk
             }
             else g.reload = 0;
             Sink.artMask = 0;
+            bool sawBlades = false;
             for (int frame = 0; frame < 32; frame++)
             {
                 Step(g, 1);
                 int seed = g.seed;
                 Draw(g);
+                if (Sink.bladesWithTrail == 4) sawBlades = true;
                 if (g.seed != seed) throw new Exception("Drawing changed combat randomness");
             }
             int signature = magic ? spells[sample - 14] : weapons[w];
             string title = magic ? "skill " + id : "weapon " + w + " level " + g.level;
-            Verify((Sink.artMask & (1 << signature)) != 0, "missing signature for " + title);
+            Verify(signature < 0 ? sawBlades : (Sink.artMask & (1 << signature)) != 0, "missing signature for " + title);
             seen |= Sink.artMask;
             if (!magic) Verify(g.dealt[w] > 0, "weapon hit " + title);
             if (magic && id == 18)
@@ -2729,6 +2790,7 @@ public class RelicChecks : IRelicInk
         CrystalAndDraft();
         Guardians();
         AttackArtwork();
+        SkillGestures();
         SkillArtwork();
         OwnedEquipment();
         DepthBalance();

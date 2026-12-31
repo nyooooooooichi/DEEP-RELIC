@@ -99,17 +99,6 @@ module.exports = function pixelView(model) {
   change(' + "%", 390, 74, 14,',' + "%", 390, 81, 14,');
   change('obj.Rounded(x, y, w, h, h / 2, 0x020b19);',
          'obj.Rounded(x, y, w, h, h / 2, 0x3d4779);');
-  // Keep the shared skill preview math and selection logic. The dark panels
-  // use the same colors for offense, support, evolution and bonus rewards.
-  change('obj.Rounded(22, y + 4, 388, 133, 12, evolution ? 0xffebc0 : 0xfff6dc);',
-         'obj.Rounded(21, y+3,390,135,12,evolution?0x521d42:0x242857);');
-  change('obj.Rounded(31, y + 13, 95, 115, 8, edge);',
-         'obj.Rounded(31,y+13,95,115,8,0x161947); obj.Rounded(31,y+13,95,115,8,border,.12);');
-  change('142, y + 26, 21, obj.Outline, -1, 158','142, y + 26, 21, obj.White, -1, 158');
-  change('142, y + 76, 16, 0x694422','142, y + 76, 16, obj.Gold');
-  change('obj.notes[id], 142, y + 55, 15, 0x394561','obj.notes[id], 142, y + 55, 15.5, 0xe4d8f6');
-  change('obj.Growth(id, rank), 142, y + 81, 16, edge','obj.Growth(id, rank), 142, y + 81, 16, evolution?obj.Gold:border');
-  change('ready || evolution ? 0x872536 : 0x213958','ready || evolution ? 0x872536 : 0x151939');
   // Replace texture coordinates with atlas IDs for icons, panels and effects.
   method('Rounded');
   method('Label');

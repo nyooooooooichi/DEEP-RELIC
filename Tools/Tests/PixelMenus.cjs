@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('public/index.html', 'utf8');
 const model = html.split('<script>')[1].split('const canvas=document.querySelector')[0];
-const {Expedition, Journal} = vm.runInNewContext(model + '\n({Expedition, Journal})');
+const scout = html.match(/const scoutRegions=\{[\s\S]*?\n\};/)[0];
+const {Expedition, Journal} = vm.runInNewContext(model + '\n' + scout + '\n({Expedition, Journal})');
 
 function check(height, simpleArt, reduceFlash) {
     const g = new Expedition();
@@ -100,3 +101,100 @@ for (const height of [820, 936, 1020]) {
     check(height, false, true);
 }
 console.log('Pixel menu checks passed at 3 heights and 3 effect settings.');
+
+// Hit the rendered card rectangles, including a hold, pointer cancellation,
+// picking an upgrade and picking a shared support with several possible partners.
+function checkHand(height, simpleArt, reduceFlash) {
+    const g = new Expedition();
+    const data = Object.assign(new Journal(), {savedAt: 1, simpleArt, reduceFlash});
+    const sprites = [], labels = [];
+    const ink = {
+        Text(s) { labels.push(s); },
+        Quad(id, mode, u, v, x, y, w, h, angle, color, opacity) {
+            assert([x,y,w,h,angle,opacity].every(Number.isFinite));
+            if (opacity > 0) sprites.push({id,x,y,w,h,opacity});
+        }
+    };
+    const draw = () => { sprites.length = labels.length = 0; g.Paint(ink); };
+    const tick = n => { for (let i=0; i<n; i++) g.Tick(1/60); draw(); };
+    const hold = pos => {
+        const i = g.actions.slice(0, g.hitCount).indexOf(g.SelectCard + pos);
+        assert(i >= 0);
+        g.Down(1, g.hotX[i] + 12, g.hotY[i] + g.hotH[i] - 6);
+        tick(10);
+    };
+    const slot = (id, col, row) => sprites.find(s =>
+        s.id === g.CardIcon(id) && s.w === 34 && s.x === 99 + col*56 &&
+        Math.abs(s.y - (726 + 0.52*g.menuPad + 49*row)) < 0.01);
+    g.Init(data, 811, 0);
+    g.Begin(g.Normal, 1, false);
+    g.menuPad = g.MenuPadding(height);
+    g.xp = g.needed;
+    tick(12);
+    assert.equal(g.page, g.Choice);
+    assert.equal(g.hitCount, 0);
+    tick(55);
+    assert.equal(g.hitCount, 4);
+    for (let i=0; i<3; i++) assert(g.hotY[i+1] >= g.hotY[i]+g.hotH[i]+10);
+    assert(g.hotY[3]+g.hotH[3]+10 < 706+0.52*g.menuPad);
+    assert(795+0.52*g.menuPad < 820+g.menuPad);
+
+    const seed = g.seed;
+    for (let id=0; id<24; id++) {
+        const pos = id % 3;
+        g.cards[pos] = id;
+        draw();
+        const icon = id<6 ? 24+id : id<12 ? 140+id-6 : 60+id-12;
+        assert(sprites.some(s => s.id===icon && s.x===78 && Math.abs(s.y-g.hotY[pos]-57)<0.01));
+        hold(pos);
+        const active = id<6 || id>=12;
+        assert(active ? slot(id,0,0) : slot(id,id-6,1));
+        if (active) assert(slot(6+id%6,id%6,1).opacity < 1);
+        if (id%2) g.Drag(1,0,0);
+        else g.CancelPointer(1);
+        g.Up(1);
+        tick(2);
+        assert(!slot(id,active ? 0 : id-6,active ? 0 : 1));
+        if (active) assert(!slot(6+id%6,id%6,1));
+        assert(g.abilities.every(n => !n) && g.slots.every(n => n===-1));
+        assert.equal(g.seed, seed);
+    }
+    g.slots[0] = 0; g.slots[1] = 12; g.slots[2] = 18;
+    g.abilities[0] = 1; g.abilities[12] = 4; g.abilities[18] = 3;
+    g.cards[0] = 6; g.cards[1] = 18; g.cards[2] = 20;
+    draw();
+    assert.equal(g.Partner(6), 12);
+    assert(labels.includes('進化へ'));
+    hold(1);
+    assert(slot(18,2,0) && !slot(18,3,0));
+    g.CancelPointer(1);
+    hold(0);
+    assert(slot(6,0,1));
+    g.Up(1);
+    draw();
+    assert.equal(g.page, g.Field);
+    assert.equal(g.abilities[6], 1);
+    assert.equal(g.runPicks, 1);
+    assert.equal(g.seed, seed);
+    g.Deal(false);
+    assert.equal(g.cards[0], 12);
+    tick(50);
+    const i = g.actions.slice(0,g.hitCount).indexOf(g.Redraw);
+    assert(i >= 0);
+    g.Down(1, g.hotX[i]+60, g.hotY[i]+25);
+    g.Up(1);
+    tick(50);
+    assert.equal(g.cards[0], 12);
+    assert.equal(g.hitCount, 3);
+    hold(0);
+    g.Up(1);
+    assert.equal(g.abilities[12], 5);
+    assert.equal(g.Partner(6), 18);
+    assert.equal(g.runPicks, 2);
+}
+for (const height of [820,936,1020]) {
+    checkHand(height,false,false);
+    checkHand(height,true,false);
+    checkHand(height,false,true);
+}
+console.log('24 skill cards, cancellation, shared passives, redraw and evolution passed.');

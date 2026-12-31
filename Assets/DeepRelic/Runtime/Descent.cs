@@ -7,6 +7,7 @@ namespace DeepRelic
         public int[] draft = new int[24];
         public int[] slots = new int[6];
         public float elapsed = 0;
+        private bool redrawnHand = false;
 
         private int SlotSkill(int pos)
         {
@@ -19,12 +20,18 @@ namespace DeepRelic
         {
             if (id >= 6 && id < 12)
             {
+                // More than one spell can share this passive. Show the one that
+                // is closest to evolving, even if it occupies a later slot.
+                int best = -1;
                 for (int i = 0; i < 6; i++)
                 {
                     int active = SlotSkill(i);
-                    if (active >= 0 && active % 6 == id - 6) return active;
+                    if (active < 0 || active % 6 != id - 6) continue;
+                    if (abilities[active] == 4) return active;
+                    if (best < 0 || (abilities[active] < 5 &&
+                        (abilities[best] == 5 || abilities[active] > abilities[best]))) best = active;
                 }
-                return id - 6;
+                return best < 0 ? id - 6 : best;
             }
             return 6 + id % 6;
         }
@@ -52,6 +59,7 @@ namespace DeepRelic
 
         private void Deal(bool redraw)
         {
+            redrawnHand = redraw;
             int count = 0, occupied = 0, guaranteed = -1, match = -1;
             for (int i = 0; i < 6; i++)
             {
@@ -99,18 +107,25 @@ namespace DeepRelic
             axisX = axisY = 0;
         }
 
+        private int SkillDestination(int id)
+        {
+            int free = -1;
+            for (int i = 0; i < 6; i++)
+            {
+                int current = SlotSkill(i);
+                if (current == id) return i;
+                if (current < 0 && free < 0) free = i;
+            }
+            return free;
+        }
+
         public void Pick(int index)
         {
             if (page != Choice || index < 0 || index >= 3 || choiceLock > 0) return;
             int c = cards[index];
             if (c < 24 && (c < 6 || c >= 12))
             {
-                int targetSlot = -1;
-                for (int i = 0; i < 6; i++)
-                {
-                    if (SlotSkill(i) == c) { targetSlot = i; break; }
-                    if (SlotSkill(i) < 0 && targetSlot < 0) targetSlot = i;
-                }
+                int targetSlot = SkillDestination(c);
                 if (targetSlot < 0) return;
                 slots[targetSlot] = c;
                 recharge[targetSlot] = 0;
@@ -127,7 +142,7 @@ namespace DeepRelic
             if (c == 26) runBooks += 2;
             rewardIcon = CardIcon(c);
             boostId = c >= 6 && c < 12 ? c : -1;
-            rewardY = 237 + index * 162;
+            rewardY = CardTop(index) + (c >= 24 ? 70 : 57);
             rewardAge = 0;
             page = Field;
             safe = 1;

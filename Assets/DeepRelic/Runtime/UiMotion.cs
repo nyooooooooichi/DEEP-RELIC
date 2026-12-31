@@ -188,13 +188,13 @@ namespace DeepRelic
             float t = Smooth(rewardAge / 0.4f);
             if (t < 1)
             {
-                float x = 80 + (ScreenX(px) - 80) * t + 136 * t * (1 - t);
+                float x = 78 + (ScreenX(px) - 78) * t + 136 * t * (1 - t);
                 float y = rewardY + (ScreenY(py) - rewardY) * t - 195 * t * (1 - t);
                 float size = 84 - 65 * t;
                 Tile(35, x, y, 1.8f * size, 1.8f * size, boostId >= 0 ? BoostColor() : Gold, 0.79f);
-                Tile(rewardIcon, x, y, size, size, White, 1 - t * t, 0.13f * Mathf.Sin(t * Mathf.PI));
+                Tile(rewardIcon, x, y, size, size, 0xffffff, 1 - t * t, 0.13f * Mathf.Sin(t * Mathf.PI));
             }
-            if (boostId >= 0) return;
+            if (boostId >= 0 || save.simpleArt || save.reduceFlash) return;
             float p = Mathf.Clamp((rewardAge - 0.34f) / 0.51f, 0, 1);
             if (p <= 0) return;
             float ring = 48 + EaseOut(p) * 101;

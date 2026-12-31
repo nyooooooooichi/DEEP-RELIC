@@ -221,24 +221,28 @@ namespace DeepRelic
 
         private void SkillMeter(int id)
         {
-            float x = 130 + id * 32;
+            float x = 126 + id * 34;
             int active = SlotSkill(id);
             int rank = active >= 0 ? abilities[active] : 0;
-            float y = 750;
+            float y = 747;
             if (rank == 0)
             {
-                Tile(34, x, y, 30, 30, Dark, 0.73f);
-                Medal(x, y, 6, Rim);
+                Rounded(x - 14, y - 14, 28, 28, 5, 0x344169, 0.71f);
+                Rounded(x - 13, y - 13, 26, 26, 4, Dark, 0.83f);
+                Medal(x, y, 6, 0x5269a4);
                 return;
             }
             float charged = Mathf.Clamp(1 - recharge[id] / CastDelay(active, rank), 0, 1);
             int tint = rank == 5 ? Coral : SkillTint(active);
-            Tile(34, x, y, 32, 32, tint);
-            Tile(34, x, y, 29, 29, Dark);
-            Tile(CardIcon(active), x, y, 28, 28, 0xffffff, 0.48f + charged * 0.52f);
-            Rect(x - 14, y + 18, 28, 5, Outline);
-            Rect(x - 13, y + 19, charged * 26, 3, tint);
-            Pop("" + rank, x + 9, y + 10, 11, White, 12, 1);
+            Rounded(x - 16, y - 16, 32, 32, 6, tint, 0.60f + charged * 0.40f);
+            Rounded(x - 15, y - 15, 30, 30, 5, 0x0e1538);
+            Tile(CardIcon(active), x, y - 1, 28, 28, 0xffffff, 0.68f + charged * 0.32f);
+            Rect(x - 15, y + 18, 30, 6, 0x080a20);
+            Rect(x - 14, y + 19, 28, 4, 0x3b4468);
+            Rect(x - 14, y + 19, charged * 28, 4, tint);
+            if (charged > 0.08f) Rect(x - 16 + charged * 28, y + 19, 2, 4, Paper);
+            Rounded(x + 3, y + 3, 12, 12, 3, 0x0b0e2a, 0.92f);
+            Pop("" + rank, x + 9, y + 9, 12, rank == 5 ? Sun : Paper, 11, 1);
         }
 
         private void Hud(int boss)
