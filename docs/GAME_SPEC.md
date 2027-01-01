@@ -2,6 +2,7 @@
 
 > Status: Consolidated draft from decisions already approved in prior design conversations.
 > Version: 0.1 (2026-12-17)
+> Updated 2027-01-02
 > This document records confirmed decisions only. Items explicitly marked TBD are not approved and must not be invented by an implementation agent.
 
 ## 1. Product identity
@@ -48,6 +49,10 @@
 - Daily tasks: 8 tasks; milestone rewards at 15 / 45 / 60 / 100 points.
 - Weekly tasks: 10 tasks; milestone rewards at 50 / 100 / 200 / 300 points.
 - Five event types are planned/approved; their detailed definitions and reward tables remain TBD.
+
+### Unlocking new side activities
+
+Introduce future side activities, such as home decoration, in stages as players progress through the main adventure. Give players time to learn exploration, combat and mining before the first of these activities unlocks. Choose the unlock milestone separately for each activity. This applies to future additions and leaves access to the existing My Home feature unchanged.
 
 ## 4. Combat and progression
 
