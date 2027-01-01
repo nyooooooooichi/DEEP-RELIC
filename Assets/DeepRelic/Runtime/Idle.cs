@@ -172,7 +172,7 @@ namespace DeepRelic
         private void IdleShortcut()
         {
             bool ready = idleMinutes >= 5;
-            float y = 630 + 4 * PressDepth(OpenIdle);
+            float y = 630 + 4 * PressAt(OpenIdle, 62, 649, 106, 114);
             Tile(34, 65, y + 24, 63, 13, Outline, 0.65f);
             Tile(ready ? OpenArt : ChestArt, 65, y - 5, 73, 73);
             if (!ready) Tile(189, 90, y + 9, 36, 36);
@@ -282,7 +282,8 @@ namespace DeepRelic
             DismissOutside(CloseIdle, 15, 191, 402, 434);
             Panel(15, 191, 402, 434, done ? Gold : Aqua, 0x0c2039, 20);
             if (done) StarBurst(216, 246, receiptAge, Gold);
-            Label(done ? "報酬を獲得！" : "クイック放置", 216, 244, 25, Gold);
+            NavKey(true, 380, 229);
+            Label(done ? "報酬を獲得！" : "クイック放置", 216, 244, 25, Gold, 0, 250);
             Label(done ? "放置 " + Mathf.FloorToInt(receiptMinutes / 60f) + "時間 " + receiptMinutes % 60 + "分" :
                 "2時間分をすぐに獲得", 216, 285, 17, White);
             IdleLoot(done ? receiptMinutes : QuickMinutes, 353);
@@ -304,7 +305,8 @@ namespace DeepRelic
             Rect(0, 0, 432, 820, Dark, 0.29f);
             Rounded(16, 19, 400, 52, 18, Dark, 0.9f);
             Label("ゲーム内広告", 38, 45, 16, Mist, -1);
-            Label("あと " + Mathf.CeilToInt(AdLength - adElapsed) + " 秒", 390, 45, 16, Gold, 1);
+            Label("あと " + Mathf.CeilToInt(AdLength - adElapsed) + " 秒", 342, 45, 16, Gold, 1, 130);
+            NavKey(true, 386, 45);
             GlowText("DEEP RELIC", 216, 155, 29, Gold);
             GlowText(boss ? "ボスラッシュ" : "静寂の鉱床", 216, 214, 33, White);
             if (boss)

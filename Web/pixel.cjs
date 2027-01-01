@@ -30,7 +30,7 @@ module.exports = function pixelView(model) {
   }
   change('border = 0x476481, fill = 0x0a1b31','border = 0x737fcd, fill = 0x292d5e');
   change('let y = obj.page == obj.Home ? 444 :','let y = obj.page == obj.Home ? 222 - 0.55 * obj.menuPad :');
-  change('x >= 68 && x <= 364 && y >= 522 + obj.RouteOffset() && y <= 582 + obj.RouteOffset()',
+  change('x >= 66 && x <= 366 && y >= 522 + obj.RouteOffset() && y <= 582 + obj.RouteOffset()',
          'x >= 66 && x <= 366 && Mathf.Abs(y - obj.RouteY()) <= 28');
   change('if (x < obj.hotX[i] || y < obj.hotY[i] || x > obj.hotX[i] + obj.hotW[i] || y > obj.hotY[i] + obj.hotH[i]) continue;',
     `if (y < obj.hotY[i] || y > obj.hotY[i] + obj.hotH[i]) continue;
@@ -46,24 +46,9 @@ module.exports = function pixelView(model) {
   change('obj.menuLeft = obj.hotX[i] - 5;', 'obj.menuLeft = left - 5;');
   change('obj.menuRight = obj.hotX[i] + obj.hotW[i] + 5;', 'obj.menuRight = right + 5;');
 
-  // Remember the origin of shortcuts, for both the arrow and Back.
-  change('obj.profileFromHome = false;', 'obj.profileFromHome = false;\nobj.ringsFromHome = false;\nobj.trialsFromHome = false;');
-  change('if (obj.page == obj.RingPage) { obj.OpenSmithy(); return; }',
-         'if (obj.page == obj.RingPage) { obj.Act(obj.ringsFromHome ? obj.GoHome : obj.OpenForge); return; }');
-  change('if (obj.page == obj.Trials) { obj.page = obj.Modes; return; }',
-         'if (obj.page == obj.Trials) { obj.page = obj.trialsFromHome ? obj.Home : obj.Modes; return; }');
-  change('if (obj.page == obj.Workshop && action == obj.ChooseRings)',
-         'if ((obj.page == obj.Workshop || obj.page == obj.Home) && action == obj.ChooseRings)');
-  change('obj.OpenRings=function(){','obj.OpenRings=function(){\n            obj.ringsFromHome = obj.page == obj.Home;');
-  change('obj.Header("指輪工房", obj.OpenForge);','obj.Header("指輪工房", obj.ringsFromHome ? obj.GoHome : obj.OpenForge);');
-  change('obj.Header("限定挑戦", obj.OpenModes);','obj.Header("限定挑戦", obj.trialsFromHome ? obj.GoHome : obj.OpenModes);');
-  change('if ((obj.page == obj.Modes || obj.page == obj.Missions) && action == obj.ToTrials) { obj.page = obj.Trials; return true; }',
-    `if ((obj.page == obj.Modes || obj.page == obj.Missions || obj.page == obj.Home) && action == obj.ToTrials)
-            {
-                obj.trialsFromHome = obj.page == obj.Home;
-                obj.page = obj.Trials;
-                return true;
-            }`);
+  // The diagonal moves one unit left for every four units down.
+  change('return x < obj.menuLeft + 5 || x > obj.menuRight - 5 ||',
+         'x += (y - obj.touchY) * 0.25; return x < obj.menuLeft + 5 || x > obj.menuRight - 5 ||');
 
   // Keep the exported rank ordering, clipping and scroll correction.
   change('obj.Inventory=function(){',fs.readFileSync('Web/gear.js','utf8')+'obj.Inventory=function(){');
@@ -78,8 +63,6 @@ module.exports = function pixelView(model) {
   change('obj.lobbyScale = 2.64 - 0.18 * (1 - enter);',
          'obj.lobbyScale = (obj.WeaponId()>=3?2.32:2.43) - 0.13 * (1 - enter);');
 
-  change('obj.Arrow(obj.GoHome, 37, 32, -1, true);',
-         'obj.Arrow(obj.gearDetail||obj.rankGuide?obj.CloseGear:obj.GoHome, 37, 32, -1, true);');
   // Extend the two HUD edges without changing world space or touch vectors.
   method('ExperienceMeter');
   method('Hud',fs.readFileSync('Web/field.js','utf8'));

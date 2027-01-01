@@ -61,6 +61,11 @@ obj.HomeBar=function(){
     obj.Label("戦力",33,82,13,obj.Lavender,-1,25);
     obj.Pop(obj.HomeNumber(Math.round(obj.Power())),83,82,16.5,0xeab2ff,46,1.3);
     obj.Zone(obj.OpenGear,0,63,118,39);
+    const resource=obj.PressAt(obj.OpenIdle,195,25,91,50), shop=obj.PressAt(obj.OpenShop,337,25,190,50);
+    const power=obj.PressAt(obj.OpenGear,59,82,118,39);
+    if(resource) obj.Rounded(152,9,87,34,9,obj.Gold,0.28*resource);
+    if(shop) obj.Rounded(obj.touchX<342?243:343,9,obj.touchX<342?98:85,34,9,obj.Gold,0.28*shop);
+    if(power) obj.Rounded(0,68,115,28,9,obj.Gold,0.28*power);
     const cy=82+3*push;
     obj.Rounded(376,cy-21,44,43,10,0x0a123d,0.94);
     obj.Rounded(377,cy-21,42,41,9,0x85a7ff);
@@ -69,7 +74,7 @@ obj.HomeBar=function(){
         obj.Rounded(386,cy-2+j*7,4,4,1,obj.Gold);
         obj.Rounded(393,cy-2+j*7,16,4,1,obj.White);
     }
-    obj.Zone(obj.OpenSettings,369,55,60,54);
+    obj.Zone(obj.OpenSettings,366,53,66,58);
 };
 obj.LobbyStage=function(){
     const floor=obj.floor, guard=floor%5==0;
@@ -78,19 +83,25 @@ obj.LobbyStage=function(){
     const sweep=1-obj.EaseOut(obj.routeAge/0.36);
     const x=216+obj.routeSide*16*sweep;
     obj.uiAlpha=1-0.36*sweep;
-    obj.LobbyLayer(1,77,112,x,g=>{
-        g.translate(x,0);
-        const band=obj.Wash(g,80,106,['#454f9f','#303478']);
-        for (const dir of [-1,1]){
-            g.save();g.scale(dir,1);
-            obj.Plaque(g,[56,87,86,87,78,98,86,108,56,108],'#292d74','#6f82d6',0.9);
-            obj.Plaque(g,[57,103,65,103,57,109],'#141940');
-            g.restore();
-        }
-        obj.Plaque(g,[-65,80,65,80,65,104,-65,104],band,'#93cfff',1.4);
-    });
-    obj.Pop("最高記録",x-20,92,14,obj.Lilac,66,1.15);
-    obj.Pop(best+"/5",x+34,92,16.5,obj.Paper,43,1.35);
+    if(floor<obj.save.depth){
+        obj.uiAlpha=1;
+        obj.DepthShortcut(216,92);
+        obj.uiAlpha=1-0.36*sweep;
+    } else {
+        obj.LobbyLayer(1,77,112,x,g=>{
+            g.translate(x,0);
+            const band=obj.Wash(g,80,106,['#454f9f','#303478']);
+            for (const dir of [-1,1]){
+                g.save();g.scale(dir,1);
+                obj.Plaque(g,[56,87,86,87,78,98,86,108,56,108],'#292d74','#6f82d6',0.9);
+                obj.Plaque(g,[57,103,65,103,57,109],'#141940');
+                g.restore();
+            }
+            obj.Plaque(g,[-65,80,65,80,65,104,-65,104],band,'#93cfff',1.4);
+        });
+        obj.Pop("最高記録",x-20,92,14,obj.Lilac,66,1.15);
+        obj.Pop(best+"/5",x+34,92,16.5,obj.Paper,43,1.35);
+    }
     const badge=String(floor);
     const w=Math.max(48,Math.min(82,24+badge.length*14));
     const name=obj.ZoneName(), size=Math.min(30,(250-w)/name.length);
@@ -145,7 +156,9 @@ obj.LobbyShortcuts=function(){
     for (let i=0;i<rows.length;i++){
         const [action,icon,label,ping]=rows[i];
         const x=i<4?37:395, y=first+gap*(i%4);
-        const press=obj.PressDepth(action);
+        const top=i%4===0?y-43:y-gap/2, bottom=i%4===3?y+42:y+gap/2;
+        const press=obj.PressAt(action,x,y,76,gap+2);
+        if(press>0)obj.Rounded(x-32,top+4,64,bottom-top-8,8,obj.Gold,0.22*press);
         const drift=obj.save.simpleArt?0:Math.round(Math.max(0,Math.sin(obj.time*2.3-i*.91))**4*2);
         const cy=y-9+press*3-drift, size=50-press*5;
         obj.Tile(35,x,cy,76,77,0x355fc4,0.35);
@@ -153,7 +166,7 @@ obj.LobbyShortcuts=function(){
         obj.Tile(icon,x,cy,size,size);
         obj.Pop(label,x,y+23+press*3,16.5,obj.Lilac,68,1.65);
         if (ping) obj.Ping(x+21,cy-19);
-        obj.Zone(action,x-36,y-40,72,80);
+        obj.Zone(action,i<4?0:360,top,72,bottom-top);
     }
 };
 obj.LobbyHero=function(){
@@ -167,7 +180,7 @@ obj.LobbyHero=function(){
     }
     obj.Dais(216,406,122);
     const heavy=obj.WeaponId()>=3;
-    obj.lobbyScale=(heavy?2.72:2.88)-0.20*(1-obj.EaseOut(obj.uiAge/0.62))-0.06*obj.PressDepth(obj.OpenGear);
+    obj.lobbyScale=(heavy?2.72:2.88)-0.20*(1-obj.EaseOut(obj.uiAge/0.62))-0.06*obj.PressAt(obj.OpenGear,215,322.5,266,207);
     obj.Hero();
     obj.lobbyScale=0;
     obj.Zone(obj.OpenGear,82,219,266,207);
@@ -216,7 +229,7 @@ obj.FloorRoute=function(){
         } else {
             obj.Pop(""+n,x,cy-1,active?22:16,open?obj.White:obj.Mist,s-5,1.35);
         }
-        obj.Zone(obj.FloorSlot+i,x-29,y-28,58,56);
+        obj.Zone(obj.FloorSlot+i,x-30,y-28,60,56);
     }
     if(obj.save.depth>1){
         for (let side of [-1,1]){
@@ -226,6 +239,7 @@ obj.FloorRoute=function(){
             obj.Tile(obj.Chevron,x,y+obj.PressDepth(action)*3,side*36,36,obj.White,enabled?1:0.37);
             if(enabled) obj.Zone(action,x-28,y-27,56,54);
         }
+        obj.FloorFeedback(y);
     }
 };
 obj.WorkSites=function(){
@@ -238,7 +252,7 @@ obj.WorkSites=function(){
     });
     obj.Line(216,y-12,216,y+28,1,0x7585ca);
     obj.Medal(216,y+8,5,obj.Gold);
-    const cy=y-12+obj.PressDepth(obj.OpenIdle)*2;
+    const cy=y-12+obj.PressAt(obj.OpenIdle,160,y+5,110,74)*2;
     obj.Tile(ready?obj.OpenArt:obj.ChestArt,161,cy,44,44);
     if(!ready)obj.Tile(189,176,cy+7,24,24);
     obj.Pop("放置報酬",161,y+13,15.5,obj.Lilac,96,1.4);
@@ -259,11 +273,11 @@ obj.Depart=function(){
     // The flanking buttons open the spirit and trial screens.
     const push=obj.PressDepth(obj.StartRun);
     const y=635+4*push, guard=obj.floor%5===0;
-    obj.LobbyLayer(6,594,679,y+'-'+obj.PressDepth(obj.OpenSpirits)+'-'+obj.PressDepth(obj.ToTrials),g=>{
+    const petPress=obj.PressAt(obj.OpenSpirits,57,obj.departTop+40,126,80), trialPress=obj.PressDepth(obj.ToTrials);
+    obj.LobbyLayer(6,594,679,y+'-'+petPress+'-'+trialPress,g=>{
         for(let side of [-1,1]){
             g.save();
-            const action=side<0?obj.OpenSpirits:obj.ToTrials;
-            g.translate(side<0?0:432,2*obj.PressDepth(action));
+            g.translate(side<0?0:432,2*(side<0?petPress:trialPress));
             g.scale(side<0?1:-1,1);
             const bg=side<0?['#17778d','#164273']:['#5f49b9','#35296b'];
             const right=side>0;
@@ -283,7 +297,7 @@ obj.Depart=function(){
         obj.Plaque(g,[-99,11,96,11,91,28,-99,28,-104,23],'rgba(152,59,8,.58)');
     });
     const pet=obj.save.spirit;
-    const ly=626+2*obj.PressDepth(obj.OpenSpirits), ry=626+2*obj.PressDepth(obj.ToTrials);
+    const ly=626+2*petPress, ry=626+2*trialPress;
     obj.Tile(35,56,ly,95,78,0x20e1ff,0.42);
     const blink=pet&&!obj.save.simpleArt&&Math.floor(obj.time*4)%6<2;
     obj.Tile(pet?175+pet+(blink?4:0):179,56,ly-2,54,54);

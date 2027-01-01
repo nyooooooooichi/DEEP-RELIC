@@ -84,7 +84,7 @@ namespace DeepRelic
 
         private void DrawGateHall()
         {
-            Header("深淵の三門", OpenModes);
+            Header("深淵の三門");
             Panel(18, 88, 396, 240, 0xa984fe, GateInk);
             for (int i = -1; i <= 1; i += 2)
             {
@@ -121,7 +121,7 @@ namespace DeepRelic
 
         private void DrawGateBook()
         {
-            Header("守護者を選ぶ", OpenGates);
+            Header("守護者を選ぶ");
             Label("通常 " + SealCount(save.gateWins) + " / 12", 115, 109, 17, Aqua);
             Label("強敵 " + SealCount(save.gateCrowns) + " / 12", 317, 109, 17, Gold);
             for (int i = 0; i < 12; i++)
@@ -149,7 +149,7 @@ namespace DeepRelic
 
         private void DrawGateForge()
         {
-            Header("星石で強化", OpenGates);
+            Header("星石で強化");
             Panel(20, 91, 392, 97, 0xb898fa, GateFace);
             Tile(StarStone, 71, 140, 74, 74);
             Label("星石   " + save.starStones, 125, 121, 23, Gold, -1, 256);
@@ -176,7 +176,7 @@ namespace DeepRelic
 
         private void DrawGatePath()
         {
-            Header("深淵の三門", GateExit);
+            Header("深淵の三門");
             Line(76, 121, 356, 121, 5, GateFace);
             if (gateIndex > 0) Line(76, 121, 76 + gateIndex * 140, 121, 4, Aqua);
             for (int j = 0; j < 3; j++)
@@ -237,7 +237,8 @@ namespace DeepRelic
                 hitCount = 0;
                 Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.86f);
                 Panel(26, 253, 380, 280, Gold, GateInk);
-                Label("ここで帰還しますか？", 216, 309, 24, Gold);
+                NavKey(true, 370, 289);
+                Label("ここで帰還しますか？", 216, 309, 24, Gold, 0, 238);
                 Label("突破した門の報酬は残ります", 216, 363, 17, White);
                 Label("今回の印と技はリセットされます", 216, 396, 16, Mist);
                 Button(GateStay, "続ける", 44, 442, 164, 64, 1, 18);

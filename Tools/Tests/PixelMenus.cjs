@@ -102,6 +102,104 @@ for (const height of [820, 936, 1020]) {
 }
 console.log('Pixel menu checks passed at 3 heights and 3 effect settings.');
 
+// Check the actual rendered targets, including shortcuts and the empty gutters.
+function checkNavigation(height) {
+    const g = new Expedition();
+    const data = Object.assign(new Journal(), {savedAt:1, depth:23, keys:10, gems:100, energy:30});
+    const ink = {HomeLayer(){}, Text(){}, Quad(){}, ClipY(){}};
+    const tick = (n=40) => {
+        for(let i=0; i<n; i++) g.Tick(1/60);
+        g.menuPad = g.MenuPadding(height);
+        g.Paint(ink);
+    };
+    const box = id => {
+        const i = g.actions.slice(0,g.hitCount).lastIndexOf(id);
+        assert(i >= 0, 'missing action ' + id + ' on page ' + g.page);
+        return [g.hotX[i],g.hotY[i],g.hotW[i],g.hotH[i]];
+    };
+    const tap = (id, wait=40) => {
+        let [x,y,w=0,h=0] = Array.isArray(id) ? id : box(id);
+        x += w/2; y += h/2;
+        g.Down(1,x,y); tick(2); g.Drag(1,x,y); g.Up(1); tick(wait);
+    };
+    const back = () => { g.Back(); tick(); };
+    g.Init(data,123,0); tick(120);
+    const y = g.RouteY(), p = g.menuPad;
+    assert.equal(g.floor,23);
+    g.Down(1,216,y); g.Drag(1,280,y); tick();
+    assert.equal(g.floor,23,'no selection before release');
+    g.CancelPointer(1); g.Up(1); tick();
+    assert.equal(g.floor,23);
+    g.Down(1,216,y); g.Drag(1,280,y); g.Drag(1,216,y); g.Up(1); tick();
+    assert.equal(g.floor,23,'cancel by reversing');
+    g.Down(1,216,y); g.Drag(1,280,y); g.Up(1); tick();
+    assert.equal(g.floor,22);
+    tap(g.JumpDeepest);
+    assert.equal(g.floor,23);
+    g.Down(1,320,636+p); g.Drag(1,320,650+p); g.Up(1); tick();
+    assert(g.page===g.Home && !g.ride, 'crossing into trials must not launch');
+    g.Down(1,217,630+p); g.Drag(1,250,630+p); g.Up(1); tick();
+    assert(g.page===g.Home && !g.ride, 'dragging across departure cancels');
+
+    for (const [open,screen] of [[g.ChooseRings,g.RingPage],[g.BrowseHints,g.Guide],
+        [g.OpenDepot,g.Depot],[g.ToTrials,g.Trials],[g.OpenProfile,g.Profile],[g.Catalog,g.Collection]]) {
+        tap(open);
+        assert.equal(g.page,screen);
+        assert.deepEqual(box(g.NavClose).slice(2),[62,62]);
+        tap(g.NavClose);
+        assert.equal(g.page,g.Home,'return from shortcut ' + open);
+    }
+    tap(g.OpenForge); tap(g.ChooseRings); tap(g.NavBack);
+    assert.equal(g.page,g.Workshop); back();
+    tap(g.OpenCamp); tap(g.OpenDepot); back();
+    assert.equal(g.page,g.Camp); back();
+    tap(g.OpenModes); tap(g.ToTrials); tap(g.NavBack);
+    assert.equal(g.page,g.Modes); back();
+    tap([431,156-0.62*p+(84+0.28*p)/2-1]);
+    assert.equal(g.page,g.Missions,'edge of the mission panel');
+    tap(g.ShowWeekly); tap(g.ToTrials); tap([4,300]);
+    assert(g.page===g.Missions && g.weekView);
+    tap(g.NavBack);
+
+    tap(g.OpenSettings); tap(g.OpenStorage); tap(g.AskReset);
+    assert.equal(g.preferenceView,g.ResetPrompt);
+    g.Down(1,20,200); g.Drag(1,38,200); g.Up(1); tick();
+    g.Down(1,20,200); g.CancelPointer(1); g.Up(1); tick();
+    assert.equal(g.preferenceView,g.ResetPrompt);
+    tap([-30,190]);
+    assert(g.preferenceView===g.StorageView && !g.storageRequest);
+    tap(g.NavClose); tap(g.OpenLanguage); tap([216,135]);
+    assert.equal(g.preferenceView,0);
+    tap(g.OpenCloud); tap(g.NewVault); tap([222,298]);
+    assert(g.page===g.Cloud && !g.cloudPrompt && !g.cloudBusy && !g.cloudRequest);
+    tap(g.NavBack); tap(g.NavClose);
+    assert.equal(g.page,g.Home);
+
+    tap(g.OpenShop); tap(g.DrawFive);
+    const tab = [40,775+p];
+    tap(tab,10); tap(tab);
+    assert(g.page===g.Shop && !g.confirmFive && data.keys===10, 'no click through');
+    tap(g.ReviewKey); tap(g.NavClose);
+    assert(!g.buyingKey && data.gems===100 && data.keys===10);
+    tap(g.DrawFive); tap(g.NavClose); assert.equal(data.keys,10);
+    tap(g.OpenGear); tap(g.ExplainRanks); tap(g.NavBack);
+    assert(g.page===g.Gear && !g.rankGuide);
+    tap(g.RackItem); tap(g.NavClose);
+    assert(g.page===g.Gear && !g.gearDetail);
+    back();
+    tap(g.OpenIdle); tap(g.QuickIdle); tap(g.NavClose);
+    assert(!g.idleView && !data.quickUsed && data.energy===30);
+    tap(g.NavBack);
+    assert(g.page===g.Home && g.floor===23);
+    g.Begin(g.Normal,1,false); g.safe=30; tick(100); g.PauseGame(); tick();
+    const elapsed = g.elapsed;
+    tap(g.GiveUp); tap([215,55]);
+    tap(g.ToggleStats); tap(g.NavClose);
+    assert(g.page===g.Pause && !g.statsOpen && g.elapsed===elapsed);
+}
+for(const height of [820,936,1020]) checkNavigation(height);
+console.log('Back, close, backdrop, source screen, swipe and double tap checks passed at all 3 heights.');
+
 // Hit the rendered card rectangles, including a hold, pointer cancellation,
 // picking an upgrade and picking a shared support with several possible partners.
 function checkHand(height, simpleArt, reduceFlash) {

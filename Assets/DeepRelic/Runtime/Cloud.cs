@@ -101,7 +101,7 @@ namespace DeepRelic
 
         private void CloudScreen()
         {
-            Header("アカウント連携", CloseCloud);
+            Header("アカウント連携");
             bool linked = cloudRevision > 0;
             Tile(612, 77, 141, 96, 96);
             Label(linked ? "ログイン中" : "ゲストプレイ", 141, 122, 21, Aqua, -1, 256);
@@ -120,6 +120,7 @@ namespace DeepRelic
             }
             if (cloudPrompt != 0)
             {
+                DismissOutside(CloseCloud, 15, 424, 402, 358);
                 string prompt = cloudPrompt == NewVault ? "クラウドに新規登録しますか？" : cloudPrompt == WriteVault ? "クラウドを上書きしますか？" :
                     cloudPrompt == LoadVault ? "この端末のセーブを置き換えますか？" : cloudPrompt == EraseVault ? "クラウドのデータを削除しますか？" : "ログアウトしますか？";
                 Label(prompt, 216, 464, 19, cloudPrompt == EraseVault ? Coral : Gold, 0, 393);

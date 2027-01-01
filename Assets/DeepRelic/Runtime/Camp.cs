@@ -102,17 +102,23 @@ namespace DeepRelic
             if (page == Result && mode == Escort && (action == OpenCamp || action == RailAgain))
             {
                 floor = pendingFloor;
+                depotFromHome = false;
                 page = action == OpenCamp ? Camp : Depot;
                 lesson = -1;
                 return true;
             }
             if (action == OpenCamp && (page == Home || page == Depot || page == Workshop))
             {
+                if (page != Depot) lesson = -1;
                 page = Camp;
-                lesson = -1;
                 return true;
             }
-            if (action == OpenDepot && (page == Home || page == Camp)) { page = Depot; return true; }
+            if (action == OpenDepot && (page == Home || page == Camp))
+            {
+                depotFromHome = page == Home;
+                page = Depot;
+                return true;
+            }
             if (page == Camp)
             {
                 if (action >= SelectHouse && action < SelectHouse + 3)

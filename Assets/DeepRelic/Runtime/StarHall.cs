@@ -73,7 +73,7 @@ namespace DeepRelic
 
         private void TrialHall()
         {
-            Header("限定挑戦", OpenModes);
+            Header("限定挑戦");
             int day = save.missionDay, bossId = WeekOf(day) % 12;
             for (int i = 0; i < 2; i++)
             {

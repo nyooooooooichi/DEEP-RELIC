@@ -206,6 +206,7 @@ namespace DeepRelic
             bool leaving = page == Retreat;
             if (!leaving) Button(ToggleStats, "ダメージ記録", 124, 65, 184, 52, 2, 16);
             if (leaving) DismissOutside(CancelRetreat, 29, 133, 374, 584);
+            NavKey(true, 384, 92);
             Pop(leaving ? "ここで帰還しますか？" : "一時停止", 216, 167, 28, Paper, 341, 2.25f);
             Label(mode == Escort ? routes[railLine] : mode == Gates ? GateTitle() + "    " + gateNames[gateKind] : IsTrial() ? TrialGoal(mode, trialDay) : modes[mode] + "    ・    地下 " + floor + " 階", 216, 220, 17, White);
             Panel(25, 250, 382, 270);

@@ -170,7 +170,13 @@ namespace DeepRelic
             if (page == Missions && (action == ShowDaily || action == ShowWeekly)) { prizeAge = 2; weekView = action == ShowWeekly; toast = 0; return true; }
             if (page == Missions && action == CollectTasks) { CollectRewards(-1); return true; }
             if (page == Missions && action >= SingleBox && action < SingleBox + 4) { CollectRewards(action - SingleBox); return true; }
-            if ((page == Modes || page == Missions) && action == ToTrials) { page = Trials; return true; }
+            if ((page == Home || page == Modes || page == Missions) && action == ToTrials)
+            {
+                trialsBack = page == Home ? GoHome : page == Missions ? OpenTasks : OpenModes;
+                page = Trials;
+                return true;
+            }
+            if (page == Trials && action == OpenTasks) { page = Missions; return true; }
             if (page == Trials && (action == StartDaily || action == StartWeekly)) { BoardLift(action == StartDaily ? Daily : Weekly, floor, false); return true; }
             if (page == Spirits && action >= PetChoice && action < PetChoice + 3) { petIndex = action - PetChoice; toast = 0; return true; }
             if (page == Spirits && action == BindPet)

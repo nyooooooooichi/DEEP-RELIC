@@ -200,6 +200,8 @@ namespace DeepRelic
             Rect(0, bar - 3, 432, 823 + menuPad - bar, 0x090d33);
             if (!launching)
             {
+                NavKey(true, 389, 40 - menuPad);
+                DismissOutside(BackTarget(), 15, 100 - menuPad, 402, 712 + 2 * menuPad);
                 float line = 659 + menuPad * 0.58f;
                 Arrow(PrevHint, 47, line, -1, true);
                 Arrow(NextHint, 385, line, 1, true);

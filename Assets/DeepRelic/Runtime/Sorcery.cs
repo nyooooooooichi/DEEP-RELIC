@@ -27,7 +27,8 @@ namespace DeepRelic
         {
             Panel(19, 52, 394, 708, 0xffbf49, 0x0d2038, 21);
             DismissOutside(ToggleStats, 19, 52, 394, 708);
-            Pop("ダメージ記録", 216, 108, 26, Sun, 330);
+            NavKey(true, 376, 89);
+            Pop("ダメージ記録", 216, 108, 26, Sun, 247);
             Label((IsTrial() || mode == Gates ? modes[mode] : "地下 " + floor + " 階") + "     " + Timer(elapsed) + "     " + down + " 撃破", 216, 152, 17, Mist);
             int total = 0, previous = -1;
             for (int i = 0; i < dealt.Length; i++) total += dealt[i];

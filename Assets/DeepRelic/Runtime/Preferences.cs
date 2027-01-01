@@ -188,7 +188,8 @@ namespace DeepRelic
         private void LanguageMenu()
         {
             if (page == Story) Rect(0, 0, 432, 820, Dark, 0.84f);
-            Header("Language", ClosePreference);
+            Header("Language");
+            DismissOutside(ClosePreference, 22, 189, 388, 602);
             Tile(TomeArt, 216, 141, 86, 86);
             Label("言語を選択", 216, 211, 21, Gold, 0, 380);
             for (int i = 0; i < 5; i++)
@@ -215,7 +216,7 @@ namespace DeepRelic
 
         private void DisplayMenu()
         {
-            Header("画面・操作", ClosePreference);
+            Header("画面・操作");
             SettingChoice(ToggleQuality, 92, "画質", save.simpleArt ? "軽量" : "標準", !save.simpleArt);
             SettingChoice(ToggleRate, 173, "フレームレート", save.economy ? "30 FPS" : "60 FPS", !save.economy);
             SettingChoice(ToggleFlash, 254, "点滅を抑える", save.reduceFlash ? "ON" : "OFF", save.reduceFlash);
@@ -233,7 +234,7 @@ namespace DeepRelic
 
         private void StorageMenu()
         {
-            Header("セーブ管理", ClosePreference);
+            Header("セーブ管理");
             for (int i = 0; i < 2; i++)
             {
                 bool manual = i == 1;
@@ -261,7 +262,8 @@ namespace DeepRelic
         private void ConfirmSetting()
         {
             bool reset = preferenceView == ResetPrompt, restore = preferenceView == RestorePrompt;
-            Header("確認", ClosePreference);
+            Header("確認");
+            DismissOutside(ClosePreference, 22, 326, 388, 380);
             Tile(reset ? AnvilArt : restore ? OpenArt : ChestArt, 216, 224, 150, 150);
             SettingPlate(326, 163);
             Label(reset ? "設定を初期化しますか？" : restore ? "データを復元しますか？" :

@@ -41,7 +41,7 @@ obj.Navigation=function(current){
         const action=close?obj.CloseGear:obj.TabAction(i);
         const w=navEdges[i+1]-left,x=left+w/2;
         const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.GateMenu());
-        const push=clickable?obj.PressDepth(action):0;
+        const push=clickable?obj.PressAt(action,x,770,w,100):0;
         const y=(active?759-enter*8:759)+push*3;
         const size=(active?52+enter*10:51)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);

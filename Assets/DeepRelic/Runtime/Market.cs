@@ -23,7 +23,7 @@ namespace DeepRelic
 
         private void ProfileScreen()
         {
-            Header("プロフィール設定", profileFromHome ? GoHome : OpenSettings);
+            Header("プロフィール設定");
             Tile(35, 216, 206, 304, 285, 0x2cb0ec, 0.51f);
             Tile(34, 216, 206, 183, 183, Navy);
             Tile(36, 216, 206, 188, 188, Gold);
@@ -212,7 +212,8 @@ namespace DeepRelic
             Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.83f);
             DismissOutside(confirmFive ? CancelFive : CancelKey, 30, 237, 372, 337);
             Panel(30, 237, 372, 337, Gold);
-            Pop(confirmFive ? "装備ガシャ  5回" : "購入確認", 216, 280, 22, Paper, 354, 1.8f);
+            NavKey(true, 367, 272);
+            Pop(confirmFive ? "装備ガシャ  5回" : "購入確認", 216, 280, 22, Paper, 228, 1.8f);
             Tile(confirmFive ? ChestArt : KeyArt, 216, 351, 85, 85);
             Label(confirmFive ? "通常カギを5個使います" : "通常カギ  ×1", 216, 415, 19, White);
             Label(confirmFive ? "カギ  " + save.keys + "  →  " + (save.keys - 5) :
@@ -285,11 +286,16 @@ namespace DeepRelic
         {
             hitCount = 0;
             Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.86f);
-            if (smithAge > 0.65f) DismissOutside(CloseFind, 18, 124, 396, 560);
+            outsideAction = -1;
             Panel(18, 124, 396, 560, 0xffbd56, 0x112342, 21);
+            if (smithAge >= 0.65f)
+            {
+                DismissOutside(CloseFind, 18, 124, 396, 560);
+                NavKey(true, 378, 160);
+            }
             int item = finds[findAt];
             float t = save.simpleArt ? 1 : Smooth((smithAge - 0.32f) / 0.28f);
-            Pop("装備獲得！", 216, 175, 30, Sun, 323, 2);
+            Pop("装備獲得！", 216, 175, 30, Sun, 250, 2);
             RevealItem(item);
             BadgeText(parts[item], 216, 389, 23, Paper, 0, 335, 1.95f, t);
             Label(ArmorSlot(item) ? "防具  N  ×1" : "武器  N  Lv.1", 216, 424, 16, Aqua, 0, 335, t);

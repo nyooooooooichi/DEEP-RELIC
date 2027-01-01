@@ -71,6 +71,7 @@ namespace DeepRelic
 
         private void OpenRings()
         {
+            ringsFromHome = page == Home;
             page = RingPage;
             materialHint = 2;
             replacingRing = false;
@@ -154,7 +155,8 @@ namespace DeepRelic
             Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, 0.84f);
             DismissOutside(CancelSwap, 23, 118, 386, 563);
             Panel(23, 118, 386, 563, Gold);
-            Label("外す指輪を選択", 216, 160, 23, Gold);
+            NavKey(true, 373, 154);
+            Label("外す指輪を選択", 216, 160, 23, Gold, 0, 241);
             Tile(RingArt + jewelArt[ringChoice], 85, 227, 73, 73);
             Label(jewelNames[ringChoice] + "の指輪を装備", 137, 208, 18, White, -1, 244);
             Label(RingEffect(ringChoice), 137, 241, 15, Aqua, -1, 244);
@@ -176,7 +178,7 @@ namespace DeepRelic
 
         private void RingScreen()
         {
-            Header("指輪工房", OpenForge);
+            Header("指輪工房");
             Label("指輪を選択", 23, 103, 18, White, -1);
             Label("所持 " + save.RingCount(save.ringBook) + "/9     装備 " + save.RingCount(save.wornRings) + "/3", 406, 103, 15, Gold, 1);
             for (int i = 0; i < 9; i++)

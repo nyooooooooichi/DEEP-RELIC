@@ -146,7 +146,7 @@ namespace DeepRelic
         {
             float slide = uiSlide;
             uiSlide = slide - menuPad;
-            Header("鉱車護衛", OpenCamp);
+            Header("鉱車護衛");
             Tile(600, 216, 176, 432, 192, White, 0.52f);
             for (int i = 0; i < 3; i++)
             {

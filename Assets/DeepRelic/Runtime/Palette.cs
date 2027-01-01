@@ -268,6 +268,48 @@ namespace DeepRelic
             Zone(action, x, y, w, h);
         }
 
+        // Both clients use the same bevel, shadow, glyph and 62-unit touch area.
+        // Keep the key independent of other controls with the same destination.
+        private void NavKey(bool close, float x, float y)
+        {
+            int action = close ? NavClose : NavBack;
+            float push = PressDepth(action);
+            float cy = y - 2 + 3 * push;
+            int rim = close ? 0xffb1a2 : 0x93e9ff;
+            int dark = close ? 0x7c1e44 : 0x18266b;
+            int face = close ? 0xd83655 : 0x305dca;
+            int light = close ? 0xf85b61 : 0x4285ee;
+            Rounded(x - 24, y - 24, 48, 49, 9, 0x090d29);
+            Rounded(x - 22, cy - 20, 44, 45 - 3 * push, 8, rim);
+            Rounded(x - 20, cy - 18, 40, 41 - 3 * push, 6, dark);
+            Rounded(x - 20, cy - 18, 40, 36, 6, face);
+            Rounded(x - 19, cy - 17, 38, 17, 5, light);
+            Rect(x - 14, cy - 16, 28, 2, rim, 0.78f);
+            for (int layer = 0; layer < 2; layer++)
+            {
+                int tint = layer == 0 ? dark : White;
+                float yy = cy + (layer == 0 ? 2 : 0);
+                if (close)
+                {
+                    for (int d = -3; d <= 3; d++)
+                    {
+                        Rect(x - 3 + d * 3, yy - 3 + d * 3, 6, 6, tint);
+                        if (d != 0) Rect(x - 3 - d * 3, yy - 3 + d * 3, 6, 6, tint);
+                    }
+                }
+                else
+                {
+                    Rect(x - 12, yy - 3, 25, 6, tint);
+                    for (int d = 1; d <= 3; d++)
+                    {
+                        Rect(x - 13 + d * 3, yy - 3 - d * 3, 7, 6, tint);
+                        Rect(x - 13 + d * 3, yy - 3 + d * 3, 7, 6, tint);
+                    }
+                }
+            }
+            Zone(action, x - 31, y - 31, 62, 62);
+        }
+
         private void Arrow(int action, float x, float y, int dir, bool enabled)
         {
             float size = (page == Home ? 52 : 41) - 3 * PressDepth(action);

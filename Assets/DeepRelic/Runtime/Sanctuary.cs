@@ -186,6 +186,36 @@ namespace DeepRelic
             return menuAction >= 0 ? 0.4f + 0.6f * Smooth(touchAge / 0.12f) : Smooth(pressTime / ReleaseTime);
         }
 
+        // Several home shortcuts share a destination with a tab.
+        private float PressAt(int action, float x, float y, float w, float h)
+        {
+            if (Mathf.Abs(touchX - x) > w * 0.5f || Mathf.Abs(touchY - y - uiSlide) > h * 0.5f) return 0;
+            return PressDepth(action);
+        }
+
+        private void DepthShortcut(float x, float y)
+        {
+            float cy = y + 2 * PressDepth(JumpDeepest);
+            Rounded(x - 76, cy - 16, 152, 34, 10, Outline);
+            Rounded(x - 74, cy - 14, 148, 29, 9, Gold);
+            Rounded(x - 72, cy - 12, 144, 25, 8, 0x243876);
+            Rect(x - 65, cy - 11, 130, 2, 0x526fbb);
+            Label("最深到達階", x - 29, cy, 14, White, 0, 78);
+            Pop("" + save.depth, x + 31, cy, 18, Gold, 36);
+            Tile(Chevron, x + 58, cy, 18, 18);
+            Zone(JumpDeepest, x - 82, y - 22, 164, 44);
+        }
+
+        private void FloorFeedback(float y)
+        {
+            if (!swipingFloor || !floorMoved || Mathf.Abs(floorDrag) < 32 || save.depth < 2) return;
+            int dir = floorDrag < 0 ? 1 : -1;
+            float x = 216 + dir * 179;
+            bool enabled = dir < 0 ? floor > 1 : floor < save.depth;
+            Tile(35, x, y, 69, 65, enabled ? Gold : Coral, 0.85f);
+            Tile(Chevron, x, y, dir * 42, 42, White, enabled ? 1 : 0.48f);
+        }
+
         private void Ping(float x, float y)
         {
             Tile(34, x, y + 1, 24, 24, Outline);
@@ -196,7 +226,7 @@ namespace DeepRelic
 
         private void Shortcut(int action, int icon, string title, float x, float y, bool ready)
         {
-            float press = PressDepth(action);
+            float press = PressAt(action, x, y, 82, 86);
             float s = 62 - 5 * press;
             float cy = y - 6 + 4 * press;
             Tile(icon, x, cy + 3, s, s, Outline, 0.85f);
@@ -283,12 +313,13 @@ namespace DeepRelic
                     Pop("" + n, x, y + 15, 15, White, 44);
                 }
                 else Pop("" + n, x, y - 1, active ? 23 : 17, open ? White : Mist, s - 6);
-                Zone(FloorSlot + i, x - 28, 522, 56, 60);
+                Zone(FloorSlot + i, x - 30, 522, 60, 60);
             }
             if (save.depth > 1)
             {
                 FloorArrow(35, -1, floor > 1);
                 FloorArrow(397, 1, floor < save.depth);
+                FloorFeedback(552);
             }
         }
 
@@ -318,9 +349,10 @@ namespace DeepRelic
             uiSlide = -0.63f * menuPad;
             float sweep = 1 - EaseOut(routeAge / 0.44f);
             uiAlpha = 1 - 0.54f * sweep;
-            Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 216 + routeSide * 37 * sweep, 94, 20, Sun, 216);
+            Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", (floor < save.depth ? 154 : 216) + routeSide * 24 * sweep, 94, 20, Sun, 176);
             Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, Paper, 308, 2.65f);
             uiAlpha = 1;
+            if (floor < save.depth) DepthShortcut(345, 91);
             uiSlide = -0.45f * menuPad;
             PowerStrip(181);
             Shortcut(OpenShop, ChestArt, "ガシャ", 47, 182, save.keys > 0);
@@ -337,7 +369,7 @@ namespace DeepRelic
                 Tile(37, x, 442 - 228 * u, 9, 12, j % 3 == 0 ? Gold : Aqua, 0.67f * Mathf.Sin(u * Mathf.PI), j + u);
             }
             Dais(216, 408, 120);
-            lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressDepth(OpenGear);
+            lobbyScale = 2.76f - 0.24f * (1 - EaseOut(uiAge / 0.62f)) - 0.05f * PressAt(OpenGear, 216, 347, 242, 230);
             Hero();
             lobbyScale = 0;
             if (save.spirit > 0)
@@ -388,7 +420,10 @@ namespace DeepRelic
                 bool active = i == current;
                 int action = i == 4 ? OpenShop : i == 2 ? GoHome : i == 3 ? OpenModes : OpenGear + i;
                 float enter = active ? TabRise() : 1;
-                float push = active ? 0 : PressDepth(action);
+                bool close = i == 0 && active && (gearDetail || rankGuide);
+                if (close) action = CloseGear;
+                bool clickable = !active || close || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()));
+                float push = clickable ? PressAt(action, x, 774, 86, 108 + menuPad) : 0;
                 float top = 729 - (active ? 13 * enter : 0);
                 if (active) Rounded(x - 44, top - 4, 88, 64, 12, Outline);
                 Rounded(x - 42, top, 84, 828 + menuPad - top, active ? 10 : 2, active ? 0x168ce0 : 0x2b496f);
@@ -405,12 +440,12 @@ namespace DeepRelic
                 Tile(badges[i], x, y, size, size);
                 if (active) TabShine(i, x, y);
                 Pop(bottom[i], x, 798, active ? 18 : 15.5f, active ? Paper : Lavender, 78, active ? 1.85f : 1.2f);
-                if (!active || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()))) Zone(action, x - 43, 728, 86, 92 + menuPad);
+                if (clickable) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
         }
 
-        private void Header(string title, int backAction = GoHome)
+        private void Header(string title)
         {
             Rounded(9, 9, 414, 62, 10, 0x131c50, 0.97f);
             Rounded(9, 7, 414, 58, 10, 0x778de3);
@@ -421,7 +456,20 @@ namespace DeepRelic
             Rect(157, 65, 118, 2, Gold);
             Medal(216, 66, 10, 0x15225d);
             Medal(216, 66, 7, Gold);
-            Arrow(backAction, 39, 40, -1, true);
+            if (page != Cloud || !cloudBusy)
+            {
+                NavKey(false, 40, 37);
+                // Side margins and the space around short sheets are safe to tap.
+                // The fork screen needs an explicit decision before leaving a run.
+                if (page != GatePath)
+                {
+                    float bottom = page == Profile ? 761 : page == Missions || page == Trials || page == Spirits ||
+                        page == RingPage || page == GateBook || page == GateForge ? 708 : 805 + 2 * menuPad;
+                    DismissOutside(BackTarget(), 16, 7, 400, bottom - 7);
+                    if (page != Workshop && page != Modes && page != Shop && !GateMenu())
+                        NavKey(true, 392, 37);
+                }
+            }
             float half = save.language == 0 ? Mathf.Min(115, title.Length * 11.6f + 23) : 122;
             if (page == Workshop) half = 67;
             for (int d = -1; d <= 1; d += 2)
@@ -470,7 +518,7 @@ namespace DeepRelic
 
         private void Log()
         {
-            Header("探索記録", OpenSettings);
+            Header("探索記録");
             Tile(35, 216, 179, 218, 196, 0xffd37a, 0.32f);
             Tile(save.portrait, 216, 174, 149, 149);
             Label("プレイヤー  Lv." + save.playerLv + "     " + save.playerXP + " / " + RequiredXP() + " XP", 216, 270, 17, Gold);

@@ -226,6 +226,10 @@ public class RelicChecks : IRelicInk
         Tap(g, 312, 681);
         Verify(g.save.weapon == 1, "bow equipped");
         Tap(g, 40, 40);
+        Verify(g.page == Expedition.Gear && !g.gearDetail, "back from a preview preserves the inventory");
+        Step(g, 15);
+        Tap(g, 40, 40);
+        Verify(g.page == Expedition.Home, "back from inventory to home");
         Tap(g, 213, 668);
         Verify(g.page == Expedition.Field && g.floor == 1, "start");
         Draw(g);
@@ -244,6 +248,9 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Pause && g.elapsed == elapsed, "pause freezes combat");
         Tap(g, 211, 680);
         Verify(g.page == Expedition.Retreat, "confirm retreat");
+        Tap(g, 211, 680);
+        Verify(g.page == Expedition.Retreat, "a double tap cannot confirm retreat");
+        Step(g, 15);
         Tap(g, 211, 680);
         Verify(g.page == Expedition.Result, "retreat");
         Tap(g, 222, 770);
@@ -921,7 +928,7 @@ public class RelicChecks : IRelicInk
         float mid = g.hotY[0];
         Step(g, 23);
         Draw(g);
-        Verify(start > mid && mid > g.hotY[0] && g.hotY[0] == 17, "menu and touch target ease into position");
+        Verify(start > mid && mid > g.hotY[0] && g.hotY[0] == 6, "menu and touch target ease into position");
         g.Back();
         Tap(g, 207, 667);
         for (int i = 0; i < 42; i++) { Step(g, 1); Draw(g); }
@@ -1252,7 +1259,11 @@ public class RelicChecks : IRelicInk
         g.Back();
         Verify(g.page == Expedition.Records, "catalog from records");
         Tap(g, 39, 40);
+        Step(g, 15);
         Tap(g, 39, 40);
+        Tap(g, 39, 39);
+        Verify(g.page == Expedition.Home, "repeated back tap cannot open the profile underneath");
+        Step(g, 15);
         Tap(g, 39, 39);
         Verify(g.page == Expedition.Profile, "home profile shortcut");
         Tap(g, 39, 40);
@@ -1261,11 +1272,11 @@ public class RelicChecks : IRelicInk
         Verify(g.page == Expedition.Shop && g.specimen == 0, "merchant only selects sellable ore");
         Tap(g, 330, 590);
         Draw(g);
-        Verify(g.hitCount == 2 && g.save.gems == 80, "only confirmation controls active");
+        Verify(g.hitCount == 3 && g.actions[0] == 896 && g.save.gems == 80, "only confirmation controls active");
         Tap(g, 318, 641);
         Verify(g.save.stock[0] == 1, "modal blocks sale");
         Draw(g);
-        Verify(g.page == Expedition.Shop && g.hitCount > 2 && g.save.keys == 0 && g.save.gems == 80, "outside tap cancels order");
+        Verify(g.page == Expedition.Shop && g.hitCount > 3 && g.save.keys == 0 && g.save.gems == 80, "outside tap cancels order");
         Tap(g, 337, 590);
         Tap(g, 295, 516);
         Verify(g.save.gems == 0 && g.save.keys == 1, "spend exactly 80 diamonds");
@@ -1445,6 +1456,42 @@ public class RelicChecks : IRelicInk
         Verify(!g.save.Valid(), "nonweapon spare rejected");
     }
 
+    private static void HomeControls()
+    {
+        Expedition g = Start();
+        g.save.depth = 23;
+        g.floor = 3;
+        Step(g, 45); Draw(g);
+        g.Down(1, 216, 552); g.Drag(1, 142, 553);
+        Verify(g.floor == 3, "horizontal drag previews without advancing");
+        g.CancelPointer(1); g.Up(1);
+        Verify(g.floor == 3, "interrupted swipe cannot advance");
+        g.Down(2, 216, 552); g.Drag(2, 142, 553); g.Drag(2, 213, 552); g.Up(2);
+        Verify(g.floor == 3, "reversing the swipe cancels it");
+        g.Down(3, 216, 552); g.Drag(3, 171, 553); g.Up(3);
+        Verify(g.floor == 4, "release advances once");
+        Tap(g, 344, 91);
+        Verify(g.floor == 23 && g.page == Expedition.Home && g.ride == 0, "jump to deepest without departing");
+        Tap(g, 384, 422); Tap(g, 391, 37);
+        Verify(g.page == Expedition.Home, "close direct escort shortcut to home");
+        Tap(g, 48, 422); Tap(g, 215, 766); Tap(g, 40, 37);
+        Verify(g.page == Expedition.Camp, "escort opened from camp returns to camp");
+        g.Back();
+        Tap(g, 47, 365); Tap(g, 300, 108); Tap(g, 93, 667);
+        Verify(g.page == Expedition.Trials && g.weekView, "trial from weekly missions");
+        Tap(g, 4, 330);
+        Verify(g.page == Expedition.Missions && g.weekView, "side margin preserves weekly selection");
+        g.Back();
+        Tap(g, 393, 34); Tap(g, 312, 603); Tap(g, 220, 713);
+        Verify(g.preferenceView == 6, "open reset prompt");
+        Tap(g, -16, 357);
+        Verify(g.page == Expedition.Options && g.preferenceView == 3 && g.storageRequest == 0, "outer gutter cancels one layer");
+        Tap(g, 393, 40);
+        Verify(g.page == Expedition.Options && g.preferenceView == 0, "X returns to preferences");
+        Tap(g, 40, 40);
+        Verify(g.page == Expedition.Home && g.floor == 23, "arrow preserves selected floor");
+    }
+
     private static void NavigationAndDismissal()
     {
         int[] tabs = { Expedition.Gear, Expedition.Workshop, Expedition.Home, Expedition.Modes, Expedition.Shop };
@@ -1471,22 +1518,25 @@ public class RelicChecks : IRelicInk
         Tap(g, 331, 590);
         Tap(g, 218, 341);
         Draw(g);
-        Verify(g.hitCount == 2, "inside confirmation stays open");
+        Verify(g.hitCount == 3 && g.actions[0] == 896, "inside confirmation stays open");
         Step(g, 20);
         g.Down(2, 51, 770);
         g.Drag(2, 95, 770);
         g.Up(2);
         Draw(g);
-        Verify(g.hitCount == 2, "dragging on the backdrop cannot dismiss");
+        Verify(g.hitCount == 3 && g.actions[0] == 896, "dragging on the backdrop cannot dismiss");
         g.Down(3, 50, 770);
         g.CancelPointer(3);
         g.Up(3);
         Draw(g);
-        Verify(g.hitCount == 2, "interrupted backdrop gesture cannot dismiss");
+        Verify(g.hitCount == 3 && g.actions[0] == 896, "interrupted backdrop gesture cannot dismiss");
         Tap(g, 45, 770);
         Draw(g);
-        Verify(g.page == Expedition.Shop && g.hitCount > 2 && g.save.gems == 100 && g.save.keys == 0,
+        Verify(g.page == Expedition.Shop && g.hitCount > 3 && g.save.gems == 100 && g.save.keys == 0,
             "tap over a dimmed tab cancels without navigating");
+        Tap(g, 44, 768);
+        Verify(g.page == Expedition.Shop, "double tap on the backdrop never hits the tab below");
+        Step(g, 15);
         Tap(g, 44, 768);
         Tap(g, 164, 511);
         Verify(g.gearDetail, "open detail");
@@ -1614,6 +1664,9 @@ public class RelicChecks : IRelicInk
         Verify(g.storageRequest == Expedition.WriteSnapshot, "save confirmation");
         g.FinishSnapshot(true, g.save);
         Tap(g, 210, 581);
+        Tap(g, 217, 580);
+        Verify(g.storageRequest == 0 && g.preferenceView == 5, "a double tap cannot restore a snapshot");
+        Step(g, 15);
         Tap(g, 217, 580);
         Verify(g.storageRequest == Expedition.SwapSnapshot, "restore confirmation");
         g.FinishSnapshot(false, null);
@@ -1817,7 +1870,7 @@ public class RelicChecks : IRelicInk
         Verify(g.save.copies[3] == 1 && g.save.weapon == 0 && g.save.keys == 1, "one draw, reveal cannot spend twice");
         Step(g, 50);
         Draw(g);
-        Verify(g.hitCount == 2 && g.seed == seed, "receipt blocks other buttons");
+        Verify(g.hitCount == 3 && g.actions[0] == 896 && g.seed == seed, "receipt blocks other buttons");
         Tap(g, 321, 617);
         Verify(g.page == Expedition.Gear && g.gearDetail && g.selected == 3 && g.save.weapon == 0, "preview armor without equipping");
         Tap(g, 312, 610);
@@ -2319,7 +2372,9 @@ public class RelicChecks : IRelicInk
         Tap(g, 91, 671);
         Verify(g.page == Expedition.Trials, "missions link to trial board");
         g.Back();
-        Verify(g.page == Expedition.Modes, "trial back goes to classic challenges");
+        Verify(g.page == Expedition.Missions && g.weekView, "trial back restores weekly missions");
+        Tap(g, 302, 777);
+        Verify(g.page == Expedition.Modes, "challenges tab opens classic challenges");
         Tap(g, 208, 111);
         Verify(g.page == Expedition.Trials, "classic challenges link to trial board");
         Tap(g, 212, 774);
@@ -2650,7 +2705,7 @@ public class RelicChecks : IRelicInk
                 Verify(g.hitCount > 0 && g.menuPad == pad, "tall menu input " + screen + "/" + language);
                 if (screen == Expedition.Workshop || screen == Expedition.Shop || screen == Expedition.Modes ||
                     screen == Expedition.Camp || screen == Expedition.Depot)
-                    Verify(g.hotY[0] == 17 - pad, "pinned back control " + screen);
+                    Verify(g.actions[0] == 895 && g.hotY[0] == 6 - pad && g.hotH[0] == 62, "pinned back control " + screen);
             }
         }
 
@@ -2860,6 +2915,7 @@ public class RelicChecks : IRelicInk
         CampChecks();
         VisualChecks();
         HomeLayout();
+        HomeControls();
         NavigationAndDismissal();
         WeaponCopies();
         ScrollInventory();

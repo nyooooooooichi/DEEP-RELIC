@@ -93,8 +93,7 @@ namespace DeepRelic
             Label("地下 " + floor + " 階   " + strataNames[(floor - 1) % 5], 92, 87, 15, White, -1, 175);
             Label("鉱脈", 305, 51, 14, Mist, 0, 79);
             Pop("" + Mathf.Min(broken, required) + " / " + required, 305, 84, 18, glow, 93, 1.2f);
-            Tile(CloseArt, 383, 67, 43, 43);
-            Zone(ExitChart, 354, 36, 58, 62);
+            NavKey(true, 383, 67);
             DismissOutside(ExitChart, 9, 18, 414, 775);
 
             Rounded(18, 129, 396, 409, 11, 0x426293);

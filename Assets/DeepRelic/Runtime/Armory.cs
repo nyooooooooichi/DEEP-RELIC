@@ -213,7 +213,7 @@ namespace DeepRelic
             Tile(33, 216, 67, 432, -134, Dark, 0.90f);
             Rect(0, 0, 432, 65, Dark, 0.84f);
             Line(0, 65, 432, 65, 1.5f, 0xb0824b);
-            Arrow(GoHome, 37, 32, -1, true);
+            NavKey(false, 37, 32);
             Pop("装備", 100, 32, 23, Paper, 70, 1.85f);
             Currency(22, save.gold, 151, 32, 143);
             Currency(TomeArt, save.books, 303, 32, 113);
@@ -238,7 +238,7 @@ namespace DeepRelic
             float enterPane = EaseOut(gearAge / 0.38f);
             uiSlide += 14 * (1 - enterPane);
             uiAlpha = 0.4f + 0.6f * enterPane;
-            if (rankGuide || gearDetail) DismissOutside(CloseGear, 0, 404 - GearLift() - uiSlide, 432, 416 + menuPad + GearLift());
+            if (rankGuide || gearDetail) DismissOutside(CloseGear, 15, 404 - GearLift() - uiSlide, 402, 312 + menuPad + GearLift());
             if (rankGuide) RarityGuide();
             else if (gearDetail) GearDetails();
             else Inventory();
@@ -286,7 +286,8 @@ namespace DeepRelic
         {
             uiSlide += 0.14f * menuPad;
             Label("レア度一覧", 24, 436, 20, Gold, -1);
-            Label("上から強い順", 408, 436, 15, Mist, 1);
+            Label("上から強い順", 346, 436, 15, Mist, 1, 156);
+            NavKey(true, 389, 436);
             for (int i = 0; i < 8; i++)
             {
                 int rank = 7 - i;
@@ -328,9 +329,7 @@ namespace DeepRelic
             Label(rarity[rank], 166, 476, 16, Navy, 0, 65);
             Label("Lv." + (level + 1), 210, 476, 15, White, -1, 56);
             Label(!ArmorSlot(item) ? armNotes[CombatIndex(item)] : "防具  ・  " + slotNames[item], 395, 476, 14, Mist, 1, 124);
-            Tile(34, 389, 440, 34, 34, 0x304968);
-            Tile(CloseArt, 389, 440, 33, 33);
-            Zone(CloseGear, 364, 416, 50, 48);
+            NavKey(true, 389, 438);
             string attribute = attack ? "攻撃力" : "最大HP";
             int current = attack ? Attack() : Health();
             if (!worn) current += stat - Bonus(save.weapon);

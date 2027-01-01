@@ -480,6 +480,11 @@ function pointer(e){
  else game.CancelPointer(e.pointerId);
 }
 for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
+// Letterboxing is also a backdrop. Capture on the canvas so drag and cancel
+// follow the same rules as a tap that began inside the game.
+document.body.addEventListener?.('pointerdown',e=>{
+ if(e.target===document.body&&initialized&&game.outsideAction>=0&&!document.querySelector('.vault'))pointer(e);
+});
 canvas.addEventListener('wheel',e=>{
  if(!initialized || game.page!==game.Gear || !e.deltaY || e.ctrlKey)return;
  const r=canvas.getBoundingClientRect(),unit=(820+2*game.menuPad)/r.height;

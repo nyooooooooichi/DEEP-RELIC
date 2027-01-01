@@ -10,6 +10,23 @@ function enterCode(){
   buttons[0].textContent=t('コードでログイン');
   buttons[1].textContent=t('キャンセル');
   buttons[1].onclick=()=>box.close('cancel');
+  // A tap on the dialog backdrop only cancels. Ignore selection drags.
+  let start=null;
+  const outside=e=>{
+   const r=box.getBoundingClientRect();
+   return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  };
+  box.onpointerdown=e=>{
+   start=e.isPrimary&&e.button===0&&outside(e)?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  };
+  box.onpointercancel=()=>{start=null};
+  box.onpointermove=e=>{
+   if(start&&(!outside(e)||Math.hypot(e.clientX-start.x,e.clientY-start.y)>12))start=null;
+  };
+  box.onpointerup=e=>{
+   if(start&&start.id===e.pointerId&&outside(e)&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<=12)box.close('cancel');
+   start=null;
+  };
   box.onclose=()=>{
    const code=input.value.replace(/[\s-]/g,'').toUpperCase();
    input.value='';box.remove();
