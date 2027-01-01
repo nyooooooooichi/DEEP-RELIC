@@ -19,28 +19,23 @@ obj.Wash=function(g,top,bottom,colors){
     });
     return paint;
 };
-obj.HomeNumber=function(n){
-    if (n>=1000000000) return Math.floor(n/100000000)/10+"B";
-    if (n>=1000000) return Math.floor(n/100000)/10+"M";
-    return String(n);
-};
 obj.Balance=function(icon, amount, x, w){
-    obj.Rounded(x,12,w,30,9,0x667ddd,0.9);
-    obj.Rounded(x,10,w,30,9,0x131a43);
-    obj.Tile(icon,x+13,25,33,33);
-    obj.Pop(amount,x+(w+24)/2,25,16.5,obj.Paper,w-31,1.45);
+    obj.Rounded(x,12,w,30,8,0x5c507a);
+    obj.Rounded(x,10,w,30,8,0x19132e);
+    obj.Tile(icon,x+12,25,30,30);
+    obj.Pop(amount,x+(w+24)/2,25,17.5,obj.Paper,w-28,1.38);
 };
 obj.HomeBar=function(){
     const save=obj.save, push=obj.PressDepth(obj.OpenSettings);
     obj.LobbyLayer(0,-5,99,0,g=>{
-        g.fillStyle=obj.Wash(g,0,54,['#354791','#283370','#20245b']);
+        g.fillStyle=obj.Wash(g,0,54,['#453d63','#373050','#2b2546']);
         g.fillRect(0,0,432,54);
-        g.fillStyle='#688be8';g.fillRect(0,51,432,1.5);
+        g.fillStyle='#6e5c8c';g.fillRect(0,51,432,1.5);
         g.fillStyle='#101339';g.fillRect(0,53,432,2);
         obj.Plaque(g,[-3,-4,164,-4,146,51,135,61,-3,61],
-            obj.Wash(g,0,63,['#3b519d','#2e3478']),'#81a6f6',1.5);
+            obj.Wash(g,0,63,['#594d7d','#373050']),'#9281ba',1.5);
         obj.Plaque(g,[0,68,108,68,119,82,108,96,0,96],
-            obj.Wash(g,68,96,['#444696','#252859']),'#9fb8fa',1.4);
+            obj.Wash(g,68,96,['#503372','#2c1748']),'#9f67dc',1.4);
     });
     const y=33+2*obj.PressDepth(obj.OpenProfile);
     obj.Rounded(7,y-27,56,56,11,obj.Dark);
@@ -48,8 +43,8 @@ obj.HomeBar=function(){
     obj.Rounded(11,y-24,48,48,8,0x25317b);
     obj.Tile(35,35,y,62,59,0x3bb5ff,0.8);
     obj.Tile(save.portrait||210,35,y,47,47);
-    obj.Label("探索者",71,y-15,16,0xece4ff,-1,68);
-    obj.BadgeText("Lv."+save.playerLv,71,y+4,15,obj.Paper,-1,68,1.15);
+    obj.Label("探索者",71,y-15,15.5,0xf2ebff,-1,68);
+    obj.Label("Lv."+save.playerLv,71,y+4,14.5,0xd8c6fb,-1,68);
     obj.Meter(70,y+14,63,7,save.playerLv==100?1:save.playerXP/obj.RequiredXP(),obj.Aqua);
     obj.Zone(obj.OpenProfile,0,0,145,62);
     obj.Balance(obj.EnergyArt,save.energy+"/"+obj.DailyEnergy,156,82);
@@ -58,8 +53,8 @@ obj.HomeBar=function(){
     obj.Zone(obj.OpenIdle,150,1,91,49);
     obj.Zone(obj.OpenShop,242,1,190,49);
     obj.WeaponIcon(3,16,82,27);
-    obj.Label("戦力",33,82,13,obj.Lavender,-1,25);
-    obj.Pop(obj.HomeNumber(Math.round(obj.Power())),83,82,16.5,0xeab2ff,46,1.3);
+    obj.Label("戦力",31,82,13,obj.Lavender,-1,27);
+    obj.Pop(obj.ShortCount(Math.round(obj.Power())),86,82,16.5,0xf5b6ff,48,1.12);
     obj.Zone(obj.OpenGear,0,63,118,39);
     const resource=obj.PressAt(obj.OpenIdle,195,25,91,50), shop=obj.PressAt(obj.OpenShop,337,25,190,50);
     const power=obj.PressAt(obj.OpenGear,59,82,118,39);
@@ -88,41 +83,42 @@ obj.LobbyStage=function(){
         obj.DepthShortcut(216,92);
         obj.uiAlpha=1-0.36*sweep;
     } else {
-        obj.LobbyLayer(1,77,112,x,g=>{
+        obj.LobbyLayer(1,73,110,x,g=>{
             g.translate(x,0);
-            const band=obj.Wash(g,80,106,['#454f9f','#303478']);
-            for (const dir of [-1,1]){
-                g.save();g.scale(dir,1);
-                obj.Plaque(g,[56,87,86,87,78,98,86,108,56,108],'#292d74','#6f82d6',0.9);
-                obj.Plaque(g,[57,103,65,103,57,109],'#141940');
-                g.restore();
-            }
-            obj.Plaque(g,[-65,80,65,80,65,104,-65,104],band,'#93cfff',1.4);
+            obj.Plaque(g,[-64,82,64,82,59,89,59,102,52,102,52,105,-52,105,-52,102,-59,102,-59,89],
+                '#32194c');
+            g.fillStyle='#512b79';g.fillRect(-54,78,108,23);
+            g.fillStyle='#693591';g.fillRect(-51,78,102,2);
+            g.fillStyle='#ad63e6';g.fillRect(-50,101,100,3);
         });
-        obj.Pop("最高記録",x-20,92,14,obj.Lilac,66,1.15);
-        obj.Pop(best+"/5",x+34,92,16.5,obj.Paper,43,1.35);
+        obj.Pop("最高記録",x-21,90,13.5,obj.Lilac,56,1.05);
+        obj.BadgeText(String(best),x+27,90,16.5,obj.Paper,1,14,1.17);
+        obj.Label("/5",x+29,90,16,0xd9a2fa,-1,24);
     }
-    const badge=String(floor);
-    const w=Math.max(48,Math.min(82,24+badge.length*14));
-    const name=obj.ZoneName(), size=Math.min(30,(250-w)/name.length);
-    const nameWidth=obj.save.language===0?name.length*size:Math.min(250-w,Math.max(106,name.length*size+40));
-    const left=x-(nameWidth+w+9)/2;
-    const bx=left+w/2, by=131;
-    obj.LobbyLayer(2,104,160,bx+'-'+guard+'-'+w,g=>{
+    // Keep the number and the name together even for the shortest zone name.
+    const badge=String(floor), w=Math.min(74,20+badge.length*12);
+    const name=obj.ZoneName(), size=22;
+    const nameWidth=obj.save.language===0?Math.min(238-w,name.length*size):Math.min(238-w,Math.max(108,name.length*size+24));
+    const left=x-(nameWidth+w+8)/2;
+    const bx=left+w/2, by=130;
+    obj.LobbyLayer(2,106,153,bx+'-'+guard+'-'+w,g=>{
         g.translate(bx,by);
-        const h=w/2;
-        obj.Plaque(g,[-h,-11,-h+9,-21,h-9,-21,h,-11,h,11,h-9,20,0,24,-h+9,20,-h,11],
-            obj.Wash(g,-21,23,guard?['#b84848','#601c35']:['#6a41a6','#321950']),'#0f091c',5);
-        obj.Plaque(g,[-h,-11,-h+9,-21,h-9,-21,h,-11,h,11,h-9,20,0,24,-h+9,20,-h,11],
-            null,'#f5c56f',2);
+        const h=Math.round(w/2);
+        const shade=guard?'#81354f':'#45245d', glint=guard?'#ffa068':'#d597fd';
+        obj.Plaque(g,[-h,-11,-h+5,-11,-h+5,-16,h-5,-16,h-5,-11,h,-11,h,11,h-5,11,h-5,16,-h+5,16,-h+5,11,-h,11],
+            shade,'#140a21',3);
+        g.fillStyle=glint;
+        g.fillRect(-h-1,-17,8,3);g.fillRect(-h-1,-14,3,5);
+        g.fillRect(h-7,14,8,3);g.fillRect(h-2,9,3,5);
     });
-    obj.Pop(badge,bx,by,28,obj.Paper,w-9,2.6);
-    obj.Pop(name,left+w+9+nameWidth/2,131,size,obj.Paper,nameWidth,2.65);
-    const tw=target>=100000?164:144;
-    obj.Rounded(x-tw/2,159,tw,27,13,obj.Dark,0.9);
-    obj.Tile(obj.GearBlade,x-tw/2+14,172,25,25);
-    obj.Label("推奨戦力",x-tw/2+30,172,13.5,0xe7d7f8,-1,54);
-    obj.BadgeText(String(target),x+tw/2-10,172,16.5,strong?obj.Aqua:0xff9b9c,1,tw-96,1.3);
+    obj.Pop(badge,bx,by,23,obj.Paper,w-6,2.2);
+    obj.Pop(name,left+w+8+nameWidth/2,by,size,obj.Paper,nameWidth,2.05);
+    const tw=142, ink=strong?0x90f1ce:0xff9da7;
+    obj.Rounded(x-tw/2,152,tw,26,9,strong?0x286369:0x894255);
+    obj.Rounded(x-tw/2+2,154,tw-4,22,7,strong?0x172a3b:0x3d1a32);
+    obj.Tile(obj.GearBlade,x-57,165,22,22);
+    obj.Label("推奨戦力",x-42,165,12.8,0xe4daf4,-1,52);
+    obj.BadgeText(obj.ShortCount(target),x+62,165,15.8,ink,1,44,1.04);
     obj.uiAlpha=1;
 };
 obj.LobbyShortcuts=function(){
@@ -144,11 +140,11 @@ obj.LobbyShortcuts=function(){
             if(side){ g.translate(432,0); g.scale(-1,1); }
             const top=first-43,bottom=first+3*gap+42;
             const sidePath=[-1,top,57,top,72,top+15,72,bottom-15,57,bottom,-1,bottom];
-            obj.Plaque(g,sidePath,'rgba(19,28,76,.86)','rgba(122,151,246,.75)',1.5);
+            obj.Plaque(g,sidePath,'rgba(30,21,53,.89)','rgba(122,89,173,.68)',1.5);
             for(let j=0;j<3;j++){
                 const mid=first+gap*(j+.5);
-                g.fillStyle='#3d528d';g.fillRect(10,Math.round(mid),52,1);
-                g.fillStyle='#759ce2';g.fillRect(34,Math.round(mid)-1,4,3);
+                g.fillStyle='#46305f';g.fillRect(10,Math.round(mid),52,1);
+                g.fillStyle='#8766b3';g.fillRect(34,Math.round(mid)-1,4,3);
             }
             g.restore();
         }
@@ -164,7 +160,7 @@ obj.LobbyShortcuts=function(){
         obj.Tile(35,x,cy,76,77,0x355fc4,0.35);
         obj.Tile(icon,x,cy+2,size,size,obj.Outline,0.52);
         obj.Tile(icon,x,cy,size,size);
-        obj.Pop(label,x,y+23+press*3,16.5,obj.Lilac,68,1.65);
+        obj.Pop(label,x,y+23+press*3,15.25,obj.Lilac,69,1.23);
         if (ping) obj.Ping(x+21,cy-19);
         obj.Zone(action,i<4?0:360,top,72,bottom-top);
     }
@@ -255,15 +251,15 @@ obj.WorkSites=function(){
     const cy=y-12+obj.PressAt(obj.OpenIdle,160,y+5,110,74)*2;
     obj.Tile(ready?obj.OpenArt:obj.ChestArt,161,cy,44,44);
     if(!ready)obj.Tile(189,176,cy+7,24,24);
-    obj.Pop("放置報酬",161,y+13,15.5,obj.Lilac,96,1.4);
+    obj.Pop("放置報酬",161,y+13,15,obj.Lilac,94,1.12);
     obj.Pop(ready?"受け取る":obj.IdleTimer(),161,y+31,13,ready?obj.Sun:obj.Paper,96,1.1);
     if(ready) obj.Ping(183,cy-12);
     obj.Zone(obj.OpenIdle,105,y-32,110,74);
     const mine=obj.PlayMode+obj.Mine;
     const swing=obj.save.simpleArt?0:Math.max(0,Math.sin(obj.time*2.3))**6;
     obj.Tile(obj.GearPick,271,y-10+obj.PressDepth(mine)*2,46,46,obj.White,1,-.33*swing);
-    obj.Pop("採掘",271,y+13,15.5,obj.Lilac,87,1.4);
-    obj.Label("静寂の鉱床",271,y+31,13,obj.White,0,99);
+    obj.Pop("採掘",271,y+13,15,obj.Lilac,88,1.12);
+    obj.Label("静寂の鉱床",271,y+31,12.5,0xdcd3fc,0,99);
     obj.Zone(mine,217,y-32,110,74);
     obj.CampShortcut(obj.OpenCamp,603,"基地",54,y);
     obj.CampShortcut(obj.OpenDepot,610,"護衛",378,y);
@@ -289,12 +285,16 @@ obj.Depart=function(){
         }
         g.translate(216,y);
         const outer=[-94,-33,99,-33,108,-24,92,34,-101,34,-109,25];
-        obj.Plaque(g,outer,'#984314','#0a1020',7);
-        obj.Plaque(g,outer,null,'#edaa38',2.7);
+        obj.Plaque(g,outer,'#552653','#10081b',7);
+        obj.Plaque(g,outer,null,'#af6acc',2.7);
         const face=[-92,-31,98,-31,105,-24,91,28,-99,28,-106,22];
-        obj.Plaque(g,face,obj.Wash(g,-33,29,['#fff1a0','#ffca43','#f59218']),'#ffec89',2);
-        obj.Plaque(g,[-90,-29,97,-29,102,-23,99,-13,-100,6],'rgba(255,255,252,.17)');
-        obj.Plaque(g,[-99,11,96,11,91,28,-99,28,-104,23],'rgba(152,59,8,.58)');
+        obj.Plaque(g,face,obj.Wash(g,-31,28,['#352037','#643127']),'#ffbd51',2);
+        obj.Plaque(g,[-99,3,97,3,90,27,-99,27,-104,21],'#653322');
+        obj.Plaque(g,[-99,2,97,2,96,4,-100,4],'#ac5d2a');
+        for(let col=-4;col<=4;col++)for(let row=0;row<2;row++){
+            const u=col*20+row*9,v=-22+row*15;
+            obj.Plaque(g,[u-5,v,u,v-5,u+5,v,u,v+5],'#472943');
+        }
     });
     const pet=obj.save.spirit;
     const ly=626+2*petPress, ry=626+2*trialPress;
@@ -307,11 +307,11 @@ obj.Depart=function(){
     obj.Tile(189,372,ry-2,53,53);
     obj.Pop("限定挑戦",372,ry+28,15,obj.Lilac,78,1.5);
     obj.Zone(obj.ToTrials,321,obj.departTop,106,80);
-    obj.Pop("探索開始",216,y-10,27.5,obj.Paper,159,2.6);
+    obj.Pop("探索開始",216,y-13,22.5,obj.Paper,154,1.94);
     const caption=(obj.floor>30?"無限 ":"地下 ")+obj.floor+" 階"+(guard?" ・ 守護者":"");
-    obj.Pop(caption,216,y+18,15,obj.Paper,165,1.35);
-    obj.Medal(135,y-9,7,0xab5913);
-    obj.Medal(297,y-9,7,0xab5913);
+    obj.Relief(caption,216,y+15.5,15.5,0xffdf93,164);
+    obj.Medal(135,y-13,6,0xffb849);
+    obj.Medal(297,y-13,6,0xffb849);
     const shine=Mathf.Max(0,Mathf.Sin(obj.time*1.9));
     obj.Tile(37,301,y-31,26*shine,26*shine,obj.White,shine,obj.time*0.61);
     obj.Zone(obj.StartRun,109,obj.departTop,212,80);
@@ -324,10 +324,12 @@ obj.WeaponStrip=function(){
     obj.Rounded(11,y-17,410,34,7,0x232b5f);
     obj.Rounded(12,y-17,41,34,6,0x34428a);
     obj.WeaponIcon(obj.WeaponId(),32,y,34);
-    obj.Label(obj.armNames[obj.WeaponId()],63,y,15.5,obj.White,-1,92);
-    obj.Label(obj.rarity[rank]+"  Lv."+(obj.save.levels[item]+1),205,y,14.5,obj.swatch[rank],0,100);
+    obj.Label(obj.armNames[obj.WeaponId()],59,y,15.5,obj.Paper,-1,91);
+    obj.Label(obj.rarity[rank],179,y,14.5,obj.swatch[rank],0,51);
+    obj.Label("Lv."+(obj.save.levels[item]+1),231,y,14.5,obj.Lavender,0,51);
     obj.Line(264,y-9,264,y+9,1,0x725284);
-    obj.Pop("攻撃  "+obj.Attack(),326,y,15,0xffe094,109,1.15);
+    obj.Label("攻撃力",274,y,14,obj.Lavender,-1,46);
+    obj.BadgeText(obj.Grouped(obj.Attack()),380,y,17,0xffdf8b,1,55,1.15);
     if(merge||obj.CanEnhance(item,obj.Primary)) obj.UpgradeMarker(400,y,merge);
     else obj.Tile(obj.Chevron,400,y,19,19);
     obj.Zone(obj.ViewWeapon,7,678,418,42);

@@ -141,16 +141,16 @@
 追跡落雷	Bolt trail	추적 낙뢰	追踪落雷	追蹤落雷
 星の引力	Gravity	별의 인력	星之引力	星之引力
 地中急襲	Ambush	지하 급습	地下突袭	地下突襲
-鉱脈を壊して地層を崩そう。攻撃は自動。	Break veins to descend. Attacks are automatic.	광맥을 부수면 내려갑니다. 공격은 자동입니다.	击碎矿脉让岩层坍塌，攻击为自动进行	擊碎礦脈讓岩層坍塌，攻擊為自動進行
-鉱石に近づくと採掘開始。離れると中断。	Stand near ore to mine. Move away to stop.	광석에 다가가면 채굴하고 멀어지면 멈춥니다.	靠近矿石开始采矿，离开则停止	靠近礦石開始採礦，離開則停止
-守護者の赤い攻撃予告から離れよう。	Stay out of the guardian's red attack zones.	수호자의 붉은 공격 범위에서 벗어나세요.	请离开守护者的红色攻击预警区	請離開守護者的紅色攻擊預警區
+攻撃は自動。鉱脈を壊して地層を崩そう。	Break veins to descend. Attacks are automatic.	광맥을 부수면 내려갑니다. 공격은 자동입니다.	击碎矿脉让岩层坍塌，攻击为自动进行	擊碎礦脈讓岩層坍塌，攻擊為自動進行
+鉱石に近づくと採掘が始まり、離れると止まる。	Stand near ore to mine. Move away to stop.	광석에 다가가면 채굴하고 멀어지면 멈춥니다.	靠近矿石开始采矿，离开则停止	靠近礦石開始採礦，離開則停止
+守護者の攻撃は赤い予告が目印。すぐに離れよう。	Stay out of the guardian's red attack zones.	수호자의 붉은 공격 범위에서 벗어나세요.	请离开守护者的红色攻击预警区	請離開守護者的紅色攻擊預警區
 地下5階ごとに守護者が待ち受けている。	A guardian awaits every five floors.	5층마다 수호자가 기다립니다.	每5层会遇到守护者	每5層會遇到守護者
-カギはショップの装備ガシャで使える。	Use keys for gear draws in the shop.	상점에서 열쇠로 장비를 뽑으세요.	钥匙可在商店抽取装备	鑰匙可在商店抽取裝備
-技をLv.4まで育て、対応する能力を取ると進化。	Evolve a Lv.4 skill with its matching passive.	기술을 Lv.4로 키우고 맞는 능력을 얻으면 진화합니다.	技能达到Lv.4后取得对应能力即可进化	技能達到Lv.4後取得對應能力即可進化
-ホームの精霊から仲間を選んで一緒に探索。	Pick a spirit at home to join your adventure.	홈에서 함께 탐험할 정령을 고르세요.	在主页选择同行精灵	在主頁選擇同行精靈
+ショップでカギを使って装備ガシャを引こう。	Use keys for gear draws in the shop.	상점에서 열쇠로 장비를 뽑으세요.	钥匙可在商店抽取装备	鑰匙可在商店抽取裝備
+技をLv.4にして、進化に必要な能力をそろえよう。	Evolve a Lv.4 skill with its matching passive.	기술을 Lv.4로 키우고 맞는 능력을 얻으면 진화합니다.	技能达到Lv.4后取得对应能力即可进化	技能達到Lv.4後取得對應能力即可進化
+連れていく精霊はホームで選べる。	Pick a spirit at home to join your adventure.	홈에서 함께 탐험할 정령을 고르세요.	在主页选择同行精灵	在主頁選擇同行精靈
 紫と金の星脈を壊すと精霊の力が満タン！	Purple and gold star veins fill spirit power!	보라색과 금색 별 광맥을 부수면 정령의 힘이 가득 찹니다!	击碎紫金星脉，精灵能量立即充满！	擊碎紫金星脈，精靈能量立即充滿！
-指輪工房で追跡すると必要な鉱石に星印。	Track a ring to mark its ores with stars.	반지를 추적하면 필요한 광석에 별이 표시됩니다.	在戒指工坊追踪配方，所需矿石会标星	在戒指工坊追蹤配方，所需礦石會標星
-限定挑戦の報酬はホームの任務で受け取ろう。	Claim trial rewards in Quests on the home screen.	홈의 임무에서 한정 도전 보상을 받으세요.	在主页的任务中领取限时挑战奖励	在主頁的任務中領取限時挑戰獎勵
+指輪工房で追跡すると、必要な鉱石に星がつく。	Track a ring to mark its ores with stars.	반지를 추적하면 필요한 광석에 별이 표시됩니다.	在戒指工坊追踪配方，所需矿石会标星	在戒指工坊追蹤配方，所需礦石會標星
+限定挑戦の報酬はホームの「任務」で受け取れる。	Claim trial rewards in Quests on the home screen.	홈의 임무에서 한정 도전 보상을 받으세요.	在主页的任务中领取限时挑战奖励	在主頁的任務中領取限時挑戰獎勵
 晶石の守護者	Crystal Guard	수정 수호자	晶石守护者	晶石守護者
 深淵の魔王	Abyss Lord	심연의 마왕	深渊魔王	深淵魔王
 黄金の甲虫王	Gold Scarab	황금 갑충왕	黄金甲虫王	黃金甲蟲王
@@ -250,14 +250,15 @@
 翠風の導き	Jade breeze	녹풍의 인도	翠风指引	翠風指引
 魔物を倒す	Slay monsters	몬스터 처치	消灭魔物	消滅魔物
 結晶を拾う	Collect crystals	결정 줍기	拾取结晶	拾取結晶
-鉱脈を破壊	Break veins	광맥 파괴	击碎矿脉	擊碎礦脈
+鉱脈を壊す	Break veins	광맥 파괴	击碎矿脉	擊碎礦脈
+洞窟で鉱石を掘る	Mine ore in caves	동굴에서 광석 채굴	在洞窟采矿	在洞窟採礦
 洞窟で採掘	Mine in caves	동굴에서 채굴	在洞窟采矿	在洞窟採礦
 スキルを選ぶ	Choose skills	기술 선택	选择技能	選擇技能
-精霊の技を発動	Trigger spirit skills	정령 기술 발동	发动精灵技能	發動精靈技能
-探索で階を突破	Clear floors	탐험 층 돌파	探索并通过楼层	探索並通過樓層
-日替わり鉱山を突破	Clear the daily mine	일일 광산 돌파	通过每日矿山	通過每日礦山
+精霊の技を使う	Trigger spirit skills	정령 기술 발동	发动精灵技能	發動精靈技能
+探索でフロアをクリア	Clear floors	탐험 층 돌파	探索并通过楼层	探索並通過樓層
+日替わり鉱山をクリア	Clear the daily mine	일일 광산 돌파	通过每日矿山	通過每日礦山
 守護者を倒す	Defeat guardians	수호자 처치	击败守护者	擊敗守護者
-星門の試練を突破	Clear the star trial	별문 시련 돌파	通过星门试炼	通過星門試煉
+星門の試練をクリア	Clear the star trial	별문 시련 돌파	通过星门试炼	通過星門試煉
 金貨 100	100 gold	골드 100	金币 100	金幣 100
 強化本 2	2 tomes	강화서 2	强化书 2	強化書 2
 金貨 200	200 gold	골드 200	金币 200	金幣 200
@@ -292,10 +293,10 @@
 総合戦力	Power	종합 전투력	总战力	總戰力
 最大HP	Max HP	최대 HP	最大HP	最大HP
 レア度一覧	Rarity	등급표	稀有度	稀有度
-上から強い順	Strongest first	높은 등급부터	从强到弱	從強到弱
+レア度が高い順	Highest rarity first	높은 등급부터	稀有度从高到低	稀有度從高到低
 一覧に戻る	Back to list	목록으로	返回列表	返回清單
 防具  ・	Armor	방어구	防具	防具
-強化で	Upgrade	강화 후	强化后	強化後
+強化後	Upgrade	강화 후	强化后	強化後
 同じ武器 N	N copies	동일 무기 N	同款武器 N	同款武器 N
 素材	Materials	재료	材料	材料
 同じ武器	Same weapon	동일 무기	同款武器	同款武器
@@ -496,16 +497,16 @@
 カギの所持上限です	Key limit reached	열쇠 보유 한도 도달	钥匙已达持有上限	鑰匙已達持有上限
 通常カギ  +1	Key +1	일반 열쇠 +1	普通钥匙 +1	普通鑰匙 +1
 カギが足りません	Not enough keys	열쇠 부족	钥匙不足	鑰匙不足
-武器7種・防具5種    各 1/12	7 weapons, 5 armor pieces. 1/12 each.	무기 7종, 방어구 5종, 각 1/12	武器7种，防具5种，各1/12	武器7種，防具5種，各1/12
-すべて N    同じ装備は合成に使用	All N. Merge duplicate gear.	모두 N 등급. 중복 장비는 합성에 사용	均为N级，重复装备用于合成	均為N級，重復裝備用於合成
-1回  カギ ×1	1 draw ×1 key	1회 열쇠 ×1	抽1次 钥匙 ×1	抽1次 鑰匙 ×1
-5回  カギ ×5	5 draws ×5 keys	5회 열쇠 ×5	抽5次 钥匙 ×5	抽5次 鑰匙 ×5
-通常カギ  ×1	Key ×1	일반 열쇠 ×1	普通钥匙 ×1	普通鑰匙 ×1
+武器7種・防具5種	7 weapons, 5 armor pieces	무기 7종, 방어구 5종	武器7种，防具5种	武器7種，防具5種
+各 1/12	1/12 each	각 1/12	各 1/12	各 1/12
+すべてNランク。同じ装備は合成できます	All gear starts at N. Merge duplicates.	모두 N 등급. 중복 장비는 합성 가능	均为N级，重复装备可合成	均為N級，重複裝備可合成
+1回引く	Draw 1	1회 뽑기	抽1次	抽1次
+通常カギ ×1	Key ×1	일반 열쇠 ×1	普通钥匙 ×1	普通鑰匙 ×1
 購入	Buy	구매	购买	購買
-カギは各階の初突破・守護者討伐・放置報酬で入手	Get keys from first clears, bosses and idle loot.	층 첫 돌파, 수호자 처치, 방치 보상으로 열쇠 획득	首次通关、击败守护者和挂机奖励均可获得钥匙	首次過關、擊敗守護者和離線獎勵均可獲得鑰匙
+カギは初クリアや守護者討伐、放置報酬で入手	Get keys from first clears, bosses and idle loot.	층 첫 돌파, 수호자 처치, 방치 보상으로 열쇠 획득	首次通关、击败守护者和挂机奖励均可获得钥匙	首次過關、擊敗守護者和離線獎勵均可獲得鑰匙
 装備ガシャ	Gear draw	장비 뽑기	装备抽取	裝備抽取
 鉱石買取	Sell ore	광석 판매	出售矿石	出售礦石
-装備ガシャ  5回	5 gear draws	장비 5회 뽑기	装备五连抽	裝備五連抽
+装備ガシャ 5回	5 gear draws	장비 5회 뽑기	装备五连抽	裝備五連抽
 購入確認	Confirm purchase	구매 확인	确认购买	確認購買
 通常カギを5個使います	Spend 5 regular keys	일반 열쇠 5개를 사용합니다	消耗5把普通钥匙	消耗5把普通鑰匙
 ダイヤ	Gems	다이아	钻石	鑽石
@@ -670,8 +671,8 @@ Lv.5 進化	Lv.5 Evolved	Lv.5 진화	Lv.5 进化	Lv.5 進化
 毎日 0時 更新	Resets at 00:00	매일 0시 갱신	每天0点更新	每天0點更新
 受取済	Claimed	수령 완료	已领取	已領取
 まとめて受け取る	Claim all	모두 받기	全部领取	全部領取
-全報酬を受取済	All rewards claimed	모든 보상 수령 완료	已领取全部奖励	已領取全部獎勵
-帰還時に進みます	Progress updates on return	귀환 시 반영됩니다	返回后更新进度	返回後更新進度
+報酬はすべて受け取り済み	All rewards claimed	모든 보상 수령 완료	已领取全部奖励	已領取全部獎勵
+帰還後にカウントされます	Progress updates on return	귀환 시 반영됩니다	返回后更新进度	返回後更新進度
 未クリア	Uncleared	미완료	未通关	未通關
 90秒	90s	90초	90秒	90秒
 150秒  ・	150s -	150초 ·	150秒 ·	150秒 ·

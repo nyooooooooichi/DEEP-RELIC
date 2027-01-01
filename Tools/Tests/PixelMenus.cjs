@@ -14,9 +14,10 @@ function check(height, simpleArt, reduceFlash) {
         ranks: [3,1,0,3,2,4,5,6,7,3,3,2], copies: Array(12).fill(4)
     });
     const icons = [680,681,682,16,17,18,19,20,683,684,685,686];
-    const sprites = [];
+    const sprites = [], labels = [];
     const ink = {
-        HomeLayer() {}, Text() {}, ClipY() {},
+        HomeLayer() {}, ClipY() {},
+        Text(s,x,y,size) { labels.push({s,x,y,size}); },
         Quad(id, mode, u, v, x, y, w, h, angle, color, opacity) {
             assert([x,y,w,h,angle,opacity].every(Number.isFinite), 'invalid sprite ' + id);
             sprites.push({id, x, y, w, h});
@@ -24,7 +25,7 @@ function check(height, simpleArt, reduceFlash) {
     };
     function tick(n) {
         for (let i = 0; i < n; i++) g.Tick(1/60);
-        sprites.length = 0;
+        sprites.length = labels.length = 0;
         g.Paint(ink);
     }
     function tap(action, wait = 42) {
@@ -41,6 +42,19 @@ function check(height, simpleArt, reduceFlash) {
     g.menuPad = g.MenuPadding(height);
     tick(150);
     assert.equal(g.page, g.Home);
+    assert.equal(g.Grouped(1000205), '1,000,205');
+    assert.equal(g.HomeNumber(999999), '999,999');
+    assert.equal(g.HomeNumber(1000000), '100万');
+    assert.equal(g.ShortCount(9999), '9,999');
+    assert.equal(g.ShortCount(10000), '1万');
+    assert.equal(g.ShortCount(19999), '1.9万');
+    assert.equal(g.ShortCount(99999999), '9999.9万');
+    assert.equal(g.ShortCount(100000000), '1億');
+    assert.equal(g.ShortCount(199999999), '1.9億');
+    data.language = 1;
+    assert.equal(g.HomeNumber(1999999), '1.9M');
+    assert.equal(g.HomeNumber(1000000000), '1B');
+    data.language = 0;
     assert(sprites.some(s => s.id === g.GearPick));
     g.ink = ink;
     for (let i = 0; i < icons.length; i++) {
@@ -73,6 +87,19 @@ function check(height, simpleArt, reduceFlash) {
     assert(g.rackScroll > 0 && !g.gearDetail, 'drag must not equip or open a card');
 
     tap(g.OpenShop);
+    assert(labels.some(t => t.s === '武器7種・防具5種'));
+    assert(labels.some(t => t.s === '各 1/12'));
+    for (const [action, n] of [[g.OpenChest, 1], [g.DrawFive, 5]]) {
+        const i = g.actions.slice(0, g.hitCount).indexOf(action);
+        assert(i >= 0);
+        const title = labels.find(t => t.s === n + '回引く');
+        const cost = labels.find(t => t.s === '×' + n);
+        assert(title && cost && title.y + title.size < cost.y, 'separate action and key cost');
+        for (const t of [title, cost]) {
+            assert(t.x > g.hotX[i] && t.x < g.hotX[i] + g.hotW[i]);
+            assert(t.y - t.size/2 >= g.hotY[i] && t.y + t.size/2 <= g.hotY[i] + g.hotH[i]);
+        }
+    }
     tap(g.DrawFive);
     tap(g.CancelFive);
     assert.equal(data.keys, 10);

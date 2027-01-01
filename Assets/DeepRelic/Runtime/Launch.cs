@@ -7,16 +7,16 @@ namespace DeepRelic
         // Six units for decoded artwork. The host resolves the final unit after initialization.
         // The host owns I/O. Animation can catch up with the host but never run ahead of it.
         private string[] entryHints = new string[] {
-            "鉱脈を壊して地層を崩そう。攻撃は自動。",
-            "鉱石に近づくと採掘開始。離れると中断。",
-            "守護者の赤い攻撃予告から離れよう。",
+            "攻撃は自動。鉱脈を壊して地層を崩そう。",
+            "鉱石に近づくと採掘が始まり、離れると止まる。",
+            "守護者の攻撃は赤い予告が目印。すぐに離れよう。",
             "地下5階ごとに守護者が待ち受けている。",
-            "カギはショップの装備ガシャで使える。",
-            "技をLv.4まで育て、対応する能力を取ると進化。",
-            "ホームの精霊から仲間を選んで一緒に探索。",
+            "ショップでカギを使って装備ガシャを引こう。",
+            "技をLv.4にして、進化に必要な能力をそろえよう。",
+            "連れていく精霊はホームで選べる。",
             "紫と金の星脈を壊すと精霊の力が満タン！",
-            "指輪工房で追跡すると必要な鉱石に星印。",
-            "限定挑戦の報酬はホームの任務で受け取ろう。"
+            "指輪工房で追跡すると、必要な鉱石に星がつく。",
+            "限定挑戦の報酬はホームの「任務」で受け取れる。"
         };
         public bool launching = false, launchFailed = false, retryLaunch = false;
         public float loadTarget = 0, loadShown = 0, reveal = 0;

@@ -62,7 +62,7 @@ namespace DeepRelic
             }
             Button(ToTrials, "限定挑戦", 21, 642, 147, 61, 1, 17);
             if (ready) Button(CollectTasks, "まとめて受け取る", 174, 642, 238, 61, 0, 17);
-            else Label(pts == (weekView ? 300 : 100) ? "全報酬を受取済" : "帰還時に進みます", 293, 672, 16, Mist);
+            else Label(pts == (weekView ? 300 : 100) ? "報酬はすべて受け取り済み" : "帰還後にカウントされます", 293, 672, 16, Mist, 0, 228);
         }
 
         private string RecordTime(int ticks)

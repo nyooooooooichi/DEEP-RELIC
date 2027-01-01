@@ -136,7 +136,7 @@ namespace DeepRelic
                 Tile(35, x, centerY, 69, 47, tint, highlighted ? 0.63f : 0.36f);
             Tile(34, x, labelY - 5, size * 0.85f, 7, 0x0e0d30, 0.46f);
             ItemArt(item, x, centerY + push, size);
-            Pop((rack ? slotNames[item] + " " : "") + "Lv." + level, x, labelY + 8, 13, Paper, w - 9, 1);
+            Label((rack ? slotNames[item] + " " : "") + "Lv." + level, x, labelY + 8, 13, Paper, 0, w - 7);
             if (!rack) Zone(action, left - 2, top - 2, w + 4, h + 4);
             else
             {
@@ -154,7 +154,7 @@ namespace DeepRelic
             Medal(129, 316, 13, Gold);
             Medal(129, 316, 6, 0xf08625);
             Label("総合戦力", 144, 315, 16, Lavender, -1, 76);
-            BadgeText("" + Power(), 308, 315, 22, Paper, 1, 83, 1.9f);
+            BadgeText(Grouped(Power()), 308, 315, 21, Paper, 1, 88, 1.68f);
             for (int i = 0; i < 2; i++)
             {
                 float x = i * 216;
@@ -165,7 +165,7 @@ namespace DeepRelic
                 Tile(35, x + 32, 376, 62, 58, accent, 0.29f);
                 Tile(i == 0 ? GearBlade : 17, x + 32, 375, 37, 37);
                 Label(i == 0 ? "攻撃力" : "最大HP", x + 55, 375, 15, White, -1, 63);
-                BadgeText("" + (i == 0 ? Attack() : Health()), x + 202, 374, 20, accent, 1, 82, 1.55f);
+                BadgeText(Grouped(i == 0 ? Attack() : Health()), x + 202, 374, 19, accent, 1, 82, 1.4f);
             }
             Line(216, 354, 216, 395, 2, 0x929deb);
         }
@@ -214,7 +214,7 @@ namespace DeepRelic
             Rect(0, 0, 432, 65, Dark, 0.84f);
             Line(0, 65, 432, 65, 1.5f, 0xb0824b);
             NavKey(false, 37, 32);
-            Pop("装備", 100, 32, 23, Paper, 70, 1.85f);
+            Relief("装備", 100, 32, 21, 0xe3dfff, 70);
             Currency(22, save.gold, 151, 32, 143);
             Currency(TomeArt, save.books, 303, 32, 113);
             Pollen(14, Gold);
@@ -260,7 +260,7 @@ namespace DeepRelic
                 Rounded(x, 413, 84, 40, 10, on ? 0x93e7ff : 0x8796e5);
                 Rounded(x + 2, 415, 80, 36, 8, on ? 0x3154cd : 0x465090);
                 if (on) Rect(x + 12, 449, 60, 3, 0xffd558);
-                Pop(gearTabs[i], x + 42, 432, 16, on ? Paper : Lavender, 74, on ? 1.45f : 1.1f);
+                Relief(gearTabs[i], x + 42, 432, 16, on ? Paper : Lavender, 74);
                 Zone(ShowAll + i, x - 2, 409, 88, 48);
             }
             FillRack();
@@ -286,7 +286,7 @@ namespace DeepRelic
         {
             uiSlide += 0.14f * menuPad;
             Label("レア度一覧", 24, 436, 20, Gold, -1);
-            Label("上から強い順", 346, 436, 15, Mist, 1, 156);
+            Label("レア度が高い順", 346, 436, 15, Mist, 1, 156);
             NavKey(true, 389, 436);
             for (int i = 0; i < 8; i++)
             {
@@ -333,12 +333,12 @@ namespace DeepRelic
             string attribute = attack ? "攻撃力" : "最大HP";
             int current = attack ? Attack() : Health();
             if (!worn) current += stat - Bonus(save.weapon);
-            Label("強化で  " + attribute + "  " + current + "  →  " + (current + 4 * multiplier), 131, 508, 15, Aqua, -1, 258);
+            Label("強化後  " + attribute + "  " + Grouped(current) + "  →  " + Grouped(current + 4 * multiplier), 131, 508, 15, Aqua, -1, 258);
             uiSlide += 0.28f * menuPad;
             Line(26, 536, 406, 536, 1, Rim);
             uiSlide += 0.28f * menuPad;
             Tile(22, 45, 567, 27, 27);
-            BadgeText("" + price, 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64, 1.15f);
+            BadgeText(Grouped(price), 66, 567, 15, save.gold >= price ? Gold : Coral, -1, 64, 1.15f);
             Tile(TomeArt, 152, 567, 27, 27);
             BadgeText("×" + books, 173, 567, 15, save.books >= books ? Paper : Coral, -1, 40, 1.15f);
             string need = (!ArmorSlot(item) ? "同じ武器 N  " : "素材  ") + FreeCopies(item, gearCopy) + " / " + (1 << rank);
@@ -353,7 +353,7 @@ namespace DeepRelic
             {
                 Label("装備時の戦力", 112, 669, 13, Mist);
                 int preview = Power() + (current - Attack()) * 5;
-                Label(Power() + "  →  " + preview, 112, 693, 18, preview < Power() ? Coral : Aqua, 0, 176);
+                Label(Grouped(Power()) + "  →  " + Grouped(preview), 112, 693, 18, preview < Power() ? Coral : Aqua, 0, 176);
                 Button(Wear, "装備する", 222, 653, 189, 57, 0, 18);
             }
             else

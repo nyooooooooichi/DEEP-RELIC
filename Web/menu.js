@@ -4,27 +4,27 @@ obj.Navigation=function(current){
     const p=obj.menuPad, enter=obj.TabRise();
     obj.uiSlide=p;
     obj.LobbyLayer(7,710,824,current,g=>{
-        g.fillStyle='#202251';g.fillRect(0,726,432,97);
-        g.fillStyle='#7d8eff';g.fillRect(0,728,432,2);
+        g.fillStyle='#18132a';g.fillRect(0,726,432,97);
+        g.fillStyle='#755296';g.fillRect(0,728,432,2);
         for(let i=0;i<5;i++){
             const on=i===current, x=navEdges[i]+2, w=navEdges[i+1]-x-2;
             const y=on?720:733, h=819-y;
-            const edge=on?'#ffde61':'#96aeff';
-            const outer=on?'#344fd3':'#34467e';
+            const edge=on?'#d499ff':'#625083';
+            const outer=on?'#65219c':'#26203f';
             const panel=[x,y+7,x+7,y,x+w-7,y,x+w,y+7,x+w,814,x,814];
-            obj.Plaque(g,panel,outer,'#10133e',5);
+            obj.Plaque(g,panel,outer,'#0e0819',5);
             obj.Plaque(g,panel,null,edge,on?2:1);
-            g.fillStyle=on?'#547eff':'#465ca5';g.fillRect(x+2,y+9,w-4,h-37);
-            g.fillStyle=on?'#74a0ff':'#556ebe';g.fillRect(x+2,y+9,w-4,17);
-            g.fillStyle=on?'#a3eeff':'#97a6f9';g.fillRect(x+6,y+3,w-12,3);
-            g.fillStyle=on?'#293eb4':'#30356d';g.fillRect(x+2,787,w-4,25);
-            g.fillStyle=on?'#6de5ff':'#9194df';g.fillRect(x+3,785,w-6,2);
+            g.fillStyle=on?'#782cb8':'#312650';g.fillRect(x+2,y+9,w-4,h-37);
+            g.fillStyle=on?'#8e3dce':'#3c305c';g.fillRect(x+2,y+9,w-4,17);
+            g.fillStyle=on?'#b577e8':'#544575';g.fillRect(x+6,y+3,w-12,3);
+            g.fillStyle=on?'#561891':'#221c38';g.fillRect(x+2,787,w-4,25);
+            g.fillStyle=on?'#8136b9':'#413555';g.fillRect(x+3,785,w-6,2);
             if(on){
                 for(let j=0;j<3;j++)for(let k=0;k<Math.floor(w/18);k++){
                     const u=x+10+18*k+(j%2)*6,v=y+17+17*j;
-                    obj.Plaque(g,[u-4,v,u,v-4,u+4,v,u,v+4],'#4362db');
+                    obj.Plaque(g,[u-4,v,u,v-4,u+4,v,u,v+4],'#782cb8');
                 }
-                g.fillStyle='#ffcf43';g.fillRect(x+7,812,w-14,5);
+                g.fillStyle='#da96ff';g.fillRect(x+7,812,w-14,5);
                 // The split scarf marks the active tab at both edges.
                 for(const s of [-1,1]){
                     g.save();g.translate(s<0?x:x+w,0);g.scale(-s,1);
@@ -42,12 +42,13 @@ obj.Navigation=function(current){
         const w=navEdges[i+1]-left,x=left+w/2;
         const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.GateMenu());
         const push=clickable?obj.PressAt(action,x,770,w,100):0;
-        const y=(active?759-enter*8:759)+push*3;
-        const size=(active?52+enter*10:51)-4*push;
+        const y=(active?759-enter*10:757)+push*3;
+        const size=(active?54+enter*14:54)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);
         obj.Tile(obj.badges[i],x,y,size,size);
         if(active)obj.TabShine(i,x,y);
-        obj.Pop(obj.bottom[i],x,798,active?18:15.5,active?obj.Paper:obj.Lavender,w-9,active?1.85:1.2);
+        if(active)obj.Pop(obj.bottom[i],x,796,18.5,obj.Paper,w-9,1.65);
+        else obj.Relief(obj.bottom[i],x,797,14.5,obj.Lavender,w-10);
         if(clickable)obj.Zone(action,left,active?720:728,w,active?100:92);
     }
     obj.uiSlide=0;
@@ -71,6 +72,7 @@ obj.Button=function(action,text,x,y,w,h,theme=0,size=18){
     if(theme===0&&w>=150){
         for(let d of [1,-1])obj.Medal(x+w*.5+d*(w*.5-13),cy+h*.5-2,5,0xa95626);
     }
-    obj.Pop(text,x+w*.5,cy+h*.5-2,size,type,w-(w>144?32:14),Math.min(1.9,size*(theme===2 ? .07 : .095)));
+    if(theme===2)obj.Relief(text,x+w*.5,cy+h*.5-2,size,type,w-16);
+    else obj.Pop(text,x+w*.5,cy+h*.5-2,size,type,w-(w>144?32:14),Math.min(1.65,size*.082));
     obj.Zone(action,x,y,w,h);
 };

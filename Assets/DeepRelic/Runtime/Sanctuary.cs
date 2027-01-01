@@ -126,12 +126,47 @@ namespace DeepRelic
             }
         }
 
+        // Short, static labels on solid panels need just a single lower shadow.
+        private void Relief(string text, float x, float y, float size, int color, float limit)
+        {
+            Label(text, x, y + Mathf.Max(1, size * 0.105f), size, 0x140d2b, 0, limit, 0.83f);
+            Label(text, x, y, size, color, 0, limit);
+        }
+
+        private string Grouped(int amount)
+        {
+            if (amount < 1000) return "" + amount;
+            int tail = amount % 1000;
+            return Grouped((amount - tail) / 1000) + (tail < 10 ? ",00" : tail < 100 ? ",0" : ",") + tail;
+        }
+
+        private string ShortCount(int amount)
+        {
+            bool japanese = save.language == 0;
+            if (amount < (japanese ? 10000 : 1000000)) return Grouped(amount);
+            int unit = japanese ? (amount >= 100000000 ? 100000000 : 10000)
+                                : (amount >= 1000000000 ? 1000000000 : 1000000);
+            string suffix = japanese ? (unit == 10000 ? "万" : "億") : (unit == 1000000 ? "M" : "B");
+            // Discard the partial tenth before dividing. Both hosts must truncate
+            // the same way, even just below a unit boundary.
+            int step = unit / 10;
+            int left = amount % unit;
+            int whole = (amount - left) / unit;
+            int fraction = (left - left % step) / step;
+            return "" + whole + (fraction == 0 ? "" : "." + fraction) + suffix;
+        }
+
+        private string HomeNumber(int amount)
+        {
+            return amount >= 1000000 ? ShortCount(amount) : Grouped(amount);
+        }
+
         private void Currency(int icon, int amount, float x, float y, float w)
         {
             Rounded(x, y - 15, w, 30, 14, 0x5f7794, 0.65f);
             Rounded(x + 1, y - 14, w - 2, 28, 13, Dark, 0.92f);
             Tile(icon, x + 13, y, 33, 33);
-            Pop("" + amount, x + (w + 20) / 2, y, 16.5f, Paper, w - 40, 1.35f);
+            Pop(HomeNumber(amount), x + (w + 25) / 2, y, 17.5f, Paper, w - 32, 1.3f);
         }
 
         private string ZoneName()
@@ -162,8 +197,8 @@ namespace DeepRelic
 
         private void BadgeText(string text, float x, float y, float size, int color, int align, float limit, float rim = 1.4f, float opacity = 1)
         {
-            rim = Mathf.Min(rim, size * 0.105f);
-            int edge = 0x090513;
+            rim = Mathf.Min(rim, size * 0.095f);
+            int edge = 0x0b0613;
             if (rim >= 1.75f)
             {
                 float d = 0.72f * rim;
@@ -172,7 +207,7 @@ namespace DeepRelic
                 Label(text, x - d, y + d, size, edge, align, limit, opacity);
                 Label(text, x + d, y + d, size, edge, align, limit, opacity);
             }
-            Label(text, x, y + rim + Mathf.Min(1.4f, size * 0.06f), size, edge, align, limit, opacity);
+            Label(text, x, y + rim + Mathf.Min(1.15f, size * 0.05f), size, edge, align, limit, opacity);
             Label(text, x - rim, y, size, edge, align, limit, opacity);
             Label(text, x + rim, y, size, edge, align, limit, opacity);
             Label(text, x, y - rim, size, edge, align, limit, opacity);
@@ -231,7 +266,7 @@ namespace DeepRelic
             float cy = y - 6 + 4 * press;
             Tile(icon, x, cy + 3, s, s, Outline, 0.85f);
             Tile(icon, x, cy, s, s);
-            Pop(title, x, cy + 34, 17, Lilac, 80);
+            Pop(title, x, cy + 34, 15.5f, Lilac, 78, 1.23f);
             if (ready) Ping(x + 23, cy - 20);
             Zone(action, x - 41, y - 41, 82, 84);
         }
@@ -258,8 +293,8 @@ namespace DeepRelic
             Meter(13, 60, 47, 6, save.playerLv == 100 ? 1 : 1f * save.playerXP / RequiredXP(), Aqua);
             Zone(OpenProfile, 0, 0, 71, 69);
             Balance(-1, save.energy + "/" + DailyEnergy, 77, 91);
-            Balance(22, "" + save.gold, 177, 100);
-            Balance(57, "" + save.gems, 287, 86);
+            Balance(22, HomeNumber(save.gold), 177, 100);
+            Balance(57, HomeNumber(save.gems), 287, 86);
             Zone(OpenIdle, 72, 3, 99, 58);
             float y = 21 + 3 * PressDepth(OpenSettings);
             for (int i = 0; i < 3; i++)
@@ -328,13 +363,15 @@ namespace DeepRelic
             float y = 606 + 6 * PressDepth(StartRun);
             Rounded(124, 610, 288, 91, 20, Outline, 0.78f);
             Rounded(124, y, 288, 698 - y, 20, Outline);
-            Rounded(128, y + 4, 280, 690 - y, 16, 0x207131);
-            Rounded(128, y + 4, 280, 75, 16, 0xe0ff9c);
-            Rounded(130, y + 9, 276, 70, 14, 0x53d638);
-            Rounded(133, y + 9, 270, 33, 12, 0x89eb44);
-            Rounded(140, y + 10, 40, 5, 2, White, 0.86f);
-            Rounded(184, y + 10, 9, 5, 2, White, 0.86f);
-            Pop("探索開始", 268, y + 41, 36, Paper, 238, 2.7f);
+            Rounded(127, y + 3, 282, 692 - y, 16, 0x943eac);
+            Rounded(130, y + 6, 276, 78, 14, 0xffbd51);
+            Rounded(132, y + 8, 272, 74, 12, 0x352037);
+            Rounded(132, y + 48, 272, 34, 12, 0x653322);
+            Rect(132, y + 47, 272, 2, 0xac5d2a);
+            Medal(166, y + 26, 6, 0xffb849);
+            Medal(370, y + 26, 6, 0xffb849);
+            Pop("探索開始", 268, y + 26, 24, Paper, 186, 2);
+            Relief((floor > 30 ? "無限 " : "地下 ") + floor + " 階", 268, y + 64, 16, 0xffdf93, 234);
             float glint = Mathf.Max(0, Mathf.Sin(time * 1.7f));
             Tile(37, 391, y + 13, 33 * glint, 33 * glint, White, glint, time * 0.52f);
             Zone(StartRun, 122, 600, 292, 103);
@@ -350,7 +387,7 @@ namespace DeepRelic
             float sweep = 1 - EaseOut(routeAge / 0.44f);
             uiAlpha = 1 - 0.54f * sweep;
             Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", (floor < save.depth ? 154 : 216) + routeSide * 24 * sweep, 94, 20, Sun, 176);
-            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 31, Paper, 308, 2.65f);
+            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 24, Paper, 304, 2.2f);
             uiAlpha = 1;
             if (floor < save.depth) DepthShortcut(345, 91);
             uiSlide = -0.45f * menuPad;
@@ -391,7 +428,8 @@ namespace DeepRelic
             WeaponIcon(WeaponId(), 76, y, 37);
             Label(armNames[WeaponId()], 107, y - 9, 16, White, -1, 120);
             Label(rarity[rank] + "   Lv." + (save.levels[item] + 1), 107, y + 10, 13, swatch[rank], -1, 122);
-            Pop("攻撃 " + Attack(), 287, y, 17, Gold, 107, 1.25f);
+            Label("攻撃力", 238, y, 14, Lavender, -1, 45);
+            BadgeText(Grouped(Attack()), 337, y, 17, Gold, 1, 52, 1.1f);
             if (merge || CanEnhance(item, Primary)) UpgradeMarker(354, y, merge);
             else
             {
@@ -426,10 +464,10 @@ namespace DeepRelic
                 float push = clickable ? PressAt(action, x, 774, 86, 108 + menuPad) : 0;
                 float top = 729 - (active ? 13 * enter : 0);
                 if (active) Rounded(x - 44, top - 4, 88, 64, 12, Outline);
-                Rounded(x - 42, top, 84, 828 + menuPad - top, active ? 10 : 2, active ? 0x168ce0 : 0x2b496f);
-                Rounded(x - 42, top, 84, 39, active ? 10 : 2, active ? 0x31bcfb : 0x355982);
-                Rect(x - 42, top + 7, 84, 32, active ? 0x31bcfb : 0x355982);
-                Rect(x - 38, top + 1, 76, 3, active ? 0x99faff : 0x52789b);
+                Rounded(x - 42, top, 84, 828 + menuPad - top, active ? 10 : 2, active ? 0x561891 : 0x221c38);
+                Rounded(x - 42, top, 84, 39, active ? 10 : 2, active ? 0x782cb8 : 0x312650);
+                Rect(x - 42, top + 7, 84, 32, active ? 0x782cb8 : 0x312650);
+                Rect(x - 38, top + 1, 76, 3, active ? 0xd499ff : 0x625083);
                 if (active && !save.simpleArt && !save.reduceFlash && uiAge < 0.85f)
                 {
                     float sweep = Smooth((uiAge - 0.14f) / 0.70f);
@@ -439,7 +477,8 @@ namespace DeepRelic
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 if (active) TabShine(i, x, y);
-                Pop(bottom[i], x, 798, active ? 18 : 15.5f, active ? Paper : Lavender, 78, active ? 1.85f : 1.2f);
+                if (active) Pop(bottom[i], x, 797, 18, Paper, 77, 1.65f);
+                else Relief(bottom[i], x, 798, 14.5f, Lavender, 77);
                 if (clickable) Zone(action, x - 43, 728, 86, 92 + menuPad);
             }
             uiSlide = 0;
@@ -447,15 +486,20 @@ namespace DeepRelic
 
         private void Header(string title)
         {
-            Rounded(9, 9, 414, 62, 10, 0x131c50, 0.97f);
-            Rounded(9, 7, 414, 58, 10, 0x778de3);
-            Rounded(11, 9, 410, 54, 9, 0x2a367c);
-            Rect(15, 11, 402, 21, 0x415198, 0.63f);
-            Rect(15, 11, 402, 2, 0x8ca6ff, 0.72f);
-            Rect(72, 65, 288, 2, 0x6d82e4);
-            Rect(157, 65, 118, 2, Gold);
-            Medal(216, 66, 10, 0x15225d);
-            Medal(216, 66, 7, Gold);
+            // The caption sits in a short raised plaque. Reserve the sides for
+            // the back and close keys, including the workshop catalog shortcut.
+            float half = save.language == 0 ? Mathf.Clamp(title.Length * 10.5f + 19, 62, 125) : 124;
+            if (page == Workshop) half = 67;
+            Rect(0, 20, 432, 39, 0x110d26);
+            Rect(0, 22, 432, 33, 0x36325b);
+            Rect(0, 22, 432, 3, 0x716b9e);
+            Rect(0, 52, 432, 3, 0x272344);
+            Rounded(214 - half, 11, 4 + 2 * half, 55, 10, 0x100b22);
+            Rounded(217 - half, 13, 2 * half - 2, 49, 8, 0x655d97);
+            Rounded(220 - half, 16, 2 * half - 8, 42, 6, 0x211d40);
+            Rect(223 - half, 20, 2 * half - 14, 34, 0x41396d);
+            Rect(223 - half, 16, 2 * half - 14, 3, 0x9a91cd);
+            Rect(223 - half, 54, 2 * half - 14, 3, 0x786daa);
             if (page != Cloud || !cloudBusy)
             {
                 NavKey(false, 40, 37);
@@ -470,14 +514,7 @@ namespace DeepRelic
                         NavKey(true, 392, 37);
                 }
             }
-            float half = save.language == 0 ? Mathf.Min(115, title.Length * 11.6f + 23) : 122;
-            if (page == Workshop) half = 67;
-            for (int d = -1; d <= 1; d += 2)
-            {
-                Medal(216 + d * half, 37, 7, 0x6eeaff);
-                Medal(216 + d * (half + 10), 37, 3, 0x7088e6);
-            }
-            Pop(title, 216, 36, 23, Paper, page == Workshop ? 114 : 216, 1.85f);
+            Relief(title, 216, 36, 21.5f, 0xe3dfff, 2 * half - 23);
         }
 
         private void Challenges()

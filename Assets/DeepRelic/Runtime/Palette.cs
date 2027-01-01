@@ -27,7 +27,7 @@ namespace DeepRelic
             SupportArt = 140, ShopArt = 146, PotionArt = 619, BladeArt = 148,
             TwinArt = 152, GoldGem = 153, EnergyArt = 154, BookArt = 155;
         // Over art: white for actions and counts, lilac for shortcuts, lavender for secondary tabs.
-        private const int Paper = 0xffffff, Lilac = 0xd49dff, Lavender = 0xdbc4ff;
+        private const int Paper = 0xffffff, Lilac = 0xd3a3ff, Lavender = 0xd0c5f6;
         private const int White = 0xfff9eb, Gold = 0xffda82, Mist = 0xb5cee3, Aqua = 0x5cfae3,
             Navy = 0x071529, Rim = 0x385573, Dark = 0x030b1b, Coral = 0xff8c7f;
         private int[] swatch = new int[] { 0xc7d6e5, 0x57eca1, 0x60baff, 0xce94ff, 0xffdb54, 0xffa845, 0xff7944, 0xff5362 };
@@ -257,7 +257,8 @@ namespace DeepRelic
                 k += 0.014f * pulse;
             }
             Tile(theme + 40, x + w / 2, cy, w * k, h * k, held ? 0xcfdfed : 0xffffff);
-            Pop(text, x + w / 2, cy - 1, size * k, theme == 2 ? 0xf4efff : Paper, w * 0.79f, Mathf.Min(1.9f, size * 0.09f));
+            if (theme == 2) Relief(text, x + w / 2, cy - 1, size * k, 0xf1ecff, w * 0.83f);
+            else Pop(text, x + w / 2, cy - 1, size * k, Paper, w * 0.83f, Mathf.Min(1.65f, size * 0.082f));
             if (theme == 0 && w > 210)
             {
                 float glint = (time * 0.21f) % 1;

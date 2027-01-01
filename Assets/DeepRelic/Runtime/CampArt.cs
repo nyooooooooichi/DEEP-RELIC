@@ -16,7 +16,7 @@ namespace DeepRelic
             Tile(art, x, y - 9 + rise, 50, 50);
             if (!save.simpleArt && art == 610)
                 Tile(37, x + 3, y - 24 + rise, 15, 15, White, Mathf.Max(0, Mathf.Sin(3 * time)), time);
-            Pop(title, x, y + 26 + rise, 16, Lilac, 77, 1.5f);
+            Pop(title, x, y + 26 + rise, 15, Lilac, 77, 1.12f);
             Zone(action, x - 44, y - 26, 88, 67);
         }
 

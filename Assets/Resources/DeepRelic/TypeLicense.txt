@@ -1,14 +1,13 @@
 DEEP RELIC interface lettering
 
-Relic Gothic is a renamed subset of M PLUS 1. It retains a reduced
-weight range. Source: https://github.com/google/fonts/tree/main/ofl/mplus1
-Relic Figures is a renamed numeric subset of Russo One.
-Source: https://github.com/google/fonts/tree/main/ofl/russoone
-The game bundles WOFF2 subsets on Web and raster glyphs in Unity.
-Both original notices and the SIL Open Font License follow.
+Relic Gothic is a renamed, weight-restricted subset of Noto Sans JP.
+Source: https://github.com/google/fonts/tree/main/ofl/notosansjp
+Relic Figures is a renamed subset of Russo One with adjusted digit height
+and side bearings. Source: https://github.com/google/fonts/tree/main/ofl/russoone
+Both faces are used in the Web client and the Unity glyph atlas.
 
 Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name "Russo"
-Copyright 2021 The M+ FONTS Project Authors (https://github.com/coz-m/MPLUS_FONTS)
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

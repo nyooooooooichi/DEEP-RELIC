@@ -16,7 +16,7 @@ namespace DeepRelic
             Panel(29, y, 374, 72, down ? Gold : Rim, down ? 0x214461 : 0x122b46);
             Tile(35, 70, y + 36, 71, 71, 0x53b5dc, 0.49f);
             Tile(icon, 70, y + 36, 52, 52);
-            Label(title, 113, y + 36, 18, White, -1);
+            Label(title, 113, y + 36, 17.5f, White, -1, 239);
             Tile(Chevron, 368, y + 36, 21, 21);
             Zone(action, 29, y, 374, 72);
         }
@@ -151,6 +151,45 @@ namespace DeepRelic
             return false;
         }
 
+        // Keep the verb and the cost on separate lines. The entire key is one target.
+        private void DrawKey(int count, float x)
+        {
+            bool ready = save.keys >= count;
+            int action = count == 1 ? OpenChest : DrawFive;
+            float dy = 3 * PressDepth(action), y = 445 + dy;
+            int rim = !ready ? 0x62567d : count == 1 ? 0x25c79c : 0xcca0ff;
+            int panel = !ready ? 0x2a233f : count == 1 ? 0x0d3839 : 0x3e1c57;
+            int band = !ready ? 0x423858 : count == 1 ? 0x14615c : 0x653488;
+            Rounded(x, 448, 185, 65, 8, 0x110b24);
+            Rounded(x, y, 185, 65 - dy, 8, rim);
+            Rounded(x + 3, y + 3, 179, 59 - dy, 6, panel);
+            Rect(x + 7, y + 32, 171, 27 - dy, band);
+            Rect(x + 7, y + 32, 171, 1, rim, 0.45f);
+            Pop(count == 1 ? "1回引く" : "5回引く", x + 92, y + 17, 18, ready ? Paper : Lavender, 161, 1.32f);
+            Tile(KeyArt, x + 77, y + 45, 25, 25);
+            BadgeText("×" + count, x + 94, y + 45, 17.5f, ready ? Paper : 0xffabb5, -1, 53, 1.22f);
+            Zone(action, x, 445, 185, 66);
+        }
+
+        private void MarketTab(bool trade, float x)
+        {
+            int action = trade ? ShowTrade : ShowDraw;
+            bool on = selling == trade;
+            float y = 146 + 2 * PressDepth(action);
+            Rounded(x, y + 2, 192, 57, 8, 0x140e27);
+            Rounded(x, y, 192, 55, 8, on ? 0xc08bff : 0x554576);
+            Rounded(x + 3, y + 3, 186, 49, 6, on ? 0x742fb0 : 0x251e3d);
+            if (on)
+            {
+                Rect(x + 7, y + 4, 178, 3, 0x9949d8);
+                Rect(x + 46, y + 50, 100, 3, 0xf3c0ff);
+                Medal(x + 23, y + 27, 8, 0xd68aff);
+                Medal(x + 169, y + 27, 8, 0xd68aff);
+            }
+            Relief(trade ? "鉱石買取" : "装備ガシャ", x + 96, y + 26, 18, on ? Paper : 0xbfa7e8, 132);
+            Zone(action, x, 146, 192, 58);
+        }
+
         private void DrawCounter()
         {
             float slide = uiSlide;
@@ -173,20 +212,28 @@ namespace DeepRelic
                 }
             }
             uiSlide = slide + 0.06f * menuPad;
-            Pop("武器7種・防具5種    各 1/12", 216, 390, 17, Paper, 390, 1.3f);
-            Label("すべて N    同じ装備は合成に使用", 216, 419, 14, Mist, 0, 390);
-            Button(OpenChest, "1回  カギ ×1", 22, 445, 185, 66, save.keys >= 1 ? 1 : 2, 18);
-            Button(DrawFive, "5回  カギ ×5", 225, 445, 185, 66, save.keys >= 5 ? 0 : 2, 18);
+            // The ribbon gives the pool and odds a stable background over the vault art.
+            Rect(22, 368, 388, 66, 0x20142f, 0.97f);
+            Rect(15, 375, 402, 23, 0x5e204e);
+            Rect(20, 371, 392, 29, 0x97365f);
+            Rect(20, 371, 392, 2, 0xd45d86);
+            Rect(20, 399, 392, 2, 0x4f183b);
+            Relief("武器7種・防具5種", 155, 385, 16.5f, 0xffedbd, 244);
+            Rect(281, 378, 2, 16, 0xf394ac, 0.7f);
+            Relief("各 1/12", 345, 385, 16.5f, Paper, 108);
+            Label("すべてNランク。同じ装備は合成できます", 216, 418, 14.5f, 0xe9defb, 0, 368);
+            DrawKey(1, 22);
+            DrawKey(5, 225);
             uiSlide = slide + 0.32f * menuPad;
-            Panel(20, 532, 392, 120, 0x967249, 0x24233e);
+            Panel(20, 532, 392, 120, 0x735a93, 0x261d3f);
             Tile(35, 73, 593, 125, 110, 0xffb254, 0.68f);
             Tile(KeyArt, 73, 593, 71, 71);
-            BadgeText("通常カギ  ×1", 122, 572, 18, Gold, -1, 132);
+            Label("通常カギ ×1", 118, 572, 18, 0xffdc91, -1, 132);
             Tile(57, 140, 612, 30, 30);
             BadgeText("" + KeyPrice, 164, 612, 20, Paper, -1, 76, 1.75f);
-            Button(ReviewKey, "購入", 261, 563, 131, 60, save.gems >= KeyPrice ? 0 : 2, 17);
+            Button(ReviewKey, "購入する", 261, 563, 131, 60, save.gems >= KeyPrice ? 0 : 2, 17);
             uiSlide = slide + 0.62f * menuPad;
-            if (toast <= 0) Label("カギは各階の初突破・守護者討伐・放置報酬で入手", 216, 684, 14, Mist, 0, 389);
+            if (toast <= 0) Label("カギは初クリアや守護者討伐、放置報酬で入手", 216, 684, 14, Lavender, 0, 389);
         }
 
         private void Market()
@@ -199,8 +246,8 @@ namespace DeepRelic
             Currency(57, save.gems, 177, 110, 114);
             Currency(KeyArt, save.keys, 301, 110, 112);
             uiSlide = slide - 0.50f * menuPad;
-            Button(ShowDraw, "装備ガシャ", 19, 146, 192, 58, selling ? 2 : 0);
-            Button(ShowTrade, "鉱石買取", 221, 146, 192, 58, selling ? 0 : 2);
+            MarketTab(false, 19);
+            MarketTab(true, 221);
             uiSlide = slide;
             if (selling) TradeCounter();
             else DrawCounter();
@@ -213,11 +260,11 @@ namespace DeepRelic
             DismissOutside(confirmFive ? CancelFive : CancelKey, 30, 237, 372, 337);
             Panel(30, 237, 372, 337, Gold);
             NavKey(true, 367, 272);
-            Pop(confirmFive ? "装備ガシャ  5回" : "購入確認", 216, 280, 22, Paper, 228, 1.8f);
+            Relief(confirmFive ? "装備ガシャ 5回" : "購入確認", 216, 280, 21, Paper, 228);
             Tile(confirmFive ? ChestArt : KeyArt, 216, 351, 85, 85);
-            Label(confirmFive ? "通常カギを5個使います" : "通常カギ  ×1", 216, 415, 19, White);
-            Label(confirmFive ? "カギ  " + save.keys + "  →  " + (save.keys - 5) :
-                "ダイヤ  " + save.gems + "  →  " + (save.gems - KeyPrice), 216, 454, 17, Aqua);
+            Label(confirmFive ? "通常カギを5個使います" : "通常カギ ×1", 216, 415, 18, White, 0, 330);
+            Label(confirmFive ? "カギ  " + Grouped(save.keys) + "  →  " + Grouped(save.keys - 5) :
+                "ダイヤ  " + Grouped(save.gems) + "  →  " + Grouped(save.gems - KeyPrice), 216, 454, 17, Aqua, 0, 327);
             Button(confirmFive ? CancelFive : CancelKey, "キャンセル", 49, 490, 157, 60, 2, 16);
             Button(confirmFive ? AgreeFive : BuyKey, confirmFive ? "5回引く" : "購入する", 226, 490, 157, 60, 0, 17);
         }
@@ -239,7 +286,7 @@ namespace DeepRelic
             Panel(22, 589, 388, 101);
             Label(oreNames[specimen], 40, 619, 18, White, -1, 199);
             Tile(22, 53, 655, 31, 31);
-            BadgeText("" + sale[Mathf.FloorToInt(specimen / 3f)] + " G", 76, 655, 17, Gold, -1, 139);
+            BadgeText(Grouped(sale[Mathf.FloorToInt(specimen / 3f)]) + " G", 76, 655, 17, Gold, -1, 139);
             if (save.stock[specimen] > 0 && save.stock[specimen] <= ReservedOre(specimen)) Label("売却保護中", 320, 639, 16, Gold);
             else if (save.stock[specimen] > 0) Button(Trade, "1個売却", 244, 610, 150, 59, 1, 17);
             else Label("未所持", 320, 639, 16, Mist);
@@ -295,7 +342,7 @@ namespace DeepRelic
             }
             int item = finds[findAt];
             float t = save.simpleArt ? 1 : Smooth((smithAge - 0.32f) / 0.28f);
-            Pop("装備獲得！", 216, 175, 30, Sun, 250, 2);
+            Pop("装備獲得！", 216, 171, 25, Sun, 250, 1.85f);
             RevealItem(item);
             BadgeText(parts[item], 216, 389, 23, Paper, 0, 335, 1.95f, t);
             Label(ArmorSlot(item) ? "防具  N  ×1" : "武器  N  Lv.1", 216, 424, 16, Aqua, 0, 335, t);

@@ -59,10 +59,10 @@ namespace DeepRelic
             Medal(110, y, 10, Gold);
             Medal(110, y, 5, 0xe48225);
             Label("戦力", 136, y, 14, Lavender);
-            Pop("" + rating, 183, y, 18, 0xeab2ff, 56, 1.45f);
+            Pop(ShortCount(rating), 183, y, 17, 0xeab2ff, 56, 1.24f);
             Line(216, y - 10, 216, y + 10, 1, Rim);
             Label("推奨", 244, y, 14, Mist);
-            Pop("" + target, 295, y, 18, status, 64, 1.45f);
+            Pop(ShortCount(target), 295, y, 17, status, 64, 1.24f);
         }
     }
 }

@@ -9,7 +9,7 @@
 <style>
 /* Both face notices are distributed in type/TypeLicense.txt. */
 @font-face{font-family:RelicFigures;src:url(data:font/woff2;base64,/* FIGURES */) format('woff2');font-weight:100 900;font-display:swap}
-@font-face{font-family:RelicGothic;src:url('type/Gothic.woff2') format('woff2');font-weight:660 850;font-display:swap}
+@font-face{font-family:RelicGothic;src:url('type/Gothic.woff2') format('woff2');font-weight:580 900;font-display:swap}
 *{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{background:#090d33;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
 canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
@@ -96,37 +96,50 @@ const interfaceInk=new Map([
  [0x081c33,0x252857],[0x20213e,0x313465],[0x112e4b,0x253771],
  [0x195069,0x205690],[0x10243e,0x29366c],[0x0c2039,0x30346b]
 ]);
-// Canvas needs an explicit font request. The game also works offline with system fallbacks.
+// Keep the full shape of the Japanese characters, even when translated text
+// needs to fit a short button. Re-measure after the fallback font is replaced.
+const textWidths=new Map();
 if(document.fonts)for(const [family,sample] of [['RelicFigures','0123456789'],['RelicGothic','探索開始']]){
- document.fonts.load('780 20px '+family,sample).catch(()=>{});
+ document.fonts.load('800 20px '+family,sample).then(()=>textWidths.clear()).catch(()=>{});
 }
 let typeface='RelicFigures, RelicGothic, system-ui, sans-serif';
 const ink={
  Text(str,x,y,size,rgb,align,limit,alpha,rim){
    if(!str||size<=0||limit<=0||alpha<=0)return;
    str=translate(str,game.save.language);
+   const weight=rim>0?(size>=20?875:815):size>=18?825:size>=15?725:670;
    if(game.save.largeText&&size<22)size*=1.14;
    const px=Math.round(size*scale*2)/2;
-   const weight=rim>0?(size>=21?835:805):size>=20?800:size>=16?760:695;
-   const tx=Math.round(x*scale), ty=Math.round((y+game.menuPad)*scale);
+   let fit=1;
    const width=limit*scale;
    ctx.setTransform(1,0,0,1,0,0);
    ctx.globalAlpha=Math.min(1,alpha);
    ctx.font=weight+' '+px+'px '+typeface;
+   if(str.length*px>=width*.96){
+     const key=activeLanguage+'|'+weight+'|'+px+'|'+str;
+     let natural=textWidths.get(key);
+     if(natural===undefined){
+       natural=ctx.measureText(str).width;
+       if(textWidths.size>=768)textWidths.clear();
+       textWidths.set(key,natural);
+     }
+     if(natural>width)fit=width/natural;
+   }
+   // The digit cap and Japanese optical centre are both about .38 em above the baseline.
+   const tx=Math.round(x*scale), ty=Math.round((y+game.menuPad)*scale+px*fit*.38);
+   ctx.setTransform(fit,0,0,fit,tx,ty);
    ctx.textAlign=align===0?'center':align<0?'left':'right';
-   ctx.textBaseline='middle';
+   ctx.textBaseline='alphabetic';
    if(rim>0){
-     // Stroke once behind the face. Keep the counter spaces of dense kanji open.
-     const edge=Math.min(rim,size*.105);
+     const edge=Math.min(rim*scale,px*.095);
      ctx.lineJoin='round';
-     ctx.strokeStyle='#090513';
-     ctx.lineWidth=Math.max(1,Math.round(edge*2*scale));
-     ctx.fillStyle='#090513';
-     ctx.fillText(str,tx,ty+Math.round((edge+Math.min(1.4,size*.06))*scale),width);
-     ctx.strokeText(str,tx,ty,width);
+     ctx.strokeStyle=ctx.fillStyle='#0b0613';
+     ctx.lineWidth=Math.max(1,Math.round(edge*2));
+     ctx.fillText(str,0,Math.round(edge+Math.min(1.15*scale,px*.05)));
+     ctx.strokeText(str,0,0);
    }
    ctx.fillStyle=color(rgb);
-   ctx.fillText(str,tx,ty,width);
+   ctx.fillText(str,0,0);
  },
  // Cache only the strip occupied by each static frame. Labels, icons and touch states animate independently.
  HomeLayer(slide,opacity,slot,top,bottom,key,draw){

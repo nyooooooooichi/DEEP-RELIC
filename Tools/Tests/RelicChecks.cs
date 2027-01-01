@@ -2942,6 +2942,8 @@ public class RelicChecks : IRelicInk
             "interface glyphs have a valid advance");
         Verify(Glyphs.Advance[Glyphs.Characters.IndexOf('1')] < Glyphs.Advance[Glyphs.Characters.IndexOf('8')],
             "display counters use the correct glyph metrics");
+        foreach (char mark in ",./×万億")
+            Verify(Glyphs.Characters.IndexOf(mark) > 0, "counter glyph present: " + mark);
         Console.WriteLine("PASS: " + checks + " checks, " + frames + " draws, peak " + peak + " quads");
     }
 }

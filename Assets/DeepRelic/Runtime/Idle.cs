@@ -226,7 +226,7 @@ namespace DeepRelic
         {
             Rounded(x - 38, y - 33, 76, 83, 12, 0x183854);
             Tile(icon, x, y - 6, 46, 46, White, amount > 0 ? 1 : 0.54f);
-            Label("+" + amount, x, y + 32, 16, amount > 0 ? White : Mist, 0, 70);
+            Pop("+" + Grouped(amount), x, y + 32, 16, amount > 0 ? Paper : Mist, 71, 1.12f);
         }
 
         private void IdleLoot(int minutes, float y)
