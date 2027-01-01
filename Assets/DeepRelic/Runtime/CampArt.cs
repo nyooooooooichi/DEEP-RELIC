@@ -125,9 +125,8 @@ namespace DeepRelic
             Button(Improve, lesson < 0 ? (CraftRank() == 0 ? "建設" : "施設強化") : "鍛錬", 31, 597, partner ? 181 : 370, 67, CanGrow() ? 0 : 2, 20);
             if (partner) Button(JoinSpirit, save.spirit == lesson - 1 ? "同行中" : "同行させる", 220, 597, 181, 67, 1, 17);
             uiSlide = slide + 0.81f * menuPad;
-            Label("護衛で鉱石と星火を集めよう", 216, 709, 15, Mist, 0, 375);
-            Button(OpenDepot, "鉱車護衛", 49, 732, 334, 66, 1, 21);
-            Tile(610, 87, 760, 54, 54);
+            LodgeLink(OpenDepot, 15, 202, 610, "鉱車護衛", false);
+            LodgeLink(EnterLodge, 221, 194, 749, "マイホーム", true);
         }
 
         private void FreightBundle(float y, bool paid)

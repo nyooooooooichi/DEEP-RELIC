@@ -61,8 +61,10 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            // Twenty 50px stamps in the unused rows above the skill strip.
-            if (id >= VeinTile && id < VeinTile + 20)
+            // The 50 by 72 lodge stamps sit between the vein and skill rows.
+            if (id >= 720 && id < 760)
+                UiQuad(1.5f + (id - 720) * 51, 2102.5f, 49, 71, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= VeinTile && id < VeinTile + 20)
                 UiQuad(1.5f + (id - VeinTile) * 52, 2049.5f, 49, 49, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= GearBlade && id <= GearPick)
                 UiQuad(2 + (id - GearBlade) * 124, 935, 122, 122, x + offsetX, y + offsetY, w, h, angle, color, a);

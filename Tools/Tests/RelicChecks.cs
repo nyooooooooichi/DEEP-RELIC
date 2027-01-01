@@ -2734,6 +2734,68 @@ public class RelicChecks : IRelicInk
         }
     }
 
+    private static void LodgeChecks()
+    {
+        var data = new Journal { depth = 13, furnishings = null, cupboard = null, finishes = null };
+        var g = new Expedition();
+        g.Init(data, 10021, 0);
+        Verify(data.Valid() && !data.hasLodge && data.furnishings.Length == 48 && data.finishes.Length == 48 &&
+            data.cupboard.Length == 25 && data.depth == 13, "pre-housing journal migration");
+        data.stock[0] = 2;
+        data.stock[1] = 6;
+        data.stock[2] = 5;
+        data.pinned = 1;
+        int atk = g.Attack(), hp = g.Health();
+        Tap(g, 48, 422);
+        Tap(g, 315, 751);
+        Verify(g.page == Expedition.Lodge, "enter home from camp");
+        Tap(g, 216, 762);
+        Step(g, 24);
+        Tap(g, 285, 515);
+        Verify(!data.hasLodge && data.stock[0] == 2 && data.stock[1] == 6, "respect ring reservation");
+        data.stock[0] = 4;
+        Tap(g, 216, 521);
+        Tap(g, 216, 762);
+        Tap(g, 8, 400);
+        Verify(!data.hasLodge && data.stock[0] == 4, "tap away from construction confirmation");
+        Tap(g, 216, 762);
+        Tap(g, 285, 515);
+        Verify(data.hasLodge && data.stock[0] == 2 && data.stock[1] == 5 && data.finishes[0] == 1 &&
+            data.finishes[46] == 1 && data.cupboard[18] == 1, "confirm blue castle once");
+        Verify(data.furnishings[18] == 22 && data.furnishings[37] == 11, "mirrored lamp and window");
+        Tap(g, 296, 596);
+        Tap(g, 216, 297);
+        Tap(g, 311, 761);
+        Tap(g, 285, 515);
+        Verify(data.stock[2] == 3 && data.furnishings[14] == 4, "craft and place shelf");
+        Tap(g, 216, 297);
+        Tap(g, 153, 759);
+        Tap(g, 311, 761);
+        Verify(data.stock[2] == 3 && data.furnishings[14] == 20, "flip is free");
+        Tap(g, 216, 297);
+        Tap(g, 58, 759);
+        Verify(data.cupboard[3] == 1 && data.furnishings[14] == 0, "return item to storage");
+        Tap(g, 296, 596);
+        Tap(g, 216, 361);
+        Tap(g, 311, 761);
+        Verify(data.cupboard[3] == 0 && data.stock[2] == 3 && data.furnishings[28] == 4, "reuse stored furniture");
+        Verify(data.Valid() && g.Attack() == atk && g.Health() == hp, "decoration leaves combat stats intact");
+        g.Back();
+        Draw(g);
+        Verify(g.page == Expedition.Camp, "return to camp");
+        data.furnishings[10] = -4;
+        data.furnishings[11] = 16;
+        data.cupboard[21] = 99;
+        data.finishes[0] = -1;
+        data.finishes[1] = 4;
+        data.furnishings[37] = -6;
+        data.furnishings[8] = 11;
+        data.InitLodge();
+        Verify(data.cupboard[21] == 1 && data.finishes[0] == 0 && data.finishes[1] == 0 &&
+            data.furnishings[37] == 0 && data.furnishings[8] == 0 && data.furnishings[28] == 4 &&
+            data.furnishings[10] == 0 && data.furnishings[11] == 0, "repair only invalid slots");
+    }
+
     private static void CampChecks()
     {
         var legacy = new Journal { depth = 13, gold = 789, buildings = null, lessons = null };
@@ -2913,6 +2975,7 @@ public class RelicChecks : IRelicInk
         ScoreRouting();
         Preferences();
         CampChecks();
+        LodgeChecks();
         VisualChecks();
         HomeLayout();
         HomeControls();

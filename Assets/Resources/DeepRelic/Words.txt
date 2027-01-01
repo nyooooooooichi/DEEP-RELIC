@@ -883,3 +883,71 @@ pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
 追跡を解除	Stop tracking	추적 해제	取消追踪	取消追蹤
 硬晶	Dense crystal	단단한 결정	硬晶	硬晶
 星脈	Star vein	별 광맥	星脉	星脈
+山小屋	Cabin	산장	山间木屋	山間木屋
+青の城	Blue castle	푸른 성	蓝色城堡	藍色城堡
+森の家	Forest hut	숲속의 집	森林小屋	森林小屋
+家具	Furniture	가구	家具	家具
+小物	Accents	소품	摆件	擺飾
+壁飾り	Hangings	벽 장식	挂饰	掛飾
+床	Floor	바닥	地板	地板
+壁	Walls	벽	墙面	牆面
+ベッド	Bed	침대	床	床
+テーブル	Table	탁자	桌子	桌子
+イス	Chair	의자	椅子	椅子
+本棚	Bookshelf	책장	书架	書架
+暖炉	Fireplace	벽난로	壁炉	壁爐
+ランプ	Lamp	조명	落地灯	落地燈
+植木鉢	Plant	화분	盆栽	盆栽
+水槽	Fish tank	어항	鱼缸	魚缸
+結晶灯	Crystal	수정등	水晶灯	水晶燈
+宝箱	Chest	보물 상자	宝箱	寶箱
+星の窓	Star window	별빛 창	星窗	星窗
+花かご	Flowers	꽃바구니	花篮	花籃
+赤い旗	Red flag	붉은 깃발	红旗	紅旗
+時計	Clock	시계	挂钟	掛鐘
+月の絵	Moon art	달 그림	月夜画	月夜畫
+板の間	Wood	나무 바닥	木地板	木地板
+石の床	Stone	돌바닥	石地板	石地板
+大理石	Marble	대리석	大理石	大理石
+じゅうたん	Carpet	카펫	地毯	地毯
+ヒスイの床	Jade	비취 바닥	翡翠地板	翡翠地板
+木の壁	Wood	나무 벽	木墙	木牆
+石の壁	Stone	돌벽	石墙	石牆
+赤レンガ	Red brick	붉은 벽돌	红砖	紅磚
+緑の壁	Green	초록 벽	绿墙	綠牆
+星の壁	Starlight	별빛 벽	星空墙	星空牆
+マイホームが完成！	Your home is ready!	집이 완성됐어요!	新家建好了！	新家蓋好了！
+家具と壁飾りをしまいました	All furnishings stored	가구와 벽 장식을 보관했어요	已收起家具和挂饰	已收起家具和掛飾
+採掘や鉱車護衛で鉱石を集めよう	Mine ore or escort a cart for supplies	채굴과 광차 호위로 광석을 모으세요	通过采矿或护送矿车收集矿石	透過採礦或護送礦車收集礦石
+収納しました	Stored	보관했어요	已收起	已收起
+空いている場所を選ぼう	Choose an empty spot	빈자리를 선택하세요	请选择空位	請選擇空位
+使える鉱石が足りません	Not enough spare ore	사용할 수 있는 광석이 부족해요	可用矿石不足	可用礦石不足
+内装を選ぼう	Choose a style	인테리어 선택	选择装修风格	選擇裝潢風格
+家具付きです。内装は後から変えられます	Furniture included. Redecorate anytime.	가구 포함. 언제든 다시 꾸밀 수 있어요	附带家具，随时可以重新装修	附家具，隨時可以重新裝潢
+使える鉱石  /  必要数	Spare ore  /  Needed	사용 가능  /  필요 수량	可用矿石  /  需求量	可用礦石  /  需求量
+所持数  /  必要数	Owned  /  Needed	보유량  /  필요 수량	持有量  /  需求量	持有量  /  需求量
+家を建てる	Build home	집 짓기	建造房屋	建造房屋
+下の一覧か部屋の家具をタップ	Tap an item below or in the room	아래 목록이나 방 안의 가구를 누르세요	点击下方物品或房间内的家具	點選下方物品或房間內的家具
+部屋全体に使う	Apply to the whole room	방 전체에 적용	应用到整个房间	套用到整個房間
+壁の好きな場所をタップ	Tap a spot on either wall	원하는 벽을 누르세요	点击墙上的位置	點選牆上的位置
+置きたい場所をタップ	Tap where you want it	놓을 곳을 누르세요	点击要摆放的位置	點選要擺放的位置
+家具をドラッグして移動できます	Drag furniture to move it	가구를 끌어서 옮길 수 있어요	拖动家具即可移动	拖曳家具即可移動
+すべてしまう	Store all	모두 보관	全部收起	全部收起
+部屋を見る	View room	방 보기	查看房间	查看房間
+作成済み	Crafted	제작 완료	已制作	已製作
+収納から出す	From storage	보관함에서 꺼내기	从仓库取出	從倉庫取出
+移動中	Moving	이동 중	移动中	移動中
+1マス	One tile	한 칸	单格	單格
+全体	All	전체	全部	全部
+しまう	Store	보관	收起	收起
+やめる	Cancel	취소	取消	取消
+反転	Flip	뒤집기	翻转	翻轉
+作って使う	Craft & apply	제작 후 적용	制作并使用	製作並使用
+作って置く	Craft & place	제작 후 배치	制作并摆放	製作並擺放
+ここに置く	Place here	여기에 놓기	放在这里	放在這裡
+銅鉱石 ×2   鉄鉱石 ×1	Copper ×2   Iron ×1	구리 광석 ×2   철광석 ×1	铜矿石 ×2   铁矿石 ×1	銅礦石 ×2   鐵礦石 ×1
+一度作ると何度でも使えます	Craft once and reuse anytime	한 번 만들면 계속 쓸 수 있어요	制作一次即可重复使用	製作一次即可重複使用
+鉱石を使って作ります	Use ore to craft this item?	광석으로 만들까요?	要消耗矿石制作吗？	要消耗礦石製作嗎？
+床と壁を残して、家具と壁飾りを収納します	Store all items and keep the floor and walls?	바닥과 벽은 두고 가구와 장식을 보관할까요?	保留地板和墙面，收起家具和挂饰吗？	保留地板和牆面，收起家具和掛飾嗎？
+模様替え	Decorate	꾸미기	布置房间	布置房間
+マイホーム	My home	내 집	我的家	我的家

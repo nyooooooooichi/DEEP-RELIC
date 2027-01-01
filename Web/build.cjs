@@ -98,6 +98,12 @@ for(let i=0;i<20;i++){
    nativeRects.some(r=>t!==r&&r.x<t.x+t.w&&t.x<r.x+r.w&&r.y<t.y+t.h&&t.y<r.y+r.h))
   throw Error('Invalid vein frame '+i);
 }
+for(let i=0;i<40;i++){
+ const t=nativeRects.find(r=>r.id===720+i);
+ if(!t||t.u!==1+51*i||t.v!==2102||t.dw!==50||t.w!==50||t.dh!==72||t.h!==72||
+    nativeRects.some(r=>t!==r&&r.x<t.x+t.w&&t.x<r.x+r.w&&r.y<t.y+t.h&&t.y<r.y+r.h))
+  throw Error('Invalid lodge artwork '+i);
+}
 // A skill uses the same unmodified colors in the cards, on the battlefield
 // and in the recap. Check its native stamp against Expedition.Tile.
 const spells = new Set();

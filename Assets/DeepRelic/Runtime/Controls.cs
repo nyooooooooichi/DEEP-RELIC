@@ -32,6 +32,7 @@ namespace DeepRelic
         // without writing a transient screen stack into the journal.
         private int BackTarget()
         {
+            if (page == Lodge) return RoomBack();
             if (page == Pause && chartOpen) return ExitChart;
             if ((page == Pause || page == Result) && statsOpen) return ToggleStats;
             if (page == Pause) return Resume;
@@ -83,6 +84,7 @@ namespace DeepRelic
             menuPage = page;
             menuBack = BackTarget();
             outsidePress = outside;
+            offCatalog = false;
             contact = outside ? -1 : action;
             touchX = x;
             touchY = y;
@@ -101,7 +103,7 @@ namespace DeepRelic
             Act(action);
             // Restore and retreat can put the confirmation under the same finger.
             // Guard just that point, including when a popup exposes a tab below it.
-            if (closing || action == GiveUp || action == DrawFive || action == ReviewKey ||
+            if (closing || action == LodgeApply || action == LodgeClear || action == LodgeYes || action == GiveUp || action == DrawFive || action == ReviewKey ||
                 action == AskRestore || (cloudPrompt != 0 && cloudPrompt != beforePrompt))
             {
                 guardAt = time;
@@ -128,6 +130,7 @@ namespace DeepRelic
         public void CancelPress()
         {
             EndVolume(false);
+            roomDragging = false;
             menuAction = menuPage = -1;
             contact = -1;
             pressTime = 0;
@@ -251,6 +254,17 @@ namespace DeepRelic
             }
             if (menuAction >= 0 && pointer == menuPointer)
             {
+                if (page == Lodge && menuAction >= LodgePick && menuAction < LodgePick + 25)
+                {
+                    CatalogDrag(x, y);
+                    return;
+                }
+                if (page == Lodge && menuAction == TouchLodge)
+                {
+                    if (x < menuLeft || x > menuRight || y < menuTop || y > menuBottom) CancelPress();
+                    else RoomDrag(x, y);
+                    return;
+                }
                 // Starting a run requires releasing on the same side of the border.
                 if ((page == Home && menuAction == StartRun && MissedStart(x, y)) ||
                     x < menuLeft || x > menuRight || y < menuTop || y > menuBottom ||
@@ -312,7 +326,7 @@ namespace DeepRelic
             if (menuAction >= 0 && pointer == menuPointer)
             {
                 int action = menuAction;
-                bool valid = menuPage == page && layoutPage == page && menuBack == BackTarget() &&
+                bool valid = !offCatalog && menuPage == page && layoutPage == page && menuBack == BackTarget() &&
                     (!outsidePress || (outsideAction == action && OutsidePanel(touchX, touchY)));
                 menuAction = menuPage = -1;
                 if (valid)
@@ -355,7 +369,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
-            if (ChartInput(action)) return;
+            if (LodgeInput(action) || ChartInput(action)) return;
             if ((page == Options || page == Story) && PreferenceAction(action)) return;
             if (CloudInput(action) || CampInput(action)) return;
             if (GateInput(action) || StarAction(action)) return;

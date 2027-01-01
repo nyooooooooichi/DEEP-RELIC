@@ -4,7 +4,7 @@ using Mathf = DeepRelic.Calc;
 namespace DeepRelic
 {
     [Serializable]
-    public sealed class Journal
+    public sealed partial class Journal
     {
         public int version = 1;
         public int depth = 1;
@@ -119,6 +119,7 @@ namespace DeepRelic
 
         public void InitCamp()
         {
+            InitLodge();
             if (buildings == null || buildings.Length != 3) buildings = new int[3];
             if (lessons == null || lessons.Length != 5) lessons = new int[5];
             for (int i = 0; i < 3; i++) buildings[i] = Mathf.Clamp(buildings[i], 0, 5);

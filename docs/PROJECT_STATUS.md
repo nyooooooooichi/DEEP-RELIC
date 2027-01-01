@@ -1,6 +1,6 @@
 # DEEP RELIC — Project Status
 
-Updated 2027-01-01
+Updated 2027-01-02
 
 ## Project identity
 
@@ -9,6 +9,10 @@ Updated 2027-01-01
 - Repository https://github.com/nyooooooooichi/DEEP-RELIC
 
 ## Playtest
+
+Starlight Base opens a private, isometric home in `Lodge.cs` and `LodgeArt.cs`. Players choose one of three furnished interiors for two copper and one iron, then edit 36 floor cells and 12 wall panels. The 25 designs cover furniture, small objects, wall hangings, flooring and wall finishes. Only new construction and crafting spend unreserved ore, after confirmation. Moving, flipping, storing and reusing items are free. Finishes unlock for repeated use. Housing has no combat modifiers.
+
+The v1 journal adds `hasLodge`, `furnishings`, `finishes` and `cupboard`. Old saves start without a home. Placement previews stay out of the journal. Floor items use IDs 1–10 and bit 4 for reflection. Wall items use IDs 11–15. All arrays stay nonnegative for the cloud validator. The kit maps 40 new sprites (720–759) into the free strip at y=2102. Run `node Web/build.cjs` and `node Tools/Tests/PixelMenus.cjs` for the Web export and the three-height housing checks. The C# harness includes `LodgeChecks` in `Tools/Tests/RelicChecks.cs`.
 
 Normal and Hard expeditions share the vein map in `VeinMap.cs`. A tap on the radar pauses the board. Dragging from the radar steers the character. Select a deposit to see the direct bearing, remaining hits and XP. Confirmation sets or removes a local waypoint. The nearest deposit still receives each pick strike. The waypoint clears on a direct break, a pending chain explosion or a floor change. It does not enter the v1 journal.
 
@@ -26,7 +30,7 @@ The Tokyo project uses Backend/vault.sql and the relic-vault Edge Function from 
 
 Checks include simulated rail runs, six first-clear stamps, locked routes, capped training, cart loss, timeout, gesture handling and legacy data. An isolated Chromium run exercised account issuance, upload, login on a second browser, backup and restore, a fresh prologue transfer and remote deletion against the live function. A stale write returned HTTP 409. A comparison with 00d2342 matched sampled gameplay over the opening 20 seconds for all 56 combinations of the original modes and weapons. Unity device networking and clipboard behavior still require a native run.
 
-Settings are available from the upper-right home menu. Language selection is also available during the opening story. The five columns of `Assets/Resources/DeepRelic/Words.txt` contain Japanese source strings, English, Korean, Simplified Chinese and Traditional Chinese. Both clients look up full labels before matching longer fragments in counters. Unity uses `RelicType.png` for 747 glyphs, including the Starfall labels, and 1,107 supplemental masks in `LanguageType.png`, indexed by `Alphabet.txt`. The cells start at (2048, 1430) in the combined atlas, 21 per row at 24 px per cell. For font attribution see [NOTO_LICENSE.txt](NOTO_LICENSE.txt). The Web build verifies the table, glyph coverage, sheet dimensions and sprite boundaries. Translation review by native speakers is pending.
+Settings are available from the upper-right home menu. Language selection is also available during the opening story. The five columns of `Assets/Resources/DeepRelic/Words.txt` contain Japanese source strings, English, Korean, Simplified Chinese and Traditional Chinese. Both clients look up full labels before matching longer fragments in counters. Unity uses `RelicType.png` for 773 glyphs, including the Starfall labels, and 1,152 supplemental masks in `LanguageType.png`, indexed by `Alphabet.txt`. The cells start at (2048, 1430) in the combined atlas, 21 per row at 24 px per cell. For font attribution see [NOTO_LICENSE.txt](NOTO_LICENSE.txt). The Web build verifies the table, glyph coverage, sheet dimensions and sprite boundaries. Translation review by native speakers is pending.
 
 `Preferences.cs` handles individual audio sliders, shake, rendering options, control sensitivity, display options and confirmations. Existing v1 saves retain both mute switches. Both clients retain the last nonzero levels. Rendering at 30 FPS uses the same 60 Hz simulation. The optional manual slot uses the local save key plus `.manual`. Restore swaps progress, keeps current preferences and preserves the later idle timestamp. Reset leaves the chosen language, progress and snapshot intact. Cloud transfer is manual. The Web player protects unreadable journal data in a separate recovery slot or disables writes if preservation fails.
 
@@ -50,7 +54,7 @@ The twelve Web backdrops use the scout palette. Home is 208×396, the armory is 
 
 The launch screen and tips share RailDepth.png, RailLogo.png and RailRider.png. The 192×106 logo and five 160×160 animation frames replace the old logo at (2, 773) in the combined atlas. The rider has four moving poses and one blink. The simple art setting holds a single frame. The Web page embeds the logo, prioritizes the tunnel and rider, and counts the 18 decoded images before finishing local initialization. Optional audio streams independently. The bar can reach 100% only after the host reports success. A retry invalidates pending callbacks from the previous attempt.
 
-Shared artwork lives in `Assets/Resources/DeepRelic/`. `PixelTown.png` and `PixelForge.png` supply the two lobby backdrops. `PixelLayout.json` maps 137 IDs to top-left rectangles (x, y, w, h) in `PixelKit.png` and to their existing Unity atlas positions (u, v, dw, dh). `RelicBoard` copies each rectangle once at launch before discarding the CPU copy. Preserve point sampling for the backgrounds and read access for the kit. In the browser, scout frames take priority over kit sprites, followed by the base sheet. Keep the native hero parts in sync with the bottom strip of `scout.png` when editing them.
+Shared artwork lives in `Assets/Resources/DeepRelic/`. `PixelTown.png` and `PixelForge.png` supply the two lobby backdrops. `PixelLayout.json` maps 177 IDs to top-left rectangles (x, y, w, h) in `PixelKit.png` and to their existing Unity atlas positions (u, v, dw, dh). `RelicBoard` copies each rectangle once at launch before discarding the CPU copy. Preserve point sampling for the backgrounds and read access for the kit. In the browser, scout frames take priority over kit sprites, followed by the base sheet. Keep the native hero parts in sync with the bottom strip of `scout.png` when editing them.
 
 Equipment cards use a 32×32 grid for the seven weapons and five armor pieces. IDs 680–686 are the weapon icons in combat-index order, and 687 is the mining pick. These eight UI sprites use the free row at y=935 between the rider and the type sheet. Keep the held art and hand pivots separate. IDs 133 and 134 share a baseline for the closed and open chest. The draw is settled once before the animation starts.
 
