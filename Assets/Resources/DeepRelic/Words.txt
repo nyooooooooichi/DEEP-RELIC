@@ -951,3 +951,104 @@ pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
 床と壁を残して、家具と壁飾りを収納します	Store all items and keep the floor and walls?	바닥과 벽은 두고 가구와 장식을 보관할까요?	保留地板和墙面，收起家具和挂饰吗？	保留地板和牆面，收起家具和掛飾嗎？
 模様替え	Decorate	꾸미기	布置房间	布置房間
 マイホーム	My home	내 집	我的家	我的家
+遺物探査	Relic Hunt	유물 탐사	遗物探索	遺物探索
+光線注意	Beam incoming	광선 주의	小心光束	小心光束
+祭壇を2つ巡り、中央の門へ	Find 2 altars, then return to the gate	제단 2개를 찾고 중앙 문으로	找到两座祭坛，返回中央大门	找到兩座祭壇，返回中央大門
+記念品	Trophies	기념품	纪念品	紀念品
+遺跡の討伐で3種、完全制覇で残り2種	3 region trophies and 2 for full clears	수호자 처치 3종, 완전 정복 2종	击败守卫得3种，全通得2种	擊敗守衛得3種，全通得2種
+地下5階クリアで解放	Clear floor 5 to unlock	지하 5층 클리어 시 개방	通关地下5层解锁	通關地下5層解鎖
+地下10階クリアで解放	Clear floor 10 to unlock	지하 10층 클리어 시 개방	通关地下10层解锁	通關地下10層解鎖
+地下15階クリアで解放	Clear floor 15 to unlock	지하 15층 클리어 시 개방	通关地下15层解锁	通關地下15層解鎖
+新しい遺跡を発見！	New ruins found!	새 유적 발견!	发现新遗迹！	發現新遺跡！
+遺晶	Shards	유물석	遗晶	遺晶
+最速	Best	최고 기록	最快	最快
+初回クリア   カギ ×1	First clear   Key ×1	첫 승리   열쇠 ×1	首次通关   钥匙 ×1	首次通關   鑰匙 ×1
+討伐報酬   遺晶 ×	Reward   Shards ×	처치 보상   유물석 ×	讨伐奖励   遗晶 ×	討伐獎勵   遺晶 ×
+階クリアで解放	cleared to unlock	층 클리어 시 개방	层通关解锁	層通關解鎖
+完全制覇	Full clear	완전 정복	完全制霸	完全制霸
+クリア	Cleared	클리어	已通关	已通關
+未踏	Unbeaten	미정복	未通关	未通關
+持ち込む遺物	Choose a relic	가져갈 유물	选择遗物	選擇遺物
+遺物強化	Upgrade relic	유물 강화	强化遗物	強化遺物
+探査に出発	Enter ruins	탐사 시작	开始探索	開始探索
+遺物探査の遊び方	Relic Hunt guide	유물 탐사 방법	遗物探索玩法	遺物探索玩法
+地図で行き先を選ぶ	Choose a map target	지도에서 목적지 선택	在地图选择目的地	在地圖選擇目的地
+祭壇で力を選ぶ	Choose a power	제단에서 힘 선택	在祭坛选择力量	在祭壇選擇力量
+2つ巡ると中央の門が開く	2 altars open the gate	제단 2개로 중앙 문 개방	两座祭坛开启大门	兩座祭壇開啟大門
+3つで覚醒、ボスも強化	3 boost both relic and boss	3개면 유물 각성, 보스도 강화	三座觉醒，首领也增强	三座覺醒，首領也增強
+勝利で記念品を入手	Win trophies	승리하고 기념품 획득	胜利获得纪念品	勝利獲得紀念品
+右下の地図をタップ。宝箱も探そう	Tap the map to find chests too	오른쪽 아래 지도로 보물도 찾아요	点右下地图寻找宝箱	點右下地圖尋找寶箱
+近くで止まり、2つから1つを選択	Stop near an altar and pick one	가까이 멈추고 둘 중 하나 선택	在祭坛附近停下，二选一	在祭壇附近停下，二選一
+門に戻って守護者に挑もう	Return to fight the guardian	문으로 돌아가 수호자와 전투	回到大门挑战守卫	回到大門挑戰守衛
+完全制覇で遺晶がさらに3個	A full clear gives 3 extra shards	완전 정복 시 유물석 3개 추가	完全制霸额外获得3个遗晶	完全制霸額外獲得3個遺晶
+マイホームの「記念品」に追加	Display them at home	내 집에 기념품을 전시해요	可在家园展示纪念品	可在家園展示紀念品
+遺物の威力 +	Relic power +	유물 위력 +	遗物威力 +	遺物威力 +
+遺跡の宝箱や地下6階以降の金色の鉱脈で入手	Find shards in chests or gold veins on floor 6+	유적 상자와 지하 6층부터의 금빛 광맥에서 획득	可从遗迹宝箱或地下6层起的金色矿脉获得	可從遺跡寶箱或地下6層起的金色礦脈獲得
+強化する	Upgrade	강화하기	强化	強化
+この探査で使う力を選ぼう	Choose a power for this hunt	이번 탐사에서 쓸 힘을 선택하세요	选择本次探索使用的力量	選擇本次探索使用的力量
+どちらを選んでもHPが12%回復	Either choice restores 12% HP	어느 쪽이든 체력 12% 회복	任选其一恢复12%生命	任選其一恢復12%生命
+覚醒すると守護者のHPも増えます	Awakening raises the guardian's HP	각성하면 수호자 체력도 증가	觉醒也会增加守卫的生命	覺醒也會增加守衛的生命
+奥義がすぐに使えます	Your ultimate will be ready	필살기를 바로 쓸 수 있어요	奥义将立即就绪	奧義將立即就緒
+祭壇や宝箱をタップして追跡	Tap an altar or chest to track it	제단이나 상자를 눌러 추적	点击祭坛或宝箱追踪	點擊祭壇或寶箱追蹤
+祭壇	Altars	제단	祭坛	祭壇
+探査成功	Hunt complete	탐사 성공	探索成功	探索成功
+探査終了	Hunt ended	탐사 종료	探索结束	探索結束
+最速！	Best!	신기록!	新纪录！	新紀錄！
+記念品を入手！	Trophy!	기념품 획득!	获得纪念品！	獲得紀念品！
+完全制覇ボーナス  遺晶 +3	Full clear bonus   Shards +3	완전 정복 보너스 유물석 +3	完全制霸奖励   遗晶 +3	完全制霸獎勵   遺晶 +3
+記念品はマイホームで飾れます	Display trophies at home	내 집에 기념품을 장식할 수 있어요	可在家园展示纪念品	可在家園展示紀念品
+見つけた宝箱の遺晶を持ち帰りました	You kept the shards from your chests	상자에서 찾은 유물석을 가져왔어요	已带回宝箱中的遗晶	已帶回寶箱中的遺晶
+宝箱の遺晶は帰還しても残ります	Keep chest shards even if you leave	귀환해도 상자의 유물석은 남아요	返回时保留宝箱里的遗晶	返回時保留寶箱裡的遺晶
+遺跡に戻る	Back to ruins	유적 선택	返回遗迹	返回遺跡
+敵に近づいてから発動しよう	Move closer to an enemy	적에게 더 가까이 가세요	请靠近敌人再释放	請靠近敵人再施放
+深緑の神殿	Ivy Shrine	숲의 신전	翠绿神殿	翠綠神殿
+溶岩の砦	Lava Keep	용암 요새	熔岩要塞	熔岩要塞
+星の天文台	Star Tower	별의 천문대	星之天文台	星之天文臺
+森の番人	Grove Keeper	숲지기	森林守卫	森林守衛
+溶岩の魔獣	Magma Beast	용암 마수	熔岩魔兽	熔岩魔獸
+星を喰う竜	Star Eater	별을 삼킨 용	噬星之龙	噬星之龍
+月輪刃	Moonblade	달빛 검	月轮刃	月輪刃
+雷の杖	Storm Rod	번개 지팡이	雷霆杖	雷霆杖
+火竜砲	Drake Gun	화룡포	火龙炮	火龍砲
+周囲を斬り、敵を押し返す	Slash and repel nearby foes	주변을 베어 적을 밀어냅니다	环斩并击退周围敌人	環斬並擊退周圍敵人
+敵を渡る稲妻で最大5体を撃つ	Chain lightning hits up to 5 foes	연쇄 번개로 적 최대 5마리 공격	连锁闪电最多击中5个敌人	連鎖閃電最多擊中5個敵人
+敵の足元で砲弾が爆発する	Explode shells at a foe's feet	적의 발밑에서 포탄 폭발	炮弹在敌人脚下爆炸	砲彈在敵人腳下爆炸
+剣の祭壇	Blade Altar	검의 제단	剑之祭坛	劍之祭壇
+氷炎の祭壇	Frostfire Altar	빙염의 제단	冰炎祭坛	冰炎祭壇
+命の祭壇	Life Altar	생명의 제단	生命祭坛	生命祭壇
+封印の門	Sealed Gate	봉인의 문	封印之门	封印之門
+追撃	Echo	추격	追击	追擊
+強撃	Crush	강타	强击	強擊
+火傷	Burn	화상	灼烧	灼燒
+防壁	Barrier	보호막	屏障	屏障
+少し遅れて威力65%の追撃	Echo a hit at 65% power	잠시 후 위력 65%로 추가 공격	稍后以65%威力追击	稍後以65%威力追擊
+威力と攻撃範囲が40%アップ	+40% power and area	위력과 범위 40% 증가	威力和范围提升40%	威力和範圍提升40%
+ザコを凍らせ、ボスに30%追加ダメージ	Freeze mobs, +30% vs boss	일반 적 빙결, 보스 피해 +30%	冻结小怪，对首领伤害+30%	凍結小怪，對首領傷害+30%
+敵を燃やし、燃えている敵には威力2倍	Ignite, deal 2× to burning foes	점화, 불타는 적에게 위력 2배	点燃，对燃烧目标威力翻倍	點燃，對燃燒目標威力翻倍
+遺物の攻撃が当たるとHPを3%回復	Relic hits restore 3% HP	유물 명중 시 체력 3% 회복	遗物命中恢复3%生命	遺物命中恢復3%生命
+8秒ごとに攻撃を1回防ぐ	Block one hit every 8s	8초마다 공격 1회 방어	每8秒抵挡一次攻击	每8秒抵擋一次攻擊
+森の王冠	Forest Crown	숲의 왕관	森林王冠	森林王冠
+火竜の角	Drake Horn	화룡의 뿔	火龙之角	火龍之角
+星の砂時計	Star Hourglass	별의 모래시계	星之沙漏	星之沙漏
+金の羅針盤	Gold Compass	황금 나침반	黄金罗盘	黃金羅盤
+天球儀	Star Globe	천구의	天球仪	天球儀
+地下5階をクリアすると解放されます	Clear floor 5 to enter	지하 5층을 클리어하면 열립니다	通关地下5层后开启	通關地下5層後開啟
+遺物が覚醒！ 中央の門へ	Relic awakened! Return to the gate	유물 각성! 중앙 문으로	遗物觉醒！返回大门	遺物覺醒！返回大門
+中央の門が開いた！ 残る祭壇はあと1つ	Gate open! One altar remains	문이 열렸어요! 남은 제단 1개	大门已开！还剩一座祭坛	大門已開！還剩一座祭壇
+祭壇をもう1つ探そう	Find one more altar	제단을 하나 더 찾아요	再找一座祭坛	再找一座祭壇
+宝箱を発見！ 遺晶 +1  HP回復	Chest! Shard +1 and HP restored	상자 발견! 유물석 +1, 체력 회복	发现宝箱！遗晶 +1，恢复生命	發現寶箱！遺晶 +1，恢復生命
+帰還しても宝箱の遺晶は残ります	You keep chest shards when you leave	귀환해도 상자의 유물석은 남아요	返回时保留宝箱里的遗晶	返回時保留寶箱裡的遺晶
+奥義発動	Unleash	필살기 발동	释放奥义	施放奧義
+奥義	Ultimate	필살기	奥义	奧義
+守護者に挑む	Fight guardian	수호자 도전	挑战守卫	挑戰守衛
+祭壇を調べる	Use altar	제단 조사	调查祭坛	調查祭壇
+中央の門へ進むか、3つ目の祭壇で覚醒	Gate or third altar to awaken	중앙 문 또는 세 번째 제단에서 각성	前往大门或第三座祭坛觉醒	前往大門或第三座祭壇覺醒
+中央の門で守護者に挑もう	Face the guardian at the gate	중앙 문에서 수호자와 대결	在大门挑战守卫	在大門挑戰守衛
+祭壇に近づこう   右下で地図を開く	Find an altar   Map at bottom right	제단으로 이동   오른쪽 아래 지도	靠近祭坛   右下角打开地图	靠近祭壇   右下角打開地圖
+遺晶 +1   遺物探査で強化に使おう	Shard +1   Upgrade relics in Relic Hunt	유물석 +1   유물 탐사에서 강화하세요	遗晶 +1   在遗物探索中强化	遺晶 +1   在遺物探索中強化
+遺晶の鉱脈	Shard vein	유물석 광맥	遗晶矿脉	遺晶礦脈
+どれか1つの遺跡を完全制覇しよう	Earn a full clear in any ruin	유적 한 곳을 완전 정복하세요	完全制霸任一遗迹	完全制霸任一遺跡
+3つの遺跡をすべて完全制覇しよう	Earn a full clear in all 3 ruins	유적 세 곳을 모두 완전 정복하세요	完全制霸全部三处遗迹	完全制霸全部三處遺跡
+森の番人を倒そう	Defeat the Grove Keeper	숲지기를 처치하세요	击败森林守卫	擊敗森林守衛
+溶岩の魔獣を倒そう	Defeat the Magma Beast	용암 마수를 처치하세요	击败熔岩魔兽	擊敗熔岩魔獸
+星を喰う竜を倒そう	Defeat the Star Eater	별을 삼킨 용을 처치하세요	击败噬星之龙	擊敗噬星之龍

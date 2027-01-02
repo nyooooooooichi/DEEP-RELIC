@@ -21,6 +21,7 @@ namespace DeepRelic
 
         private void GuardianBody(Enemy e, float y, float size)
         {
+            if (mode == RelicHunt) { WardenBody(e, y, size); return; }
             int k = e.pattern, tint = guardianColor[k];
             float pulse = 0.5f + 0.5f * Mathf.Sin(boardTime * 8);
             float warning = e.wind > 0 ? Mathf.Clamp(1 - e.wind / (0.99f - 0.085f * attackRank), 0, 1) : 0;
@@ -193,10 +194,10 @@ namespace DeepRelic
             float health = e.hp / e.maxHp;
             bool raging = e.stage == 2;
             Rounded(26, 66, 380, 49, 12, Dark, 0.91f);
-            string name = mode == Rush ? (phase + 1) + "/6 " + bossNames[e.pattern] : bossNames[e.pattern];
+            string name = mode == RelicHunt ? wardenNames[region] : mode == Rush ? (phase + 1) + "/6 " + bossNames[e.pattern] : bossNames[e.pattern];
             Label(name, 40, 73, 16, White, -1, 184);
             int tint = guardianColor[e.pattern];
-            string move = stagger > 0 ? "激突！ ×1.5" : e.wind > 0 ? guardianMove[e.pattern] :
+            string move = mode == RelicHunt && pulseWarn > 0 ? "光線注意" : stagger > 0 ? "激突！ ×1.5" : e.wind > 0 ? guardianMove[e.pattern] :
                 raging ? "激怒" : e.stage == 1 ? "第二形態" : "守護者";
             Label(move, 332, 74, 14, e.wind > 0 || raging ? Coral : Gold, 1, 125);
             Label(Mathf.CeilToInt(health * 100) + "%", 390, 74, 14, White, 1, 50);

@@ -119,6 +119,7 @@ namespace DeepRelic
 
         public void InitCamp()
         {
+            InitRelics();
             InitLodge();
             if (buildings == null || buildings.Length != 3) buildings = new int[3];
             if (lessons == null || lessons.Length != 5) lessons = new int[5];
@@ -250,7 +251,7 @@ namespace DeepRelic
         public string[] skill = new string[] { "隕石衝突", "刃の嵐", "連鎖雷撃", "晶石破裂", "疾風", "永劫の爆発", "剛力", "神速", "会心", "生命力", "俊足", "再生", "氷獄", "毒霧", "火炎放射", "旋回魔剣", "ブラックホール", "追尾ミサイル", "守護精霊", "反射レーザー", "雷神の槍", "地震", "分身", "巨大魔法陣" };
         public string[] notes = new string[] { "敵の頭上から隕石を落とす", "周囲を斬り払い、敵を押し戻す", "近くの敵に次々と雷を落とす", "全方位に鋭い結晶を放つ", "竜巻で敵を引き寄せる", "広範囲に光の衝撃波を放つ", "攻撃力が18%上昇", "攻撃の間隔を短縮", "会心率が8ポイント上昇", "最大HPが15%上昇し、HP回復", "移動速度が10%上昇", "毎秒、最大HPの1%を回復", "周囲の敵を凍らせる", "毒の霧で継続ダメージ", "前方を炎で焼き払う", "魔剣が周囲を斬る", "敵を一点に引き寄せる", "敵を追って爆発する", "精霊が近くの敵を攻撃", "壁で反射する光線", "雷の槍が敵を貫く", "地面を揺らして敵を止める", "分身が追撃する", "陣の中の敵に連続攻撃" };
         public string[] zones = new string[] { "蒼晶の回廊", "忘却の廃坑", "紫紺の祭壇", "黄金の裂け目", "灰燼の墓所", "深淵の門" };
-        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練", "深淵の三門", "鉱車護衛" };
+        public string[] modes = new string[] { "地下探索", "採掘専門", "ボスラッシュ", "訓練場", "高難易度", "日替わり鉱山", "星門の試練", "深淵の三門", "鉱車護衛", "遺物探査" };
 
         public void Init(Journal data, int randomSeed, int away)
         {
@@ -419,11 +420,14 @@ namespace DeepRelic
                 EnterGateRoom();
                 return;
             }
+            if (kind == RelicHunt && (region < 0 || region >= OpenRegions())) return;
+            relicPanel = 0;
             mode = kind;
             floor = Mathf.Clamp(depth, 1, save.depth);
             BeginStars();
             if (mode == Gates) BeginGates();
             if (mode == Escort) floor = 1;
+            if (mode == RelicHunt) floor = 2 + region * 4;
             if (!carry || mode == Gates)
             {
                 ResetRun();
@@ -463,6 +467,7 @@ namespace DeepRelic
             intro = 1.4f;
             pendingFloor = floor;
             completed = 0;
+            if (mode == RelicHunt) StartHunt();
             if (mode == Escort) StartFreight();
             if (mode == Mine) { if (ride > 0) LoadCave(3); else EnterCave(3); intro = 0; }
             else if (mode == Rush) Spawn(true);
@@ -514,6 +519,7 @@ namespace DeepRelic
                 if (gateIndex == 3) won = true;
                 else if (won && !(gateIndex == 2 && bossDead)) return;
             }
+            if (mode == RelicHunt) won = bossDead;
             if (mode == Escort) won = FreightArrived();
             ride = 0;
             ResetPassage();
@@ -529,6 +535,7 @@ namespace DeepRelic
             if (mode == Practice) { runGold = runIron = runOther = runBooks = runCores = 0; return; }
             if (mode == Escort) PayFreight(won);
             SettleStars(won);
+            if (mode == RelicHunt) { SettleHunt(won); return; }
             if (mode == Gates) { SettleGates(won); return; }
             if (IsTrial()) { pendingFloor = trialOrigin; runGold = runBooks = 0; save.kills += down; changed = true; return; }
             if (won && mode != Mine && mode != Escort)

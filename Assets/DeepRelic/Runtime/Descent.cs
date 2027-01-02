@@ -87,7 +87,7 @@ namespace DeepRelic
             {
                 if (i == 0 && guaranteed >= 0) { cards[i] = guaranteed; continue; }
                 if (i == 1 && match >= 0) { cards[i] = match; continue; }
-                if (count == 0) { cards[i] = mode == Gates ? 24 : 24 + i; continue; }
+                if (count == 0) { cards[i] = mode == Gates || mode == RelicHunt ? 24 : 24 + i; continue; }
                 int p = Roll(count);
                 // Offer an upgrade regularly even while many new techniques are available.
                 if (i == 0 || (i == 1 && level == 2))
@@ -258,7 +258,11 @@ namespace DeepRelic
                     }
                     return;
                 }
-                if (mode == Escort)
+                if (mode == RelicHunt)
+                {
+                    if (HuntStep(dt)) return;
+                }
+                else if (mode == Escort)
                 {
                     if (FreightStep(dt)) return;
                 }
@@ -355,7 +359,7 @@ namespace DeepRelic
             if (cave == 0) chargeTime -= dt;
             elapsed += dt;
             if (mode == Gates && fierce && !bossDead) GateSurge(dt);
-            else if (cave == 0 && !bossDead && !bossOut && (!StrataMode() || broken < required)) { sourceId = 31; Rockfall(dt); }
+            else if (mode != RelicHunt && cave == 0 && !bossDead && !bossOut && (!StrataMode() || broken < required)) { sourceId = 31; Rockfall(dt); }
             if (hp <= 0) { Finish(false); return; }
             boardTime += dt;
             safe -= dt;
@@ -396,6 +400,7 @@ namespace DeepRelic
             float power = Attack() * (1 + 0.18f * abilities[6]);
             IndexEnemies();
             SpiritStep(dt);
+            if (mode == RelicHunt) RelicStep(dt);
             sourceId = WeaponId();
             if (reload <= 0 && cave != 3) Swing(power);
             if (cave == 3) return;

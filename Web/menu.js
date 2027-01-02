@@ -40,13 +40,14 @@ obj.Navigation=function(current){
         const close=i===0&&active&&(obj.gearDetail||obj.rankGuide);
         const action=close?obj.CloseGear:obj.TabAction(i);
         const w=navEdges[i+1]-left,x=left+w/2;
-        const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.GateMenu());
+        const clickable=!active||close||i===1&&obj.page===obj.RingPage||i===3&&(obj.page===obj.Trials||obj.page===obj.RelicHall||obj.GateMenu());
         const push=clickable?obj.PressAt(action,x,770,w,100):0;
         const y=(active?759-enter*10:757)+push*3;
         const size=(active?54+enter*14:54)-4*push;
         if(active)obj.Tile(35,x,751,w+20,87,0x8ed5ff,.45);
         obj.Tile(obj.badges[i],x,y,size,size);
         if(active)obj.TabShine(i,x,y);
+        if(i===3&&!active&&obj.OpenRegions()>obj.save.relicSeen)obj.Tile(769,x+25,y-16,29,29);
         if(active)obj.Pop(obj.bottom[i],x,796,18.5,obj.Paper,w-9,1.65);
         else obj.Relief(obj.bottom[i],x,797,14.5,obj.Lavender,w-10);
         if(clickable)obj.Zone(action,left,active?720:728,w,active?100:92);

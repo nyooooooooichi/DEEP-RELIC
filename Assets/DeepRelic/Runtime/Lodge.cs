@@ -20,10 +20,19 @@ namespace DeepRelic
             for (int k = 0; k < 25; k++)
                 cupboard[k] = hasLodge ? Mathf.Clamp(cupboard[k], 0, k < 15 ? 48 : 1) : 0;
             if (hasLodge) { cupboard[15] = 1; cupboard[20] = 1; }
+            int displayed = 0;
             for (int i = 0; i < 48; i++)
             {
                 int item = furnishings[i];
                 bool floorItem = (item >= 0 && item <= 10) || (item >= 17 && item <= 26);
+                // IDs 11–15 on the floor display one earned trophy each.
+                // The same IDs on a wall remain ordinary wall hangings.
+                int prize = (item & 15) - 11;
+                if (hasLodge && i < 36 && item <= 31 && item >= 11 && prize >= 0 && OwnsPrize(prize) && (displayed & (1 << prize)) == 0)
+                {
+                    floorItem = true;
+                    displayed |= 1 << prize;
+                }
                 if (!hasLodge || (i < 36 ? !floorItem : item < 11 || item > 15)) furnishings[i] = 0;
                 int skin = finishes[i];
                 if (!hasLodge || skin < 0 || skin > 4 || cupboard[(i < 36 ? 15 : 20) + skin] == 0) finishes[i] = 0;
@@ -37,9 +46,9 @@ namespace DeepRelic
         private const int EnterLodge = 900, LeaveLodge = 901, TouchLodge = 902, LodgeUndo = 903,
             LodgeTurn = 904, LodgeStore = 905, LodgeApply = 906, LodgeYes = 907, LodgeNo = 908,
             LodgeClear = 909, LodgeView = 910, LodgeAll = 911, LodgeCell = 912,
-            LodgePlan = 915, LodgeGroup = 920, LodgePick = 930;
+            LodgePlan = 915, LodgeGroup = 920, LodgePick = 930, PrizeHint = 960;
         private string[] roomPlans = new string[] { "山小屋", "青の城", "森の家" };
-        private string[] roomGroups = new string[] { "家具", "小物", "壁飾り", "床", "壁" };
+        private string[] roomGroups = new string[] { "家具", "小物", "壁飾り", "床", "壁", "記念品" };
         private string[] recipeNames = new string[] {
             "ベッド", "テーブル", "イス", "本棚", "暖炉",
             "ランプ", "植木鉢", "水槽", "結晶灯", "宝箱",
@@ -120,18 +129,35 @@ namespace DeepRelic
 
         private int DecorId(int pos)
         {
-            return (save.furnishings[pos] & 15) - 1;
+            int id = (save.furnishings[pos] & 15) - 1;
+            return pos < 36 && id >= 10 ? id + 15 : id;
+        }
+
+        private bool FinishRecipe(int kind)
+        {
+            return kind >= 15 && kind < 25;
+        }
+
+        private int PrizeSpot(int kind)
+        {
+            for (int i = 0; i < 36; i++) if (DecorId(i) == kind) return i;
+            return -1;
+        }
+
+        private string DecorName(int kind)
+        {
+            return kind >= 25 ? prizeNames[kind - 25] : recipeNames[kind];
         }
 
         private bool WallRecipe(int kind)
         {
-            return (kind >= 10 && kind < 15) || kind >= 20;
+            return (kind >= 10 && kind < 15) || (kind >= 20 && kind < 25);
         }
 
         private bool CanPlace(int pos)
         {
             if (decor < 0 || pos < 0 || pos >= 48 || WallRecipe(decor) != (pos >= 36)) return false;
-            return decor >= 15 || pos == fromSpot || save.furnishings[pos] == 0;
+            return FinishRecipe(decor) || pos == fromSpot || save.furnishings[pos] == 0;
         }
 
         private int FirstSpot()
@@ -148,22 +174,23 @@ namespace DeepRelic
 
         private bool NeedsOre()
         {
-            return decor >= 0 && fromSpot < 0 && save.cupboard[decor] == 0;
+            return decor >= 0 && decor < 25 && fromSpot < 0 && save.cupboard[decor] == 0;
         }
 
         private int PlacedValue()
         {
-            return decor + 1 + (mirrored ? 16 : 0);
+            return (decor >= 25 ? decor - 14 : decor + 1) + (mirrored ? 16 : 0);
         }
 
         private bool Covers(int pos)
         {
-            return decor >= 15 && WallRecipe(decor) == (pos >= 36) && (paintAll || pos == atSpot);
+            return FinishRecipe(decor) && WallRecipe(decor) == (pos >= 36) && (paintAll || pos == atSpot);
         }
 
         private bool CanApply()
         {
             if (!save.hasLodge || !CanPlace(atSpot)) return false;
+            if (decor >= 25 && (!HasPrize(decor-25) || PrizeSpot(decor) != fromSpot)) return false;
             if (fromSpot >= 0 && DecorId(fromSpot) != decor) return false;
             return !NeedsOre() || FreeStone(decorOre[decor]) >= decorCost[decor];
         }
@@ -173,7 +200,7 @@ namespace DeepRelic
             // Recheck the complete transaction on release, including any ring reservation.
             if (!CanApply() || paid != NeedsOre()) return;
             if (paid) save.stock[decorOre[decor]] -= decorCost[decor];
-            if (decor >= 15)
+            if (FinishRecipe(decor))
             {
                 save.cupboard[decor] = 1;
                 for (int i = 0; i < 48; i++) if (Covers(i)) save.finishes[i] = decor % 5;
@@ -181,7 +208,7 @@ namespace DeepRelic
             else
             {
                 if (fromSpot >= 0) save.furnishings[fromSpot] = 0;
-                else if (!paid) save.cupboard[decor]--;
+                else if (!paid && decor < 25) save.cupboard[decor]--;
                 save.furnishings[atSpot] = PlacedValue();
             }
             litSpot = atSpot;
@@ -195,7 +222,7 @@ namespace DeepRelic
         {
             int kind = DecorId(pos);
             if (kind < 0) return;
-            save.cupboard[kind]++;
+            if (kind < 25) save.cupboard[kind]++;
             save.furnishings[pos] = 0;
             changed = true;
         }
@@ -203,12 +230,13 @@ namespace DeepRelic
         private void PickDecor(int kind, int source)
         {
             ClearDraft();
+            if (kind >= 25) source = PrizeSpot(kind);
             decor = kind;
             roomGroup = Mathf.FloorToInt(kind / 5f);
             fromSpot = source;
             atSpot = source >= 0 ? source : FirstSpot();
             mirrored = source >= 0 && (save.furnishings[source] & 16) != 0;
-            paintAll = kind >= 15;
+            paintAll = FinishRecipe(kind);
         }
 
         // The floor is a diamond of six by six tiles. Use the inverse projection
@@ -327,8 +355,15 @@ namespace DeepRelic
             }
             if (action == LodgeView) { ClearDraft(); roomView = true; return true; }
             if (action == LodgeClear) { toast = 0; roomPrompt = 3; return true; }
-            if (action >= LodgeGroup && action < LodgeGroup + 5) { ClearDraft(); roomGroup = action - LodgeGroup; return true; }
-            if (action >= LodgePick && action < LodgePick + 25)
+            if (action >= LodgeGroup && action < LodgeGroup + (OpenRegions() > 0 ? 6 : 5)) { ClearDraft(); roomGroup = action - LodgeGroup; return true; }
+            if (action >= PrizeHint && action < PrizeHint + 5)
+            {
+                int k = action - PrizeHint;
+                Tell(k < 3 ? ruinNames[k] + "  ・  " + wardenNames[k] + "を倒そう" :
+                    k == 3 ? "どれか1つの遺跡を完全制覇しよう" : "3つの遺跡をすべて完全制覇しよう");
+                return true;
+            }
+            if (action >= LodgePick && action < LodgePick + 30)
             {
                 if (decor == action - LodgePick && fromSpot < 0) ClearDraft();
                 else PickDecor(action - LodgePick, -1);
@@ -349,9 +384,9 @@ namespace DeepRelic
                 return true;
             }
             if (decor < 0) return true;
-            if (action == LodgeTurn && decor < 10) mirrored = !mirrored;
-            if (action == LodgeAll && decor >= 15) paintAll = true;
-            if (action == LodgeCell && decor >= 15) paintAll = false;
+            if (action == LodgeTurn && (decor < 10 || decor >= 25)) mirrored = !mirrored;
+            if (action == LodgeAll && FinishRecipe(decor)) paintAll = true;
+            if (action == LodgeCell && FinishRecipe(decor)) paintAll = false;
             if (action == LodgeStore && fromSpot >= 0)
             {
                 StoreDecor(fromSpot);

@@ -50,12 +50,14 @@ namespace DeepRelic
         private int SeamColor(int i)
         {
             int kind = SeamKind(i);
+            if (i == buried && buried >= 0) return 0xffcf55;
             if (StarSeam(i)) return 0xffbaef;
             return twins[i] >= 0 ? 0xffbd46 : kind == 1 ? 0x71ff88 : kind == 2 ? 0xd3a2ff : kind == 3 ? 0xff755d : 0x51f9ff;
         }
 
         private void LaySeams()
         {
+            buried = -1;
             chartOpen = false;
             pinnedSeam = chartChoice = -1;
             broken = 0;
@@ -94,6 +96,7 @@ namespace DeepRelic
                     if (Dist(propX[i], propY[i], seamX[j], seamY[j]) < 95) props[i] = 0;
             }
             FindSeam();
+            PlaceCache();
         }
 
         private void FindSeam()
@@ -118,6 +121,13 @@ namespace DeepRelic
             splitAt[i] = boardTime;
             broken++;
             runVeins++;
+            if (i == buried && save.relicDust < 99999999)
+            {
+                save.relicDust++;
+                changed = true;
+                Sound(22);
+                Tell("遺晶 +1   遺物探査で強化に使おう");
+            }
             if (mode == Gates) ChargeLantern(25);
             if (mode == Escort) LoadOre();
             ChargeSpirit(StarSeam(i) ? 100 : 20);

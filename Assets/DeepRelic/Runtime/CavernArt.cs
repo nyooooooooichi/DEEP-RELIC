@@ -162,11 +162,11 @@ namespace DeepRelic
                 Line(0, edge, 432 * t, edge, 2, tint);
                 Line(0, edge + i * 5, 383 * t, edge + i * 5, 1, tint, 0.58f);
             }
-            Tile(96 + e.pattern, x, y, 205, 186, White, 0.52f);
+            if (mode != RelicHunt) Tile(96 + e.pattern, x, y, 205, 186, White, 0.52f);
             Tile(MonsterArt(e), x, y, 163, 163, White, 1, (t - 1) * 0.21f);
-            string step = mode == Rush ? (phase + 1) + " / 6" : "地下 " + floor + " 階";
+            string step = mode == RelicHunt ? ruinNames[region] : mode == Rush ? (phase + 1) + " / 6" : "地下 " + floor + " 階";
             Label(step + "  ・  守護者出現", 288, y - 46, 14, tint, 0, 213);
-            Pop(bossNames[e.pattern], 289, y - 2, 27, White, 242, 2);
+            Pop(mode == RelicHunt ? wardenNames[region] : bossNames[e.pattern], 289, y - 2, 27, White, 242, 2);
             Label(guardianHint[e.pattern], 288, y + 25, 15, Gold, 0, 245);
             uiAlpha = 1;
         }
@@ -178,7 +178,9 @@ namespace DeepRelic
             Tile(35, 216, 641, 437, 166, Aqua, 0.48f);
             Pop("次の探索は地下 " + pendingFloor + " 階", 216, 633 - 14 * a, 25, White, 284, 2);
             StarBurst(216, 620, homeTime - 1.26f, Gold);
-            GlowText("報酬を受け取りました", 216, 655, 16, Aqua);
+            if (floor >= 5 && floor % 5 == 0 && floor <= 15 && save.depth == floor + 1)
+                GlowText("挑戦  ・  遺物探査    " + ruinNames[Mathf.FloorToInt(floor / 5f) - 1], 216, 655, 16, Gold);
+            else GlowText("報酬を受け取りました", 216, 655, 16, Aqua);
             Meter(87, 702, 258, 10, (5.2f - homeTime) / 3.7f, Gold);
             Label("ホームに戻ります  " + Mathf.Max(1, Mathf.CeilToInt(5.2f - homeTime)), 216, 738, 16, Mist);
             uiAlpha = 1;

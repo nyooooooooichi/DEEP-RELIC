@@ -132,6 +132,7 @@ namespace DeepRelic
                     Rounded(x - 16, y - 16, 32, 32, 6, 0x624628);
                 }
                 else if (pinnedSeam == i) Tile(36, x, y, 34, 34, Gold);
+                if (i == buried) { Tile(769, x, y, 32, 32); continue; }
                 bool special = StarSeam(i) || SeamKind(i) > 0;
                 float size = chartChoice == i ? 32 : special ? 31 : 24;
                 Tile(VeinFrame(i), x, y, size, size, 0xffffff, special || chartChoice == i ? 1 : 0.80f);
@@ -155,9 +156,9 @@ namespace DeepRelic
             {
                 int i = chartChoice, kind = SeamKind(i);
                 int hits = SeamHits(i), left = Mathf.RoundToInt(integrity[i] * hits);
-                string name = StarSeam(i) ? "星脈" : twins[i] >= 0 ? "連鎖破壊" : kind == 1 ? "採掘加速" :
+                string name = i == buried ? "遺晶の鉱脈" : StarSeam(i) ? "星脈" : twins[i] >= 0 ? "連鎖破壊" : kind == 1 ? "採掘加速" :
                     kind == 2 ? "硬晶" : kind == 3 ? "爆裂" : "鉱脈";
-                Tile(VeinFrame(i), 78, 638, 82, 82);
+                Tile(i == buried ? 769 : VeinFrame(i), 78, 638, 82, 82);
                 BadgeText(name, 136, 617, 20, SeamColor(i), -1, 166, 1.1f);
                 Label(kind == 2 ? "24 XP" : "10 XP", 386, 617, 16, Gold, 1, 78);
                 for (int j = 0; j < hits; j++)

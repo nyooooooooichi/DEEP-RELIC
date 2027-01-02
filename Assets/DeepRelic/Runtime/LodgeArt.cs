@@ -34,6 +34,7 @@ namespace DeepRelic
 
         private float IconRise(int kind)
         {
+            if (kind >= 25) return 13;
             if (kind == 3 || kind == 4 || kind == 5 || kind == 8) return 15;
             if (kind == 6 || kind == 7) return 12;
             if (kind == 2 || kind == 9) return 8;
@@ -82,7 +83,7 @@ namespace DeepRelic
         private int SeenItem(int pos)
         {
             if (!save.hasLodge) return PlanDecor(pos);
-            if (decor >= 0 && decor < 15)
+            if (decor >= 0 && !FinishRecipe(decor))
             {
                 if (pos == atSpot && CanPlace(pos)) return PlacedValue();
                 if (pos == fromSpot && CanPlace(atSpot)) return 0;
@@ -165,11 +166,16 @@ namespace DeepRelic
                         SparkAt(cx, cy - (kind == 5 ? 43 : 24), kind);
                     float bob = !save.simpleArt && p == litSpot && time - decoratedAt < 0.3f ?
                         5 * Mathf.Sin((time - decoratedAt) * 10.47f) : 0;
-                    Stamp(kind, cx, cy - bob, 2, (entry & 16) != 0, p == atSpot && decor < 10 ? 0.91f : 1);
+                    if (kind >= 10)
+                    {
+                        Tile(35, cx, cy - 28, 95, 89, Gold, 0.55f);
+                        Tile(780 + kind - 10, cx, cy - 26 - bob, (entry & 16) != 0 ? -64 : 64, 64);
+                    }
+                    else Stamp(kind, cx, cy - bob, 2, (entry & 16) != 0, p == atSpot && decor < 10 ? 0.91f : 1);
                 }
             if (decor >= 0 && atSpot >= 0 && !paintAll)
             {
-                float markerY = SpotY(atSpot) - (WallRecipe(decor) ? 119 : decor < 10 ? IconRise(decor) * 4 + 23 : 20);
+                float markerY = SpotY(atSpot) - (WallRecipe(decor) ? 119 : (decor < 10 || decor >= 25) ? IconRise(decor) * 4 + 23 : 20);
                 if (!save.simpleArt) markerY += 3 * Mathf.Sin(time * 4);
                 Tile(759, SpotX(atSpot), markerY, 76, 109);
             }
@@ -179,7 +185,8 @@ namespace DeepRelic
 
         private void DecorIcon(int kind, float x, float y)
         {
-            if (kind >= 20) Stamp(kind, x - 9, y + 30, 1.2f);
+            if (kind >= 25) Tile(780 + kind - 25, x, y, 64, 64, Paper, HasPrize(kind - 25) ? 1 : 0.43f);
+            else if (kind >= 20) Stamp(kind, x - 9, y + 30, 1.2f);
             else if (kind >= 15) Stamp(kind, x, y, 1.94f);
             else if (kind >= 10) Stamp(kind, x - 12, y + 40, 1.6f);
             else
@@ -230,17 +237,34 @@ namespace DeepRelic
                 !paintAll && !CanPlace(atSpot) ? "空いている場所を選ぼう" :
                 paintAll ? "部屋全体に使う" : WallRecipe(decor) ? "壁の好きな場所をタップ" : "置きたい場所をタップ";
             if (toast <= 0) Relief(hint, 216, 465, 15.5f, !paintAll && decor >= 0 && !CanPlace(atSpot) ? Coral : 0xffdf9b, 391);
+            int groups = OpenRegions() > 0 ? 6 : 5;
+            float step = 410f / groups;
+            for (int j = 0; j < groups; j++)
+                RoomOption(LodgeGroup + j, 13 + step * j, 493 + 0.08f * m, step - 4, roomGroups[j], roomGroup == j);
             for (int i = 0; i < 5; i++)
             {
                 float x = 13 + i * 82;
-                RoomOption(LodgeGroup + i, x, 493 + 0.08f * m, 78, roomGroups[i], roomGroup == i);
                 int kind = roomGroup * 5 + i;
                 bool selectedIcon = kind == decor;
                 float cardY = 553 + m * 0.19f, h = 95 + m * 0.14f;
                 Panel(x, cardY, 78, h, selectedIcon ? Gold : 0x62568d, selectedIcon ? 0x713968 : 0x332b57, 7);
                 Rect(x + 3, cardY + h - 28, 72, 25, selectedIcon ? 0x542641 : 0x221a3d);
                 DecorIcon(kind, x + 39, cardY + (h - 27) / 2 + 2 * PressDepth(LodgePick + kind));
-                Relief(recipeNames[kind], x + 39, cardY + h - 16, 13, selectedIcon ? Gold : Paper, 72);
+                Relief(DecorName(kind), x + 39, cardY + h - 16, 13, selectedIcon ? Gold : Paper, 72);
+                if (kind >= 25)
+                {
+                    if (!HasPrize(i))
+                    {
+                        Tile(LockArt, x + 39, cardY + 34, 35, 35);
+                        Zone(PrizeHint + i, x, cardY, 78, h);
+                    }
+                    else
+                    {
+                        if (PrizeSpot(kind) >= 0) Tile(CheckArt, x + 64, cardY + 13, 22, 22);
+                        Zone(LodgePick + kind, x, cardY, 78, h);
+                    }
+                    continue;
+                }
                 int count = save.cupboard[kind];
                 if (count > 0 && kind >= 15) Tile(CheckArt, x + 64, cardY + 13, 22, 22);
                 else if (count > 0)
@@ -255,27 +279,27 @@ namespace DeepRelic
             Panel(14, info - 30, 404, 61, 0x5c4b77, 0x201a39, 8);
             if (decor < 0)
             {
-                Label("家具をドラッグして移動できます", 216, info, 15, Lavender, 0, 384);
+                Label(roomGroup == 5 ? "遺跡の討伐で3種、完全制覇で残り2種" : "家具をドラッグして移動できます", 216, info, 15, Lavender, 0, 384);
                 Button(LodgeClear, "すべてしまう", 16, by, 177, 64, 2, 17);
                 Button(LodgeView, "部屋を見る", 204, by, 211, 64, 1, 18);
                 return;
             }
-            Relief(recipeNames[decor], 110, info, 18, Paper, 166);
+            Relief(DecorName(decor), 110, info, 18, Paper, 166);
             Rect(197, info - 19, 2, 38, 0x574975);
             if (NeedsOre()) CostStrip(decorOre[decor], decorCost[decor], 216, info);
-            else Label(decor >= 15 ? "作成済み" : fromSpot < 0 ? "収納から出す" : "移動中", 306, info, 15, Aqua, 0, 193);
-            if (decor >= 15)
+            else Label(FinishRecipe(decor) ? "作成済み" : fromSpot < 0 ? "収納から出す" : "移動中", 306, info, 15, Aqua, 0, 193);
+            if (FinishRecipe(decor))
             {
                 RoomOption(LodgeCell, 14, by + 7, 87, "1マス", !paintAll);
                 RoomOption(LodgeAll, 105, by + 7, 87, "全体", paintAll);
             }
             else
             {
-                bool turn = decor < 10;
+                bool turn = decor < 10 || decor >= 25;
                 Button(fromSpot >= 0 ? LodgeStore : LodgeUndo, fromSpot >= 0 ? "しまう" : "やめる", 14, by, turn ? 88 : 180, 64, 2, 16);
                 if (turn) Button(LodgeTurn, "反転", 108, by, 86, 64, 1, 16);
             }
-            string label = NeedsOre() ? (decor >= 15 ? "作って使う" : "作って置く") : decor >= 15 ? "決定" : "ここに置く";
+            string label = NeedsOre() ? (FinishRecipe(decor) ? "作って使う" : "作って置く") : FinishRecipe(decor) ? "決定" : "ここに置く";
             Button(LodgeApply, label, 203, by, 214, 64, CanApply() ? 0 : 2, 18);
         }
 
@@ -286,7 +310,7 @@ namespace DeepRelic
             DismissOutside(LodgeNo, 28, 239, 376, 331);
             Panel(28, 239, 376, 331, 0xe4a0ff, 0x302754, 12);
             NavKey(true, 372, 271);
-            Relief(roomPrompt == 1 ? "家を建てる" : roomPrompt == 3 ? "すべてしまう" : recipeNames[decor], 210, 285, 21, Paper, 256);
+            Relief(roomPrompt == 1 ? "家を建てる" : roomPrompt == 3 ? "すべてしまう" : DecorName(decor), 210, 285, 21, Paper, 256);
             if (roomPrompt == 1)
             {
                 Tile(749, 216, 356, 106, 153);
@@ -297,7 +321,7 @@ namespace DeepRelic
                 DecorIcon(decor, 216, 353);
                 OreIcon(decorOre[decor], 130, 417, 39);
                 Label(oreNames[decorOre[decor]] + " ×" + decorCost[decor], 157, 417, 18, Gold, -1, 205);
-                Label(decor >= 15 ? "一度作ると何度でも使えます" : "鉱石を使って作ります", 216, 457, 15, Lavender, 0, 341);
+                Label(FinishRecipe(decor) ? "一度作ると何度でも使えます" : "鉱石を使って作ります", 216, 457, 15, Lavender, 0, 341);
             }
             else
             {

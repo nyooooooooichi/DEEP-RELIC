@@ -43,6 +43,7 @@ namespace DeepRelic
             else if (page == Home) Front();
             else if (page == Gear) Outfit();
             else if (page == Lodge) LodgeScreen();
+            else if (page == RelicHall) RelicScreen();
             else
             {
                 Rect(0, -menuPad, 432, 820 + 2 * menuPad, Dark, (page == Offline ? 0.16f : 0.58f) + 0.28f * EaseOut(uiAge / 0.35f));
@@ -72,7 +73,7 @@ namespace DeepRelic
                 if (page == Spirits || page == Missions) Navigation(-1);
                 if (page == RingPage && replacingRing) SwapPanel();
             }
-            if (toast > 0 && (page == Field || !IsBoard()))
+            if (toast > 0 && page != RelicHall && page != Modes && (page == Field || !IsBoard()))
             {
                 float y = page == Home ? 444 : page == Lodge ? 465 : page == Camp ? 248 - menuPad * 0.52f : page == Depot ? 698 + menuPad * 0.57f : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 + menuPad * 0.62f : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop ? 685 + menuPad * 0.58f : page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
@@ -181,7 +182,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (!launching && (page != Guide && page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Lodge && page != Depot && !GateMenu() && page != GatePath)) return 0;
+            if (!launching && (page != Guide && page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Lodge && page != RelicHall && page != Depot && !GateMenu() && page != GatePath)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -461,7 +462,7 @@ namespace DeepRelic
                 float enter = active ? TabRise() : 1;
                 bool close = i == 0 && active && (gearDetail || rankGuide);
                 if (close) action = CloseGear;
-                bool clickable = !active || close || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || GateMenu()));
+                bool clickable = !active || close || (i == 1 && page == RingPage) || (i == 3 && (page == Trials || page == RelicHall || GateMenu()));
                 float push = clickable ? PressAt(action, x, 774, 86, 108 + menuPad) : 0;
                 float top = 729 - (active ? 13 * enter : 0);
                 if (active) Rounded(x - 44, top - 4, 88, 64, 12, Outline);
@@ -478,6 +479,7 @@ namespace DeepRelic
                 float y = 759 - (active ? 8 * enter : 0) + 3 * push;
                 Tile(badges[i], x, y, size, size);
                 if (active) TabShine(i, x, y);
+                if (i == 3 && !active && OpenRegions() > save.relicSeen) Tile(769, x + 27, y - 18, 28, 28);
                 if (active) Pop(bottom[i], x, 797, 18, Paper, 77, 1.65f);
                 else Relief(bottom[i], x, 798, 14.5f, Lavender, 77);
                 if (clickable) Zone(action, x - 43, 728, 86, 92 + menuPad);
@@ -551,7 +553,7 @@ namespace DeepRelic
                 Zone(PlayMode + i, 23, y, 386, 112);
             }
             uiSlide = slide + 0.65f * menuPad;
-            Label("地下 " + floor + " 階   ・   " + parts[save.weapon], 216, 688, 15, Mist, 0, 388);
+            RelicEntrance();
         }
 
         private void Log()

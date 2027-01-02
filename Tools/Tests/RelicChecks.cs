@@ -72,6 +72,13 @@ public class RelicChecks : IRelicInk
                 throw new Exception("Invalid world sprite");
             if (pose && alpha > 0) poseMask |= 1 << (int)((v - 352) / 40 * 5 + u / 40);
         }
+        else if (sx >= 2048 && sy >= 3176)
+        {
+            float u = sx - 2049.5f, v = sy - 3177.5f;
+            bool site = v == 257 && u % 170 == 0 && u <= 340 && sw == 167 && sh == 63;
+            bool icon = v % 64 == 0 && u % 64 == 0 && v <= 192 && u <= 448 && sw == 61 && sh == 61;
+            if (u < 0 || v < 0 || !(site || icon)) throw new Exception("Invalid relic sprite");
+        }
         else if (sx >= 2048 && sy >= Expedition.StarHeight)
         {
             float col = (sx - 2048.5f) / TextCatalog.Cell, row = (sy - Expedition.StarHeight - .5f) / TextCatalog.Cell;
@@ -2734,6 +2741,97 @@ public class RelicChecks : IRelicInk
         }
     }
 
+    private static void HuntChecks()
+    {
+        foreach (int depth in new int[] { 1, 5, 6, 10, 11, 15, 16, 31 })
+        {
+            var old = new Journal { depth = depth, relicRanks = null, relicTimes = new int[1], relicDust = 35 };
+            var g = new Expedition();
+            g.Init(old, 4100 + depth, 0);
+            Verify(old.Valid() && old.relicTimes.Length == 3 && old.relicRanks.Length == 3, "pre-hunt journal");
+            Tap(g, 302, 776);
+            Tap(g, 216, 685);
+            int zones = depth > 15 ? 3 : depth > 10 ? 2 : depth > 5 ? 1 : 0;
+            Verify(old.relicSeen == zones && g.page == (zones == 0 ? Expedition.Modes : Expedition.RelicHall), "region unlock");
+            if (zones == 0)
+            {
+                g.Begin(Expedition.RelicHunt, 1, false);
+                Verify(g.page == Expedition.Modes, "cannot bypass first clear");
+                continue;
+            }
+            Tap(g, 355, 287);
+            if (zones < 3)
+            {
+                Tap(g, 300, 660);
+                Verify(g.page == Expedition.RelicHall && g.ride == 0, "locked ruin refuses entry");
+            }
+            int z = zones - 1;
+            Tap(g, 76 + 135 * z, 287);
+            Tap(g, 76 + 135 * z, 445);
+            Verify(old.relicTool == z, "relic selection");
+            Tap(g, 82, 662);
+            Tap(g, 8, 520);
+            Verify(g.page == Expedition.RelicHall && old.relicDust == 35, "cancel forge");
+            for (int rank = 1; rank <= 5; rank++)
+            {
+                Tap(g, 82, 662);
+                Tap(g, 291, 570);
+                Verify(old.relicRanks[z] == rank && old.relicDust == 35 - rank * (rank + 2), "forge cost per rank");
+            }
+            Step(g, 22);
+            Tap(g, 300, 660);
+            Verify(g.mode == Expedition.RelicHunt && g.page == Expedition.Field, "shaft to ruins");
+            g.safe = 999;
+            g.needed = 999999;
+            for (int j = 0; j <= 3; j++)
+            {
+                Tap(g, 375, 762);
+                Verify(g.page == Expedition.Pause, "open map");
+                float elapsed = g.elapsed;
+                Step(g, 60);
+                Draw(g);
+                Verify(g.elapsed == elapsed, "map pauses combat");
+                int h = 0;
+                while (h < g.hitCount && g.actions[h] != 990 + j) h++;
+                Verify(h < g.hitCount && g.hotW[h] == 64, "map pin");
+                int x = (int)(g.hotX[h] + 32), y = (int)(g.hotY[h] + 32);
+                Tap(g, x, y);
+                Verify(g.page == Expedition.Field, "map navigation");
+                g.px = 216 + (x - 216) / 0.154f;
+                g.py = 440 + (y - 333) / 0.147f;
+                Step(g, 70);
+                Draw(g);
+                if (j == 3) break;
+                Verify(g.page == Expedition.Pause, "altar freezes field");
+                Tap(g, 186, j == z ? 470 : 330);
+                Verify(g.page == Expedition.Field, "bind altar");
+            }
+            int keys = old.keys;
+            Tap(g, 216, 630);
+            Verify(g.bossOut, "guardian summoned");
+            g.safe = 999;
+            for (int f = 0; f < 1200 && g.page == Expedition.Field; f++)
+            {
+                Step(g, 1);
+                if (f % 17 == 0) Draw(g);
+            }
+            if (g.page == Expedition.Field)
+            {
+                foreach (var enemy in g.enemies)
+                    if (enemy.hp > 0 && enemy.boss) { enemy.hp = 1; enemy.x = g.px + 34; enemy.y = g.py; }
+                Step(g, 240);
+            }
+            Draw(g);
+            Verify(g.page == Expedition.Result && g.success && old.depth == depth && g.pendingFloor == depth, "clear restores original progress");
+            Verify(old.OwnsPrize(z) && old.OwnsPrize(3) && !old.OwnsPrize(4) && old.relicTimes[z] > 0 &&
+                old.relicDust == 6 + 2 * z && old.keys == keys + 1, "three seals award");
+            g.Finish(true);
+            Verify(old.keys == keys + 1 && old.relicDust == 6 + 2 * z, "single settlement");
+            Tap(g, 130, 761);
+            Verify(g.page == Expedition.Home && g.floor == depth, "return from ruin");
+        }
+    }
+
     private static void LodgeChecks()
     {
         var data = new Journal { depth = 13, furnishings = null, cupboard = null, finishes = null };
@@ -2976,6 +3074,7 @@ public class RelicChecks : IRelicInk
         Preferences();
         CampChecks();
         LodgeChecks();
+        HuntChecks();
         VisualChecks();
         HomeLayout();
         HomeControls();

@@ -105,6 +105,11 @@ namespace DeepRelic
         private void SeamBody(int i)
         {
             float x = seamX[i], y = seamY[i];
+            if (i == buried)
+            {
+                Tile(35, x, y - 86, 100, 104, Gold, 0.66f);
+                Tile(769, x, y - 105 + (save.simpleArt ? 0 : 4 * Mathf.Sin(boardTime * 3)), 49, 49);
+            }
             bool active = drilling == i;
             float beat = active ? Mathf.Clamp((pulseTime - 0.38f) / 0.19f, 0, 1) : 0;
             float pulse = (1 + Mathf.Sin(boardTime * 4 + i * 3)) * 0.5f;
@@ -207,7 +212,7 @@ namespace DeepRelic
             else if (pinnedSeam >= 0 && drilling < 0 && chargeTime <= 0)
             {
                 Rounded(145, 139, 142, 32, 10, Dark, 0.82f);
-                Tile(VeinFrame(pinnedSeam), 169, 154, 29, 29);
+                Tile(pinnedSeam == buried ? 769 : VeinFrame(pinnedSeam), 169, 154, 29, 29);
                 Label("追跡中", 232, 155, 15, Gold, 0, 93);
             }
             else if (!bossOut && StarSeam(focus) && chargeTime <= 0)
@@ -265,7 +270,7 @@ namespace DeepRelic
                 float u = dx / d, v = dy / d;
                 Tile(34, x, y, 46, 46, Navy);
                 Tile(36, x, y, 46, 46, Gold);
-                Tile(VeinFrame(target), x, y, 37, 37);
+                Tile(target == buried ? 769 : VeinFrame(target), x, y, 37, 37);
                 x += 30 * u;
                 y += 30 * v;
             }

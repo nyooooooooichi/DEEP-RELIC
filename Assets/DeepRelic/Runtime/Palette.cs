@@ -61,8 +61,12 @@ namespace DeepRelic
         {
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
-            // The 50 by 72 lodge stamps sit between the vein and skill rows.
-            if (id >= 720 && id < 760)
+            // The shrine gallery sits below the supplemental font, above the camp.
+            if (id >= 792 && id < 795)
+                UiQuad(2049.5f + (id - 792) * 170, 3434.5f, 167, 63, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 760 && id < 792)
+                UiQuad(2049.5f + (id - 760) % 8 * 64, 3177.5f + Mathf.FloorToInt((id - 760) / 8f) * 64, 61, 61, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 720 && id < 760)
                 UiQuad(1.5f + (id - 720) * 51, 2102.5f, 49, 71, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= VeinTile && id < VeinTile + 20)
                 UiQuad(1.5f + (id - VeinTile) * 52, 2049.5f, 49, 49, x + offsetX, y + offsetY, w, h, angle, color, a);

@@ -6,6 +6,7 @@ namespace DeepRelic
     {
         private int MonsterArt(Enemy e)
         {
+            if (e.boss && mode == RelicHunt) return WardenTile(e);
             return e.boss ? bossIcons[e.pattern] + (e.stage > 0 ? 12 : 0) : e.variant == 0 ? e.kind : 44 + (e.variant - 1) * 4 + e.kind - 4;
         }
 
@@ -161,6 +162,7 @@ namespace DeepRelic
         private void Radar()
         {
             if (cave > 0) return;
+            if (mode == RelicHunt) { HuntRadar(); return; }
             bool survey = CanSurvey();
             if (survey) Rounded(320, 714, 100, 92, 14, pinnedSeam >= 0 ? Gold : 0x81a0dc, 0.94f);
             Rounded(322, 716, 96, 88, 13, Dark, 0.78f);

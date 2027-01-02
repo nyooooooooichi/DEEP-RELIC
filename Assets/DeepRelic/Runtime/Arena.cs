@@ -11,6 +11,7 @@ namespace DeepRelic
             if (cave == 0 && !save.simpleArt) RoomLights();
             worldPass = true;
             Ground();
+            if (mode == RelicHunt) DrawRuins();
             if (mode == Escort) RailTrack();
             if (StrataMode() && cave == 0) SeamField();
             if (save.shake)
@@ -73,6 +74,7 @@ namespace DeepRelic
                 worldPass = true;
             }
             if (mode == Escort) RailCart();
+            if (mode == RelicHunt) DrawRelic();
             SpiritArt();
             Hero();
             // Keep the name outside both the character silhouette and the deposit.
@@ -108,14 +110,15 @@ namespace DeepRelic
             Hud(boss);
             if (boss >= 0)
             {
-                TargetMarker(enemies[boss].x, enemies[boss].y, bossIcons[enemies[boss].pattern], Coral);
+                TargetMarker(enemies[boss].x, enemies[boss].y, mode == RelicHunt ? WardenTile(enemies[boss]) : bossIcons[enemies[boss].pattern], Coral);
                 if (pinnedSeam >= 0 && CanSurvey()) Bearing();
             }
             else if (mode == Escort) TargetMarker(AtStation() ? seamX[broken] : cartX, AtStation() ? seamY[broken] : cartY, AtStation() ? 21 : 610, Gold);
             else if (mode == Gates && gateKind == 2 && broken >= required) CrystalBearing();
             else if (mode == Daily && broken >= required && trialDay % 3 == 2 && recovered < DailyCrystals) CrystalBearing();
             else if (StrataMode() && cave == 0 && !openingLesson) Bearing();
-            if (mode == Escort) RailControl();
+            if (mode == RelicHunt) HuntControl();
+            else if (mode == Escort) RailControl();
             else if (mode == Gates) GateControl();
             else if (cave == 3 && gust > 0) GlowText("精霊の採掘加速   " + Mathf.CeilToInt(gust), 216, 670, 16, Aqua);
             else if (cave != 3 && magnet > 0 && !openingLesson) GlowText(gust > 0 || (StrataMode() && chargeTime > 0 && cave == 0) ? "結晶回収  +  採掘加速" : "結晶回収", 216, 670, 16, Aqua);
@@ -250,8 +253,9 @@ namespace DeepRelic
             Rounded(12, 10, 408, 55, 14, Dark, 0.88f);
             Tile(0, 48, 37, 45, 45);
             BadgeText("Lv." + level, 76, 28, 15, Lavender, -1, 46, 1.2f);
-            Label(mode == Escort ? routes[railLine] : mode == Gates ? GateTitle() : cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
-            if (mode == Escort) RailTime(318, 28);
+            Label(mode == RelicHunt ? ruinNames[region] : mode == Escort ? routes[railLine] : mode == Gates ? GateTitle() : cave > 0 ? bgNames[cave] : !IsTrial() && StrataMode() && intro <= 0 ? "地下 " + floor + " 階" : modes[mode], StrataMode() ? 219 : 205, 28, 15, White, 0, StrataMode() ? 100 : 121);
+            if (mode == RelicHunt) HuntTime(318, 28);
+            else if (mode == Escort) RailTime(318, 28);
             else if (mode == Gates) GateTime(318, 28);
             else if (IsTrial())
             {
@@ -274,6 +278,7 @@ namespace DeepRelic
             Zone(Stop, 360, 10, 62, 55);
             if (boss >= 0) GuardianBar(enemies[boss]);
             else if (cave > 0) CaveHud();
+            else if (mode == RelicHunt) HuntHud();
             else if (mode == Gates) GateHud();
             else if (mode == Escort) RailHud();
             else if (IsTrial()) TrialHud();
@@ -307,6 +312,7 @@ namespace DeepRelic
                 Tile(34, 66, 759, 33, 33, Mist, 0.52f);
             }
             Radar();
+            if (mode == RelicHunt) { RelicDeck(); return; }
             if (cave == 0 && portal > 0 && fuse < 0) PortalFlare();
             if (trainingRun && portal > 0 && cave == 0 && fuse < 0)
             {

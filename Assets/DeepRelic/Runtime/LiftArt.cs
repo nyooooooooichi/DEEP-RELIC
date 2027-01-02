@@ -6,6 +6,7 @@ namespace DeepRelic
     {
         private int LiftTint()
         {
+            if (mode == RelicHunt) return ruinColors[region];
             if (mode == Gates) return fierce ? Coral : gateTint[gateKind];
             if (IsTrial()) return mode == Weekly ? 0xd3a4ff : Gold;
             if (mode == Rush || mode == Hard) return Coral;
@@ -215,6 +216,12 @@ namespace DeepRelic
             string goal = IsTrial() ? TrialGoal(mode, trialDay) : trainingRun ? "移動と採掘を覚えよう" : mode == Mine ? "鉱石 7 か所   ・   制限 5 分" :
                 mode == Rush ? "守護者 6 体を倒せ" : mode == Practice ? "武器と技を試そう" :
                 floor % 5 == 0 ? "地層を破り、守護者を倒せ" : "鉱脈を" + required + "本破壊せよ";
+            if (mode == RelicHunt)
+            {
+                title = ruinNames[region];
+                caption = "遺物探査   ・   " + relicNames[save.relicTool];
+                goal = "祭壇を2つ巡り、中央の門へ";
+            }
             if (mode == Escort)
             {
                 title = routes[railLine];
@@ -247,7 +254,7 @@ namespace DeepRelic
             Tile(35, 216, baseY, 664, 313, Dark);
             Tile(35, 216, baseY, 592, 317, Dark);
             if (route) DepthPath(floor, baseY - 38, tint, focusIn);
-            else Tile(mode == Gates ? GateIcon(gateKind) : IsTrial() ? 189 : mode == Mine ? GearPick : mode == Rush ? 9 : GearBlade, 216, baseY - 45, 58, 58);
+            else Tile(mode == RelicHunt ? 760 + save.relicTool : mode == Gates ? GateIcon(gateKind) : IsTrial() ? 189 : mode == Mine ? GearPick : mode == Rush ? 9 : GearBlade, 216, baseY - 45, 58, 58);
             Pop(goal, 216, baseY + 6, 19, White, 358);
             uiAlpha = Smooth((age - 0.55f) / 0.22f) * (1 - Smooth((ride - BrakeTime) / 0.15f));
             GlowText("タップでスキップ", 216, 766, 14, Mist);

@@ -32,6 +32,7 @@ namespace DeepRelic
         // without writing a transient screen stack into the journal.
         private int BackTarget()
         {
+            if (InRelicPopup() || page == RelicHall) return RelicBack;
             if (page == Lodge) return RoomBack();
             if (page == Pause && chartOpen) return ExitChart;
             if ((page == Pause || page == Result) && statsOpen) return ToggleStats;
@@ -72,7 +73,7 @@ namespace DeepRelic
             // Never treat an active (inert) bottom tab as a backdrop tap.
             if (y >= 715 + menuPad * 0.86f && y <= 820 + menuPad &&
                 (page == Gear || page == Workshop || page == Modes || page == Missions || page == Trials ||
-                page == Spirits || GateMenu() || (page == RingPage && !replacingRing) ||
+                page == Spirits || page == RelicHall || GateMenu() || (page == RingPage && !replacingRing) ||
                 (page == Shop && !buyingKey && !confirmFive && drawCount == 0))) return false;
             return x < panelLeft || x > panelRight || y < panelTop || y > panelBottom;
         }
@@ -98,12 +99,13 @@ namespace DeepRelic
             int previousPage = page;
             int beforeBack = BackTarget();
             int beforePrompt = cloudPrompt;
+            int beforeRelic = relicPanel;
             if (action == NavBack || action == NavClose) action = beforeBack;
             bool closing = page != Field && page != Home && action == beforeBack;
             Act(action);
             // Restore and retreat can put the confirmation under the same finger.
             // Guard just that point, including when a popup exposes a tab below it.
-            if (closing || action == LodgeApply || action == LodgeClear || action == LodgeYes || action == GiveUp || action == DrawFive || action == ReviewKey ||
+            if (closing || action == RelicPay || action == RelicForge || action == LodgeApply || action == LodgeClear || action == LodgeYes || action == GiveUp || action == DrawFive || action == ReviewKey ||
                 action == AskRestore || (cloudPrompt != 0 && cloudPrompt != beforePrompt))
             {
                 guardAt = time;
@@ -111,7 +113,7 @@ namespace DeepRelic
                 guardY = touchY;
             }
             // A second tap must never reach the previous frame's confirmation.
-            if (closing || page != previousPage || BackTarget() != beforeBack || cloudPrompt != beforePrompt || cloudBusy)
+            if (closing || relicPanel != beforeRelic || page != previousPage || BackTarget() != beforeBack || cloudPrompt != beforePrompt || cloudBusy)
             {
                 hitCount = 0;
                 outsideAction = layoutPage = -1;
@@ -254,7 +256,7 @@ namespace DeepRelic
             }
             if (menuAction >= 0 && pointer == menuPointer)
             {
-                if (page == Lodge && menuAction >= LodgePick && menuAction < LodgePick + 25)
+                if (page == Lodge && menuAction >= LodgePick && menuAction < LodgePick + 30)
                 {
                     CatalogDrag(x, y);
                     return;
@@ -369,7 +371,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
-            if (LodgeInput(action) || ChartInput(action)) return;
+            if (RelicInput(action) || LodgeInput(action) || ChartInput(action)) return;
             if ((page == Options || page == Story) && PreferenceAction(action)) return;
             if (CloudInput(action) || CampInput(action)) return;
             if (GateInput(action) || StarAction(action)) return;

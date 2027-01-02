@@ -2,6 +2,7 @@
 obj.Hud=function(boss){
     const pad=obj.menuPad;
     const title=obj.cave?obj.bgNames[obj.cave]:
+        obj.mode===obj.RelicHunt?obj.ruinNames[obj.region]:
         obj.mode===obj.Escort?obj.routes[obj.railLine]:
         obj.mode===obj.Gates?obj.GateTitle():
         obj.IsTrial()?obj.modes[obj.mode]:
@@ -15,7 +16,8 @@ obj.Hud=function(boss){
     obj.Tile(obj.save.portrait||210,33,31,42,42);
     obj.BadgeText("Lv."+obj.level,68,22,17,obj.Lavender,-1,48,1.35);
     obj.Label(title,187,22,16,obj.White,0,132);
-    if(obj.mode===obj.Escort)obj.RailTime(307,23);
+    if(obj.mode===obj.RelicHunt)obj.HuntTime(307,23);
+    else if(obj.mode===obj.Escort)obj.RailTime(307,23);
     else if(obj.mode===obj.Gates)obj.GateTime(307,23);
     else if(obj.IsTrial()){
         const left=Math.max(0,(obj.mode===obj.Daily?90:150)-obj.elapsed);
@@ -45,6 +47,7 @@ obj.Hud=function(boss){
     obj.Zone(obj.Stop,358,0,72,64);
     if(boss>=0)obj.GuardianBar(obj.enemies[boss]);
     else if(obj.cave>0)obj.CaveHud();
+    else if(obj.mode===obj.RelicHunt)obj.HuntHud();
     else if(obj.mode===obj.Gates)obj.GateHud();
     else if(obj.mode===obj.Escort)obj.RailHud();
     else if(obj.IsTrial())obj.TrialHud();
@@ -77,7 +80,8 @@ obj.Hud=function(boss){
         obj.Tile(35,216,y,79,63,obj.Aqua,.62);
         obj.Tile(obj.Chevron,216,y,20,20,obj.White,1,Math.PI/2);
     }
-    if(entry||obj.cave>0){
+    if(obj.mode===obj.RelicHunt)obj.RelicDeck();
+    else if(entry||obj.cave>0){
         const action=obj.cave===1?"探索に戻る":obj.cave>0?"帰還する":"洞窟へ  "+Math.ceil(obj.portal);
         obj.Button(obj.Visit,action,119,733,184,59,0,18);
     }else if((obj.elapsed<6&&boss<0)||obj.danger>0&&obj.floor===1){

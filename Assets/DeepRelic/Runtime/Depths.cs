@@ -24,6 +24,7 @@ namespace DeepRelic
         public int FloorScene()
         {
             if (cave > 0) return cave == 2 ? 5 : cave == 3 ? 1 : 0;
+            if (mode == RelicHunt) return region == 0 ? 1 : region == 1 ? 3 : 4;
             if (mode == Escort) return railLine == 1 ? 4 : railLine == 2 ? 3 : 0;
             if (mode == Gates) return gateKind == 3 ? 4 : gateKind == 2 ? 2 : gateKind == 1 ? 3 : 0;
             if (mode == Daily) return 3;
@@ -66,7 +67,7 @@ namespace DeepRelic
         private bool captainSent = false;
         private float nextHorde = 0;
         private int completed = 0;
-        public int[] dealt = new int[34];
+        public int[] dealt = new int[35];
         private int sourceId = 0;
 
         private void ClearTransients()
@@ -143,12 +144,12 @@ namespace DeepRelic
                 }
                 else
                 {
-                    if (mode != Gates && mode != Escort) runGold += prop == 4 ? 45 : 8;
+                    if (mode != Gates && mode != Escort && mode != RelicHunt) runGold += prop == 4 ? 45 : 8;
                     Sound(prop == 4 ? 22 : 24);
                     if (prop == 4)
                     {
                         Drop(x + 9, y, 5);
-                        if (IsTrial() || mode == Gates || mode == Escort) Tell("隠し宝箱   結晶を回収");
+                        if (IsTrial() || mode == Gates || mode == Escort || mode == RelicHunt) Tell("隠し宝箱   結晶を回収");
                         else { runBooks++; Tell("隠し宝箱   強化本 +1"); }
                     }
                     if (!StrataMode()) Drop(x, y, prop == 4 ? 3 : 2);
@@ -259,6 +260,7 @@ namespace DeepRelic
             for (int i = 0; i < enemies.Length; i++) if (enemies[i].hp > 0) alive++;
             int cap = cave > 0 ? 5 : Mathf.Min(260, 64 + 28 * ((floor - 1) % 5) + Mathf.FloorToInt(clock * 1.4f));
             if (mode == Practice) cap = 180;
+            if (mode == RelicHunt) cap = bossOut ? 16 + region * 4 : 52 + 10 * region;
             if (cave == 0 && !captainSent && (clock >= 21 || (StrataMode() && broken * 2 >= required)))
             {
                 Spawn(false, true);
@@ -271,7 +273,7 @@ namespace DeepRelic
                 packAngle = Roll(36) * 0.174533f;
                 int size = Mathf.Min(cap - alive, 17 + ((floor - 1) % 5) * 6 + Mathf.Min(floor, 12));
                 // One wave on the guardian floor leaves a path open behind the player.
-                bool surge = floor % 5 == 0 && nextHorde == 20 && mode != Practice;
+                bool surge = floor % 5 == 0 && nextHorde == 20 && mode != Practice && mode != RelicHunt;
                 if (surge) size = Mathf.Min(cap - alive, 150);
                 if (size > 0) Sound(7);
                 for (int i = 0; i < size; i++) Spawn(false, false, surge ? i % 48 : i);
@@ -283,6 +285,7 @@ namespace DeepRelic
                 if (alive < cap) Spawn(false);
                 // A fresh deep-floor start has no skills yet. Pack pressure rises as the run develops.
                 float tempo = Mathf.Max(0.105f, 0.32f - Mathf.Min(8, floor - 1) * 0.034f);
+                if (mode == RelicHunt) tempo = bossOut ? 0.82f : 0.32f - region * 0.045f;
                 if (StrataMode()) tempo = Mathf.Max(tempo, 0.25f - Mathf.Min(1, elapsed / 65f) * 0.145f);
                 spawn = cave > 0 ? 3.3f : tempo;
             }
