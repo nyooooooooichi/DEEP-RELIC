@@ -1,0 +1,1245 @@
+{
+  "sampleRate": 32000,
+  "sounds": [
+    {
+      "id": 1,
+      "name": "sword",
+      "gain": 0.73,
+      "gap": 0.055,
+      "priority": 4,
+      "pitch": 0.075,
+      "takes": [
+        {
+          "start": 0,
+          "length": 10560
+        },
+        {
+          "start": 10560,
+          "length": 10560
+        },
+        {
+          "start": 21120,
+          "length": 10560
+        },
+        {
+          "start": 31680,
+          "length": 10560
+        },
+        {
+          "start": 42240,
+          "length": 10560
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "bow",
+      "gain": 0.65,
+      "gap": 0.055,
+      "priority": 4,
+      "pitch": 0.065,
+      "takes": [
+        {
+          "start": 52800,
+          "length": 9280
+        },
+        {
+          "start": 62080,
+          "length": 9280
+        },
+        {
+          "start": 71360,
+          "length": 9280
+        },
+        {
+          "start": 80640,
+          "length": 9280
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "tap",
+      "gain": 0.175,
+      "gap": 0.045,
+      "priority": 1,
+      "pitch": 0.022,
+      "takes": [
+        {
+          "start": 89920,
+          "length": 2720
+        },
+        {
+          "start": 92640,
+          "length": 2720
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "player_hurt",
+      "gain": 0.69,
+      "gap": 0.12,
+      "priority": 5,
+      "pitch": 0.05,
+      "takes": [
+        {
+          "start": 95360,
+          "length": 11520
+        },
+        {
+          "start": 106880,
+          "length": 11520
+        },
+        {
+          "start": 118400,
+          "length": 11520
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "enhance",
+      "gain": 0.8,
+      "gap": 0.12,
+      "priority": 5,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 129920,
+          "length": 12480
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "fusion",
+      "gain": 0.88,
+      "gap": 0.16,
+      "priority": 6,
+      "pitch": 0.015,
+      "takes": [
+        {
+          "start": 142400,
+          "length": 21120
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "horde",
+      "gain": 0.45,
+      "gap": 0.085,
+      "priority": 3,
+      "pitch": 0.06,
+      "takes": [
+        {
+          "start": 163520,
+          "length": 9280
+        },
+        {
+          "start": 172800,
+          "length": 9280
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "shotgun",
+      "gain": 0.83,
+      "gap": 0.07,
+      "priority": 4,
+      "pitch": 0.06,
+      "takes": [
+        {
+          "start": 182080,
+          "length": 17600
+        },
+        {
+          "start": 199680,
+          "length": 17600
+        },
+        {
+          "start": 217280,
+          "length": 17600
+        },
+        {
+          "start": 234880,
+          "length": 17600
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "lantern",
+      "gain": 0.68,
+      "gap": 0.2,
+      "priority": 4,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 252480,
+          "length": 13440
+        },
+        {
+          "start": 265920,
+          "length": 13440
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "enemy_hit",
+      "gain": 0.244,
+      "gap": 0.13,
+      "priority": 1,
+      "pitch": 0.047,
+      "takes": [
+        {
+          "start": 279360,
+          "length": 6080
+        },
+        {
+          "start": 285440,
+          "length": 6080
+        },
+        {
+          "start": 291520,
+          "length": 6080
+        },
+        {
+          "start": 297600,
+          "length": 6080
+        },
+        {
+          "start": 303680,
+          "length": 6080
+        },
+        {
+          "start": 309760,
+          "length": 6080
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "level_up",
+      "gain": 0.84,
+      "gap": 0.2,
+      "priority": 6,
+      "pitch": 0.015,
+      "takes": [
+        {
+          "start": 315840,
+          "length": 33600
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "enemy_defeat",
+      "gain": 0.266,
+      "gap": 0.147,
+      "priority": 2,
+      "pitch": 0.047,
+      "takes": [
+        {
+          "start": 349440,
+          "length": 7040
+        },
+        {
+          "start": 356480,
+          "length": 7040
+        },
+        {
+          "start": 363520,
+          "length": 7040
+        },
+        {
+          "start": 370560,
+          "length": 7040
+        },
+        {
+          "start": 377600,
+          "length": 7040
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "ore_pickup",
+      "gain": 0.74,
+      "gap": 0.1,
+      "priority": 4,
+      "pitch": 0.065,
+      "takes": [
+        {
+          "start": 384640,
+          "length": 16960
+        },
+        {
+          "start": 401600,
+          "length": 16960
+        },
+        {
+          "start": 418560,
+          "length": 16960
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "menu_open",
+      "gain": 0.241,
+      "gap": 0.06,
+      "priority": 2,
+      "pitch": 0.024,
+      "takes": [
+        {
+          "start": 435520,
+          "length": 6400
+        },
+        {
+          "start": 441920,
+          "length": 6400
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "skill_select",
+      "gain": 0.74,
+      "gap": 0.12,
+      "priority": 5,
+      "pitch": 0.02,
+      "takes": [
+        {
+          "start": 448320,
+          "length": 10880
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "clear",
+      "gain": 0.89,
+      "gap": 0.24,
+      "priority": 7,
+      "pitch": 0.008,
+      "takes": [
+        {
+          "start": 459200,
+          "length": 34240
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "failed",
+      "gain": 0.79,
+      "gap": 0.25,
+      "priority": 7,
+      "pitch": 0.008,
+      "takes": [
+        {
+          "start": 493440,
+          "length": 20800
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "cave_enter",
+      "gain": 0.7,
+      "gap": 0.2,
+      "priority": 5,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 514240,
+          "length": 23360
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "cave_exit",
+      "gain": 0.7,
+      "gap": 0.2,
+      "priority": 5,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 537600,
+          "length": 23040
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "boss_arrival",
+      "gain": 0.79,
+      "gap": 0.3,
+      "priority": 7,
+      "pitch": 0.02,
+      "takes": [
+        {
+          "start": 560640,
+          "length": 41280
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "forge",
+      "gain": 0.75,
+      "gap": 0.12,
+      "priority": 5,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 601920,
+          "length": 15040
+        },
+        {
+          "start": 616960,
+          "length": 15040
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "chest",
+      "gain": 0.8,
+      "gap": 0.12,
+      "priority": 5,
+      "pitch": 0.035,
+      "takes": [
+        {
+          "start": 632000,
+          "length": 13760
+        },
+        {
+          "start": 645760,
+          "length": 13760
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "rare_ore",
+      "gain": 0.87,
+      "gap": 0.18,
+      "priority": 6,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 659520,
+          "length": 24640
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "mining_strike",
+      "gain": 0.58,
+      "gap": 0.1,
+      "priority": 4,
+      "pitch": 0.047,
+      "takes": [
+        {
+          "start": 684160,
+          "length": 9280
+        },
+        {
+          "start": 693440,
+          "length": 9280
+        },
+        {
+          "start": 702720,
+          "length": 9280
+        },
+        {
+          "start": 712000,
+          "length": 9280
+        },
+        {
+          "start": 721280,
+          "length": 9280
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "meteor",
+      "gain": 0.65,
+      "gap": 0.14,
+      "priority": 3,
+      "pitch": 0.07,
+      "takes": [
+        {
+          "start": 730560,
+          "length": 13760
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "blade_wave",
+      "gain": 0.6,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.07,
+      "takes": [
+        {
+          "start": 744320,
+          "length": 9600
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "lightning",
+      "gain": 0.6,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.06,
+      "takes": [
+        {
+          "start": 753920,
+          "length": 9600
+        },
+        {
+          "start": 763520,
+          "length": 9600
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "crystals",
+      "gain": 0.56,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.06,
+      "takes": [
+        {
+          "start": 773120,
+          "length": 9920
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "vortex",
+      "gain": 0.62,
+      "gap": 0.14,
+      "priority": 3,
+      "pitch": 0.055,
+      "takes": [
+        {
+          "start": 783040,
+          "length": 12800
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "blast",
+      "gain": 0.68,
+      "gap": 0.14,
+      "priority": 3,
+      "pitch": 0.05,
+      "takes": [
+        {
+          "start": 795840,
+          "length": 13120
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "sale",
+      "gain": 0.63,
+      "gap": 0.1,
+      "priority": 4,
+      "pitch": 0.055,
+      "takes": [
+        {
+          "start": 808960,
+          "length": 10880
+        },
+        {
+          "start": 819840,
+          "length": 10880
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "boss_defeat",
+      "gain": 0.89,
+      "gap": 0.3,
+      "priority": 7,
+      "pitch": 0.02,
+      "takes": [
+        {
+          "start": 830720,
+          "length": 42240
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "descent_start",
+      "gain": 0.68,
+      "gap": 0.2,
+      "priority": 4,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 872960,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "critical",
+      "gain": 0.425,
+      "gap": 0.147,
+      "priority": 2,
+      "pitch": 0.08,
+      "takes": [
+        {
+          "start": 887360,
+          "length": 8000
+        },
+        {
+          "start": 895360,
+          "length": 8000
+        },
+        {
+          "start": 903360,
+          "length": 8000
+        },
+        {
+          "start": 911360,
+          "length": 8000
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "rockfall",
+      "gain": 0.64,
+      "gap": 0.2,
+      "priority": 3,
+      "pitch": 0.07,
+      "takes": [
+        {
+          "start": 919360,
+          "length": 18880
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "cave_found",
+      "gain": 0.61,
+      "gap": 0.2,
+      "priority": 4,
+      "pitch": 0.035,
+      "takes": [
+        {
+          "start": 938240,
+          "length": 18240
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "crystal",
+      "gain": 0.195,
+      "gap": 0.062,
+      "priority": 1,
+      "pitch": 0.058,
+      "takes": [
+        {
+          "start": 956480,
+          "length": 3616
+        },
+        {
+          "start": 960096,
+          "length": 3616
+        },
+        {
+          "start": 963712,
+          "length": 3616
+        },
+        {
+          "start": 967328,
+          "length": 3616
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "magnet",
+      "gain": 0.55,
+      "gap": 0.35,
+      "priority": 4,
+      "pitch": 0.018,
+      "takes": [
+        {
+          "start": 970944,
+          "length": 15360
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "awaken",
+      "gain": 0.77,
+      "gap": 0.31,
+      "priority": 6,
+      "pitch": 0.016,
+      "takes": [
+        {
+          "start": 986304,
+          "length": 26880
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "combo",
+      "gain": 0.37,
+      "gap": 0.36,
+      "priority": 4,
+      "pitch": 0.05,
+      "takes": [
+        {
+          "start": 1013184,
+          "length": 12160
+        },
+        {
+          "start": 1025344,
+          "length": 12160
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "boss_charge",
+      "gain": 0.53,
+      "gap": 0.21,
+      "priority": 4,
+      "pitch": 0.03,
+      "takes": [
+        {
+          "start": 1037504,
+          "length": 9600
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "armor_break",
+      "gain": 0.69,
+      "gap": 0.15,
+      "priority": 5,
+      "pitch": 0.04,
+      "takes": [
+        {
+          "start": 1047104,
+          "length": 14720
+        },
+        {
+          "start": 1061824,
+          "length": 14720
+        },
+        {
+          "start": 1076544,
+          "length": 14720
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "ice",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1091264,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "poison",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1105664,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "flame",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1120064,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "orbit",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1134464,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "gravity",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1148864,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "missile",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1163264,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "spirit",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1177664,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "reflection",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1192064,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "spear",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1206464,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "quake",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1220864,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "clone",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1235264,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "sigil",
+      "gain": 0.54,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1249664,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "twins",
+      "gain": 0.61,
+      "gap": 0.12,
+      "priority": 4,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1264064,
+          "length": 10880
+        },
+        {
+          "start": 1274944,
+          "length": 10880
+        },
+        {
+          "start": 1285824,
+          "length": 10880
+        },
+        {
+          "start": 1296704,
+          "length": 10880
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "greatsword",
+      "gain": 0.81,
+      "gap": 0.12,
+      "priority": 4,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1307584,
+          "length": 16320
+        },
+        {
+          "start": 1323904,
+          "length": 16320
+        },
+        {
+          "start": 1340224,
+          "length": 16320
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "staff",
+      "gain": 0.58,
+      "gap": 0.12,
+      "priority": 4,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1356544,
+          "length": 14400
+        },
+        {
+          "start": 1370944,
+          "length": 14400
+        },
+        {
+          "start": 1385344,
+          "length": 14400
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "beam",
+      "gain": 0.59,
+      "gap": 0.12,
+      "priority": 4,
+      "pitch": 0.045,
+      "takes": [
+        {
+          "start": 1399744,
+          "length": 15040
+        },
+        {
+          "start": 1414784,
+          "length": 15040
+        },
+        {
+          "start": 1429824,
+          "length": 15040
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "vein_strike",
+      "gain": 0.57,
+      "gap": 0.13,
+      "priority": 4,
+      "pitch": 0.047,
+      "takes": [
+        {
+          "start": 1444864,
+          "length": 10560
+        },
+        {
+          "start": 1455424,
+          "length": 10560
+        },
+        {
+          "start": 1465984,
+          "length": 10560
+        },
+        {
+          "start": 1476544,
+          "length": 10560
+        },
+        {
+          "start": 1487104,
+          "length": 10560
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "vein_break",
+      "gain": 0.85,
+      "gap": 0.18,
+      "priority": 6,
+      "pitch": 0.03,
+      "takes": [
+        {
+          "start": 1497664,
+          "length": 24960
+        },
+        {
+          "start": 1522624,
+          "length": 24960
+        },
+        {
+          "start": 1547584,
+          "length": 24960
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "chain_break",
+      "gain": 0.87,
+      "gap": 0.18,
+      "priority": 6,
+      "pitch": 0.025,
+      "takes": [
+        {
+          "start": 1572544,
+          "length": 33280
+        },
+        {
+          "start": 1605824,
+          "length": 33280
+        },
+        {
+          "start": 1639104,
+          "length": 33280
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "stratum_fall",
+      "gain": 0.88,
+      "gap": 1,
+      "priority": 7,
+      "pitch": 0,
+      "takes": [
+        {
+          "start": 1672384,
+          "length": 85440
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "stratum_landing",
+      "gain": 0.76,
+      "gap": 0.25,
+      "priority": 7,
+      "pitch": 0.012,
+      "takes": [
+        {
+          "start": 1757824,
+          "length": 22400
+        },
+        {
+          "start": 1780224,
+          "length": 22400
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "stone_seal",
+      "gain": 0.84,
+      "gap": 0.21,
+      "priority": 7,
+      "pitch": 0.008,
+      "takes": [
+        {
+          "start": 1802624,
+          "length": 28160
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "mine_complete",
+      "gain": 0.77,
+      "gap": 0.26,
+      "priority": 6,
+      "pitch": 0.015,
+      "takes": [
+        {
+          "start": 1830784,
+          "length": 26560
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "next_floor",
+      "gain": 0.74,
+      "gap": 0.3,
+      "priority": 6,
+      "pitch": 0.012,
+      "takes": [
+        {
+          "start": 1857344,
+          "length": 27520
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "loot_scatter",
+      "gain": 0.68,
+      "gap": 0.2,
+      "priority": 5,
+      "pitch": 0.035,
+      "takes": [
+        {
+          "start": 1884864,
+          "length": 16960
+        },
+        {
+          "start": 1901824,
+          "length": 16960
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "lift_latch",
+      "gain": 0.73,
+      "gap": 0.2,
+      "priority": 6,
+      "pitch": 0.013,
+      "takes": [
+        {
+          "start": 1918784,
+          "length": 25600
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "lift_chain",
+      "gain": 0.34,
+      "gap": 0.12,
+      "priority": 3,
+      "pitch": 0.039,
+      "takes": [
+        {
+          "start": 1944384,
+          "length": 5760
+        },
+        {
+          "start": 1950144,
+          "length": 5760
+        },
+        {
+          "start": 1955904,
+          "length": 5760
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "lift_brake",
+      "gain": 0.72,
+      "gap": 0.25,
+      "priority": 6,
+      "pitch": 0.011,
+      "takes": [
+        {
+          "start": 1961664,
+          "length": 27520
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>DEEP RELIC ｜ 覚醒奥義 ｜ PIXEL EDITION ｜ NOVA studios</title>
+<link rel="preload" as="image" href="pixel/rail.png" fetchpriority="high">
+<link rel="preload" as="image" href="pixel/rider.png" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="type/Gothic.woff2" crossorigin>
+<style>
+/* Both face notices are distributed in type/TypeLicense.txt. */
+@font-face{font-family:RelicFigures;src:url(data:font/woff2;base64,/* FIGURES */) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:RelicGothic;src:url('type/Gothic.woff2') format('woff2');font-weight:580 900;font-display:swap}
+*{box-sizing:border-box;margin:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{background:#090d33;color:#ffda82;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+canvas{cursor:pointer;display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+#brand{position:absolute;top:calc(env(safe-area-inset-top) + 6dvh);width:min(80vw,42dvh);image-rendering:pixelated;pointer-events:none}
+.vault{margin:auto;border:2px solid #9cabff;background:#242954;padding:24px;width:min(92vw,380px);border-radius:12px;color:#ffdb78;font:730 18px RelicGothic,system-ui,sans-serif;text-align:center}
+.vault::backdrop{background:#060b24cf}
+.vault input,.vault button{font:750 17px RelicGothic,system-ui,sans-serif;width:100%;padding:14px;border-radius:6px;border:2px solid #a3c0ff;margin-top:16px;background:#171c46;color:white;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+.vault button{background:#434e9c}
+.vault button:first-of-type{background:#ffca5d;color:#381b19;border-color:#ffed95}
+</style>
+<body>
+<img id="brand" alt="DEEP RELIC" src="data:image/png;base64,/* RAIL LOGO */">
+<canvas aria-label="DEEP RELIC 画面をドラッグで移動。攻撃は自動。"></canvas>
+<script>
+/* MODEL */
+const canvas=document.querySelector("canvas"),ctx=canvas.getContext("2d",{alpha:false});
+const logo=document.querySelector('#brand'),rider=new Image();
+rider.src="pixel/rider.png";
+const armory=new Image(),rail=new Image(),atlas=new Image(),home=new Image(),cache=new Map();
+const roomFiles=/* ROOMS */null,rooms=roomFiles.map(()=>new Image());
+const outpostRegions=/* OUTPOST */null;
+const outpost=new Image();outpost.src="pixel/outpost.png";
+const scout=new Image(),kit=new Image();
+const kitRegions=/* PIXEL KIT */null;
+kit.src="pixel/kit.png";
+const storyArt=[new Image(),new Image(),new Image()];
+const sources=["pixel/home.png",...roomFiles,"pixel/story0.png","pixel/story1.png","pixel/story2.png"];
+const regions=/* SPRITES */null;
+atlas.src="pixel/art.png";
+scout.src="pixel/scout.png";
+// Bottom strip of the scout sheet: full figure, joint sprites, HUD portrait and weapons.
+// The upper rows have a column for each weapon. Rows 4–7 carry the blink.
+const scoutRegions={
+ 0:[0,512,68,64], 200:[70,512,51,30], 201:[123,512,28,28],
+ 202:[153,512,27,16], 203:[182,512,34,17], 204:[218,512,14,17],
+ 205:[234,512,12,11], 206:[248,512,12,16], 207:[262,512,16,13],
+ 208:[280,512,33,19], 209:[315,512,51,30], 210:[368,512,52,52],
+ 211:[422,512,38,33], 212:[462,512,34,41], 213:[498,512,43,30],
+ 214:[622,512,30,35], 215:[543,512,34,46], 216:[580,512,39,53],
+ 217:[498,544,42,30]
+};
+for(let i=0;i<56;i++)scoutRegions[400+i]=[i%7*96,Math.floor(i/7)*64,96,64];
+armory.src="pixel/armory.png";
+rail.src="pixel/rail.png";
+let initialized=false;
+let room=820,ratio=1,scale=1,game=new Expedition(),data=new Journal(),last=0,acc=0,keys={},audio=null;
+const idSave="DEEP-RELIC.preview.1", now=()=>Math.floor(Date.now()/1000);
+let lowDetail=false,lastDraw=-1,activeLanguage=-1;
+function layout(){
+ let st=getComputedStyle(document.body);
+ const height=document.body.clientHeight-parseFloat(st.paddingTop)-parseFloat(st.paddingBottom);
+ ratio=Math.max(0.01,Math.min((document.body.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight))/432,height/820));
+ room=height/ratio;
+ fitMenu(game.MenuPadding(room));
+}
+function fitMenu(pad){
+ game.menuPad=pad;
+ const height=820+2*pad;
+ canvas.style.width=ratio*432+'px';canvas.style.height=ratio*height+'px';
+ lowDetail=game.save.simpleArt;
+ scale=lowDetail?1.5:Math.min(3,Math.max(2,ratio*devicePixelRatio));canvas.width=Math.round(432*scale);canvas.height=Math.round(height*scale);
+ ctx.imageSmoothingEnabled=false;canvas.style.imageRendering='auto';
+}
+/* PREFERENCES */
+/* CLOUD */
+/* LOCALIZATION */
+function color(rgb){return '#'+(rgb+16777216).toString(16).slice(1)}
+function screenSurface(w,h){
+ const surface=document.createElement('canvas');surface.width=w;surface.height=h;
+ const draw=surface.getContext('2d');draw.imageSmoothingEnabled=false;return draw;
+}
+const hudLayers=[];
+// Draw whole runs in the selected language typeface, directly at screen resolution.
+// Size limits stay in game units, independent of both the pixel atlas and DPR.
+// Only map UI inks. Character, combat and rarity colors are left untouched.
+const interfaceInk=new Map([
+ [0x1f70ae,0x3255cc],[0x17314c,0x27346a],[0x587291,0x717dd5],
+ [0x10243c,0x272c62],[0x142d48,0x34396d],[0x102541,0x282f61],
+ [0x132944,0x303968],[0x102744,0x252d65],[0x0a1c33,0x212b61],
+ [0x19334d,0x353872],[0x28435a,0x4e4691],[0x1e3352,0x3b407b],
+ [0x11263f,0x343974],[0x10243d,0x3c4783],[0x0e243e,0x343579],
+ [0x0b2039,0x25295e],[0x0e2138,0x293066],[0x183553,0x334078],
+ [0x0d2038,0x242a5d],[0x24233e,0x303567],[0x112342,0x262c60],
+ [0x081c33,0x252857],[0x20213e,0x313465],[0x112e4b,0x253771],
+ [0x195069,0x205690],[0x10243e,0x29366c],[0x0c2039,0x30346b]
+]);
+// Keep the full shape of the Japanese characters, even when translated text
+// needs to fit a short button. Re-measure after the fallback font is replaced.
+const textWidths=new Map();
+if(document.fonts)for(const [family,sample] of [['RelicFigures','0123456789'],['RelicGothic','探索開始']]){
+ document.fonts.load('800 20px '+family,sample).then(()=>textWidths.clear()).catch(()=>{});
+}
+let typeface='RelicFigures, RelicGothic, system-ui, sans-serif';
+const ink={
+ Text(str,x,y,size,rgb,align,limit,alpha,rim){
+   if(!str||size<=0||limit<=0||alpha<=0)return;
+   str=translate(str,game.save.language);
+   const weight=rim>0?(size>=20?875:815):size>=18?825:size>=15?725:670;
+   if(game.save.largeText&&size<22)size*=1.14;
+   const px=Math.round(size*scale*2)/2;
+   let fit=1;
+   const width=limit*scale;
+   ctx.setTransform(1,0,0,1,0,0);
+   ctx.globalAlpha=Math.min(1,alpha);
+   ctx.font=weight+' '+px+'px '+typeface;
+   if(str.length*px>=width*.96){
+     const key=activeLanguage+'|'+weight+'|'+px+'|'+str;
+     let natural=textWidths.get(key);
+     if(natural===undefined){
+       natural=ctx.measureText(str).width;
+       if(textWidths.size>=768)textWidths.clear();
+       textWidths.set(key,natural);
+     }
+     if(natural>width)fit=width/natural;
+   }
+   // The digit cap and Japanese optical centre are both about .38 em above the baseline.
+   const tx=Math.round(x*scale), ty=Math.round((y+game.menuPad)*scale+px*fit*.38);
+   ctx.setTransform(fit,0,0,fit,tx,ty);
+   ctx.textAlign=align===0?'center':align<0?'left':'right';
+   ctx.textBaseline='alphabetic';
+   if(rim>0){
+     const edge=Math.min(rim*scale,px*.095);
+     ctx.lineJoin='round';
+     ctx.strokeStyle=ctx.fillStyle='#0b0613';
+     ctx.lineWidth=Math.max(1,Math.round(edge*2));
+     ctx.fillText(str,0,Math.round(edge+Math.min(1.15*scale,px*.05)));
+     ctx.strokeText(str,0,0);
+   }
+   ctx.fillStyle=color(rgb);
+   ctx.fillText(str,0,0);
+ },
+ // Cache only the strip occupied by each static frame. Labels, icons and touch states animate independently.
+ HomeLayer(slide,opacity,slot,top,bottom,key,draw){
+  const y=Math.floor(top),height=Math.ceil(bottom)-y;
+  let entry=hudLayers[slot];
+  if(!entry||entry.g.canvas.height!==height){
+   entry=hudLayers[slot]={key:null,g:screenSurface(432,height)};
+  }
+  const hud=entry.g;
+  if(entry.key!==key || entry.y!==y){
+    hud.clearRect(0,0,432,height);
+    hud.save();hud.translate(0,-y);hud.lineJoin='miter';draw(hud);hud.restore();
+    entry.key=key;entry.y=y;
+  }
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=opacity;
+  ctx.drawImage(hud.canvas,0,Math.round((y+game.menuPad+slide)*scale),canvas.width,Math.round(height*scale));
+  ctx.restore();
+ },
+ ClipY(top,bottom){
+  if(bottom<=top){ctx.restore();return}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  ctx.beginPath();ctx.rect(0,(top+game.menuPad)*scale,canvas.width,(bottom-top)*scale);ctx.clip();
+ },
+ Quad(id,mode,u,v,cx,cy,w,h,angle,rgb,a){
+  if(!w||!h||a<=0)return;
+  const g=ctx,k=scale;
+  cy+=game.menuPad;
+  g.globalAlpha=Math.min(1,a);
+  let x,y,dw=Math.abs(w)*k,dh=Math.abs(h)*k;
+  if(!angle){
+   let x0=Math.round((cx-w/2)*k),y0=Math.round((cy-h/2)*k);
+   dw=Math.max(1,Math.abs(Math.round((cx+w/2)*k)-x0));dh=Math.max(1,Math.abs(Math.round((cy+h/2)*k)-y0));
+   g.setTransform(w<0?-1:1,0,0,h<0?-1:1,x0,y0);
+   x=0;y=0;
+  }else{
+   const co=Math.cos(angle),si=Math.sin(angle);
+   g.setTransform(w<0?-co:co,w<0?-si:si,h<0?si:-si,h<0?-co:co,Math.round(cx*k),Math.round(cy*k));
+   x=-dw*.5;y=-dh*.5;
+  }
+  if(id===32){
+   if(!game.worldPass)rgb=interfaceInk.get(rgb)??rgb;
+   g.fillStyle=color(rgb);g.fillRect(x,y,dw,dh);return
+  }
+  if(id===43||id>=670&&id<=674){
+   const img=id===43?logo:rider;
+   if(img.complete&&img.naturalWidth){
+    if(id===43)g.drawImage(logo,x,y,dw,dh);
+    else g.drawImage(rider,(id-670)*160,0,160,160,x,y,dw,dh);
+   }
+   return;
+  }
+  let frameID=id;
+  if((id>=96&&id<=107)||(id>=220&&id<=243)){
+   const quick=(id===220||id===236||id===237)&&game.slash>0;
+   const frame=quick?Math.max(0,Math.min(3,Math.floor((.19-game.slash)*4/.19))):(Math.floor(game.boardTime*(id>=220?14:9))&3);
+   frameID=id+1024*frame;
+  }
+  const playerSprite=scoutRegions[frameID];
+  const detail=kitRegions[frameID];
+  const extra=id>=600&&id<664?outpostRegions[id-600]:null;
+  let [sx,sy,sw,sh]=extra||playerSprite||detail||regions[frameID];
+  let img=extra?outpost:playerSprite?scout:detail?kit:atlas;
+  if(game.launching&&(!img.complete||!img.naturalWidth))return;
+  if(rgb!==0xffffff && (extra || id<60 || id>=200&&id<210 || detail&&rgb===game.Outline)){
+   const key=id*16777216+rgb;
+   let variant=cache.get(key);
+   if(!variant){
+    if(cache.size>4096)cache.clear();
+    const m=screenSurface(sw,sh);
+    m.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+    m.globalCompositeOperation=id>=33&&id<40?'source-in':'multiply';
+    m.fillStyle=color(rgb);m.fillRect(0,0,sw,sh);
+    if(m.globalCompositeOperation==='multiply'){m.globalCompositeOperation='destination-in';m.drawImage(img,sx,sy,sw,sh,0,0,sw,sh)}
+    variant=m.canvas;cache.set(key,variant);
+   }
+   img=variant;sx=sy=0;
+  }
+  if(mode===1){sx+=sw*(1-u)*.5;sy+=sh*(1-v)*.5;sw*=u;sh*=v}
+  g.drawImage(img,sx,sy,sw,sh,x,y,dw,dh);
+ }
+};
+// Hearth, stair lamps and crystals use a 164 x 312 reference grid. Draw on the
+// grid after the texture loads so every sparkle follows the safe-area crop.
+let lampPlane=null,lampTick=-1;
+function mineLights(padding){
+ if(!lampPlane)lampPlane=screenSurface(home.naturalWidth,home.naturalHeight);
+ const tick=Math.floor(game.time*8);
+ if(tick!==lampTick){
+  lampTick=tick;
+  const g=lampPlane;
+  const sx=g.canvas.width/164,sy=g.canvas.height/312;
+  g.clearRect(0,0,g.canvas.width,g.canvas.height);
+  const pixel=(x,y,w,h,rgb,opacity)=>{
+   g.globalAlpha=opacity;g.fillStyle=rgb;
+   g.fillRect(Math.round(x*sx),Math.round(y*sy),Math.max(1,Math.round(w*sx)),Math.max(1,Math.round(h*sy)));
+  };
+  const radiance=(x,y,r,c,a)=>{
+   for(let s=r;s>0;s-=3){
+    const k=Math.floor(s*.67);
+    pixel(x-k,y-s,2*k+1,s-k,c,a);
+    pixel(x-s,y-k,2*s+1,2*k+1,c,a);
+    pixel(x-k,y+k+1,2*k+1,s-k,c,a);
+   }
+  };
+  let index=0;
+  for(const [x,y] of [[82,78],[50,114],[113,114],[21,116],[153,115],[25,81],[139,87]]){
+   const phase=tick+index++*11;
+   const f=(phase+Math.floor(phase/8))%8;
+   const high=[2,2,3,2,1,2,1,1][f];
+   const t=.5+.5*Math.sin(phase*.54);
+   radiance(x,y,index<4?12:7,'#ff933c',.024+.028*t);
+   if(index<=5){
+     pixel(x-1,y-1,3,3,'#ffce33',.40+.3*t);
+     pixel(x,y+1-high,1,high+1,'#fff6a5',.75);
+     pixel(x+(t>.6?1:-1),y-high,1,1,'#fff7b1',.59);
+   }
+   if(index<4)for(let i=0;i<2;i++){
+     let age=(phase+i*13)%27;
+     if(age<14)pixel(x+Math.sin(age*.3+i)*3,y-5-age,1,1,'#ffeaa3',Math.sin(Math.PI*age/14)*.86);
+   }
+  }
+  const t=(Math.sin(tick*.23)+1)*.5;
+  // Three offset cascades down the ledges behind the arch.
+  radiance(82,115,11,'#5cffff',.02+.034*t);
+  for(const [x,y,h,w] of [[92,91,10,3],[85,101,17,6],[77,109,10,3]]){
+   for(let i=0;i<w;i++){
+    const travel=(tick*(2+i%2)+i*7+x)%(h+6);
+    const top=Math.max(0,travel-5),bottom=Math.min(h,travel);
+    if(bottom>top)pixel(x+i,y+top,1,bottom-top,'#a1faff',.22);
+   }
+   pixel(x-2,y+h,3+w,1,'#deffff',.18+.14*Math.sin(tick*.6+y));
+  }
+  for(let k=0;k<14;k++){
+   const age=(tick+19*k)%33;
+   const x=82+(k*17%27-13)*(.56+age/95)+1.8*Math.sin(k+age*.18);
+   pixel(x,118-age,1,age<2?2:1,'#bcffff',.88*Math.sin(age*.095));
+  }
+  const gems=[[61,101],[103,103],[82,54],[82,174],[11,128],[148,131],[30,38],[153,43],[8,182],[156,182]];
+  for(let i=0;i<gems.length;i++){
+   const frame=(tick+19*i)%65;
+   if(frame>6)continue;
+   const [x,y]=gems[i],r=[0,1,2,3,2,1,0][frame];
+   pixel(x-r,y,1+2*r,1,'#f5ffff',.22+r*.18);
+   pixel(x,y-r-1,1,3+r*2,'#c9ffff',.16+r*.19);
+   if(r>1)pixel(x-1,y-1,3,3,'#fffac4',.30);
+  }
+  g.globalAlpha=1;
+ }
+ const width=canvas.width*(820+padding*2)/820;
+ ctx.drawImage(lampPlane.canvas,(canvas.width-width)*.5,0,width,canvas.height);
+}
+
+// The stone texture remains registered with the world until each triangle comes loose.
+const plates={surface:null,Plate(ax,ay,bx,by,cx,cy,x,y,rotation,sx,sy,light){
+ const ox=(ax+bx+cx)/3,oy=(ay+by+cy)/3;
+ const left=Math.min(ax,bx,cx),top=Math.min(ay,by,cy);
+ const w=Math.max(ax,bx,cx)-left,h=Math.max(ay,by,cy)-top;
+ // Cut off corners only once the plate comes loose. Keep all shared edges
+ // flush while it is stationary, then expose the darker stone underneath.
+ const f=Math.min(1,(1-sx)*9),a=.23*f,b=.12*f,c=.29*f;
+ const rim=new Path2D();
+ rim.moveTo(ax+(bx-ax)*a,ay+(by-ay)*a);
+ rim.lineTo(bx+(ax-bx)*b,by+(ay-by)*b);
+ rim.lineTo(bx+(cx-bx)*b,by+(cy-by)*b);
+ rim.lineTo(cx+(bx-cx)*c,cy+(by-cy)*c);
+ rim.lineTo(cx+(ax-cx)*c,cy+(ay-cy)*c);
+ rim.lineTo(ax+(cx-ax)*a,ay+(cy-ay)*a);
+ rim.closePath();
+ ctx.save();
+ ctx.translate(x,y);ctx.rotate(rotation);ctx.scale(sx,sy);ctx.translate(-ox,-oy);
+ ctx.globalAlpha=light;
+ if(f>0){
+   ctx.save();ctx.translate(0,10*f);
+   ctx.fillStyle='#1c293a';ctx.fill(rim);
+   ctx.strokeStyle='#263951';ctx.lineWidth=2;ctx.stroke(rim);ctx.restore();
+   ctx.strokeStyle='rgba(253,178,77,'+(.68*f)+')';ctx.lineWidth=3;ctx.stroke(rim);
+ }
+ ctx.clip(rim);
+ const image=plates.surface,mx=game.FloorInsetX,my=game.FloorInsetY+game.menuPad;
+ const rx=image.naturalWidth/(432+mx*2),ry=image.naturalHeight/(820+my*2);
+ ctx.drawImage(image,(left-game.ParallaxX()+mx)*rx,(top-game.ParallaxY()+my)*ry,w*rx,h*ry,left,top,w,h);
+ ctx.restore();
+}};
+function paint(){
+ const pad=game.MenuPadding(room);
+ if(game.menuPad!==pad||lowDetail!==game.save.simpleArt)fitMenu(pad);
+ if(activeLanguage!==game.save.language){
+  activeLanguage=game.save.language;
+  document.documentElement.lang=['ja','en','ko','zh-Hans','zh-Hant'][activeLanguage];
+  document.title='DEEP RELIC ｜ '+translate('覚醒奥義',activeLanguage)+' ｜ PIXEL EDITION ｜ NOVA studios';
+  canvas.setAttribute('aria-label','DEEP RELIC '+translate('画面をドラッグして移動。攻撃は自動。',activeLanguage));
+  typeface='RelicFigures, '+['RelicGothic, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif',
+    'RelicGothic, system-ui, sans-serif','"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif',
+    '"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif',
+    '"PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", system-ui, sans-serif'][activeLanguage];
+ }
+ const inset=pad*scale,h=canvas.height-2*inset;
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+ if(pad){ctx.fillStyle='#100b1e';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ const bg=(game.launching||game.page===game.Guide)?rail:
+  game.page===game.Story?storyArt[game.storyIndex]:
+  game.page===game.Offline?rooms[game.idleView===2&&game.save.quickUsed===3?0:2]:
+  game.IsBoard()?rooms[game.FloorScene()]:home;
+ if(!game.launching&&game.page===game.Gear&&armory.naturalWidth){ctx.fillStyle='#061424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(armory,0,inset-game.GearLift()*scale,canvas.width,canvas.width)}
+ else if(bg.complete && bg.naturalWidth){
+  if(bg===rail){
+   ctx.drawImage(bg,0,0,canvas.width,canvas.height);
+  }else if(game.Shattering()){
+   ctx.fillStyle='#030919';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.save();ctx.setTransform(scale,0,0,scale,0,inset);
+   plates.surface=bg;game.DrawRift(plates);ctx.restore();
+  }else if(pad&&bg===home){
+   const width=canvas.width*(820+2*pad)/820;
+   ctx.drawImage(bg,(canvas.width-width)/2,0,width,canvas.height);
+  }else if(game.IsBoard()){
+   const mx=game.cave?0:game.FloorInsetX,my=game.cave?0:game.FloorInsetY;
+   ctx.drawImage(bg,(game.ParallaxX()-mx)*scale,(game.ParallaxY()-my)*scale,
+    canvas.width+2*mx*scale,canvas.height+2*my*scale);
+  }else ctx.drawImage(bg,0,inset,canvas.width,h);
+ }
+ else{ctx.fillStyle=game.launching?'#090d33':'#030b1b';ctx.fillRect(0,0,canvas.width,canvas.height)}
+ if(bg===home&&game.page===game.Home&&home.naturalWidth>0&&!lowDetail&&!game.save.reduceFlash)mineLights(pad);
+ let alpha=game.PreviousOpacity();
+ if(alpha>0){ctx.globalAlpha=alpha;ctx.drawImage(storyArt[game.previousArt],0,0,canvas.width,canvas.height);ctx.globalAlpha=1}
+ game.Paint(ink);
+}
+const soundCatalog=/* SOUND CATALOG */null;
+const bankUrl="FILESfxBank.wav";
+const soundEntries=new Map((soundCatalog?.sounds||[]).map(s=>[s.id,s]));
+const activeVoices=[],soundClips=new Map(),lastTake=new Map(),nextSound=new Map();
+let pcm=null,mixer=null,effectsBus=null,lastLevel=-1,bankPromise=null,accentUntil=0;
+function loadBank(){
+ if(bankPromise)return bankPromise;
+ bankPromise=(async()=>{
+  let ab;
+  if(bankUrl.startsWith('data:')){
+   const raw=atob(bankUrl.split(',')[1]);ab=Uint8Array.from(raw,c=>c.charCodeAt(0)).buffer;
+  }else{
+   const r=await fetch(bankUrl);if(!r.ok)throw Error('SFX download '+r.status);ab=await r.arrayBuffer();
+  }
+  const v=new DataView(ab);
+  if(v.byteLength<44||v.getUint32(0)!==0x52494646||v.getUint32(8)!==0x57415645||v.getUint16(20,true)!==1||
+     v.getUint16(22,true)!==1||v.getUint32(24,true)!==soundCatalog.sampleRate||v.getUint16(34,true)!==16||
+     v.getUint32(36)!==0x64617461||v.getUint32(40,true)!==v.byteLength-44)throw Error('Invalid SFX bank');
+  pcm=new Float32Array((v.byteLength-44)/2);
+  for(let i=0;i<pcm.length;i++)pcm[i]=v.getInt16(44+i*2,true)/32768;
+  for(const e of soundCatalog.sounds)for(const take of e.takes)
+   if(take.start<0||take.length<1||take.start+take.length>pcm.length)throw Error('Invalid SFX slice');
+ })().catch(e=>{pcm=null;bankPromise=null;console.warn('DEEP RELIC audio unavailable',e.message)});
+ return bankPromise;
+}
+/* MUSIC PLAYER */
+function enableSound(){
+ if(!pcm)loadBank();
+ try{
+  if(!audio){
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   mixer=audio.createDynamicsCompressor();mixer.threshold.value=-13;mixer.knee.value=13;mixer.ratio.value=4;
+   mixer.attack.value=.006;mixer.release.value=.15;
+   effectsBus=audio.createGain();effectsBus.connect(mixer);
+   lastLevel=effectsBus.gain.value=game.EffectsVolume();
+   const master=audio.createGain();master.gain.value=.87;mixer.connect(master);master.connect(audio.destination);
+  }
+  if(audio.state!=='running')audio.resume().then(syncMusic).catch(()=>{});
+  syncMusic();
+ }catch(e){}
+}
+function stopVoice(v){
+ const i=activeVoices.indexOf(v);if(i>=0)activeVoices.splice(i,1);
+ try{v.source.stop()}catch(e){}
+}
+function silence(){for(const v of [...activeVoices])stopVoice(v)}
+function play(id){
+ if(!audio||audio.state!=='running'||!pcm||!game.save.sound||document.hidden)return;
+ const e=soundEntries.get(id),now=audio.currentTime;if(!e||now<(nextSound.get(id)||0))return;
+ for(const v of [...activeVoices])if(v.end<=now)stopVoice(v);
+ if(activeVoices.length>=6&&e.priority<=1)return;
+ if(activeVoices.length>=10){
+  const low=activeVoices.filter(v=>v.priority<e.priority).sort((a,b)=>a.priority-b.priority||a.start-b.start)[0];
+  if(!low)return;stopVoice(low);
+ }
+ let k=Math.floor(Math.random()*e.takes.length);
+ if(e.takes.length>1&&lastTake.get(id)===k)k=(k+1)%e.takes.length;
+ const key=id+':'+k;
+ let buffer=soundClips.get(key);
+ if(!buffer){
+  const take=e.takes[k];buffer=audio.createBuffer(1,take.length,soundCatalog.sampleRate);
+  buffer.getChannelData(0).set(pcm.subarray(take.start,take.start+take.length));soundClips.set(key,buffer);
+ }
+ const source=audio.createBufferSource(),gain=audio.createGain();source.buffer=buffer;
+ source.playbackRate.value=1+(Math.random()*2-1)*e.pitch;
+ // Keep the pick, seal and big impacts distinct under continuous fire.
+ if(e.priority>=6){
+   accentUntil=now+.22;
+   for(const v of activeVoices)if(v.priority<=3)v.gain.gain.setTargetAtTime(v.level*.40,now,.018);
+ }
+ const bed=now<accentUntil&&e.priority<=3 ? .40 : 1;
+ const crowd=e.priority>=6 ? .085 : e.priority>=4 ? .17 : .31;
+ const level=e.gain*.79*bed/Math.sqrt(1+activeVoices.length*crowd);
+ gain.gain.value=level;
+ source.connect(gain);
+ let pan=null;
+ if(audio.createStereoPanner&&e.priority<=3){pan=audio.createStereoPanner();pan.pan.value=(Math.random()*2-1)*.13;gain.connect(pan);pan.connect(effectsBus)}
+ else gain.connect(effectsBus);
+ const voice={source,gain,level,priority:e.priority,start:now,end:now+buffer.duration/source.playbackRate.value};
+ activeVoices.push(voice);source.onended=()=>{const i=activeVoices.indexOf(voice);if(i>=0)activeVoices.splice(i,1);source.disconnect();gain.disconnect();if(pan)pan.disconnect()};
+ lastTake.set(id,k);nextSound.set(id,now+e.gap);source.start();
+}
+function drainSounds(){
+ if(effectsBus&&lastLevel!==game.EffectsVolume()){
+  lastLevel=game.EffectsVolume();
+  effectsBus.gain.setTargetAtTime(lastLevel,audio.currentTime,.012);
+ }
+ if(game.save.sound){
+  const pending=game.soundQueue.slice(0,game.soundCount);
+  pending.sort((a,b)=>(soundEntries.get(b)?.priority||0)-(soundEntries.get(a)?.priority||0));
+  for(const id of pending)play(id);
+ }else if(activeVoices.length)silence();
+ game.ClearSounds();
+}
+function syncClock(){
+ const stamp=now();
+ game.SyncIdle(stamp,Math.floor((stamp+32400)/86400));
+ game.idlePaused=document.hidden;
+}
+function frame(t){
+ if(initialized)syncClock();
+ if(game.retryLaunch)prepare();
+ acc+=Math.min(.12,(t-last)/1000);last=t;
+ if(game.page===1&&!game.stick){
+  game.axisX=+(!!keys.KeyD||!!keys.ArrowRight)-+(!!keys.KeyA||!!keys.ArrowLeft);
+  game.axisY=+(!!keys.KeyS||!!keys.ArrowDown)-+(!!keys.KeyW||!!keys.ArrowUp);
+ }
+ while(acc>=1/60){game.Tick(1/60);acc-=1/60}
+ if(game.cloudRequest)serviceCloud();
+ if(game.storageRequest)manualSave();
+ if(game.changed)save();
+ drainSounds();syncMusic();
+ const period=1000/(game.save.economy?30:60);
+ if(lastDraw<0||t>=lastDraw+period-1||game.page!==game.layoutPage){
+  lastDraw=lastDraw<0||t-lastDraw>period*2?t:lastDraw+period;
+  paint();
+ }
+ requestAnimationFrame(frame);
+}
+function pointer(e){
+ let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*432/r.width,y=(e.clientY-r.top)*(820+2*game.menuPad)/r.height-game.menuPad;
+ if(e.type==='pointerdown'){if(initialized)syncClock();enableSound();canvas.setPointerCapture(e.pointerId);game.Down(e.pointerId,x,y)}
+ else if(e.type==='pointermove')game.Drag(e.pointerId,x,y);
+ else if(e.type==='pointerup'){enableSound();game.Drag(e.pointerId,x,y);game.Up(e.pointerId);if(game.cloudRequest)serviceCloud()}
+ else game.CancelPointer(e.pointerId);
+}
+for(let e of ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'])canvas.addEventListener(e,pointer);
+// Letterboxing is also a backdrop. Capture on the canvas so drag and cancel
+// follow the same rules as a tap that began inside the game.
+document.body.addEventListener?.('pointerdown',e=>{
+ if(e.target===document.body&&initialized&&game.outsideAction>=0&&!document.querySelector('.vault'))pointer(e);
+});
+canvas.addEventListener('wheel',e=>{
+ if(!initialized || game.page!==game.Gear || !e.deltaY || e.ctrlKey)return;
+ const r=canvas.getBoundingClientRect(),unit=(820+2*game.menuPad)/r.height;
+ const delta=e.deltaY*(e.deltaMode===1?28:e.deltaMode===2?game.rackBottom-game.rackTop:unit);
+ game.ScrollRack((e.clientX-r.left)*432/r.width,(e.clientY-r.top)*unit-game.menuPad,delta);
+ e.preventDefault();
+},{passive:false});
+addEventListener('keydown',e=>{if(document.querySelector('.vault'))return;keys[e.code]=1;if(e.repeat)return;enableSound();if(e.code==='Escape')game.Back()});
+addEventListener('keyup',e=>keys[e.code]=0);
+function releaseInput(){
+ keys={};
+ game.CancelPress();
+ if(game.holding!==-1)game.Up(game.holding);
+ game.stick=false;game.axisX=game.axisY=0;
+}
+addEventListener('blur',releaseInput);
+addEventListener('resize',()=>{releaseInput();layout()});
+document.addEventListener('visibilitychange',()=>{
+ game.idlePaused=document.hidden;
+ if(document.hidden){releaseInput();silence();game.PauseGame();save();pauseMusic()}
+ else resumeMusic();
+});
+addEventListener('pagehide',pauseMusic);
+addEventListener('pageshow',resumeMusic);
+document.addEventListener('touchend',enableSound,{passive:true});
+addEventListener('pagehide',save);
+// Every image counts after decode, including the title and both sprite sheets.
+// A rejected Promise.all does not cancel sibling decodes. Ignore old attempts on retry.
+let loadAttempt=0;
+async function prepare(){
+ const attempt=++loadAttempt;
+ game.StartLoading(Math.floor(Math.random()*game.entryHints.length));
+ try{data=readActive()||data}catch(e){game.storageError=true}
+ game.save.CopyPreferences(data);
+ try{game.ReportBackup(loadJournal(snapshotKey,true))}catch(e){game.ReportBackup(null)}
+ loadBank();
+ if(!document.hidden&&!game.save.musicMuted)enableSound();
+ const scenes=[home,...rooms,...storyArt];
+ const images=[...scenes,logo,rail,rider,atlas,scout,kit,armory,outpost];
+ let done=0;
+ try{
+  await Promise.all(images.map(async (img,i)=>{
+   if(i<scenes.length&&!img.src)img.src=sources[i];
+   else if(attempt>1&&img.complete&&!img.naturalWidth)img.src=img.src;
+   await img.decode();
+   if(attempt!==loadAttempt)return;
+   const work=6*(++done)/images.length;
+   game.ReportLoad(Math.floor(work),work%1);
+  }));
+  if(attempt!==loadAttempt)return;
+  for(const [sheet,tiles] of [[atlas,regions],[scout,scoutRegions],[kit,kitRegions],[outpost,outpostRegions]]){
+   for(const [x,y,w,h] of Object.values(tiles))
+    if(x<0||y<0||x+w>sheet.naturalWidth||y+h>sheet.naturalHeight)throw Error('Invalid sprite');
+  }
+  if(rooms.some(r=>r.naturalWidth!==270||r.naturalHeight!==512))throw Error('Invalid dungeon artwork');
+  if(logo.naturalWidth!==192||logo.naturalHeight!==106||rider.naturalWidth!==800||rider.naturalHeight!==160||
+     rail.naturalWidth!==216||rail.naturalHeight!==432)throw Error('Invalid title art');
+ }catch(e){
+  if(attempt===loadAttempt)game.FinishLoading(false);
+  return;
+ }
+ game.Init(data,Math.floor(1+Math.random()*2147483645),data.savedAt?Math.floor((now()-data.savedAt)/60):0);
+ syncClock();initialized=true;save();game.FinishLoading(true);
+}
+prepare();
+layout();
+last=performance.now();
+paint();
+logo.hidden=true;
+requestAnimationFrame(frame);
+</script></body></html>

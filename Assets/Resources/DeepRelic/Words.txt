@@ -1,0 +1,1087 @@
+刀	Blade	검	刀	刀
+弓	Bow	활	弓	弓
+銃	Gun	총	枪	槍
+頭	Helm	머리	头	頭
+体	Coat	갑옷	身	身
+腰	Belt	허리	腰	腰
+手	Grip	손	手	手
+足	Boot	발	足	足
+双剣	Twins	쌍검	双剑	雙劍
+大剣	Greatsword	대검	大剑	大劍
+杖	Rod	지팡이	杖	杖
+砲	Beam	포	炮	炮
+すべて	All	전체	全部	全部
+武器	Weapons	무기	武器	武器
+防具	Armor	방어구	防具	防具
+風切の刀	Windblade	바람칼	斩风刀	斬風刀
+月影の弓	Moonbow	월영궁	月影弓	月影弓
+散弾銃	Shotgun	산탄총	霰弹枪	霰彈槍
+魔法杖	Mage staff	마법 지팡이	魔杖	魔杖
+レーザー砲	Laser cannon	레이저포	激光炮	雷射炮
+神速居合	Flash draw	섬광 발도	神速拔刀	神速拔刀
+天弓の雨	Skyfall	천궁의 비	天弓之雨	天弓之雨
+爆裂散弾	Blast shot	폭발 산탄	爆裂散弹	爆裂散彈
+分身乱舞	Mirror dance	분신 난무	分身乱舞	分身亂舞
+地割れ	Rift	지면 균열	地裂	地裂
+魔力暴走	Mana surge	마력 폭주	魔力暴走	魔力暴走
+極光レーザー	Aurora beam	극광 레이저	极光射线	極光射線
+広範囲を斬る	Wide slash	넓은 범위 베기	大范围斩击	大範圍斬擊
+貫通する矢	Piercing arrows	관통 화살	穿透箭	穿透箭
+近くの敵に散弾	Close-range spread	근거리 산탄	近距离散射	近距離散射
+素早い連続斬り	Rapid slashes	빠른 연속 베기	快速连斩	快速連斬
+重い衝撃波	Heavy shockwave	강력한 충격파	强力冲击波	強力衝擊波
+追尾する魔法弾	Homing magic	추적 마법탄	追踪魔弹	追蹤魔彈
+一直線に貫通	Pierces in a line	직선 관통	直线贯穿	直線貫穿
+炎上	Burn	화상	燃烧	燃燒
+凍結	Freeze	빙결	冻结	凍結
+落雷	Bolt	낙뢰	落雷	落雷
+吸血	Drain	흡혈	吸血	吸血
+引き寄せ	Pull	흡인	牵引	牽引
+星夜のフード	Starry hood	별밤 두건	星夜兜帽	星夜兜帽
+守護の鎧	Guard armor	수호 갑옷	守护之铠	守護之鎧
+革のベルト	Leather belt	가죽 허리띠	皮腰带	皮腰帶
+真鍮の手甲	Brass gloves	황동 장갑	黄铜护手	黃銅護手
+旅人の靴	Wayfarer boots	여행자의 장화	旅人之靴	旅人之靴
+隕石衝突	Meteor	운석 충돌	陨石冲击	隕石衝擊
+刃の嵐	Blade storm	칼날 폭풍	刀刃风暴	刀刃風暴
+連鎖雷撃	Chain bolt	연쇄 번개	连锁雷击	連鎖雷擊
+晶石破裂	Shard burst	수정 파열	晶石爆裂	晶石爆裂
+疾風	Gale	질풍	疾风	疾風
+永劫の爆発	Nova	영겁의 폭발	永恒爆发	永恆爆發
+剛力	Might	괴력	强力	強力
+神速	Haste	신속	神速	神速
+会心	Critical	치명타	暴击	暴擊
+生命力	Vitality	생명력	生命力	生命力
+俊足	Agility	준족	疾行	疾行
+再生	Regen	재생	再生	再生
+氷獄	Deep frost	빙옥	冰狱	冰獄
+毒霧	Toxic mist	독안개	毒雾	毒霧
+火炎放射	Flamethrower	화염 방사	火焰喷射	火焰噴射
+旋回魔剣	Orbit blades	회전 마검	回旋魔剑	回旋魔劍
+ブラックホール	Black hole	블랙홀	黑洞	黑洞
+追尾ミサイル	Homing missile	유도 미사일	追踪导弹	追蹤飛彈
+守護精霊	Guardian spirit	수호 정령	守护精灵	守護精靈
+反射レーザー	Prism beam	반사 레이저	反射激光	反射雷射
+雷神の槍	Thunder lance	뇌신의 창	雷神之枪	雷神之槍
+地震	Quake	지진	地震	地震
+分身	Double	분신	分身	分身
+巨大魔法陣	Great sigil	거대 마법진	巨型法阵	巨型法陣
+敵の頭上から隕石を落とす	Drops meteors on foes	적에게 운석을 떨어뜨립니다	向敌人降下陨石	向敵人降下隕石
+周囲を斬り払い、敵を押し戻す	Pushes foes back with a slash	주변을 베어 적을 밀쳐냅니다	挥斩并击退周围敌人	揮斬並擊退周圍敵人
+近くの敵に次々と雷を落とす	Lightning leaps between foes	번개가 주변 적에게 전이됩니다	雷电在附近敌人间跳跃	雷電在附近敵人間跳躍
+全方位に鋭い結晶を放つ	Fires shards in every direction	사방으로 결정을 발사합니다	向四面八方发射结晶	向四面八方發射結晶
+竜巻で敵を引き寄せる	Pulls foes into a tornado	회오리로 적을 끌어당깁니다	用旋风吸引敌人	用旋風吸引敵人
+広範囲に光の衝撃波を放つ	Unleashes a wave of light	넓게 빛의 충격파를 방출합니다	释放大范围光之冲击波	釋放大範圍光之衝擊波
+攻撃力が18%上昇	ATK +18%	공격력 +18%	攻击力 +18%	攻擊力 +18%
+攻撃の間隔を短縮	Shortens attack intervals	공격 간격 단축	缩短攻击间隔	縮短攻擊間隔
+会心率が8ポイント上昇	Crit chance +8 pts	치명타 확률 +8%p	暴击率提高8个百分点	暴擊率提高8個百分點
+最大HPが15%上昇し、HP回復	Max HP +15% and heal	최대 HP +15% 및 회복	最大HP提高15%并回复HP	最大HP提高15%並回復HP
+移動速度が10%上昇	Move speed +10%	이동 속도 +10%	移动速度 +10%	移動速度 +10%
+毎秒、最大HPの1%を回復	Heals 1% of max HP per sec	매초 최대 HP의 1% 회복	每秒回复最大HP的1%	每秒回復最大HP的1%
+周囲の敵を凍らせる	Freezes nearby foes	주변 적을 얼립니다	冻结周围敌人	凍結周圍敵人
+毒の霧で継続ダメージ	Deals damage over time	독안개로 지속 피해	毒雾持续造成伤害	毒霧持續造成傷害
+前方を炎で焼き払う	Burns foes ahead	정면에 화염을 방사합니다	焚烧前方敌人	焚燒前方敵人
+魔剣が周囲を斬る	Blades sweep around you	마검이 주변을 벱니다	魔剑环绕斩击	魔劍環繞斬擊
+敵を一点に引き寄せる	Pulls foes to one point	적을 한곳으로 모읍니다	把敌人聚集到一点	把敵人聚集到一點
+敵を追って爆発する	Seeks foes and explodes	적을 추적해 폭발합니다	追踪敌人后爆炸	追蹤敵人後爆炸
+精霊が近くの敵を攻撃	A spirit strikes nearby foes	정령이 근처 적을 공격합니다	精灵攻击附近敌人	精靈攻擊附近敵人
+壁で反射する光線	Beams bounce off walls	벽에 반사되는 광선	射线在墙壁间反射	射線在牆壁間反射
+雷の槍が敵を貫く	Lightning spears pierce foes	번개 창으로 적을 꿰뚫습니다	雷枪贯穿敌人	雷槍貫穿敵人
+地面を揺らして敵を止める	Stuns foes with tremors	지면을 흔들어 적을 멈춥니다	震动地面使敌人停下	震動地面使敵人停下
+分身が追撃する	A double follows up	분신이 추가 공격합니다	分身追加攻击	分身追加攻擊
+陣の中の敵に連続攻撃	Hits foes inside repeatedly	진 안의 적을 연속 공격합니다	连续攻击阵内的敌人	連續攻擊陣內的敵人
+蒼晶の回廊	Azure Halls	푸른 수정 회랑	苍晶回廊	蒼晶迴廊
+忘却の廃坑	Lost Mine	잊힌 폐광	遗忘矿坑	遺忘礦坑
+紫紺の祭壇	Violet Altar	자줏빛 제단	紫绀祭坛	紫紺祭壇
+黄金の裂け目	Golden Rift	황금 균열	黄金裂隙	黃金裂隙
+灰燼の墓所	Ashen Crypt	잿빛 묘지	灰烬墓地	灰燼墓地
+深淵の門	Abyss Gate	심연의 문	深渊之门	深淵之門
+地下探索	Explore	지하 탐험	地下探索	地下探索
+採掘専門	Mining	채굴 전용	专注采矿	專注採礦
+ボスラッシュ	Boss rush	보스 러시	首领连战	首領連戰
+訓練場	Training	훈련장	训练场	訓練場
+高難易度	Hard	고난도	高难度	高難度
+日替わり鉱山	Daily mine	일일 광산	每日矿山	每日礦山
+星門の試練	Star trial	별문 시련	星门试炼	星門試煉
+深淵の三門	Abyss Gates	심연의 세 문	深渊三门	深淵三門
+攻撃力	ATK	공격력	攻击力	攻擊力
+採掘速度	Mining speed	채굴 속도	采矿速度	採礦速度
+被ダメージ	Damage taken	받는 피해	受到伤害	受到傷害
+雷晶の坑道	Volt Mine	뇌정 갱도	雷晶矿道	雷晶礦道
+焔の祭壇	Flame Altar	화염 제단	烈焰祭坛	烈焰祭壇
+翠星の回廊	Jade Halls	비취별 회랑	翠星回廊	翠星迴廊
+守護者の間	Guardian Hall	수호자의 방	守护者之厅	守護者之廳
+雷の印	Volt mark	번개 각인	雷之印	雷之印
+焔の印	Flame mark	불꽃 각인	焰之印	焰之印
+翠の印	Jade mark	비취 각인	翠之印	翠之印
+星灯の攻撃力 +50%	Lantern ATK +50%	별등 공격력 +50%	星灯攻击力 +50%	星燈攻擊力 +50%
+攻撃力 +15%	ATK +15%	공격력 +15%	攻击力 +15%	攻擊力 +15%
+星灯でHPを15%回復	Lantern heals 15% HP	별등으로 HP 15% 회복	星灯回复15% HP	星燈回復15% HP
+水晶の列から横へ移動	Step sideways to avoid the crystals	수정 줄에서 옆으로 피하세요	向侧面躲开水晶阵列	向側面躲開水晶陣列
+闇の中で光る弾を回避	Dodge the glowing shots in the dark	어둠 속 빛나는 탄을 피하세요	在黑暗中躲避发光弹	在黑暗中躲避發光彈
+突進を金の鉱脈に誘導	Lure the charge into a gold vein	돌진을 금 광맥으로 유도하세요	引导冲锋撞向金矿脉	引導衝鋒撞向金礦脈
+氷の上は滑る　早めに旋回	Ice is slippery. Turn early!	얼음 위에서는 미리 방향 전환	冰面湿滑，提前转向	冰面濕滑，提前轉向
+根の囲いから抜け出す	Escape the ring of roots	나무뿌리 감옥을 탈출하세요	逃出树根的包围	逃出樹根的包圍
+三つの頭から弾と隕石	Three heads rain shots and meteors	세 머리에서 탄과 운석 발사	三个头发射弹丸和陨石	三個頭髮射彈丸和隕石
+蒼炎の道を横切らない	Stay off the blue fire trail	푸른 불길을 가로지르지 마세요	不要横穿苍焰之路	不要橫穿蒼焰之路
+倒した敵が炎をまとい復活	Fallen foes rise in flames	쓰러진 적이 불꽃으로 부활합니다	被击败的敌人会浴火重生	被擊敗的敵人會浴火重生
+分身の弾を回避　本体を自動攻撃	Dodge clones. Auto-aim hits the real one.	분신탄 회피, 본체는 자동 공격	躲开分身弹，自动攻击本体	躲開分身彈，自動攻擊本體
+足跡に落雷　引き返さない	Lightning follows. Keep moving!	발자국에 낙뢰! 돌아가지 마세요	雷击紧随脚步，不要回头	雷擊緊隨腳步，不要回頭
+引力に逆らい星から離れる	Resist the pull. Flee the star!	인력을 이겨내고 별에서 멀어지세요	克服引力，远离星体	克服引力，遠離星體
+地中から急襲　赤い円を回避	Burrow strike! Dodge red circles.	지하 급습! 붉은 원을 피하세요	地下突袭，躲开红圈	地下突襲，躲開紅圈
+晶石の槍	Shard lance	수정 창	晶石之枪	晶石之槍
+暗黒領域	Dark zone	암흑 영역	黑暗领域	黑暗領域
+黄金突進	Gold rush	황금 돌진	黄金冲锋	黃金衝鋒
+凍結地帯	Ice field	빙결 지대	冻结区域	凍結區域
+根の牢獄	Root cage	뿌리 감옥	树根牢笼	樹根牢籠
+三重の息吹	Tri-breath	삼중 숨결	三重吐息	三重吐息
+蒼炎突進	Blue rush	푸른 불꽃 돌진	苍焰冲锋	蒼焰衝鋒
+灰燼の復活	Rebirth	잿불 부활	灰烬复生	灰燼復生
+幻影分身	Mirrors	환영 분신	幻影分身	幻影分身
+追跡落雷	Bolt trail	추적 낙뢰	追踪落雷	追蹤落雷
+星の引力	Gravity	별의 인력	星之引力	星之引力
+地中急襲	Ambush	지하 급습	地下突袭	地下突襲
+攻撃は自動。鉱脈を壊して地層を崩そう。	Break veins to descend. Attacks are automatic.	광맥을 부수면 내려갑니다. 공격은 자동입니다.	击碎矿脉让岩层坍塌，攻击为自动进行	擊碎礦脈讓岩層坍塌，攻擊為自動進行
+鉱石に近づくと採掘が始まり、離れると止まる。	Stand near ore to mine. Move away to stop.	광석에 다가가면 채굴하고 멀어지면 멈춥니다.	靠近矿石开始采矿，离开则停止	靠近礦石開始採礦，離開則停止
+守護者の攻撃は赤い予告が目印。すぐに離れよう。	Stay out of the guardian's red attack zones.	수호자의 붉은 공격 범위에서 벗어나세요.	请离开守护者的红色攻击预警区	請離開守護者的紅色攻擊預警區
+地下5階ごとに守護者が待ち受けている。	A guardian awaits every five floors.	5층마다 수호자가 기다립니다.	每5层会遇到守护者	每5層會遇到守護者
+ショップでカギを使って装備ガシャを引こう。	Use keys for gear draws in the shop.	상점에서 열쇠로 장비를 뽑으세요.	钥匙可在商店抽取装备	鑰匙可在商店抽取裝備
+技をLv.4にして、進化に必要な能力をそろえよう。	Evolve a Lv.4 skill with its matching passive.	기술을 Lv.4로 키우고 맞는 능력을 얻으면 진화합니다.	技能达到Lv.4后取得对应能力即可进化	技能達到Lv.4後取得對應能力即可進化
+連れていく精霊はホームで選べる。	Pick a spirit at home to join your adventure.	홈에서 함께 탐험할 정령을 고르세요.	在主页选择同行精灵	在主頁選擇同行精靈
+紫と金の星脈を壊すと精霊の力が満タン！	Purple and gold star veins fill spirit power!	보라색과 금색 별 광맥을 부수면 정령의 힘이 가득 찹니다!	击碎紫金星脉，精灵能量立即充满！	擊碎紫金星脈，精靈能量立即充滿！
+指輪工房で追跡すると、必要な鉱石に星がつく。	Track a ring to mark its ores with stars.	반지를 추적하면 필요한 광석에 별이 표시됩니다.	在戒指工坊追踪配方，所需矿石会标星	在戒指工坊追蹤配方，所需礦石會標星
+限定挑戦の報酬はホームの「任務」で受け取れる。	Claim trial rewards in Quests on the home screen.	홈의 임무에서 한정 도전 보상을 받으세요.	在主页的任务中领取限时挑战奖励	在主頁的任務中領取限時挑戰獎勵
+晶石の守護者	Crystal Guard	수정 수호자	晶石守护者	晶石守護者
+深淵の魔王	Abyss Lord	심연의 마왕	深渊魔王	深淵魔王
+黄金の甲虫王	Gold Scarab	황금 갑충왕	黄金甲虫王	黃金甲蟲王
+氷獄の竜	Frost Drake	빙옥룡	冰狱之龙	冰獄之龍
+古樹の王	Elder Treant	고목의 왕	古树之王	古樹之王
+虚空の三頭竜	Void Hydra	공허의 삼두룡	虚空三头龙	虛空三頭龍
+蒼炎の竜王	Azure Drake	푸른 불꽃 용왕	苍焰龙王	蒼焰龍王
+灰燼の古樹	Ash Treant	잿빛 고목	灰烬古树	灰燼古樹
+幻影の魔王	Shade Lord	환영의 마왕	幻影魔王	幻影魔王
+雷獄の三頭竜	Storm Hydra	뇌옥 삼두룡	雷狱三头龙	雷獄三頭龍
+星夜の守護者	Star Guard	별밤의 수호자	星夜守护者	星夜守護者
+深淵の甲虫王	Abyss Scarab	심연의 갑충왕	深渊甲虫王	深淵甲蟲王
+銅鉱石	Copper	구리 광석	铜矿石	銅礦石
+鉄鉱石	Iron	철광석	铁矿石	鐵礦石
+銀鉱石	Silver	은광석	银矿石	銀礦石
+金鉱石	Gold ore	금광석	金矿石	金礦石
+プラチナ	Platinum	백금	铂金	鉑金
+ルビー	Ruby	루비	红宝石	紅寶石
+サファイア	Sapphire	사파이어	蓝宝石	藍寶石
+エメラルド	Emerald	에메랄드	祖母绿	祖母綠
+アメジスト	Amethyst	자수정	紫水晶	紫水晶
+ダイヤモンド鉱石	Diamond ore	다이아 원석	钻石原矿	鑽石原礦
+ミスリル	Mithril	미스릴	秘银	秘銀
+オリハルコン	Orichalcum	오리하르콘	山铜	山銅
+スターダスト	Stardust	별가루	星尘	星塵
+ヴォイド鉱石	Void ore	공허 광석	虚空矿石	虛空礦石
+神秘結晶	Mystic crystal	신비 결정	神秘结晶	神秘結晶
+魔力結晶	Mana crystal	마력 결정	魔力结晶	魔力結晶
+古代の破片	Ancient shard	고대 파편	古代碎片	古代碎片
+深淵結晶	Abyss crystal	심연 결정	深渊结晶	深淵結晶
+ボスコア	Boss core	보스 코어	首领核心	首領核心
+魔獣鉱石	Beast ore	마수 광석	魔兽矿石	魔獸礦石
+通常	Normal	일반	普通	普通
+上質	Fine	고급	优质	優質
+希少	Rare	희귀	稀有	稀有
+特級	Elite	특급	特级	特級
+神秘	Mystic	신비	神秘	神秘
+専用素材	Special ore	전용 재료	专属材料	專屬材料
+装備	Gear	장비	装备	裝備
+鍛冶	Forge	대장간	锻造	鍛造
+ホーム	Home	홈	主页	主頁
+挑戦	Trials	도전	挑战	挑戰
+ショップ	Shop	상점	商店	商店
+蒼晶洞窟	Azure Cave	푸른 수정 동굴	苍晶洞窟	蒼晶洞窟
+守護者の宝窟	Guardian Vault	수호자의 보물굴	守护者宝窟	守護者寶窟
+静寂の鉱床	Still Mine	고요한 광상	寂静矿床	寂靜礦床
+最深到達階	Deepest floor	최심층	最深层数	最深層數
+討伐数	Kills	처치 수	击败数	擊敗數
+最大連続撃破	Best combo	최대 연속 처치	最高连击	最高連擊
+採掘数	Ore mined	채굴 횟수	采矿次数	採礦次數
+所持ゴールド	Gold held	보유 골드	持有金币	持有金幣
+強化本	Tomes	강화서	强化书	強化書
+近距離・範囲斬り	Melee sweep	근거리 범위 베기	近战范围斩	近戰範圍斬
+遠距離・貫通矢	Long piercing shot	원거리 관통 화살	远程穿透箭	遠程穿透箭
+中距離・5発散弾	5-shot spread	중거리 5연발	中程五发散射	中程五發散射
+敵のいない鉱床で7か所を採掘。制限5分	Mine 7 spots in 5 min. No enemies.	적 없는 광산에서 5분 안에 7곳 채굴	无敌人，5分钟内开采7处矿石	無敵人，5分鐘內開採7處礦石
+6体の守護者と連続で戦う	Fight six guardians in a row	수호자 6연전	连续挑战6位守护者	連續挑戰6位守護者
+倒れずに武器を試せる。報酬なし	Test weapons safely. No loot.	쓰러지지 않고 무기 연습. 보상 없음	可无敌试用武器，无奖励	可無敵試用武器，無獎勵
+敵の強さが1.6倍。カギの報酬も倍	Foes are 1.6x stronger. Double keys.	적 강도 1.6배, 열쇠 보상 2배	敌人强度为1.6倍，钥匙奖励翻倍	敵人強度為1.6倍，鑰匙獎勵翻倍
+全回復	Full heal	완전 회복	回满HP	回滿HP
+ゴールド +50	Gold +50	골드 +50	金币 +50	金幣 +50
+強化本 +2	Tomes +2	강화서 +2	强化书 +2	強化書 +2
+真夜中の車輪	Wheels at Midnight	한밤의 수레바퀴	午夜车轮	午夜車輪
+師匠のランタン	My Master's Lantern	스승님의 등불	师父的提灯	師父的提燈
+三度の合図	Three Flashes	세 번의 신호	三次信号	三次信號
+「……こんな夜中に？」	"At this hour?"	“이 한밤중에?”	“这么晚了？”	「這麼晚了？」
+三年前に師匠が消えた坑道から、	Three years ago, my master vanished here.	3년 전 스승님이 사라진 갱도에서	三年前，师父在这条矿道里失踪了。	三年前，師父在這條礦道里失蹤了。
+無人のトロッコが戻ってきた。	Tonight, an empty cart rolled out.	빈 광차가 돌아왔다.	今晚，一辆空矿车从里面驶出。	今晚，一輛空礦車從裡面駛出。
+荷台に残っていたのは、師匠のランタン。	Only my master's lantern lay inside.	수레에 남은 건 스승님의 등불뿐이었다.	车里只剩下师父的提灯。	車裡只剩下師父的提燈。
+手に取ると、青い火がまたたいた。	A blue flame flickered as I picked it up.	손에 들자 푸른 불꽃이 깜박였다.	我刚拿起它，蓝色的火苗就闪烁起来。	我剛拿起它，藍色的火苗就閃爍起來。
+一度、二度……三度。	Once. Twice. Three times.	한 번, 두 번…… 세 번.	一次，两次……三次。	一次，兩次……三次。
+三度は「ここにいる」の合図だ。	Three flashes meant "I'm here."	세 번은 “여기 있다”는 신호다.	三次，是“我在这里”的信号。	三次，是「我在這裡」的信號。
+師匠は、まだあの奥にいる。	My master is still down there.	스승님은 아직 저 안에 계신다.	师父还在矿道深处。	師父還在礦道深處。
+「待ってて。今、迎えに行くよ」	"Hold on. I'm coming to find you."	“기다리세요. 지금 만나러 갈게요.”	“等我，我这就去接您。”	「等我，我這就去接您。」
+蒼晶	Azure	푸른 수정	苍晶	蒼晶
+新緑	Verdant	신록	新绿	新綠
+鉱夫	Miner	광부	矿工	礦工
+幻影	Mirage	환영	幻影	幻影
+雷光	Bolt	뇌광	雷光	雷光
+紅翼	Redwing	붉은 날개	红翼	紅翼
+深淵	Abyss	심연	深渊	深淵
+白翼	Whitewing	백익	白翼	白翼
+王冠	Crown	왕관	王冠	王冠
+採掘速度 +12%	Mining +12%	채굴 속도 +12%	采矿速度 +12%	採礦速度 +12%
+結晶回収 +40	Pickup +40	결정 회수 +40	结晶拾取 +40	結晶拾取 +40
+会心率 +5%	Crit +5%	치명타율 +5%	暴击率 +5%	暴擊率 +5%
+移動速度 +7%	Speed +7%	이동 속도 +7%	移动速度 +7%	移動速度 +7%
+会心率 +2%	Crit +2%	치명타율 +2%	暴击率 +2%	暴擊率 +2%
+焔竜  フレア	Flare the Drake	화룡 플레어	焰龙·芙蕾	焰龍·芙蕾
+雪狐  リン	Rin the Fox	눈여우 린	雪狐·凛	雪狐·凜
+森梟  コノハ	Konoha the Owl	숲부엉이 코노하	森鸮·木叶	森鴞·木葉
+攻撃	ATK	공격	攻击	攻擊
+防御	DEF	방어	防御	防禦
+採掘	Mine	채굴	采矿	採礦
+流星の火球	Starfire	유성 화염구	流星火球	流星火球
+氷晶の盾	Frost shield	얼음 방패	冰晶之盾	冰晶之盾
+翠風の導き	Jade breeze	녹풍의 인도	翠风指引	翠風指引
+魔物を倒す	Slay monsters	몬스터 처치	消灭魔物	消滅魔物
+結晶を拾う	Collect crystals	결정 줍기	拾取结晶	拾取結晶
+鉱脈を壊す	Break veins	광맥 파괴	击碎矿脉	擊碎礦脈
+洞窟で鉱石を掘る	Mine ore in caves	동굴에서 광석 채굴	在洞窟采矿	在洞窟採礦
+洞窟で採掘	Mine in caves	동굴에서 채굴	在洞窟采矿	在洞窟採礦
+スキルを選ぶ	Choose skills	기술 선택	选择技能	選擇技能
+精霊の技を使う	Trigger spirit skills	정령 기술 발동	发动精灵技能	發動精靈技能
+探索でフロアをクリア	Clear floors	탐험 층 돌파	探索并通过楼层	探索並通過樓層
+日替わり鉱山をクリア	Clear the daily mine	일일 광산 돌파	通过每日矿山	通過每日礦山
+守護者を倒す	Defeat guardians	수호자 처치	击败守护者	擊敗守護者
+星門の試練をクリア	Clear the star trial	별문 시련 돌파	通过星门试炼	通過星門試煉
+金貨 100	100 gold	골드 100	金币 100	金幣 100
+強化本 2	2 tomes	강화서 2	强化书 2	強化書 2
+金貨 200	200 gold	골드 200	金币 200	金幣 200
+カギ 1	1 key	열쇠 1	钥匙 1	鑰匙 1
+金貨 300	300 gold	골드 300	金币 300	金幣 300
+強化本 6	6 tomes	강화서 6	强化书 6	強化書 6
+金貨 600	600 gold	골드 600	金币 600	金幣 600
+カギ 2	2 keys	열쇠 2	钥匙 2	鑰匙 2
+通常層	Normal	일반층	普通层	普通層
+加速層	Swift	가속층	加速层	加速層
+硬晶層	Dense	경정층	硬晶层	硬晶層
+爆裂層	Blast	폭발층	爆裂层	爆裂層
+混合層	Mixed	혼합층	混合层	混合層
+精霊の採掘加速	Spirit mining boost	정령 채굴 가속	精灵采矿加速	精靈採礦加速
+結晶回収  +  採掘加速	Pickup + fast mining	결정 회수 + 채굴 가속	拾取结晶 + 采矿加速	拾取結晶 + 採礦加速
+結晶回収	Pickup	결정 회수	拾取结晶	拾取結晶
+中ボス	Elite	중간 보스	精英怪	精英怪
+地下	Floor	지하	地下	地下
+階	F	층	层	層
+討伐	Kills	처치	击杀	擊殺
+探索に戻る	Resume	탐험 재개	返回探索	返回探索
+帰還する	Return	귀환하기	返回	返回
+洞窟へ	Enter cave	동굴로	进入洞窟	進入洞窟
+落石の円から逃げよう	Dodge the falling rocks	낙석 범위에서 도망치세요	离开落石范围	離開落石範圍
+ドラッグで移動	Drag to move	드래그로 이동	拖动移动	拖曳移動
+敵を巻き込もう	Catch foes in the blast	적을 폭발에 휘말리게 하세요	让敌人卷入爆炸	讓敵人捲入爆炸
+鉱脈に近づくと自動で採掘	Approach a vein to mine	광맥 근처에서 자동 채굴	靠近矿脉自动开采	靠近礦脈自動開採
+攻撃は自動	Auto attack	자동 공격	自动攻击	自動攻擊
+赤い予告から離れよう	Avoid red zones	붉은 범위 피하기	避开红色预警	避開紅色預警
+敵の結晶でレベルアップ	Collect XP crystals	결정으로 레벨 업	拾取结晶升级	拾取結晶升級
+を装備しました	equipped	장착 완료	已装备	已裝備
+総合戦力	Power	종합 전투력	总战力	總戰力
+最大HP	Max HP	최대 HP	最大HP	最大HP
+レア度一覧	Rarity	등급표	稀有度	稀有度
+レア度が高い順	Highest rarity first	높은 등급부터	稀有度从高到低	稀有度從高到低
+一覧に戻る	Back to list	목록으로	返回列表	返回清單
+防具  ・	Armor	방어구	防具	防具
+強化後	Upgrade	강화 후	强化后	強化後
+同じ武器 N	N copies	동일 무기 N	同款武器 N	同款武器 N
+素材	Materials	재료	材料	材料
+同じ武器	Same weapon	동일 무기	同款武器	同款武器
+最高レアリティ	Max rarity	최고 등급	最高稀有度	最高稀有度
+強化	Upgrade	강화	强化	強化
+合成  →	Merge →	합성 →	合成 →	合成 →
+装備時の戦力	Power if equipped	장착 시 전투력	装备后战力	裝備後戰力
+装備する	Equip	장착	装备	裝備
+合成で	Merge	합성 후	合成后	合成後
+探索Lv.6で覚醒	Awakens at run Lv.6	탐험 Lv.6 각성	探索Lv.6时觉醒	探索Lv.6時覺醒
+装備中	Equipped	장착 중	已装备	已裝備
+地層崩壊	Collapse	지층 붕괴	地层坍塌	地層坍塌
+地下1階 突破	Floor 1 clear	지하 1층 돌파	地下1层通过	地下1層通過
+階へ	F	층으로	层	層
+帰還	Return	귀환	返回	返回
+専用素材を探そう	Find special ore	전용 재료를 찾으세요	寻找专属材料	尋找專屬材料
+鉱石  7 か所	7 deposits	광석 7곳	7处矿石	7處礦石
+残り	Left	남음	剩余	剩餘
+採掘完了	Mining complete	채굴 완료	开采完成	開採完成
+探索に戻ります	Returning to the run	탐험으로 돌아갑니다	即将返回探索	即將返回探索
+報酬を持って帰還します	Returning with loot	보상을 가지고 귀환합니다	带着奖励返回	帶著獎勵返回
+・  守護者出現	- Guardian incoming	· 수호자 등장	· 守护者出现	· 守護者出現
+次の探索は地下	Next floor	다음 탐험은 지하	下次探索从地下	下次探索從地下
+報酬を受け取りました	Rewards claimed	보상을 받았습니다	已领取奖励	已領取獎勵
+ホームに戻ります	Returning home	홈으로 돌아갑니다	即将返回主页	即將返回主頁
+守護者撃破！	Guardian down!	수호자 처치!	击败守护者！	擊敗守護者！
+氷盾で防御	Ice shield blocked it	얼음 방패로 방어	冰盾格挡	冰盾格擋
+階を突破しよう	must be cleared	층을 돌파하세요	层需要先通过	層需要先通過
+隠し宝箱   結晶を回収	Secret chest! Crystals collected	숨은 상자! 결정 회수	隐藏宝箱，已回收结晶	隱藏寶箱，已回收結晶
+隠し宝箱   強化本 +1	Secret chest! Tome +1	숨은 상자! 강화서 +1	隐藏宝箱，强化书 +1	隱藏寶箱，強化書 +1
+カギ +	Keys +	열쇠 +	钥匙 +	鑰匙 +
+中ボス出現！	Elite incoming!	중간 보스 등장!	精英怪出现！	精英怪出現！
+覚醒！	Awakened!	각성!	觉醒！	覺醒！
+を獲得	obtained	획득	已获得	已獲得
+青い灯の先に洞窟がある。採掘しよう！	A cave past the blue light. Mine there!	푸른 불빛 너머 동굴에서 채굴하세요!	蓝光后有洞窟，去采矿吧！	藍光後有洞窟，去採礦吧！
+洞窟を発見！ 採掘に行けます	Cave found! Mining unlocked	동굴 발견! 채굴할 수 있습니다	发现洞窟，可以采矿了！	發現洞窟，可以採礦了！
+上限です	Limit reached	한도에 도달했습니다	已达上限	已達上限
+ゴールドか強化本が足りません	Need more gold or tomes	골드나 강화서가 부족합니다	金币或强化书不足	金幣或強化書不足
+最高レアリティです	Already at max rarity	이미 최고 등급입니다	已达最高稀有度	已達最高稀有度
+同じ装備を集めてください	Collect matching gear	같은 장비가 필요합니다	请收集相同装备	請收集相同裝備
+合成成功	Merge successful	합성 성공	合成成功	合成成功
+銅鉱石が2個必要です	Need 2 copper ore	구리 광석 2개 필요	需要2个铜矿石	需要2個銅礦石
+強化本  +3	Tomes +3	강화서 +3	强化书 +3	強化書 +3
+速	SPD	속	速	速
+硬	DEF	경	硬	硬
+爆	BAM	폭	爆	爆
+鉱脈	Veins	광맥	矿脉	礦脈
+採掘加速	Fast mining	채굴 가속	采矿加速	採礦加速
+巻き込み	Blast	폭발	波及	波及
+星脈で結晶回収と精霊の力をチャージ	Star veins pull crystals and power spirits	별 광맥으로 결정 회수와 정령 충전	星脉吸收结晶并为精灵充能	星脈吸收結晶並為精靈充能
+星脈を壊すと結晶を回収	Break star veins to draw in crystals	별 광맥을 부수면 결정 회수	击碎星脉以回收结晶	擊碎星脈以回收結晶
+緑の鉱脈で採掘加速	Green veins speed up mining	녹색 광맥으로 채굴 가속	绿色矿脉加快采矿	綠色礦脈加快採礦
+硬晶は6打で 24 XP	6 hits on hard crystal give 24 XP	단단한 결정 6회 타격 시 24 XP	硬晶敲击6次获得24 XP	硬晶敲擊6次獲得24 XP
+赤い鉱脈で広範囲を爆破	Red veins cause a large blast	붉은 광맥이 넓게 폭발합니다	红色矿脉引发大范围爆炸	紅色礦脈引發大範圍爆炸
+金の線で連鎖破壊！	Gold links trigger a chain reaction!	금색 선으로 연쇄 파괴!	沿金线连锁破坏！	沿金線連鎖破壞！
+光る鉱脈に近づこう	Approach a glowing vein	빛나는 광맥에 다가가세요	靠近发光矿脉	靠近發光礦脈
+あと1つで守護者出現	One more to summon the guardian	하나 더 부수면 수호자 등장	再击碎1处，守护者出现	再擊碎1處，守護者出現
+あと1つで地層崩壊	One more to collapse the floor	하나 더 부수면 지층 붕괴	再击碎1处，地层坍塌	再擊碎1處，地層坍塌
+限定挑戦	Events	한정 도전	限时挑战	限時挑戰
+日替わり / 週間	Daily / Weekly	일일 / 주간	每日 / 每周	每日 / 每周
+道を選んで強化	Pick a path	길을 고르고 강화	选择路线并强化	選擇路線並強化
+第	Gate	제	第	第
+門	gate	문	门	門
+・強敵	- Fierce	·강적	·强敌	·強敵
+・通常	- Normal	·일반	·普通	·普通
+個	pcs	개	个	個
+を破壊	to break	파괴	击碎	擊碎
+・  討伐	- Kills	· 처치	· 击杀	· 擊殺
+・  結晶	- Shards	· 결정	· 结晶	· 結晶
+第三門	Gate 3	세 번째 문	第三门	第三門
+突破	Clears	돌파	通过	通過
+回	times	회	次	次
+強敵での最高記録	Best on Fierce	강적 최고 기록	强敌最佳记录	強敵最佳記錄
+/ 3門	/ 3	/ 3문	/ 3门	/ 3門
+星石	Starstones	별돌	星石	星石
+強敵の道は時間制限あり。報酬2倍！	Fierce paths are timed. Double loot!	강적 경로는 시간 제한, 보상 2배!	强敌路线有时间限制，奖励翻倍！	強敵路線有時間限制，獎勵翻倍！
+鉱脈と結晶で星灯をためて、タップで全方位攻撃	Charge with veins and crystals. Tap to blast!	광맥과 결정으로 별등 충전 후 터치해 전방위 공격	用矿脉和结晶为星灯充能，点击发动全方位攻击	用礦脈和結晶為星燈充能，點擊發動全方位攻擊
+守護者を選ぶ	Pick guardian	수호자 선택	选择守护者	選擇守護者
+星石で強化	Upgrades	별돌 강화	星石强化	星石強化
+第一門の道を選ぶ	Choose a path for Gate 1	첫 번째 문 경로 선택	选择第一门路线	選擇第一門路線
+装備・精霊はそのまま   /   通常の階は進みません	Use your gear and spirit. Normal depth stays put.	장비와 정령은 유지되며 일반 층은 진행되지 않습니다.	装备和精灵保持不变，不影响普通楼层进度	裝備和精靈保持不變，不影響普通樓層進度
+強敵	Fierce	강적	强敌	強敵
+初回のカギ    通常  +	First keys   Normal +	첫 열쇠 일반 +	首次钥匙 普通 +	首次鑰匙 普通 +
+強敵  +	Fierce +	강적 +	强敌 +	強敵 +
+強敵を先に倒すと通常の分も獲得	Beat Fierce first to get both rewards	강적 먼저 처치 시 일반 보상도 획득	先击败强敌也会获得普通奖励	先擊敗強敵也會獲得普通獎勵
+選択を確定	Confirm	선택 확정	确认选择	確認選擇
+深淵の三門だけで効果が続きます	Only active in Abyss Gates	심연의 세 문에서만 적용됩니다	仅在深渊三门中生效	僅在深淵三門中生效
+門を突破すると星石が手に入ります	Clear gates to earn starstones	문을 돌파하면 별돌을 획득합니다	通过大门可获得星石	通過大門可獲得星石
+道を選ぶと探索開始	Pick a path to start	길을 고르면 탐험 시작	选择路线开始探索	選擇路線開始探索
+突破！  HP +20%     星石 +	Clear! HP +20%   Starstones +	돌파! HP +20% 별돌 +	通过！HP +20% 星石 +	通過！HP +20% 星石 +
+保存済み	Saved	저장됨	已保存	已儲存
+強敵  ・	Fierce -	강적 ·	强敌 ·	強敵 ·
+秒	s	초	秒	秒
+通常  ・  無制限	Normal - No limit	일반 · 무제한	普通 · 不限时	普通 · 不限時
+初回の突破報酬	First clear reward	첫 돌파 보상	首次通关奖励	首次通關獎勵
+星石 +	Starstones +	별돌 +	星石 +	星石 +
+強敵は敵のHP +35%   攻撃力 +30%   雷撃あり	Fierce   HP +35%   ATK +30%   Lightning	강적 HP +35% 공격력 +30% 낙뢰 발생	强敌HP +35% 攻击力 +30% 附加雷击	強敵HP +35% 攻擊力 +30% 附加雷擊
+突破で印を獲得。効果は帰還まで続きます	Earn a mark on clear. Lasts until you return.	돌파 시 귀환까지 유지되는 각인을 얻습니다.	通过后获得印记，持续至返回	通過後獲得印記，持續至返回
+雷撃は光の帯から離れるか、星灯で無効化！	Leave the light or use the lantern to block bolts!	빛의 띠를 피하거나 별등으로 낙뢰를 막으세요!	离开光带或用星灯抵消雷击！	離開光帶或用星燈抵消雷擊！
+ここで帰還しますか？	Return now?	여기서 귀환할까요?	现在返回？	現在返回？
+突破した門の報酬は残ります	Keep all cleared gate rewards	돌파한 문 보상은 유지됩니다	已通过大门的奖励会保留	已通過大門的獎勵會保留
+今回の印と技はリセットされます	This run's marks and skills will reset	이번 각인과 기술이 초기화됩니다	本次印记与技能将重置	本次印記與技能將重設
+続ける	Continue	계속	继续	繼續
+結晶	Crystals	결정	结晶	結晶
+門   突破！	cleared!	문 돌파!	门通过！	門通過！
+星灯で雷撃を無効化！	Lantern blocked the bolt!	별등으로 낙뢰 무효화!	星灯已抵消雷击！	星燈已抵消雷擊！
+光の帯から離れよう！	Leave the light strip!	빛의 띠에서 벗어나세요!	离开光带！	離開光帶！
+星灯解放！	Lantern burst!	별등 해방!	星灯释放！	星燈釋放！
+星灯	Lantern	별등	星灯	星燈
+三門突破！	All gates cleared!	세 문 돌파!	三门全破！	三門全破！
+時間切れ	Time up	시간 초과	时间到	時間到
+探索終了	Run over	탐험 종료	探索结束	探索結束
+帰還完了	Returned	귀환 완료	已返回	已返回
+/ 3門    ・    強敵	/ 3 - Fierce	/ 3문 · 강적	/ 3门 · 强敌	/ 3門 · 強敵
+獲得報酬    保存済み	Rewards saved	보상 저장 완료	奖励已保存	獎勵已儲存
+金貨	Coins	금화	金币	金幣
+カギ	Keys	열쇠	钥匙	鑰匙
+探索時間	Run time	탐험 시간	探索时间	探索時間
+精霊の絆 +	Spirit bond +	정령 유대 +	精灵羁绊 +	精靈羈絆 +
+深淵の三門へ	To Abyss Gates	심연의 세 문으로	前往深渊三门	前往深淵三門
+ホームへ	Go home	홈으로	返回主页	返回主頁
+記録	Stats	기록	记录	記錄
+星石が足りません	Not enough starstones	별돌이 부족합니다	星石不足	星石不足
+雷撃を無効化！	Bolt blocked!	낙뢰 무효화!	雷击已抵消！	雷擊已抵消！
+激突！ ×1.5	Stun ×1.5	충돌 ×1.5	撞击 ×1.5	撞擊 ×1.5
+激怒	Enraged	격노	狂怒	狂怒
+第二形態	Phase 2	2단계	第二形态	第二形態
+守護者	Guardian	수호자	守护者	守護者
+鉱脈に激突！  ダメージ ×1.5	Vein crash! Damage ×1.5	광맥 충돌! 피해 ×1.5	撞上矿脉！伤害 ×1.5	撞上礦脈！傷害 ×1.5
+守護者が激怒！	Guardian enraged!	수호자 격노!	守护者狂怒！	守護者狂怒！
+守護者   第二形態	Guardian phase 2	수호자 2단계	守护者第二形态	守護者第二形態
+所持上限です	Inventory full	보유 한도에 도달했습니다	已达持有上限	已達持有上限
+装備ガシャのカギ   ×	Gear keys ×	장비 뽑기 열쇠 ×	装备抽取钥匙 ×	裝備抽取鑰匙 ×
+6時間ごとにカギを獲得	Get a key every 6 hours	6시간마다 열쇠 획득	每6小时获得一把钥匙	每6小時獲得一把鑰匙
+放置報酬	Idle loot	방치 보상	挂机奖励	離線獎勵
+放置時間	Idle time	방치 시간	挂机时间	離線時間
+/ 24時間	/ 24h	/ 24시간	/ 24小时	/ 24小時
+受け取る	Claim	받기	领取	領取
+あと	Next	남은 시간	还需	還需
+エナジー	Energy	에너지	能量	能量
+本日	Today	오늘	今日	今日
+/ 4 回	/ 4	/ 4회	/ 4次	/ 4次
+クイック放置	Quick loot	빠른 방치	快速挂机	快速領取
+2時間分  ・	2 hours -	2시간 ·	2小时 ·	2小時 ·
+エナジー 15 消費	15 energy	에너지 15 사용	消耗15能量	消耗15能量
+広告を1回視聴	Watch one ad	광고 1회 시청	观看1次广告	觀看1次廣告
+本日分は終了	Daily limit reached	오늘 횟수 소진	今日次数已用完	今日次數已用完
+クイック放置  4 / 4	Quick loot 4 / 4	빠른 방치 4 / 4	快速挂机 4 / 4	快速領取 4 / 4
+毎日 0:00 にリセット（日本時間）	Resets daily at midnight JST	매일 0시 초기화 (일본 시간)	每天日本时间0点重置	每天日本時間0點重設
+報酬を獲得！	Rewards earned!	보상 획득!	获得奖励！	獲得獎勵！
+放置	Idle	방치	挂机	離線
+時間	h	시간	小时	小時
+分	min	분	分钟	分鐘
+2時間分をすぐに獲得	Get 2 hours of loot now	2시간 보상 즉시 획득	立即获得2小时奖励	立即獲得2小時獎勵
+閉じる	Close	닫기	关闭	關閉
+ゲーム内広告を最後まで視聴（8秒）	Watch the entire in-game ad (8s)	게임 내 광고를 끝까지 시청하세요 (8초)	看完游戏内广告（8秒）	看完遊戲內廣告（8秒）
+エナジーを15消費  ・  残り	Spend 15 energy - Left	에너지 15 사용 · 남음	消耗15能量 · 剩余	消耗15能量 · 剩餘
+戻る	Back	뒤로	返回	返回
+広告を見る	Watch ad	광고 보기	观看广告	觀看廣告
+エナジー不足	Not enough energy	에너지 부족	能量不足	能量不足
+ゲーム内広告	In-game ad	게임 내 광고	游戏内广告	遊戲內廣告
+6体の守護者と連戦！	Face six guardians in a row!	수호자 6연전!	连续挑战6位守护者！	連續挑戰6位守護者！
+敵のいない鉱床で、5分間の採掘。	Mine for five minutes with no enemies.	적 없는 광산에서 5분간 채굴하세요.	没有敌人，限时开采5分钟	沒有敵人，限時開採5分鐘
+装備を強化して挑もう	Upgrade your gear and try again	장비를 강화하고 도전하세요	强化装备后挑战	強化裝備後挑戰
+素材を集めて装備を強化しよう	Gather materials to upgrade your gear	재료를 모아 장비를 강화하세요	收集材料强化装备	收集材料強化裝備
+報酬を受け取らずに閉じる	Close without claiming	보상을 받지 않고 닫기	不领取奖励并关闭	不領取獎勵並關閉
+ディープレリック	DEEP RELIC	딥 렐릭	深渊遗物	深淵遺物
+探索のヒント	Tips	탐험 팁	探索提示	探索提示
+設定に戻る	Settings	설정으로	返回设置	返回設定
+読み込めませんでした	Load failed	불러오지 못했습니다	加载失败	載入失敗
+再試行	Retry	재시도	重试	重試
+準備完了	Ready	준비 완료	准备完成	準備完成
+読み込み中	Loading	불러오는 중	加载中	載入中
+地下1階   ・   チュートリアル	Floor 1 - Tutorial	지하 1층 · 튜토리얼	地下1层 · 教程	地下1層 · 教學
+画面をドラッグして移動	Drag to move	화면을 드래그해 이동	拖动屏幕移动	拖曳畫面移動
+光る鉱脈に近づくと自動で採掘	Stand near glowing veins to mine	빛나는 광맥 근처에서 자동 채굴	靠近发光矿脉会自动开采	靠近發光礦脈會自動開採
+敵が落とす結晶を拾うと XP 獲得！	Collect crystals from foes for XP!	적이 떨어뜨린 결정으로 XP 획득!	拾取敌人掉落的结晶获得 XP！	拾取敵人掉落的結晶獲得 XP！
+無限	Endless	무한	无限	無限
+階   ・	-	층 ·	层 ·	層 ·
+チュートリアル	Tutorial	튜토리얼	教程	教學
+週間   ・   150秒	Weekly - 150s	주간 · 150초	每周 · 150秒	每周 · 150秒
+本日   ・   90秒	Daily - 90s	오늘 · 90초	今日 · 90秒	今日 · 90秒
+高難易度   ・	Hard -	고난도 ·	高难度 ·	高難度 ·
+移動と採掘を覚えよう	Learn to move and mine	이동과 채굴 익히기	学习移动与采矿	學習移動與採礦
+鉱石 7 か所   ・   制限 5 分	7 deposits - 5 minutes	광석 7곳 · 제한 5분	7处矿石 · 限时5分钟	7處礦石 · 限時5分鐘
+守護者 6 体を倒せ	Defeat 6 guardians	수호자 6명 처치	击败6位守护者	擊敗6位守護者
+武器と技を試そう	Try weapons and skills	무기와 기술 연습	试用武器和技能	試用武器和技能
+地層を破り、守護者を倒せ	Break through and defeat the guardian	지층을 뚫고 수호자 처치	击穿岩层，击败守护者	擊穿岩層，擊敗守護者
+鉱脈を	Break	광맥	击碎矿脉	擊碎礦脈
+本破壊せよ	veins	개 파괴	处	處
+・   無制限	- No limit	· 무제한	· 不限时	· 不限時
+タップでスキップ	Tap to skip	터치하여 건너뛰기	点击跳过	點擊跳過
+プロフィール設定	Profile	프로필 설정	个人资料	個人資料
+プレイヤー  Lv.	Player Lv.	플레이어 Lv.	玩家 Lv.	玩家 Lv.
+アイコンを選択	Choose an icon	아이콘 선택	选择头像	選擇頭像
+保存する	Save	저장	保存	儲存
+ダイヤが足りません	Not enough gems	다이아 부족	钻石不足	鑽石不足
+カギの所持上限です	Key limit reached	열쇠 보유 한도 도달	钥匙已达持有上限	鑰匙已達持有上限
+通常カギ  +1	Key +1	일반 열쇠 +1	普通钥匙 +1	普通鑰匙 +1
+カギが足りません	Not enough keys	열쇠 부족	钥匙不足	鑰匙不足
+武器7種・防具5種	7 weapons, 5 armor pieces	무기 7종, 방어구 5종	武器7种，防具5种	武器7種，防具5種
+各 1/12	1/12 each	각 1/12	各 1/12	各 1/12
+すべてNランク。同じ装備は合成できます	All gear starts at N. Merge duplicates.	모두 N 등급. 중복 장비는 합성 가능	均为N级，重复装备可合成	均為N級，重複裝備可合成
+1回引く	Draw 1	1회 뽑기	抽1次	抽1次
+通常カギ ×1	Key ×1	일반 열쇠 ×1	普通钥匙 ×1	普通鑰匙 ×1
+購入	Buy	구매	购买	購買
+カギは初クリアや守護者討伐、放置報酬で入手	Get keys from first clears, bosses and idle loot.	층 첫 돌파, 수호자 처치, 방치 보상으로 열쇠 획득	首次通关、击败守护者和挂机奖励均可获得钥匙	首次過關、擊敗守護者和離線獎勵均可獲得鑰匙
+装備ガシャ	Gear draw	장비 뽑기	装备抽取	裝備抽取
+鉱石買取	Sell ore	광석 판매	出售矿石	出售礦石
+装備ガシャ 5回	5 gear draws	장비 5회 뽑기	装备五连抽	裝備五連抽
+購入確認	Confirm purchase	구매 확인	确认购买	確認購買
+通常カギを5個使います	Spend 5 regular keys	일반 열쇠 5개를 사용합니다	消耗5把普通钥匙	消耗5把普通鑰匙
+ダイヤ	Gems	다이아	钻石	鑽石
+キャンセル	Cancel	취소	取消	取消
+5回引く	Draw 5	5회 뽑기	抽5次	抽5次
+購入する	Buy	구매하기	购买	購買
+売却する鉱石を選択	Choose ore to sell	판매할 광석 선택	选择要出售的矿石	選擇要出售的礦石
+売却保護中	Protected	판매 보호 중	出售保护中	出售保護中
+1個売却	Sell 1	1개 판매	出售1个	出售1個
+未所持	None	미보유	未持有	未持有
+装備獲得！	Gear acquired!	장비 획득!	获得装备！	獲得裝備！
+防具  N  ×1	N Armor ×1	방어구 N ×1	防具 N ×1	防具 N ×1
+武器  N  Lv.1	N Weapon Lv.1	무기 N Lv.1	武器 N Lv.1	武器 N Lv.1
+装備をタップして詳細を確認	Tap gear for details	장비를 터치해 상세 보기	点击装备查看详情	點擊裝備查看詳情
+合成できます	Ready to merge	합성 가능	可以合成	可以合成
+所持品に追加しました	Added to inventory	가방에 추가했습니다	已加入背包	已加入背包
+ショップへ	To shop	상점으로	前往商店	前往商店
+装備詳細へ	View gear	장비 상세	装备详情	裝備詳情
+この鉱石を持っていません	You have none of this ore	이 광석이 없습니다	未持有该矿石	未持有該礦石
+追跡中の指輪に必要な素材です	Needed for your tracked ring	추적 중인 반지에 필요합니다	追踪中的戒指需要此材料	追蹤中的戒指需要此材料
+ゴールドの所持上限です	Gold limit reached	골드 보유 한도 도달	金币已达上限	金幣已達上限
+を売却    +	sold +	판매 +	已出售 +	已出售 +
+鉱石図鑑	Ore guide	광석 도감	矿石图鉴	礦石圖鑒
+鉱石と専用素材	Ore and special materials	광석과 전용 재료	矿石和专属材料	礦石和專屬材料
+守護者の宝窟限定	Guardian Vault only	수호자의 보물굴 전용	守护者宝窟限定	守護者寶窟限定
+強化本・指輪	Tomes and rings	강화서 · 반지	强化书与戒指	強化書與戒指
+指輪を作製	Craft ring	반지 제작	制作戒指	製作戒指
+追跡中  必要	Tracking - Need	추적 중 필요	追踪中 需要	追蹤中 需要
+鍛冶へ	To forge	대장간으로	前往锻造	前往鍛造
+中央の専用素材を採掘しよう	Mine the special ore in the center	중앙의 전용 재료를 채굴하세요	开采中央的专属矿石	開採中央的專屬礦石
+階から探索できます	required	층부터 탐험 가능	层起可探索	層起可探索
+自動送り	Auto	자동	自动	自動
+手動送り	Manual	수동	手动	手動
+スキップ	Skip	건너뛰기	跳过	跳過
+序  章	Prologue	서장	序章	序章
+次へ	Next	다음	下一页	下一頁
+地下1階へ	To floor 1	지하 1층으로	前往地下1层	前往地下1層
+間隔	Interval	간격	间隔	間隔
+攻撃間隔	Attack interval	공격 간격	攻击间隔	攻擊間隔
+攻撃速度	Attack speed	공격 속도	攻击速度	攻擊速度
+会心率	Crit rate	치명타율	暴击率	暴擊率
+移動速度	Move speed	이동 속도	移动速度	移動速度
+毎秒回復	HP per sec	초당 회복	每秒回复	每秒回復
+ボーナス	Bonus	보너스	奖励	獎勵
+Lv.5 進化	Lv.5 Evolved	Lv.5 진화	Lv.5 进化	Lv.5 進化
+補助	Support	보조	辅助	輔助
+探索ボーナス	Run bonus	탐험 보너스	探索加成	探索加成
+進化条件	Evolve with	진화 조건	进化条件	進化條件
+進化例	Example	진화 예시	进化示例	進化示例
+未獲得	Missing	미획득	未获得	未獲得
+進化へ	Evolve	진화하기	进化	進化
+連携	Combo	연계	联动	聯動
+奥義を解放	Unlock ultimate	필살기 해방	解锁奥义	解鎖奧義
+次は	Next	다음	下一级	下一級
+強化を選択	Choose upgrade	강화 선택	选择强化	選擇強化
+好きなカードをタップ	Tap a card	카드 선택	点击卡牌	點擊卡牌
+スキルを1つ選択	Choose a skill	기술 하나 선택	选择一个技能	選擇一個技能
+引き直す  1回	Reroll ×1	다시 뽑기 1회	重抽1次	重抽1次
+好きなカードをタップしよう	Tap any card	원하는 카드 터치	点击喜欢的卡牌	點擊喜歡的卡牌
+探索スキルを1つ選択	Choose a run skill	탐험 기술 하나 선택	选择一个探索技能	選擇一個探索技能
+ダメージ記録	Damage stats	피해 기록	伤害记录	傷害記錄
+一時停止	Paused	일시 정지	暂停	暫停
+・    地下	- Floor	· 지하	· 地下	· 地下
+発動	Casts	발동	发动	發動
+技 Lv.4  +  対応能力  →  進化	Lv.4 skill + matching passive → Evolve	기술 Lv.4 + 대응 능력 → 진화	技能Lv.4 + 对应能力 → 进化	技能Lv.4 + 對應能力 → 進化
+突破した門の報酬は保存済みです	Cleared gate rewards are saved	돌파한 문 보상은 저장되었습니다	已通过大门的奖励已保存	已通過大門的獎勵已儲存
+限定挑戦の報酬は任務から受け取れます	Claim trial rewards in Quests	임무에서 한정 도전 보상을 받으세요	限时挑战奖励可在任务中领取	限時挑戰獎勵可在任務中領取
+訓練では報酬はありません	No rewards in training	훈련은 보상이 없습니다	训练无奖励	訓練無獎勵
+帰還しても獲得済みの素材は残ります	You keep materials when you return	귀환해도 획득한 재료는 유지됩니다	返回后仍保留已获得的材料	返回後仍保留已獲得的材料
+探索を続ける	Continue run	탐험 계속	继续探索	繼續探索
+帰還を確定	Confirm return	귀환 확정	确认返回	確認返回
+チュートリアル完了	Tutorial done	튜토리얼 완료	教程完成	教學完成
+訓練終了	Training over	훈련 종료	训练结束	訓練結束
+探索成功	Floor cleared	탐험 성공	探索成功	探索成功
+・   地下	- Floor	· 지하	· 地下	· 地下
+ゴールド	Gold	골드	金币	金幣
+他の鉱石	Other ore	기타 광석	其他矿石	其他礦石
+装備ガシャのカギ  +	Gear keys +	장비 뽑기 열쇠 +	装备抽取钥匙 +	裝備抽取鑰匙 +
+専用素材 +	Special ore +	전용 재료 +	专属材料 +	專屬材料 +
+回    絆 +	- Bond +	회 유대 +	次 羁绊 +	次 羈絆 +
+訓練のため報酬なし	No loot in training	훈련은 보상이 없습니다	训练无奖励	訓練無獎勵
+獲得した素材を持ち帰りました	Materials secured	재료를 가지고 돌아왔습니다	已带回获得的材料	已帶回獲得的材料
+青い灯が、さらに下の階を指している。	The blue flame points deeper still.	푸른 불빛이 더 깊은 곳을 가리킨다.	蓝色灯火指向更深处。	藍色燈火指向更深處。
+次の階へ進むと技を引き継ぎ、HPが25%回復	Keep skills and heal 25% HP on descent	다음 층에서 기술 유지, HP 25% 회복	进入下一层保留技能，回复25% HP	進入下一層保留技能，回復25% HP
+もう一度	Retry	다시 도전	再来一次	再來一次
+攻撃力 +	ATK +	공격력 +	攻击力 +	攻擊力 +
+最大HP +	Max HP +	최대 HP +	最大HP +	最大HP +
+の指輪を装備しました	ring equipped	반지 장착 완료	戒指已装备	戒指已裝備
+素材に星印を付け、必要な数の売却を防ぎます	Stars mark needed ore and prevent its sale.	필요한 광석을 별로 표시하고 판매를 막습니다.	标星并保护所需数量的矿石不会被出售	標星並保護所需數量的礦石不會被出售
+追跡を解除しました	Tracking off	추적을 해제했습니다	已取消追踪	已取消追蹤
+必要な素材が足りません	Not enough materials	재료가 부족합니다	材料不足	材料不足
+作製完了！  指輪を入れ替えられます	Crafted! Swap rings now	제작 완료! 반지를 교체할 수 있습니다	制作完成！可更换戒指	製作完成！可更換戒指
+作製完了！  指輪を装備しました	Crafted and equipped!	제작 완료! 반지를 장착했습니다	制作完成！戒指已装备	製作完成！戒指已裝備
+指輪を装備しました	Ring equipped	반지를 장착했습니다	戒指已装备	戒指已裝備
+指輪を外しました	Ring removed	반지를 뺐습니다	已卸下戒指	已卸下戒指
+外す指輪を選択	Choose a ring to remove	해제할 반지 선택	选择要卸下的戒指	選擇要卸下的戒指
+の指輪を装備	ring	반지 장착	戒指装备	戒指裝備
+の指輪	Ring	반지	戒指	戒指
+指輪工房	Ring forge	반지 공방	戒指工坊	戒指工坊
+指輪を選択	Select a ring	반지 선택	选择戒指	選擇戒指
+所持	Owned	보유	持有	持有
+/9     装備	/9   Worn	/9 장착	/9 装备	/9 裝備
+追跡中	Tracked	추적 중	追踪中	追蹤中
+追跡	Track	추적	追踪	追蹤
+作製済み	Crafted	제작 완료	已制作	已製作
+所持 / 必要	Have / Need	보유 / 필요	持有 / 需要	持有 / 需要
+の入手先	source	획득처	获取途径	獲取途徑
+すべての洞窟	All caves	모든 동굴	全部洞窟	全部洞窟
+階の洞窟など	caves	층 동굴 등	层洞窟等	層洞窟等
+階の宝窟など	vaults	층 보물굴 등	层宝窟等	層寶窟等
+作製する	Craft	제작하기	制作	製作
+同時に3個まで装備できます	Equip up to 3 rings at once	동시에 최대 3개 장착 가능	最多同时装备3枚戒指	最多同時裝備3枚戒指
+外す	Remove	해제	卸下	卸下
+入れ替える	Swap	교체	更换	更換
+チェックは装備中の指輪	Checks mark equipped rings	체크 표시는 장착 중인 반지입니다	打勾的戒指已装备	打勾的戒指已裝備
+素材をタップして入手先を確認	Tap materials to see where to find them	재료를 터치해 획득처 확인	点击材料查看获取途径	點擊材料查看獲取途徑
+探索者	Scout	탐험가	探索者	探索者
+戦力	PWR	전투력	战力	戰力
+最高記録	Best	최고 기록	最佳记录	最佳記錄
+推奨戦力	Rec.	권장 전투력	推荐战力	推薦戰力
+ガシャ	Draw	뽑기	抽取	抽取
+指輪	Rings	반지	戒指	戒指
+図鑑	Ores	도감	图鉴	圖鑒
+ヒント	Tips	팁	提示	提示
+任務	Quests	임무	任务	任務
+ボス戦	Boss	보스전	首领战	首領戰
+精霊	Spirits	정령	精灵	精靈
+探索開始	Explore	탐험 시작	开始探索	開始探索
+・ 守護者	- Boss	· 수호자	· 守护者	· 守護者
+探索記録	Run records	탐험 기록	探索记录	探索記錄
+設定	Settings	설정	设置	設定
+効果音	Sound FX	효과음	音效	音效
+画面の揺れ	Screen shake	화면 흔들림	画面震动	畫面震動
+遊び方	How to play	게임 방법	玩法说明	玩法說明
+画面をドラッグして移動。攻撃は自動。	Drag to move. Attacks are automatic.	드래그로 이동합니다. 공격은 자동입니다.	拖动移动，自动攻击。	拖曳移動，自動攻擊。
+結晶を拾って XP 獲得。鉱脈を壊して次の階へ。	Collect crystals for XP. Break veins to descend.	결정으로 XP를 얻고 광맥을 부숴 내려갑니다.	拾取结晶获得XP，破坏矿脉进入下一层。	拾取結晶獲得XP，破壞礦脈進入下一層。
+洞窟の鉱石に近づくと採掘が始まる。	Stand near cave ore to mine it.	동굴 광석에 다가가면 채굴합니다.	靠近洞窟矿石即可采矿。	靠近洞窟礦石即可採礦。
+技は対応する能力と組み合わせて進化。	Evolve skills with matching passives.	기술과 대응 능력을 조합하면 진화합니다.	技能与对应能力组合后可进化。	技能與對應能力組合後可進化。
+5階ごとに守護者が待ち受ける。	A guardian waits every five floors.	5층마다 수호자가 기다립니다.	每5层都有守护者。	每5層都有守護者。
+序章を読む	Prologue	서장 읽기	阅读序章	閱讀序章
+鉱山の工房	Mine forge	광산 공방	矿山工坊	礦山工坊
+指輪と強化本の作製	Craft rings and tomes	반지와 강화서 제작	制作戒指和强化书	製作戒指和強化書
+作製可能	Ready	제작 가능	可制作	可製作
+すべての指輪を作製済み	All rings crafted	모든 반지 제작 완료	全部戒指已制作	全部戒指已製作
+作製できる指輪	Available rings	제작 가능 반지	可制作的戒指	可製作的戒指
+種	types	종	种	種
+宝窟で専用素材を集めよう	Gather special ore in the vault	보물굴에서 전용 재료 수집	在宝窟收集专属材料	在寶窟收集專屬材料
+指輪を選ぶ	Choose a ring	반지 고르기	选择戒指	選擇戒指
+強化本  ×3	Tomes ×3	강화서 ×3	强化书 ×3	強化書 ×3
+装備のレベル強化に使用	Used to level up gear	장비 레벨 강화에 사용	用于提高装备等级	用於提高裝備等級
+作る	Craft	만들기	制作	製作
+武器と防具はショップの装備ガシャで入手	Get weapons and armor from shop draws	무기와 방어구는 상점 장비 뽑기로 획득	武器和防具通过商店抽取获得	武器和防具通過商店抽取獲得
+撃破	kills	처치	击败	擊敗
+まだダメージなし	No damage yet	아직 피해 없음	尚无伤害	尚無傷害
+星灯解放	Lantern burst	별등 해방	星灯释放	星燈釋放
+精霊・焔竜	Fire drake	정령 · 화룡	精灵·焰龙	精靈·焰龍
+鉱脈・落石	Veins / rocks	광맥 · 낙석	矿脉·落石	礦脈·落石
+探索任務	Quests	탐험 임무	探索任务	探索任務
+デイリー	Daily	일일	每日	每日
+ウィークリー	Weekly	주간	每周	每周
+月曜 0時 更新	Resets Mon 00:00	월요일 0시 갱신	周一0点更新	週一0點更新
+毎日 0時 更新	Resets at 00:00	매일 0시 갱신	每天0点更新	每天0點更新
+受取済	Claimed	수령 완료	已领取	已領取
+まとめて受け取る	Claim all	모두 받기	全部领取	全部領取
+報酬はすべて受け取り済み	All rewards claimed	모든 보상 수령 완료	已领取全部奖励	已領取全部獎勵
+帰還後にカウントされます	Progress updates on return	귀환 시 반영됩니다	返回后更新进度	返回後更新進度
+未クリア	Uncleared	미완료	未通关	未通關
+90秒	90s	90초	90秒	90秒
+150秒  ・	150s -	150초 ·	150秒 ·	150秒 ·
+自己ベスト	Best	개인 최고	个人最佳	個人最佳
+挑戦する	Start	도전하기	开始挑战	開始挑戰
+再挑戦	Retry	재도전	再次挑战	再次挑戰
+初回クリアで任務が進みます	First clear advances your quest	첫 돌파 시 임무가 진행됩니다	首次通关推进任务	首次通關推進任務
+装備はそのまま。階の進行と戦利品はありません	Keep your gear. No floor progress or loot.	장비 유지. 층 진행과 전리품은 없습니다.	保留装备，不推进楼层，无战利品	保留裝備，不推進樓層，無戰利品
+守護者を倒せ	Defeat the guardian	수호자 처치	击败守护者	擊敗守護者
+全力で採掘！	Mine all you can!	전력으로 채굴!	全力采矿！	全力採礦！
+挑戦成功	Trial cleared	도전 성공	挑战成功	挑戰成功
+挑戦終了	Trial over	도전 종료	挑战结束	挑戰結束
+更新をまたいだため記録対象外	Reset passed. Score not recorded.	갱신 시각이 지나 기록되지 않습니다	已过刷新时间，本次不计入记录	已過刷新時間，本次不計入記錄
+自己ベスト更新！	New personal best!	개인 최고 기록!	刷新个人最佳！	刷新個人最佳！
+ホームの任務で報酬を受け取れます	Claim rewards in Quests at home	홈 임무에서 보상을 받으세요	在主页任务中领取奖励	在主頁任務中領取獎勵
+pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
+星脈の精霊	Star spirits	별 광맥 정령	星脉精灵	星脈精靈
+自動発動	Auto cast	자동 발동	自动发动	自動發動
+攻撃力の	ATK ×	공격력의	攻击力的	攻擊力的
+倍で範囲攻撃	area hit	배로 범위 공격	倍范围攻击	倍範圍攻擊
+秒間、被弾を1回防ぎ周囲を冷却	s shield blocks one hit and chills foes	초간 한 번 방어하고 주위를 냉각	秒内抵挡一次伤害并冷却周围	秒內抵擋一次傷害並冷卻周圍
+秒間、結晶回収と移動・採掘を加速	s of faster pickup, movement and mining	초간 결정 회수 및 이동과 채굴 가속	秒内加快结晶拾取、移动与采矿	秒內加快結晶拾取、移動與採礦
+絆  Lv.	Bond Lv.	유대 Lv.	羁绊 Lv.	羈絆 Lv.
+一緒に鉱脈を壊すか鉱石を掘ると絆が育つ	Mine ore or break veins together to bond	함께 광맥을 부수거나 채굴하면 유대 상승	一起击碎矿脉或采矿可提升羁绊	一起擊碎礦脈或採礦可提升羈絆
+結晶や鉱脈で力をためる。紫と金の星脈で満タン！	Crystals charge power. Star veins fill it!	결정과 광맥으로 충전, 보라색과 금색 별 광맥은 완충!	结晶和矿脉可充能，紫金星脉能充满能量！	結晶和礦脈可充能，紫金星脈能充滿能量！
+採掘専門では全員が採掘をサポート	All spirits help in mining mode	채굴 모드에서는 모든 정령이 채굴 지원	采矿模式下所有精灵都会协助采矿	採礦模式下所有精靈都會協助採礦
+同行を解除	Dismiss	동행 해제	取消同行	取消同行
+精霊を交代	Switch spirit	정령 교체	更换精灵	更換精靈
+一緒に探索する	Take along	함께 탐험	一起探索	一起探索
+持ち物が上限です	Inventory full	가방이 가득 찼습니다	背包已满	背包已滿
+獲得	Gained	획득	获得	獲得
+金貨 +	Coins +	금화 +	金币 +	金幣 +
+強化本 +	Tomes +	강화서 +	强化书 +	強化書 +
+個壊し、守護者を倒す	veins and defeat the guardian	개 파괴 후 수호자 처치	处并击败守护者	處並擊敗守護者
+鉱脈を18個壊す	Break 18 veins	광맥 18개 파괴	击碎18处矿脉	擊碎18處礦脈
+鉱脈12個と魔物	12 veins and foes ×	광맥 12개와 몬스터	击碎12处矿脉并消灭魔物	擊碎12處礦脈並消滅魔物
+鉱脈12個と結晶	12 veins and crystals ×	광맥 12개와 결정	击碎12处矿脉并收集结晶	擊碎12處礦脈並收集結晶
+個を回収	to collect	개 회수	个	個
+同行を解除しました	Spirit dismissed	동행을 해제했습니다	已取消同行	已取消同行
+が仲間になった！	joined!	합류!	加入队伍！	加入隊伍！
+星脈解放	Star burst	별 광맥 해방	星脉释放	星脈釋放
+連鎖破壊	Chain break	연쇄 파괴	连锁破坏	連鎖破壞
+硬晶破壊	Crystal break	경정 파괴	硬晶破坏	硬晶破壞
+爆裂	Blast	폭발	爆裂	爆裂
+鉱脈破壊	Vein break	광맥 파괴	矿脉破坏	礦脈破壞
+読み込みに失敗しました。タップで再試行	Load failed. Tap to retry.	불러오기 실패. 터치하여 재시도하세요.	加载失败，点击重试。	載入失敗，點擊重試。
+落石の円から離れよう	Dodge the falling rocks	낙석 범위에서 벗어나세요	躲开落石范围	躲開落石範圍
+結晶の回収と鉱脈の破壊で XP 獲得	Collect crystals and break veins for XP	결정을 줍고 광맥을 부숴 XP 획득	收集结晶和击碎矿脉来获取 XP	收集結晶和擊碎礦脈來獲取 XP
+推奨	Rec.	권장	推荐	推薦
+日本語	日本語	日本語	日本語	日本語
+简体中文	简体中文	简体中文	简体中文	简体中文
+繁體中文	繁體中文	繁體中文	繁體中文	繁體中文
+設定を戻しました	Settings reset	설정을 초기화했습니다	设置已重置	設定已重設
+保存先を確認してください	Check local storage	저장 공간을 확인하세요	请检查本地存储空间	請檢查裝置儲存空間
+データを復元しました	Progress restored	진행 상황을 복원했습니다	已恢复存档	已還原存檔
+バックアップを保存しました	Backup saved	백업을 저장했습니다	备份已保存	已儲存備份
+画面・操作	Display & controls	화면 및 조작	画面与操作	畫面與操作
+セーブ管理	Save data	저장 관리	存档管理	存檔管理
+言語を選択	Choose a language	언어 선택	选择语言	選擇語言
+画質	Graphics	그래픽	画质	畫質
+軽量	Lite	간소화	精简	精簡
+標準	Standard	기본	标准	標準
+フレームレート	Frame rate	프레임 속도	帧率	影格速率
+点滅を抑える	Reduce flashes	섬광 줄이기	减少闪光	減少閃光
+文字サイズ	Text size	글자 크기	文字大小	文字大小
+大きめ	Large	크게	大	大
+ダメージ表示	Damage numbers	피해량 표시	伤害数值	傷害數值
+スティック表示	Show joystick	조이스틱 표시	显示摇杆	顯示搖桿
+移動感度	Stick sensitivity	조이스틱 감도	摇杆灵敏度	搖桿靈敏度
+低速	Low	낮음	低	低
+高速	High	높음	高	高
+軽量では装飾や光の粒を減らします	Lite mode reduces particles and decoration.	간소화 시 장식과 빛 입자를 줄입니다.	精简模式会减少装饰和光点	精簡模式會減少裝飾和光點
+変更は自動で保存されます	Changes are saved automatically.	변경 사항은 자동으로 저장됩니다.	更改会自动保存	變更會自動儲存
+バックアップ	Backup	백업	备份	備份
+現在のデータ	Current save	현재 저장 데이터	当前存档	目前存檔
+未作成	Empty	비어 있음	尚未创建	尚未建立
+この端末内に保存	Saved on this device	이 기기에 저장됨	存储在本设备上	儲存於此裝置
+バックアップを作成	Create backup	백업 만들기	创建备份	建立備份
+バックアップを復元	Restore backup	백업 복원	恢复备份	還原備份
+バックアップはまだありません	No backup yet	아직 백업이 없습니다	尚无备份	尚無備份
+設定だけを初期化	Reset settings only	설정만 초기화	仅重置设置	僅重設設定
+言語とゲームの進行はそのままです	Keeps your language and progress.	언어와 진행 상황은 유지됩니다.	语言和游戏进度将保留	語言和遊戲進度將保留
+確認	Confirm	확인	确认	確認
+設定を初期化しますか？	Reset your settings?	설정을 초기화할까요?	重置设置？	重設設定？
+データを復元しますか？	Restore your save?	저장 데이터를 복원할까요?	恢复存档？	還原存檔？
+バックアップを上書きしますか？	Overwrite your backup?	백업을 덮어쓸까요?	覆盖已有备份？	覆寫現有備份？
+バックアップを作成しますか？	Create a backup?	백업을 만들까요?	创建备份？	建立備份？
+現在の進行とバックアップを交換します	Swaps your current progress and backup.	진행 상황과 백업을 서로 바꿉니다.	当前进度将与备份互换	目前進度將與備份互換
+現在の進行を端末内に保存します	Saves your progress on this device.	진행 상황을 이 기기에 저장합니다.	在此设备上备份当前进度	在此裝置備份目前進度
+初期化	Reset	초기화	重置	重設
+復元する	Restore	복원	恢复	還原
+第1門	Gate 1	제1문	第1门	第1門
+第2門	Gate 2	제2문	第2门	第2門
+第3門	Gate 3	제3문	第3门	第3門
+星石 4  強化	4 stones	별돌 4 강화	星石 4 强化	星石 4 強化
+星石 8  強化	8 stones	별돌 8 강화	星石 8 强化	星石 8 強化
+星石 12  強化	12 stones	별돌 12 강화	星石 12 强化	星石 12 強化
+星石 16  強化	16 stones	별돌 16 강화	星石 16 强化	星石 16 強化
+星石 20  強化	20 stones	별돌 20 강화	星石 20 强化	星石 20 強化
+星灯基地	Starlight Base	별빛 기지	星灯基地	星燈基地
+基地	Base	기지	基地	基地
+護衛	Escort	호위	护送	護送
+鍛錬所	Training Hall	훈련소	锻炼所	鍛鍊所
+精霊舎	Spirit Lodge	정령의 집	精灵之家	精靈之家
+鉱車庫	Cart Shed	광차고	矿车库	礦車庫
+灯火支線	Lantern Line	등불 지선	灯火支线	燈火支線
+氷河鉄道	Glacier Rail	빙하 철도	冰川铁路	冰川鐵路
+熔岩環状線	Lava Loop	용암 순환선	熔岩环线	熔岩環線
+最大レベルです	Max level reached	최고 레벨입니다	已达最高等级	已達最高等級
+先に施設を強化しよう	Upgrade the building first	먼저 시설을 강화하세요	请先升级设施	請先升級設施
+鉱車護衛で素材を集めよう	Escort a cart to collect materials	광차를 호위해 재료를 모으세요	护送矿车获取材料	護送礦車獲取材料
+施設を強化しました	Building upgraded	시설 강화 완료	设施已升级	設施已升級
+鍛錬が完了しました	Training complete	훈련 완료	锻炼完成	鍛鍊完成
+同行する精霊を変更しました	Companion changed	동행 정령 변경 완료	已更换同行精灵	已更換同行精靈
+前の路線を踏破して基地を強化しよう	Clear the last line and upgrade your base	이전 노선을 깨고 기지를 강화하세요	先通过上一条线路并升级基地	先通過上一條線路並升級基地
+光る鉱脈を壊して積み込もう	Break the glowing vein to load the cart	빛나는 광맥을 깨서 광차에 실으세요	击破发光矿脉装车	擊破發光礦脈裝車
+施設	Hall	시설	设施	設施
+武器鍛錬	Weapon training	무기 훈련	武器锻炼	武器鍛鍊
+防具鍛錬	Armor training	방어구 훈련	防具锻炼	防具鍛鍊
+鉱車耐久	Cart HP	광차 내구도	矿车耐久	礦車耐久
+装備の鍛錬上限	Gear training cap	장비 훈련 한도	装备锻炼上限	裝備鍛鍊上限
+精霊の鍛錬上限	Spirit training cap	정령 훈련 한도	精灵锻炼上限	精靈鍛鍊上限
+星火	Starfire	별불	星火	星火
+建設	Build	건설	建造	建造
+施設強化	Upgrade building	시설 강화	升级设施	升級設施
+鍛錬	Train	훈련	锻炼	鍛鍊
+同行中	In party	동행 중	同行中	同行中
+同行させる	Take along	동행하기	携带	攜帶
+護衛で鉱石と星火を集めよう	Escort carts for ore and Starfire	광차를 호위해 광석과 별불을 모으세요	护送矿车收集矿石和星火	護送礦車收集礦石和星火
+鉱車護衛	Cart Escort	광차 호위	矿车护送	礦車護送
+前の路線クリア＋基地Lv.	Prev. line + Base Lv.	이전 노선 완료 + 기지 Lv.	上条线路通关＋基地Lv.	上條線路通關＋基地Lv.
+急行   90秒   報酬増加	Express   90s   Bonus loot	급행   90초   추가 보상	快车   90秒   奖励增加	快車   90秒   獎勵增加
+通常便   無制限	Local   No time limit	일반   시간 제한 없음	普通   不限时	普通   不限時
+敵が強化・鉱石と星火が2倍	Tougher foes, double ore and Starfire	강해진 적과 두 배의 광석과 별불	敌人增强，矿石和星火翻倍	敵人增強，礦石和星火翻倍
+タップで急行に切替	Tap to switch to Express	터치해 급행으로 전환	点击切换快车	點擊切換快車
+初回は鍵も獲得	Bonus key on first clear	첫 승리 시 열쇠 추가 획득	首次通关额外获得钥匙	首次通關額外獲得鑰匙
+護衛報酬	Delivery rewards	호위 보상	护送奖励	護送獎勵
+鉱車と進み、鉱脈を3本壊そう	Follow the cart and break 3 veins	광차를 따라 광맥 3개를 깨세요	跟随矿车，击破3条矿脉	跟隨礦車，擊破3條礦脈
+汽笛で修理と範囲攻撃。終点の守護者を倒そう	Blow the horn to heal and blast. Beat the guardian!	경적으로 수리와 범위 공격! 종점의 수호자를 처치하세요	鸣笛可修车并群攻。击败终点守护者	鳴笛可修車並群攻。擊敗終點守護者
+終点の守護者を倒すと積荷を獲得	Defeat the guardian to claim the cargo	종점의 수호자를 처치해 화물을 받으세요	击败终点守护者领取货物	擊敗終點守護者領取貨物
+出発	Depart	출발	出发	出發
+未解放	Locked	잠김	未解锁	未解鎖
+近くの鉱脈を壊そう	Break the nearby vein	근처 광맥을 깨세요	击破附近矿脉	擊破附近礦脈
+鉱車に戻ろう	Return to the cart	광차로 돌아가세요	返回矿车旁	返回礦車旁
+鉱車を護衛	Guard the cart	광차를 지키세요	保护矿车	保護礦車
+汽笛発動！	Blast horn!	경적 발동!	鸣笛！	鳴笛！
+汽笛	Horn	경적	汽笛	汽笛
+護衛成功	Cargo delivered	호위 성공	护送成功	護送成功
+護衛失敗	Escort failed	호위 실패	护送失败	護送失敗
+急行	Express	급행	快车	快車
+通常便	Local	일반	普通	普通
+初回報酬   鍵 +1	First clear   Key +1	첫 승리   열쇠 +1	首通   钥匙 +1	首通   鑰匙 +1
+鉱車が壊れました	Cart destroyed	광차가 파괴되었습니다	矿车已损坏	礦車已損壞
+積荷を届けられませんでした	Cargo lost	화물을 배달하지 못했습니다	货物未能送达	貨物未能送達
+クラウドを更新しました	Cloud data refreshed	클라우드 갱신 완료	云端已更新	雲端已更新
+クラウドのデータを削除しました	Cloud data deleted	클라우드 데이터 삭제 완료	云端数据已删除	雲端數據已刪除
+ログアウトしました	Signed out	로그아웃 완료	已退出登录	已退出登錄
+コードをコピーしました	Code copied	코드 복사 완료	代码已复制	代碼已複製
+コードを確認してください	Check your code	코드를 확인하세요	请检查代码	請檢查代碼
+別の端末で更新済みです。再読込してください	Another device saved. Refresh first.	다른 기기에서 저장했습니다. 새로고침하세요	其他设备已更新，请刷新	其他設備已更新，請刷新
+時間をおいて再試行してください	Please try again later	잠시 후 다시 시도하세요	请稍后重试	請稍後重試
+セーブを確認してください	Check your save	저장 데이터를 확인하세요	请检查存档	請檢查存檔
+コードを手元に控えてください	Write down your code	코드를 따로 기록하세요	请记下代码	請記下代碼
+通信に失敗しました	Connection failed	연결 실패	连接失败	連接失敗
+アカウント連携	Link account	계정 연동	账号关联	帳號連結
+ログイン中	Signed in	로그인 중	已登录	已登入
+ゲストプレイ	Playing as guest	게스트 플레이	游客模式	訪客模式
+コード式・手動同期	Sign-in code / Manual sync	코드 로그인 및 수동 동기화	代码登录・手动同步	代碼登入・手動同步
+この端末	This device	이 기기	本机	本機
+クラウド	Cloud	클라우드	云端	雲端
+別の端末に冒険を引き継げます	Continue the adventure on another device	다른 기기에서 모험을 이어 가세요	在其他设备上继续冒险	在其他裝置上繼續冒險
+ログイン後にセーブを選べます	Choose a save after signing in	로그인 후 저장 데이터를 선택하세요	登录后可选择存档	登入後可選擇存檔
+通信中	Connecting…	연결 중	正在连接	正在連接
+クラウドに新規登録しますか？	Create a cloud account?	클라우드 계정을 만들까요?	创建云端账号？	建立雲端帳號？
+クラウドを上書きしますか？	Overwrite the cloud save?	클라우드 데이터를 덮어쓸까요?	覆盖云端存档？	覆蓋雲端存檔？
+この端末のセーブを置き換えますか？	Replace the save on this device?	이 기기의 저장 데이터를 바꿀까요?	替换本机存档？	替換本機存檔？
+クラウドのデータを削除しますか？	Delete the cloud account and save?	클라우드 계정과 데이터를 삭제할까요?	删除云端账号和存档？	刪除雲端帳號與存檔？
+ログアウトしますか？	Sign out?	로그아웃할까요?	退出登录？	登出？
+進行状況を送信し、コードを発行します	Upload progress and issue a sign-in code	진행 상황을 전송하고 코드를 발급합니다	上传进度并生成代码	上傳進度並生成代碼
+現在の冒険で手動バックアップを上書きします	Your current save replaces the manual backup	현재 진행 상황으로 수동 백업을 덮어씁니다	当前进度将覆盖手动备份	目前進度將覆蓋手動備份
+この端末の進行状況を送信します	Upload progress from this device	이 기기의 진행 상황을 전송합니다	上传本机进度	上傳本機進度
+この端末のセーブは残ります	This device keeps its save	이 기기의 데이터는 유지됩니다	保留本机存档	保留本機存檔
+この操作は取り消せません	This cannot be undone	되돌릴 수 없습니다	此操作无法撤销	此操作無法撤銷
+この端末の設定は維持されます	Device settings stay the same	이 기기의 설정을 유지합니다	保留本机设置	保留本機設定
+コードをなくすと再ログインできません	Keep your code. It cannot be recovered.	코드를 분실하면 다시 로그인할 수 없습니다	代码遗失后将无法再次登录	遺失代碼將無法再次登入
+削除する	Delete	삭제	删除	刪除
+決定	Confirm	확인	确认	確認
+新規登録	Create account	계정 만들기	注册	註冊
+コードを貼り付けてログイン	Paste code and sign in	코드 붙여넣고 로그인	粘贴代码登录	貼上代碼登入
+コードでログイン	Sign in with code	코드로 로그인	使用代码登录	使用代碼登入
+コードは他人に教えないでください	Never share your code	코드를 다른 사람에게 알려주지 마세요	请勿向他人透露代码	請勿向他人透露代碼
+ブラウザやアプリを閉じるとログアウトします	Closing the game signs you out	게임을 닫으면 로그아웃됩니다	关闭游戏即退出登录	關閉遊戲即登出
+コードを隠す	Hide code	코드 숨기기	隐藏代码	隱藏代碼
+コードを表示	Show code	코드 표시	显示代码	顯示代碼
+コピー	Copy	복사	复制	複製
+クラウドに保存	Save to cloud	클라우드 저장	保存到云端	儲存至雲端
+端末に復元	Restore to device	기기에 복원	恢复到本机	還原至本機
+再読込	Refresh	새로고침	刷新	重新整理
+ログアウト	Sign out	로그아웃	退出登录	登出
+クラウドのデータを削除	Delete cloud account and save	클라우드 계정과 데이터 삭제	删除云端账号和存档	刪除雲端帳號與存檔
+引き継ぎコード	Sign-in code	이전 코드	转移代码	轉移代碼
+引き継ぎ	Transfer	불러오기	转移	轉移
+冒険の続きをこの端末に復元します	Restore your adventure to this device	이 기기에 모험을 복원합니다	将冒险进度恢复到本机	將冒險進度還原至本機
+鉱脈図	Vein map	광맥 지도	矿脉地图	礦脈地圖
+現在地	You	내 위치	当前位置	現在位置
+鉱脈をタップして選択	Tap a vein to select	광맥을 선택하세요	点击选择矿脉	點擊選擇礦脈
+追跡する	Track vein	광맥 추적	追踪矿脉	追蹤礦脈
+追跡を解除	Stop tracking	추적 해제	取消追踪	取消追蹤
+硬晶	Dense crystal	단단한 결정	硬晶	硬晶
+星脈	Star vein	별 광맥	星脉	星脈
+山小屋	Cabin	산장	山间木屋	山間木屋
+青の城	Blue castle	푸른 성	蓝色城堡	藍色城堡
+森の家	Forest hut	숲속의 집	森林小屋	森林小屋
+家具	Furniture	가구	家具	家具
+小物	Accents	소품	摆件	擺飾
+壁飾り	Hangings	벽 장식	挂饰	掛飾
+床	Floor	바닥	地板	地板
+壁	Walls	벽	墙面	牆面
+ベッド	Bed	침대	床	床
+テーブル	Table	탁자	桌子	桌子
+イス	Chair	의자	椅子	椅子
+本棚	Bookshelf	책장	书架	書架
+暖炉	Fireplace	벽난로	壁炉	壁爐
+ランプ	Lamp	조명	落地灯	落地燈
+植木鉢	Plant	화분	盆栽	盆栽
+水槽	Fish tank	어항	鱼缸	魚缸
+結晶灯	Crystal	수정등	水晶灯	水晶燈
+宝箱	Chest	보물 상자	宝箱	寶箱
+星の窓	Star window	별빛 창	星窗	星窗
+花かご	Flowers	꽃바구니	花篮	花籃
+赤い旗	Red flag	붉은 깃발	红旗	紅旗
+時計	Clock	시계	挂钟	掛鐘
+月の絵	Moon art	달 그림	月夜画	月夜畫
+板の間	Wood	나무 바닥	木地板	木地板
+石の床	Stone	돌바닥	石地板	石地板
+大理石	Marble	대리석	大理石	大理石
+じゅうたん	Carpet	카펫	地毯	地毯
+ヒスイの床	Jade	비취 바닥	翡翠地板	翡翠地板
+木の壁	Wood	나무 벽	木墙	木牆
+石の壁	Stone	돌벽	石墙	石牆
+赤レンガ	Red brick	붉은 벽돌	红砖	紅磚
+緑の壁	Green	초록 벽	绿墙	綠牆
+星の壁	Starlight	별빛 벽	星空墙	星空牆
+マイホームが完成！	Your home is ready!	집이 완성됐어요!	新家建好了！	新家蓋好了！
+家具と壁飾りをしまいました	All furnishings stored	가구와 벽 장식을 보관했어요	已收起家具和挂饰	已收起家具和掛飾
+採掘や鉱車護衛で鉱石を集めよう	Mine ore or escort a cart for supplies	채굴과 광차 호위로 광석을 모으세요	通过采矿或护送矿车收集矿石	透過採礦或護送礦車收集礦石
+収納しました	Stored	보관했어요	已收起	已收起
+空いている場所を選ぼう	Choose an empty spot	빈자리를 선택하세요	请选择空位	請選擇空位
+使える鉱石が足りません	Not enough spare ore	사용할 수 있는 광석이 부족해요	可用矿石不足	可用礦石不足
+内装を選ぼう	Choose a style	인테리어 선택	选择装修风格	選擇裝潢風格
+家具付きです。内装は後から変えられます	Furniture included. Redecorate anytime.	가구 포함. 언제든 다시 꾸밀 수 있어요	附带家具，随时可以重新装修	附家具，隨時可以重新裝潢
+使える鉱石  /  必要数	Spare ore  /  Needed	사용 가능  /  필요 수량	可用矿石  /  需求量	可用礦石  /  需求量
+所持数  /  必要数	Owned  /  Needed	보유량  /  필요 수량	持有量  /  需求量	持有量  /  需求量
+家を建てる	Build home	집 짓기	建造房屋	建造房屋
+下の一覧か部屋の家具をタップ	Tap an item below or in the room	아래 목록이나 방 안의 가구를 누르세요	点击下方物品或房间内的家具	點選下方物品或房間內的家具
+部屋全体に使う	Apply to the whole room	방 전체에 적용	应用到整个房间	套用到整個房間
+壁の好きな場所をタップ	Tap a spot on either wall	원하는 벽을 누르세요	点击墙上的位置	點選牆上的位置
+置きたい場所をタップ	Tap where you want it	놓을 곳을 누르세요	点击要摆放的位置	點選要擺放的位置
+家具をドラッグして移動できます	Drag furniture to move it	가구를 끌어서 옮길 수 있어요	拖动家具即可移动	拖曳家具即可移動
+すべてしまう	Store all	모두 보관	全部收起	全部收起
+部屋を見る	View room	방 보기	查看房间	查看房間
+作成済み	Crafted	제작 완료	已制作	已製作
+収納から出す	From storage	보관함에서 꺼내기	从仓库取出	從倉庫取出
+移動中	Moving	이동 중	移动中	移動中
+1マス	One tile	한 칸	单格	單格
+全体	All	전체	全部	全部
+しまう	Store	보관	收起	收起
+やめる	Cancel	취소	取消	取消
+反転	Flip	뒤집기	翻转	翻轉
+作って使う	Craft & apply	제작 후 적용	制作并使用	製作並使用
+作って置く	Craft & place	제작 후 배치	制作并摆放	製作並擺放
+ここに置く	Place here	여기에 놓기	放在这里	放在這裡
+銅鉱石 ×2   鉄鉱石 ×1	Copper ×2   Iron ×1	구리 광석 ×2   철광석 ×1	铜矿石 ×2   铁矿石 ×1	銅礦石 ×2   鐵礦石 ×1
+一度作ると何度でも使えます	Craft once and reuse anytime	한 번 만들면 계속 쓸 수 있어요	制作一次即可重复使用	製作一次即可重複使用
+鉱石を使って作ります	Use ore to craft this item?	광석으로 만들까요?	要消耗矿石制作吗？	要消耗礦石製作嗎？
+床と壁を残して、家具と壁飾りを収納します	Store all items and keep the floor and walls?	바닥과 벽은 두고 가구와 장식을 보관할까요?	保留地板和墙面，收起家具和挂饰吗？	保留地板和牆面，收起家具和掛飾嗎？
+模様替え	Decorate	꾸미기	布置房间	布置房間
+マイホーム	My home	내 집	我的家	我的家
+遺物探査	Relic Hunt	유물 탐사	遗物探索	遺物探索
+光線注意	Beam incoming	광선 주의	小心光束	小心光束
+祭壇を2つ巡り、中央の門へ	Find 2 altars, then return to the gate	제단 2개를 찾고 중앙 문으로	找到两座祭坛，返回中央大门	找到兩座祭壇，返回中央大門
+記念品	Trophies	기념품	纪念品	紀念品
+遺跡の討伐で3種、完全制覇で残り2種	3 region trophies and 2 for full clears	수호자 처치 3종, 완전 정복 2종	击败守卫得3种，全通得2种	擊敗守衛得3種，全通得2種
+地下5階クリアで解放	Clear floor 5 to unlock	지하 5층 클리어 시 개방	通关地下5层解锁	通關地下5層解鎖
+地下10階クリアで解放	Clear floor 10 to unlock	지하 10층 클리어 시 개방	通关地下10层解锁	通關地下10層解鎖
+地下15階クリアで解放	Clear floor 15 to unlock	지하 15층 클리어 시 개방	通关地下15层解锁	通關地下15層解鎖
+新しい遺跡を発見！	New ruins found!	새 유적 발견!	发现新遗迹！	發現新遺跡！
+遺晶	Shards	유물석	遗晶	遺晶
+最速	Best	최고 기록	最快	最快
+初回クリア   カギ ×1	First clear   Key ×1	첫 승리   열쇠 ×1	首次通关   钥匙 ×1	首次通關   鑰匙 ×1
+討伐報酬   遺晶 ×	Reward   Shards ×	처치 보상   유물석 ×	讨伐奖励   遗晶 ×	討伐獎勵   遺晶 ×
+階クリアで解放	cleared to unlock	층 클리어 시 개방	层通关解锁	層通關解鎖
+完全制覇	Full clear	완전 정복	完全制霸	完全制霸
+クリア	Cleared	클리어	已通关	已通關
+未踏	Unbeaten	미정복	未通关	未通關
+持ち込む遺物	Choose a relic	가져갈 유물	选择遗物	選擇遺物
+遺物強化	Upgrade relic	유물 강화	强化遗物	強化遺物
+探査に出発	Enter ruins	탐사 시작	开始探索	開始探索
+遺物探査の遊び方	Relic Hunt guide	유물 탐사 방법	遗物探索玩法	遺物探索玩法
+地図で行き先を選ぶ	Choose a map target	지도에서 목적지 선택	在地图选择目的地	在地圖選擇目的地
+祭壇で力を選ぶ	Choose a power	제단에서 힘 선택	在祭坛选择力量	在祭壇選擇力量
+2つ巡ると中央の門が開く	2 altars open the gate	제단 2개로 중앙 문 개방	两座祭坛开启大门	兩座祭壇開啟大門
+3つで覚醒、ボスも強化	3 boost both relic and boss	3개면 유물 각성, 보스도 강화	三座觉醒，首领也增强	三座覺醒，首領也增強
+勝利で記念品を入手	Win trophies	승리하고 기념품 획득	胜利获得纪念品	勝利獲得紀念品
+右下の地図をタップ。宝箱も探そう	Tap the map to find chests too	오른쪽 아래 지도로 보물도 찾아요	点右下地图寻找宝箱	點右下地圖尋找寶箱
+近くで止まり、2つから1つを選択	Stop near an altar and pick one	가까이 멈추고 둘 중 하나 선택	在祭坛附近停下，二选一	在祭壇附近停下，二選一
+門に戻って守護者に挑もう	Return to fight the guardian	문으로 돌아가 수호자와 전투	回到大门挑战守卫	回到大門挑戰守衛
+完全制覇で遺晶がさらに3個	A full clear gives 3 extra shards	완전 정복 시 유물석 3개 추가	完全制霸额外获得3个遗晶	完全制霸額外獲得3個遺晶
+マイホームの「記念品」に追加	Display them at home	내 집에 기념품을 전시해요	可在家园展示纪念品	可在家園展示紀念品
+遺物の威力 +	Relic power +	유물 위력 +	遗物威力 +	遺物威力 +
+遺跡の宝箱や地下6階以降の金色の鉱脈で入手	Find shards in chests or gold veins on floor 6+	유적 상자와 지하 6층부터의 금빛 광맥에서 획득	可从遗迹宝箱或地下6层起的金色矿脉获得	可從遺跡寶箱或地下6層起的金色礦脈獲得
+強化する	Upgrade	강화하기	强化	強化
+この探査で使う力を選ぼう	Choose a power for this hunt	이번 탐사에서 쓸 힘을 선택하세요	选择本次探索使用的力量	選擇本次探索使用的力量
+どちらを選んでもHPが12%回復	Either choice restores 12% HP	어느 쪽이든 체력 12% 회복	任选其一恢复12%生命	任選其一恢復12%生命
+覚醒すると守護者のHPも増えます	Awakening raises the guardian's HP	각성하면 수호자 체력도 증가	觉醒也会增加守卫的生命	覺醒也會增加守衛的生命
+奥義がすぐに使えます	Your ultimate will be ready	필살기를 바로 쓸 수 있어요	奥义将立即就绪	奧義將立即就緒
+祭壇や宝箱をタップして追跡	Tap an altar or chest to track it	제단이나 상자를 눌러 추적	点击祭坛或宝箱追踪	點擊祭壇或寶箱追蹤
+祭壇	Altars	제단	祭坛	祭壇
+探査成功	Hunt complete	탐사 성공	探索成功	探索成功
+探査終了	Hunt ended	탐사 종료	探索结束	探索結束
+最速！	Best!	신기록!	新纪录！	新紀錄！
+記念品を入手！	Trophy!	기념품 획득!	获得纪念品！	獲得紀念品！
+完全制覇ボーナス  遺晶 +3	Full clear bonus   Shards +3	완전 정복 보너스 유물석 +3	完全制霸奖励   遗晶 +3	完全制霸獎勵   遺晶 +3
+記念品はマイホームで飾れます	Display trophies at home	내 집에 기념품을 장식할 수 있어요	可在家园展示纪念品	可在家園展示紀念品
+見つけた宝箱の遺晶を持ち帰りました	You kept the shards from your chests	상자에서 찾은 유물석을 가져왔어요	已带回宝箱中的遗晶	已帶回寶箱中的遺晶
+宝箱の遺晶は帰還しても残ります	Keep chest shards even if you leave	귀환해도 상자의 유물석은 남아요	返回时保留宝箱里的遗晶	返回時保留寶箱裡的遺晶
+遺跡に戻る	Back to ruins	유적 선택	返回遗迹	返回遺跡
+敵に近づいてから発動しよう	Move closer to an enemy	적에게 더 가까이 가세요	请靠近敌人再释放	請靠近敵人再施放
+深緑の神殿	Ivy Shrine	숲의 신전	翠绿神殿	翠綠神殿
+溶岩の砦	Lava Keep	용암 요새	熔岩要塞	熔岩要塞
+星の天文台	Star Tower	별의 천문대	星之天文台	星之天文臺
+森の番人	Grove Keeper	숲지기	森林守卫	森林守衛
+溶岩の魔獣	Magma Beast	용암 마수	熔岩魔兽	熔岩魔獸
+星を喰う竜	Star Eater	별을 삼킨 용	噬星之龙	噬星之龍
+月輪刃	Moonblade	달빛 검	月轮刃	月輪刃
+雷の杖	Storm Rod	번개 지팡이	雷霆杖	雷霆杖
+火竜砲	Drake Gun	화룡포	火龙炮	火龍砲
+周囲を斬り、敵を押し返す	Slash and repel nearby foes	주변을 베어 적을 밀어냅니다	环斩并击退周围敌人	環斬並擊退周圍敵人
+敵を渡る稲妻で最大5体を撃つ	Chain lightning hits up to 5 foes	연쇄 번개로 적 최대 5마리 공격	连锁闪电最多击中5个敌人	連鎖閃電最多擊中5個敵人
+敵の足元で砲弾が爆発する	Explode shells at a foe's feet	적의 발밑에서 포탄 폭발	炮弹在敌人脚下爆炸	砲彈在敵人腳下爆炸
+剣の祭壇	Blade Altar	검의 제단	剑之祭坛	劍之祭壇
+氷炎の祭壇	Frostfire Altar	빙염의 제단	冰炎祭坛	冰炎祭壇
+命の祭壇	Life Altar	생명의 제단	生命祭坛	生命祭壇
+封印の門	Sealed Gate	봉인의 문	封印之门	封印之門
+追撃	Echo	추격	追击	追擊
+強撃	Crush	강타	强击	強擊
+火傷	Burn	화상	灼烧	灼燒
+防壁	Barrier	보호막	屏障	屏障
+少し遅れて威力65%の追撃	Echo a hit at 65% power	잠시 후 위력 65%로 추가 공격	稍后以65%威力追击	稍後以65%威力追擊
+威力と攻撃範囲が40%アップ	+40% power and area	위력과 범위 40% 증가	威力和范围提升40%	威力和範圍提升40%
+ザコを凍らせ、ボスに30%追加ダメージ	Freeze mobs, +30% vs boss	일반 적 빙결, 보스 피해 +30%	冻结小怪，对首领伤害+30%	凍結小怪，對首領傷害+30%
+敵を燃やし、燃えている敵には威力2倍	Ignite, deal 2× to burning foes	점화, 불타는 적에게 위력 2배	点燃，对燃烧目标威力翻倍	點燃，對燃燒目標威力翻倍
+遺物の攻撃が当たるとHPを3%回復	Relic hits restore 3% HP	유물 명중 시 체력 3% 회복	遗物命中恢复3%生命	遺物命中恢復3%生命
+8秒ごとに攻撃を1回防ぐ	Block one hit every 8s	8초마다 공격 1회 방어	每8秒抵挡一次攻击	每8秒抵擋一次攻擊
+森の王冠	Forest Crown	숲의 왕관	森林王冠	森林王冠
+火竜の角	Drake Horn	화룡의 뿔	火龙之角	火龍之角
+星の砂時計	Star Hourglass	별의 모래시계	星之沙漏	星之沙漏
+金の羅針盤	Gold Compass	황금 나침반	黄金罗盘	黃金羅盤
+天球儀	Star Globe	천구의	天球仪	天球儀
+地下5階をクリアすると解放されます	Clear floor 5 to enter	지하 5층을 클리어하면 열립니다	通关地下5层后开启	通關地下5層後開啟
+遺物が覚醒！ 中央の門へ	Relic awakened! Return to the gate	유물 각성! 중앙 문으로	遗物觉醒！返回大门	遺物覺醒！返回大門
+中央の門が開いた！ 残る祭壇はあと1つ	Gate open! One altar remains	문이 열렸어요! 남은 제단 1개	大门已开！还剩一座祭坛	大門已開！還剩一座祭壇
+祭壇をもう1つ探そう	Find one more altar	제단을 하나 더 찾아요	再找一座祭坛	再找一座祭壇
+宝箱を発見！ 遺晶 +1  HP回復	Chest! Shard +1 and HP restored	상자 발견! 유물석 +1, 체력 회복	发现宝箱！遗晶 +1，恢复生命	發現寶箱！遺晶 +1，恢復生命
+帰還しても宝箱の遺晶は残ります	You keep chest shards when you leave	귀환해도 상자의 유물석은 남아요	返回时保留宝箱里的遗晶	返回時保留寶箱裡的遺晶
+奥義発動	Unleash	필살기 발동	释放奥义	施放奧義
+奥義	Ultimate	필살기	奥义	奧義
+守護者に挑む	Fight guardian	수호자 도전	挑战守卫	挑戰守衛
+祭壇を調べる	Use altar	제단 조사	调查祭坛	調查祭壇
+中央の門へ進むか、3つ目の祭壇で覚醒	Gate or third altar to awaken	중앙 문 또는 세 번째 제단에서 각성	前往大门或第三座祭坛觉醒	前往大門或第三座祭壇覺醒
+中央の門で守護者に挑もう	Face the guardian at the gate	중앙 문에서 수호자와 대결	在大门挑战守卫	在大門挑戰守衛
+祭壇に近づこう   右下で地図を開く	Find an altar   Map at bottom right	제단으로 이동   오른쪽 아래 지도	靠近祭坛   右下角打开地图	靠近祭壇   右下角打開地圖
+遺晶 +1   遺物探査で強化に使おう	Shard +1   Upgrade relics in Relic Hunt	유물석 +1   유물 탐사에서 강화하세요	遗晶 +1   在遗物探索中强化	遺晶 +1   在遺物探索中強化
+遺晶の鉱脈	Shard vein	유물석 광맥	遗晶矿脉	遺晶礦脈
+どれか1つの遺跡を完全制覇しよう	Earn a full clear in any ruin	유적 한 곳을 완전 정복하세요	完全制霸任一遗迹	完全制霸任一遺跡
+3つの遺跡をすべて完全制覇しよう	Earn a full clear in all 3 ruins	유적 세 곳을 모두 완전 정복하세요	完全制霸全部三处遗迹	完全制霸全部三處遺跡
+森の番人を倒そう	Defeat the Grove Keeper	숲지기를 처치하세요	击败森林守卫	擊敗森林守衛
+溶岩の魔獣を倒そう	Defeat the Magma Beast	용암 마수를 처치하세요	击败熔岩魔兽	擊敗熔岩魔獸
+星を喰う竜を倒そう	Defeat the Star Eater	별을 삼킨 용을 처치하세요	击败噬星之龙	擊敗噬星之龍
+覚醒奥義	Awakened Arts	각성 필살기	觉醒奥义	覺醒奧義
+氷輪三連	Triple Frost	삼중 빙륜	三重冰轮	三重冰輪
+炎の双輪	Twin Flames	쌍화륜	烈焰双轮	烈焰雙輪
+凍雷の檻	Frost Cage	빙뢰 감옥	冰雷牢笼	冰雷牢籠
+紅蓮雷	Chainfire	홍련 번개	红莲雷	紅蓮雷
+氷山落とし	Glacier Fall	빙산 낙하	冰山坠落	冰山墜落
+流星砲	Meteor Cannon	유성포	流星炮	流星砲
+自分を中心に氷の輪が3回広がる	Send out three icy rings.	얼음 고리가 세 번 퍼집니다	向四周释放三道冰环	向四周釋放三道冰環
+炎の刃が回転し、移動しながら敵を斬る	Spinning blades follow you.	불꽃 칼날이 주위를 돌며 공격합니다	火刃随你移动，旋转斩击敌人	火刃隨你移動，旋轉斬擊敵人
+狙った場所に氷の雷を4回落とす	Strike one spot four times.	한 곳에 얼음 번개를 4번 내립니다	对同一位置降下4道冰雷	對同一位置降下4道冰雷
+敵を追って雷が5回連鎖する	Cast five chains of lightning.	연쇄 번개로 적을 5번 추적합니다	连续5次施放追踪闪电链	連續5次施放追蹤閃電鏈
+敵を引き寄せ、大きな氷の塊を落とす	Pull foes in and drop an iceberg.	적을 끌어당긴 뒤 빙산을 떨어뜨립니다	吸引敌人后砸下巨大冰块	吸引敵人後砸下巨大冰塊
+敵を狙って5発の隕石を降らせる	Rain five meteors on foes.	적을 향해 운석 5개를 떨어뜨립니다	向敌人降下5颗陨石	向敵人降下5顆隕石
+階層地図	Floor map	층별 지도	楼层地图	樓層地圖
+最初の階	Floor 1	첫 층	第一层	第一層
+階を選ぶ	· Select	층 선택	层 · 选择	層 · 選擇
+奥義帳	Book of Arts	필살기 도감	奥义图鉴	奧義圖鑑
+を選ぼう	recommended	선택 추천	为目标	為目標
+3つ巡ったときの奥義を選ぼう	Pick an art for all three altars.	제단 3곳을 돌면 쓸 필살기를 고르세요	选择走遍三座祭坛后的奥义	選擇走遍三座祭壇後的奧義
+家の背景を入手！	New home view!	새 집 배경 획득!	获得家园背景！	獲得家園背景！
+奥義帳に記録！	New record!	도감에 기록!	已记入图鉴！	已記入圖鑑！
+守護者戦で奥義を使って勝つと記録	Use an art and beat the guardian to log a time.	수호자전에서 필살기를 쓰고 승리하면 기록됩니다	在守护者战中使用奥义并获胜即可记录	在守護者戰中使用奧義並獲勝即可記錄
+覚醒！ 中央の門へ	Awakened! Head to the gate.	각성! 중앙의 문으로	已觉醒！前往中央大门	已覺醒！前往中央大門
+祭壇を3つ巡ると、奥義が変化	Visit all 3 altars to awaken an art.	제단 3곳을 돌면 필살기가 바뀝니다	走遍三座祭坛，奥义将觉醒	走遍三座祭壇，奧義將覺醒
+未記録	No time	기록 없음	暂无记录	暫無紀錄
+この奥義を狙う	Plan this art	이 필살기 선택	选择此奥义	選擇此奧義
+夜空	Night	밤하늘	夜空	夜空
+深緑	Forest	숲	森林	森林
+溶岩	Lava	용암	熔岩	熔岩
+星空	Stars	별하늘	星空	星空
+を完全制覇しよう	· Full clear required	완전 정복 필요	需完全通关	需完全通關
+部屋の背景	Room view	방 배경	房间背景	房間背景
+表示を隠す	Hide UI	화면 숨기기	隐藏界面	隱藏介面
