@@ -125,13 +125,21 @@ namespace DeepRelic
         private void Unleash()
         {
             if (relicPower < 100 || bossDead || hp <= 0) return;
-            if (CastRelic(true, false)) relicPower = 0;
+            if (activeArt >= 0) return;
+            bool duel = bossOut;
+            if (CastRelic(true, false))
+            {
+                relicPower = 0;
+                if (seals == 3) StartArt(duel);
+            }
             else Tell("敵に近づいてから発動しよう");
         }
 
         private void RelicStep(float dt)
         {
             relicTrail = Mathf.Max(0, relicTrail - dt);
+            if (bossDead) return;
+            ArtStep(dt);
             if (bossDead) return;
             relicPower = Mathf.Min(100, relicPower + 6 * dt);
             if (Rune(5) && !relicGuard)

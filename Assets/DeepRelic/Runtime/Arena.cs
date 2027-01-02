@@ -11,7 +11,7 @@ namespace DeepRelic
             if (cave == 0 && !save.simpleArt) RoomLights();
             worldPass = true;
             Ground();
-            if (mode == RelicHunt) DrawRuins();
+            if (mode == RelicHunt) { ArtField(); DrawRuins(); }
             if (mode == Escort) RailTrack();
             if (StrataMode() && cave == 0) SeamField();
             if (save.shake)

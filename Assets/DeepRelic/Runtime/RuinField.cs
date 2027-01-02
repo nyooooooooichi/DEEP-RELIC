@@ -98,7 +98,7 @@ namespace DeepRelic
             float t = save.simpleArt ? 0 : boardTime;
             float x = px - face * 39, y = py - 42 + 6 * Mathf.Sin(t * 4.5f);
             Tile(35, x, y, 77, 77, tint, 0.65f);
-            Tile(760 + tool, x, y, face * 46, 46, Paper, 1, 0.14f * Mathf.Sin(t * 2));
+            Tile(seals == 3 ? 795 + BoundArt() : 760 + tool, x, y, face * 46, 46, Paper, 1, 0.14f * Mathf.Sin(t * 2));
             if (relicGuard) Tile(36, px, py, 109, 109, Aqua, 0.79f);
             if (relicTrail <= 0) return;
             float age = 1 - relicTrail / 0.42f, a = 1 - age;
@@ -168,10 +168,15 @@ namespace DeepRelic
         private void RelicDeck()
         {
             int tool = save.relicTool;
-            bool ready = relicPower >= 100;
+            bool ready = relicPower >= 100 && activeArt < 0;
             Panel(108, 721, 200, 81, ready ? Gold : Rim, ready ? 0x763872 : 0x25214d, 9);
-            Tile(760+tool, 143, 754, 59, 59);
-            Pop(ready ? "奥義発動" : "奥義  " + Mathf.FloorToInt(relicPower) + "%", 228, 745, 17, ready ? Gold : White, 134, 1.4f);
+            Tile(seals == 3 ? 795+BoundArt() : 760+tool, 143, 754, 59, 59);
+            if (seals == 3 && ready)
+            {
+                float pulse = save.reduceFlash || save.simpleArt ? 0.5f : 0.5f + 0.5f * Mathf.Sin(boardTime * 5);
+                Tile(37, 158, 738, 11 + 14 * pulse, 11 + 14 * pulse, Gold);
+            }
+            Pop(ready && seals == 3 ? artNames[BoundArt()] : ready ? "奥義発動" : "奥義  " + Mathf.FloorToInt(relicPower) + "%", 228, 745, 17, ready ? Gold : White, 134, 1.4f);
             Meter(175, 766, 115, 13, relicPower/100, toolColors[tool]);
             if (ready && !bossDead) Zone(RelicBurst, 108, 719, 201, 87);
             for (int i = 0; i < 3; i++)

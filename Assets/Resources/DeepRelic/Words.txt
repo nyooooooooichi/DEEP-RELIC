@@ -1052,3 +1052,36 @@ pt    ウィークリー	pt   Weekly	pt 주간	pt 每周	pt 每周
 森の番人を倒そう	Defeat the Grove Keeper	숲지기를 처치하세요	击败森林守卫	擊敗森林守衛
 溶岩の魔獣を倒そう	Defeat the Magma Beast	용암 마수를 처치하세요	击败熔岩魔兽	擊敗熔岩魔獸
 星を喰う竜を倒そう	Defeat the Star Eater	별을 삼킨 용을 처치하세요	击败噬星之龙	擊敗噬星之龍
+覚醒奥義	Awakened Arts	각성 필살기	觉醒奥义	覺醒奧義
+氷輪三連	Triple Frost	삼중 빙륜	三重冰轮	三重冰輪
+炎の双輪	Twin Flames	쌍화륜	烈焰双轮	烈焰雙輪
+凍雷の檻	Frost Cage	빙뢰 감옥	冰雷牢笼	冰雷牢籠
+紅蓮雷	Chainfire	홍련 번개	红莲雷	紅蓮雷
+氷山落とし	Glacier Fall	빙산 낙하	冰山坠落	冰山墜落
+流星砲	Meteor Cannon	유성포	流星炮	流星砲
+自分を中心に氷の輪が3回広がる	Send out three icy rings.	얼음 고리가 세 번 퍼집니다	向四周释放三道冰环	向四周釋放三道冰環
+炎の刃が回転し、移動しながら敵を斬る	Spinning blades follow you.	불꽃 칼날이 주위를 돌며 공격합니다	火刃随你移动，旋转斩击敌人	火刃隨你移動，旋轉斬擊敵人
+狙った場所に氷の雷を4回落とす	Strike one spot four times.	한 곳에 얼음 번개를 4번 내립니다	对同一位置降下4道冰雷	對同一位置降下4道冰雷
+敵を追って雷が5回連鎖する	Cast five chains of lightning.	연쇄 번개로 적을 5번 추적합니다	连续5次施放追踪闪电链	連續5次施放追蹤閃電鏈
+敵を引き寄せ、大きな氷の塊を落とす	Pull foes in and drop an iceberg.	적을 끌어당긴 뒤 빙산을 떨어뜨립니다	吸引敌人后砸下巨大冰块	吸引敵人後砸下巨大冰塊
+敵を狙って5発の隕石を降らせる	Rain five meteors on foes.	적을 향해 운석 5개를 떨어뜨립니다	向敌人降下5颗陨石	向敵人降下5顆隕石
+階層地図	Floor map	층별 지도	楼层地图	樓層地圖
+最初の階	Floor 1	첫 층	第一层	第一層
+階を選ぶ	· Select	층 선택	层 · 选择	層 · 選擇
+奥義帳	Book of Arts	필살기 도감	奥义图鉴	奧義圖鑑
+を選ぼう	recommended	선택 추천	为目标	為目標
+3つ巡ったときの奥義を選ぼう	Pick an art for all three altars.	제단 3곳을 돌면 쓸 필살기를 고르세요	选择走遍三座祭坛后的奥义	選擇走遍三座祭壇後的奧義
+家の背景を入手！	New home view!	새 집 배경 획득!	获得家园背景！	獲得家園背景！
+奥義帳に記録！	New record!	도감에 기록!	已记入图鉴！	已記入圖鑑！
+守護者戦で奥義を使って勝つと記録	Use an art and beat the guardian to log a time.	수호자전에서 필살기를 쓰고 승리하면 기록됩니다	在守护者战中使用奥义并获胜即可记录	在守護者戰中使用奧義並獲勝即可記錄
+覚醒！ 中央の門へ	Awakened! Head to the gate.	각성! 중앙의 문으로	已觉醒！前往中央大门	已覺醒！前往中央大門
+祭壇を3つ巡ると、奥義が変化	Visit all 3 altars to awaken an art.	제단 3곳을 돌면 필살기가 바뀝니다	走遍三座祭坛，奥义将觉醒	走遍三座祭壇，奧義將覺醒
+未記録	No time	기록 없음	暂无记录	暫無紀錄
+この奥義を狙う	Plan this art	이 필살기 선택	选择此奥义	選擇此奧義
+夜空	Night	밤하늘	夜空	夜空
+深緑	Forest	숲	森林	森林
+溶岩	Lava	용암	熔岩	熔岩
+星空	Stars	별하늘	星空	星空
+を完全制覇しよう	· Full clear required	완전 정복 필요	需完全通关	需完全通關
+部屋の背景	Room view	방 배경	房间背景	房間背景
+表示を隠す	Hide UI	화면 숨기기	隐藏界面	隱藏介面

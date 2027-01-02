@@ -63,6 +63,7 @@ namespace DeepRelic
             uiSlide = -0.26f * m;
             Rect(0, 338, 432, 33, 0x36295b);
             Relief("持ち込む遺物", 216, 354, 18, Gold, 216);
+            Button(ArtBook, "奥義帳", 16, 328, 100, 49, 1, 15);
             Button(RelicGuide, "遊び方", 316, 328, 100, 49, 1, 15);
             uiSlide = 0;
             for (int i = 0; i < 3; i++)
@@ -79,7 +80,10 @@ namespace DeepRelic
             }
             uiSlide = m * 0.31f;
             Panel(15, 522, 400, 80, 0x60538a, 0x221c40, 7);
-            Relief(toast > 0 ? notice : relicNotes[tool], 215, 545, 16, toast > 0 ? Gold : Paper, 370);
+            if (!open || toast > 0 || plannedArt < 0)
+                Relief(toast > 0 ? notice : relicNotes[tool], 215, 545, 16, toast > 0 ? Gold : Paper, 370);
+            else
+                Relief(artNames[plannedArt] + "  ・  " + runeNames[2 + plannedArt % 2] + "を選ぼう", 216, 545, 16, Gold, 360);
             Label("Lv." + rank + "    遺物の威力 +" + rank * 8 + "%", 139, 578, 15, toolColors[tool], 0, 231);
             Tile(769, 283, 578, 30, 30);
             Label(rank == 5 ? "MAX" : "" + save.relicDust + " / " + DustCost(), 345, 578, 16, Gold, 0, 89);
@@ -88,7 +92,8 @@ namespace DeepRelic
             Button(RelicStart, open ? "探査に出発" : "未解放", 180, 627, 235, 67, open ? 0 : 2, 20);
             uiSlide = 0;
             Navigation(3);
-            if (relicPanel > 0) RelicSheet();
+            if (relicPanel == 5) ArtBookSheet();
+            else if (relicPanel > 0) RelicSheet();
         }
 
         private void RelicSheet()
@@ -142,17 +147,30 @@ namespace DeepRelic
             Pop(map ? ruinNames[region] : shrineNames[altarPick], 209, y + 43, 23, Gold, 268, 2);
             if (!map)
             {
-                Label("この探査で使う力を選ぼう", 216, 237, 16, White);
+                Label(altarPick == 1 ? "3つ巡ったときの奥義を選ぼう" : "この探査で使う力を選ぼう", 216, 237, 16, White, 0, 349);
                 for (int i = 0; i < 2; i++)
                 {
                     int k = altarPick * 2 + i;
                     float row = 267 + i * 143 + 3 * PressDepth(RelicPick + i);
                     int tint = i == 0 ? Aqua : Gold;
-                    Panel(34, row, 364, 130, tint, i == 0 ? 0x1e4170 : 0x583068, 9);
+                    bool plan = altarPick == 1 && plannedArt >= 0 && plannedArt % 2 == i;
+                    Panel(34, row, 364, 130, plan ? Gold : tint, i == 0 ? 0x1e4170 : 0x583068, 9);
                     Tile(35, 90, row + 63, 120, 119, tint, 0.45f);
                     Tile(763 + k, 90, row + 61, 88, 88);
-                    Pop(runeNames[k], 257, row + 39, 23, tint, 199, 2);
-                    Label(runeNotes[k], 257, row + 85, 16, Paper, 0, 255);
+                    if (altarPick == 1)
+                    {
+                        int pick = save.relicTool * 2 + i;
+                        if (plan) Tile(CheckArt, 57, row + 22, 29, 29);
+                        Pop(runeNames[k], 254, row + 24, 19, tint, 181, 1.5f);
+                        Label(runeNotes[k], 254, row + 58, 14, Paper, 0, 242);
+                        Tile(795+pick, 174, row + 97, 45, 45);
+                        Relief(artNames[pick], 272, row + 97, 17, Gold, 149);
+                    }
+                    else
+                    {
+                        Pop(runeNames[k], 257, row + 39, 23, tint, 199, 2);
+                        Label(runeNotes[k], 257, row + 85, 16, Paper, 0, 255);
+                    }
                     Zone(RelicPick + i, 34, row, 364, 130);
                 }
                 Label("どちらを選んでもHPが12%回復", 216, 589, 16, Aqua, 0, 336);
@@ -230,13 +248,17 @@ namespace DeepRelic
                 if (relicFirst == 1 && extraPrize >= 0) note += "  ・  " + prizeNames[extraPrize];
             }
             Label(note, 216, 495, 16, White, 0, 365);
-            Tile(760 + tool, 97, 581, 70, 70);
+            Tile(seals == 3 ? 795 + BoundArt() : 760 + tool, 97, 568, 64, 64);
             for (int i = 0; i < 3; i++)
             {
                 float x = 179 + i * 78;
-                if ((shrineMask & (1 << i)) != 0) Tile(763 + 2 * i + (Rune(i*2) ? 0 : 1), x, 581, 58, 58);
-                else Tile(36, x, 581, 48, 48, Rim);
+                if ((shrineMask & (1 << i)) != 0) Tile(763 + 2 * i + (Rune(i*2) ? 0 : 1), x, 568, 55, 55);
+                else Tile(36, x, 568, 48, 48, Rim);
             }
+            if (newSky || artBest)
+                Relief((artBest ? artNames[artUsed] + "  " + Timer(elapsed) : "") +
+                    (artBest && newSky ? "   ・   " : "") + (newSky ? "家の背景を入手！" : "  奥義帳に記録！"), 216, 619, 15, Gold, 385);
+            else if (all && artUsed < 0) Label("守護者戦で奥義を使って勝つと記録", 216, 619, 15, Lavender, 0, 372);
             Button(ToRelics, "遺跡に戻る", 26, 649, 185, 63, 1, 18);
             Button(RelicRetry, "もう一度", 221, 649, 185, 63, 0, 18);
             Button(GoHome, "ホームへ", 56, 732, 194, 59, 2, 17);

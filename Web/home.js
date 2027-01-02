@@ -98,8 +98,8 @@ obj.LobbyStage=function(){
     // Keep the number and the name together even for the shortest zone name.
     const badge=String(floor), w=Math.min(74,20+badge.length*12);
     const name=obj.ZoneName(), size=22;
-    const nameWidth=obj.save.language===0?Math.min(238-w,name.length*size):Math.min(238-w,Math.max(108,name.length*size+24));
-    const left=x-(nameWidth+w+8)/2;
+    const nameWidth=obj.save.language===0?Math.min(218-w,name.length*size):Math.min(218-w,Math.max(108,name.length*size+24));
+    const left=x-(nameWidth+w+8)/2-16;
     const bx=left+w/2, by=130;
     obj.LobbyLayer(2,106,153,bx+'-'+guard+'-'+w,g=>{
         g.translate(bx,by);
@@ -113,6 +113,7 @@ obj.LobbyStage=function(){
     });
     obj.Pop(badge,bx,by,23,obj.Paper,w-6,2.2);
     obj.Pop(name,left+w+8+nameWidth/2,by,size,obj.Paper,nameWidth,2.05);
+    obj.MapKey(Math.min(341,left+w+8+nameWidth+24),by);
     const tw=142, ink=strong?0x90f1ce:0xff9da7;
     obj.Rounded(x-tw/2,152,tw,26,9,strong?0x286369:0x894255);
     obj.Rounded(x-tw/2+2,154,tw-4,22,7,strong?0x172a3b:0x3d1a32);

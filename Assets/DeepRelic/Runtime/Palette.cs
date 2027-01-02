@@ -62,7 +62,11 @@ namespace DeepRelic
             if (a <= 0 || w == 0 || h == 0) return;
             if (save.reduceFlash && (id == 35 || id == 37)) a *= 0.27f;
             // The shrine gallery sits below the supplemental font, above the camp.
-            if (id >= 792 && id < 795)
+            if (id >= 803 && id < 806)
+                UiQuad(2049.5f + (id - 803) * 162, 2998.5f, 159, 175, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 795 && id < 803)
+                UiQuad(2049.5f + (id - 795) * 64, 2933.5f, 61, 61, x + offsetX, y + offsetY, w, h, angle, color, a);
+            else if (id >= 792 && id < 795)
                 UiQuad(2049.5f + (id - 792) * 170, 3434.5f, 167, 63, x + offsetX, y + offsetY, w, h, angle, color, a);
             else if (id >= 760 && id < 792)
                 UiQuad(2049.5f + (id - 760) % 8 * 64, 3177.5f + Mathf.FloorToInt((id - 760) / 8f) * 64, 61, 61, x + offsetX, y + offsetY, w, h, angle, color, a);

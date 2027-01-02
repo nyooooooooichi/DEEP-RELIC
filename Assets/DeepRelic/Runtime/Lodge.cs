@@ -65,6 +65,7 @@ namespace DeepRelic
 
         private int RoomBack()
         {
+            if (roomPhoto) return ShowRoomUI;
             if (roomPrompt != 0) return LodgeNo;
             return decor >= 0 || roomView ? LodgeUndo : LeaveLodge;
         }
@@ -72,7 +73,7 @@ namespace DeepRelic
         private void ClearDraft()
         {
             decor = fromSpot = atSpot = -1;
-            mirrored = paintAll = roomView = roomDragging = false;
+            roomPhoto = mirrored = paintAll = roomView = roomDragging = false;
             roomPrompt = 0;
             toast = 0;
         }
@@ -325,6 +326,7 @@ namespace DeepRelic
                 return true;
             }
             if (page != Lodge) return false;
+            if (VistaInput(action)) return true;
             if (action == LodgeNo) { roomPrompt = 0; return true; }
             if (roomPrompt != 0)
             {

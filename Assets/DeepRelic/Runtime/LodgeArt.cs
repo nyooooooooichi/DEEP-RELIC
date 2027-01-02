@@ -50,6 +50,7 @@ namespace DeepRelic
 
         private void RoomSky()
         {
+            if (save.hasLodge && save.lodgeSky > 0) { VistaBackdrop(save.lodgeSky - 1); return; }
             float horizon = RoomTop() + 23;
             Rect(0, -menuPad, 432, 820 + menuPad * 2, 0x131031);
             Rect(0, horizon - 144, 432, 268, 0x241953);
@@ -338,8 +339,7 @@ namespace DeepRelic
             RoomArt();
             if (roomView)
             {
-                Button(LodgeUndo, "模様替え", 120, 721 + menuPad * 0.85f, 192, 62, 1, 17);
-                DismissOutside(LodgeUndo, 0, 0, 0, 0);
+                ViewOptions();
                 return;
             }
             uiSlide = -menuPad;

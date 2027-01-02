@@ -73,7 +73,7 @@ namespace DeepRelic
             // Never treat an active (inert) bottom tab as a backdrop tap.
             if (y >= 715 + menuPad * 0.86f && y <= 820 + menuPad &&
                 (page == Gear || page == Workshop || page == Modes || page == Missions || page == Trials ||
-                page == Spirits || page == RelicHall || GateMenu() || (page == RingPage && !replacingRing) ||
+                page == Spirits || (page == RelicHall && relicPanel == 0) || GateMenu() || (page == RingPage && !replacingRing) ||
                 (page == Shop && !buyingKey && !confirmFive && drawCount == 0))) return false;
             return x < panelLeft || x > panelRight || y < panelTop || y > panelBottom;
         }
@@ -105,7 +105,8 @@ namespace DeepRelic
             Act(action);
             // Restore and retreat can put the confirmation under the same finger.
             // Guard just that point, including when a popup exposes a tab below it.
-            if (closing || action == RelicPay || action == RelicForge || action == LodgeApply || action == LodgeClear || action == LodgeYes || action == GiveUp || action == DrawFive || action == ReviewKey ||
+            if (closing || action == MapConfirm || action == ShowDepths || action == HideRoomUI ||
+                action == ArtPlan || action == ArtBook || action == RelicPay || action == RelicForge || action == LodgeApply || action == LodgeClear || action == LodgeYes || action == GiveUp || action == DrawFive || action == ReviewKey ||
                 action == AskRestore || (cloudPrompt != 0 && cloudPrompt != beforePrompt))
             {
                 guardAt = time;
@@ -371,7 +372,7 @@ namespace DeepRelic
 
         private void Act(int action)
         {
-            if (RelicInput(action) || LodgeInput(action) || ChartInput(action)) return;
+            if (DepthInput(action) || RelicInput(action) || LodgeInput(action) || ChartInput(action)) return;
             if ((page == Options || page == Story) && PreferenceAction(action)) return;
             if (CloudInput(action) || CampInput(action)) return;
             if (GateInput(action) || StarAction(action)) return;

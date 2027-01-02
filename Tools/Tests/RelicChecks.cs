@@ -79,6 +79,13 @@ public class RelicChecks : IRelicInk
             bool icon = v % 64 == 0 && u % 64 == 0 && v <= 192 && u <= 448 && sw == 61 && sh == 61;
             if (u < 0 || v < 0 || !(site || icon)) throw new Exception("Invalid relic sprite");
         }
+        else if (sx >= 2048 && sy >= 2932)
+        {
+            float u = sx - 2049.5f, v = sy - 2933.5f;
+            bool site = v == 65 && u % 162 == 0 && u <= 324 && sw == 159 && sh == 175;
+            bool icon = v == 0 && u % 64 == 0 && u <= 448 && sw == 61 && sh == 61;
+            if (u < 0 || !(site || icon)) throw new Exception("Invalid awakening sprite");
+        }
         else if (sx >= 2048 && sy >= Expedition.StarHeight)
         {
             float col = (sx - 2048.5f) / TextCatalog.Cell, row = (sy - Expedition.StarHeight - .5f) / TextCatalog.Cell;
@@ -2745,10 +2752,26 @@ public class RelicChecks : IRelicInk
     {
         foreach (int depth in new int[] { 1, 5, 6, 10, 11, 15, 16, 31 })
         {
-            var old = new Journal { depth = depth, relicRanks = null, relicTimes = new int[1], relicDust = 35 };
+            var old = new Journal { depth = depth, relicRanks = null, relicTimes = new int[1], relicDust = 35, artTimes = null, lodgeSky = 2 };
             var g = new Expedition();
             g.Init(old, 4100 + depth, 0);
-            Verify(old.Valid() && old.relicTimes.Length == 3 && old.relicRanks.Length == 3, "pre-hunt journal");
+            Verify(old.Valid() && old.relicTimes.Length == 3 && old.relicRanks.Length == 3 &&
+                old.artTimes.Length == 18 && old.lodgeSky == 0, "pre-hunt journal");
+            Tap(g, 214, 132);
+            Verify(g.page == Expedition.DepthMap, "map shortcut");
+            Tap(g, 70, 131);
+            Tap(g, 70, 265);
+            Tap(g, 286, 734);
+            Verify(g.page == Expedition.Home && g.floor == 1 && old.depth == depth, "select first without starting");
+            Tap(g, 340, 134);
+            Tap(g, 340, 134);
+            Tap(g, 286, 734);
+            Verify(g.page == Expedition.Home && g.floor == 1, "double tap does not select deepest");
+            Tap(g, 340, 134);
+            Step(g, 16);
+            Tap(g, 355, 131);
+            Tap(g, 286, 734);
+            Verify(g.page == Expedition.Home && g.floor == depth, "select deepest");
             Tap(g, 302, 776);
             Tap(g, 216, 685);
             int zones = depth > 15 ? 3 : depth > 10 ? 2 : depth > 5 ? 1 : 0;
@@ -2769,6 +2792,13 @@ public class RelicChecks : IRelicInk
             Tap(g, 76 + 135 * z, 287);
             Tap(g, 76 + 135 * z, 445);
             Verify(old.relicTool == z, "relic selection");
+            Tap(g, 66, 352);
+            Tap(g, 8, 642);
+            Tap(g, 66, 352);
+            Tap(g, 309, 275 + 89 * ((z + 1) % 3));
+            Tap(g, 290, 723);
+            Verify(g.page == Expedition.RelicHall && old.relicTool == (z + 1) % 3, "book selects tool");
+            Tap(g, 76 + 135 * z, 445);
             Tap(g, 82, 662);
             Tap(g, 8, 520);
             Verify(g.page == Expedition.RelicHall && old.relicDust == 35, "cancel forge");
@@ -2809,6 +2839,9 @@ public class RelicChecks : IRelicInk
             int keys = old.keys;
             Tap(g, 216, 630);
             Verify(g.bossOut, "guardian summoned");
+            Step(g, 82);
+            Tap(g, 207, 760);
+            Draw(g);
             g.safe = 999;
             for (int f = 0; f < 1200 && g.page == Expedition.Field; f++)
             {
@@ -2825,10 +2858,23 @@ public class RelicChecks : IRelicInk
             Verify(g.page == Expedition.Result && g.success && old.depth == depth && g.pendingFloor == depth, "clear restores original progress");
             Verify(old.OwnsPrize(z) && old.OwnsPrize(3) && !old.OwnsPrize(4) && old.relicTimes[z] > 0 &&
                 old.relicDust == 6 + 2 * z && old.keys == keys + 1, "three seals award");
+            Verify(old.artTimes[z * 6 + 2 * z + (z == 1 ? 1 : 0)] == old.relicTimes[z], "boss art record");
             g.Finish(true);
             Verify(old.keys == keys + 1 && old.relicDust == 6 + 2 * z, "single settlement");
             Tap(g, 130, 761);
             Verify(g.page == Expedition.Home && g.floor == depth, "return from ruin");
+            old.hasLodge = true;
+            Tap(g, 48, 422);
+            Tap(g, 315, 751);
+            Tap(g, 312, 760);
+            Tap(g, 163 + z * 102, 651);
+            Verify(old.lodgeSky == z + 1, "earned scenery");
+            Tap(g, 111, 743);
+            Draw(g);
+            Verify(g.hitCount == 1, "photo mode");
+            Tap(g, 174, 445);
+            Draw(g);
+            Verify(g.hitCount >= 6 && old.lodgeSky == z + 1, "tap restores controls");
         }
     }
 

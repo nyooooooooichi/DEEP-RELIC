@@ -41,6 +41,7 @@ namespace DeepRelic
                 }
             }
             else if (page == Home) Front();
+            else if (page == DepthMap) DrawDepths();
             else if (page == Gear) Outfit();
             else if (page == Lodge) LodgeScreen();
             else if (page == RelicHall) RelicScreen();
@@ -75,7 +76,7 @@ namespace DeepRelic
             }
             if (toast > 0 && page != RelicHall && page != Modes && (page == Field || !IsBoard()))
             {
-                float y = page == Home ? 444 : page == Lodge ? 465 : page == Camp ? 248 - menuPad * 0.52f : page == Depot ? 698 + menuPad * 0.57f : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 + menuPad * 0.62f : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop ? 685 + menuPad * 0.58f : page == RingPage ? 685 : 721;
+                float y = page == Home ? 444 : page == Lodge ? (roomView ? 590 + menuPad*0.6f : 465) : page == Camp ? 248 - menuPad * 0.52f : page == Depot ? 698 + menuPad * 0.57f : page == Cloud ? 415 : page == Options ? (preferenceView == StorageView ? 641 : 652) : page == Field ? (bossOut && cave == 0 ? 165 : 143) : page == Gear ? 377 - GearLift() : page == Shop ? 685 + menuPad * 0.62f : page == Missions ? 150 : page == Spirits ? 602 : page == Workshop ? 685 + menuPad * 0.58f : page == RingPage ? 685 : 721;
                 float fade = EaseOut(Mathf.Min(2.8f - toast, toast) / 0.36f);
                 y += (1 - fade) * (toast < 1 ? -9 : 9);
                 Rounded(47, y - 19, 338, 38, 19, Dark, 0.93f * fade);
@@ -182,7 +183,7 @@ namespace DeepRelic
         public float menuPad = 0;
         public float MenuPadding(float height)
         {
-            if (!launching && (page != Guide && page != Home && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Lodge && page != RelicHall && page != Depot && !GateMenu() && page != GatePath)) return 0;
+            if (!launching && (page != Guide && page != Home && page != DepthMap && page != Gear && page != Shop && page != Modes && page != RingPage && page != Spirits && page != Missions && page != Trials && page != Workshop && page != Camp && page != Lodge && page != RelicHall && page != Depot && !GateMenu() && page != GatePath)) return 0;
             return Mathf.Clamp((height - 820) / 2, 0, 100);
         }
 
@@ -389,7 +390,8 @@ namespace DeepRelic
             float sweep = 1 - EaseOut(routeAge / 0.44f);
             uiAlpha = 1 - 0.54f * sweep;
             Pop((floor > 30 ? "無限 " : "地下 ") + floor + " 階", (floor < save.depth ? 154 : 216) + routeSide * 24 * sweep, 94, 20, Sun, 176);
-            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 216 + routeSide * 23 * sweep, 130, 24, Paper, 304, 2.2f);
+            Pop(ZoneName() + (floor % 5 == 0 ? " ・ 守護者" : ""), 200 + routeSide * 23 * sweep, 130, 24, Paper, 230, 2.2f);
+            MapKey(344,135);
             uiAlpha = 1;
             if (floor < save.depth) DepthShortcut(345, 91);
             uiSlide = -0.45f * menuPad;

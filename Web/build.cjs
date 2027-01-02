@@ -111,6 +111,13 @@ for(let i=0;i<35;i++){
     nativeRects.some(r=>t!==r&&r.x<t.x+t.w&&t.x<r.x+r.w&&r.y<t.y+t.h&&t.y<r.y+r.h))
    throw Error('Invalid expedition art '+i);
 }
+for(let i=0;i<11;i++){
+ const t=nativeRects.find(r=>r.id===795+i),pan=i>=8;
+ if(!t||t.u!==(pan?2049+162*(i-8):2049+64*i)||t.v!==(pan?2998:2933)||
+    t.w!==(pan?160:62)||t.h!==(pan?176:62)||t.dw!==t.w||t.dh!==t.h||
+    nativeRects.some(r=>t!==r&&r.x<t.x+t.w&&t.x<r.x+r.w&&r.y<t.y+t.h&&t.y<r.y+r.h))
+   throw Error('Invalid awakening art '+i);
+}
 // A skill uses the same unmodified colors in the cards, on the battlefield
 // and in the recap. Check its native stamp against Expedition.Tile.
 const spells = new Set();
@@ -179,7 +186,7 @@ if([gothic,digits].some(file=>file.toString('ascii',0,4)!=='wOF2'))throw Error('
 const fontFile='type/gothic-'+createHash('sha256').update(gothic).digest('hex').slice(0,12)+'.woff2';
 fs.writeFileSync('public/'+fontFile,gothic);
 const charset=new Set(group+alphabet);
-if(atlas.readUInt32BE(20)>3176-1430||atlas.readUInt32BE(16)!==504||atlas.readUInt32BE(20)!==24*Math.ceil(alphabet.length/21)||
+if(atlas.readUInt32BE(20)>2932-1430||atlas.readUInt32BE(16)!==504||atlas.readUInt32BE(20)!==24*Math.ceil(alphabet.length/21)||
    new Set(alphabet).size!==alphabet.length||[...words.flat().join('')+'마리只隻'].some(c=>!charset.has(c))||
    nativeRects.some(t=>t.u+t.dw>2048&&t.v+t.dh>1430&&t.v<1430+atlas.readUInt32BE(20)))
  throw Error('Check native language atlas and character coverage');

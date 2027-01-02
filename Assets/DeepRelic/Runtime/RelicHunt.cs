@@ -23,6 +23,7 @@ namespace DeepRelic
             relicWins = (relicWins & 7) | relicFull;
             relicSeen = Mathf.Clamp(relicSeen, 0, 3);
             relicTool = Mathf.Clamp(relicTool, 0, 2);
+            InitArts();
             for (int i = 0; i < 3; i++)
             {
                 relicRanks[i] = Mathf.Clamp(relicRanks[i], 0, 5);
@@ -100,7 +101,7 @@ namespace DeepRelic
             {
                 if (OpenRegions() == 0) { Tell("地下5階をクリアすると解放されます"); return true; }
                 if (page == Result) floor = pendingFloor;
-                else region = Mathf.Min(region, OpenRegions() - 1);
+                else { region = Mathf.Min(region, OpenRegions() - 1); plannedArt = -1; }
                 if (save.relicSeen < OpenRegions())
                 {
                     region = save.relicSeen;
@@ -119,6 +120,7 @@ namespace DeepRelic
             if (page == RelicHall)
             {
                 toast = 0;
+                if (BookInput(action)) return true;
                 if (action == RelicBack)
                 {
                     if (relicPanel == 0) page = Modes;
@@ -141,6 +143,7 @@ namespace DeepRelic
                 if (action >= RelicSelect && action < RelicSelect + 3)
                 {
                     save.relicTool = action - RelicSelect;
+                    plannedArt = -1;
                     changed = true;
                     return true;
                 }
@@ -204,7 +207,8 @@ namespace DeepRelic
             ResetRelic();
             relicFirst = relicPrize = 0;
             extraPrize = -1;
-            relicBest = false;
+            relicBest = newSky = artBest = false;
+            artUsed = activeArt = -1;
             shrX[3] = 216; shrY[3] = 440;
             float angle = Roll(360) * 0.0174533f;
             for (int i = 0; i < 3; i++)
@@ -230,11 +234,14 @@ namespace DeepRelic
         private int HuntTarget()
         {
             if (routePin >= 0 && RouteAvailable(routePin)) return routePin;
+            // Following a plan favors the elemental altar, then the remaining
+            // shrines. A manually placed pin always takes priority.
+            if (plannedArt >= 0 && RouteAvailable(1)) return 1;
             int pick = -1;
             float best = 99999;
             for (int i = 0; i < 4; i++)
             {
-                if (!RouteAvailable(i)) continue;
+                if (!RouteAvailable(i) || (plannedArt >= 0 && i == 3 && seals < 3)) continue;
                 float d = Dist(px, py, shrX[i], shrY[i]);
                 if (d < best) { best = d; pick = i; }
             }
@@ -272,7 +279,7 @@ namespace DeepRelic
             Fx(Sunburst, px, py, 0, 0, 155, shrineColors[i], 0.49f);
             Burst(px, py, shrineColors[i], 24);
             Sound(5);
-            Tell(seals == 3 ? "遺物が覚醒！ 中央の門へ" : seals == 2 ? "中央の門が開いた！ 残る祭壇はあと1つ" : "祭壇をもう1つ探そう");
+            Tell(seals == 3 ? artNames[BoundArt()] + "  覚醒！ 中央の門へ" : seals == 2 ? "中央の門が開いた！ 残る祭壇はあと1つ" : "祭壇をもう1つ探そう");
         }
 
         private void WakeWarden()
@@ -285,6 +292,7 @@ namespace DeepRelic
             relicPower = 100;
             echoDelay = 0;
             relicTrail = 0;
+            activeArt = -1;
             Spawn(true);
             hp = Mathf.Min(maximum, hp + maximum * 0.25f);
         }
@@ -329,11 +337,13 @@ namespace DeepRelic
                 if (seals == 3)
                 {
                     int prior = save.relicFull;
+                    newSky = (prior & bit) == 0;
                     save.relicFull |= bit;
                     if (prior == 0) extraPrize = 3;
                     if (prior != 7 && save.relicFull == 7) extraPrize = 4;
                 }
                 int seconds = Mathf.Clamp(Mathf.CeilToInt(elapsed), 1, 999999);
+                RememberArt(seconds);
                 relicBest = save.relicTimes[region] == 0 || seconds < save.relicTimes[region];
                 if (relicBest) save.relicTimes[region] = seconds;
                 relicPrize += 3 + 2 * region + (seals == 3 ? 3 : 0);

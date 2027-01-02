@@ -556,8 +556,21 @@ function checkHunt(height) {
         g.needed = 99999;
     };
     assert.equal(g.OpenRegions(),3);
-    g.floor=12;
+    g.floor=12; tick();
+    tap(g.ShowDepths); tap(g.MapNext); tap(g.MapFloor+3);
+    assert(g.page===g.DepthMap && !has(g.MapConfirm) && g.mapLocked===19);
+    back();
+    assert(g.page===g.Home && g.floor===12);
+    tap(g.ShowDepths); tap(g.MapLast); tap(g.MapConfirm);
+    assert(g.page===g.Home && g.floor===18 && data.depth===18);
+    tap(g.ShowDepths); tap(g.MapPrev); tap(g.MapFloor+11); tap(g.MapConfirm);
+    assert(g.page===g.Home && g.floor===12);
+    tap(g.ShowDepths); tap([1,615]); assert.equal(g.page,g.Home);
     tap(g.OpenModes); tap(g.ToRelics);
+    tap(g.ArtBook); tap(g.ArtChoose+5); tap([6,774]);
+    assert(g.relicPanel===0 && data.relicTool===0);
+    tap(g.ArtBook); tap(g.ArtChoose+3); tap(g.NavClose);
+    assert(g.relicPanel===0 && data.relicTool===0);
     assert.equal(data.relicSeen,3);
     tap(g.RelicGuide); tap([3,102]);
     assert(g.page===g.RelicHall && g.relicPanel===0);
@@ -606,6 +619,7 @@ function checkHunt(height) {
         g.Hit(boss,9999999,0); tick(180);
         assert(g.page===g.Result && g.success && g.pendingFloor===12);
         assert.equal(g.relicPrize,7+2*z);
+        assert(g.newSky && g.artBest && data.artTimes[6*z+2*z]===data.relicTimes[z]);
         assert.equal(data.keys,keys+z+1);
         tap(g.ToggleStats); assert(g.statsOpen); back();
         assert(!g.statsOpen && g.page===g.Result);
@@ -621,6 +635,7 @@ function checkHunt(height) {
     g.Hit(boss,9999999,0); tick(160);
     assert(g.page===g.Result && g.success && g.seals===2);
     assert.equal(data.relicDust,full+7);
+    assert(!g.newSky && !g.artBest && data.artTimes.filter(Boolean).length===3);
     assert.equal(data.keys,keys+3);
     start(g.RelicRetry);
     assert(!g.relicGuard && g.runeMask===0 && g.seals===0 && g.caches===0);
@@ -633,6 +648,13 @@ function checkHunt(height) {
     tap(g.OpenCamp); tap(g.EnterLodge);
     const cell = i => [g.SpotX(i),g.SpotY(i)];
     data.relicFull=3;
+    tap(g.LodgeView); tap(g.ChangeSky+1); tap(g.ChangeSky+3);
+    assert(g.toast>0 && data.lodgeSky===1);
+    tap(g.ChangeSky+2); tap(g.HideRoomUI);
+    assert(g.roomPhoto && g.hitCount===1 && data.lodgeSky===2);
+    tap([42,320]); assert(!g.roomPhoto && g.roomView);
+    tap(g.HideRoomUI); back(); assert(!g.roomPhoto && g.roomView);
+    back(); assert(!g.roomView);
     tap(g.LodgeGroup+5);
     tap(g.PrizeHint+4);
     assert(g.toast>0 && g.decor===-1 && !has(g.LodgePick+29));
@@ -650,10 +672,48 @@ function checkHunt(height) {
     copy.furnishings[41]=11;
     copy.InitRelics(); copy.InitLodge();
     assert(copy.Valid() && copy.furnishings[21]===0 && copy.furnishings[41]===11);
+    assert.equal(copy.lodgeSky,2);
+    copy.relicFull=1; copy.artTimes[0]=-1; copy.InitRelics();
+    assert(copy.artTimes.every(v=>v===0) && copy.lodgeSky===0);
+    copy.artTimes=null; copy.InitRelics(); assert.equal(copy.artTimes.length,18);
+    back(); back(); tap(g.OpenModes); tap(g.ToRelics);
+    for (let k=0; k<6; k++) {
+        tap(g.ArtBook); tap(g.ArtRegion+2); tap(g.ArtChoose+k); tap(g.ArtPlan);
+        assert(g.plannedArt===k && g.region===2 && data.relicTool===Math.floor(k/2));
+        start(g.RelicStart); assert(g.activeArt===-1 && g.artUsed===-1);
+        assert.equal(g.HuntTarget(),1);
+        tap(g.OpenChart); tap(g.RelicPin); assert.equal(g.HuntTarget(),0);
+        for(let i=0;i<3;i++){
+            assert.equal(g.HuntTarget(),i);
+            visit(i); tap(g.RelicPick+(i===1?k%2:0));
+        }
+        assert.equal(g.HuntTarget(),3);
+        assert.equal(g.BoundArt(),k);
+        visit(3); tap(g.RelicCall); tick(80); tap(g.RelicBurst,3);
+        assert(g.activeArt===k && g.artUsed===k);
+        tap(g.Stop);
+        const wait=g.artDelay; tick(55); assert.equal(g.artDelay,wait);
+        back(); tick(125);
+        assert(g.activeArt===-1 && g.artBeat===g.artCount[k]);
+        const boss=g.enemies.findIndex(e=>e.hp>0 && e.boss);
+        assert(boss>=0);
+        const oldTime=data.artTimes[12+k];
+        g.Hit(boss,9999999,0); tick(175);
+        assert(g.success && !g.newSky && data.artTimes[12+k]===(oldTime?Math.min(oldTime,Math.ceil(g.elapsed)):Math.ceil(g.elapsed)));
+        tap(g.ToRelics);
+    }
+    assert.equal(g.BookCount(2),6);
     const old=Object.assign(new Journal(),{depth:5,savedAt:1});
     g=new Expedition(); g.Init(old,31,0); tick(120);
     tap(g.OpenModes); tap(g.ToRelics);
     assert.equal(g.page,g.Modes);
+    old.depth=6; tick(); tap(g.ToRelics); tap(g.ArtBook); tap(g.ArtRegion+1);
+    assert(!has(g.ArtPlan)); back(); back(); back();
+    old.depth=1000000; g.floor=old.depth; tick();
+    tap(g.ShowDepths); tap(g.MapLast); tap(g.MapConfirm);
+    assert.equal(g.floor,1000000);
+    tap(g.ShowDepths); tap(g.MapFirst); tap(g.MapConfirm,2);
+    tap([234,750]); assert(g.page===g.Home && g.floor===1 && g.ride===0);
     old.depth=23;
     for(let f=5;f<=23;f++){
         for(const mode of [g.Normal,g.Hard]){
@@ -668,4 +728,4 @@ function checkHunt(height) {
     }
 }
 for(const h of [820,936,1020]) checkHunt(h);
-console.log('Relic Hunt passed at 3 heights, including map markers, awakening, two-seal wins, retry, retreat, trophies and gold veins.');
+console.log('Relic Hunt passed at 3 heights, including floor map, all 6 arts, pause, records, scenes, two-seal wins, retry, retreat, trophies and gold veins.');

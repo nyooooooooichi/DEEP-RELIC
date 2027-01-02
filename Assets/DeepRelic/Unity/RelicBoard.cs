@@ -141,7 +141,7 @@ namespace DeepRelic
                 if (!words || chars.Length == 0 || !font || !font.isReadable || font.width > Expedition.StarWidth ||
                     font.width != TextCatalog.Columns * TextCatalog.Cell ||
                     font.height != (chars.Length + TextCatalog.Columns - 1) / TextCatalog.Columns * TextCatalog.Cell ||
-                    font.height > 3176 - Expedition.StarHeight)
+                    font.height > 2932 - Expedition.StarHeight)
                 {
                     Debug.LogError("Missing or invalid DEEP RELIC language resources.");
                     return;
